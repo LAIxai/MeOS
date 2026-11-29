@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.984 (2026-11-29)
+- Fix: Toolbar Anywhere re-added its second line at the old place in large files, because it looked for the landing spot before the jump had finished. It now waits until the view has really moved.
+
 ### v5.1.983 (2026-11-29)
 - Toolbar Anywhere follows you: pressing a button that jumps (M D c Ⓣ e o k ♥ ↩📌) first removes the toolbar's second line, then adds a faint second line (--- ⚪) to the pause line nearest the landing spot, so the toolbar reappears there and leaves nothing behind.
 - While a Toolbar Anywhere is on screen, the 👁️✏️ / #️⃣✏️ mark on the nearest pause line is not shown (the toolbar already has it).

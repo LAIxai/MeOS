@@ -8158,8 +8158,15 @@ const MEOS_SHELF_CMD = { logo: 'laiMembrane.gateLogo', M: 'laiMembrane.gate_M', 
 const MEOS_SHELF_WARP = 'MDcTeokfp', MEOS_SHELF_ADD_LINE = '<!-- Mew!UFC --- \u26aa -->';
 async function meosShelfWarp(ed, head, key) {
   try { const doc = ed.document; if (meosShelfIsRule(doc, head + 1)) { const we = new vscode.WorkspaceEdit(); we.delete(doc.uri, new vscode.Range(head + 1, 0, head + 2, 0)); await vscode.workspace.applyEdit(we); meosDbg('[shelf] 飛ぶ前に2本目を消した 行' + (head + 2)); } } catch (_) { }
+  // ★v5.1.984(983 バグ1「飛び先で2本目が足されない・元の位置の2本目も消えていない」): 実測= 39万行でワープの着地は押して1.0秒後・0.35秒で探した時はまだ元の画面= 元の線に足し直していた。
+  //   → 着地を待つ= 画面(見えている範囲)が元の棚を離れた知らせ／別の文書になった知らせが来てから0.15秒後に探す。4秒来なければ(飛ばなかった)その場で探す= 元に戻る
+  const src = ed.document.uri.toString(); let done = false, sub = null, tq = null, tmax = null;
+  const fire = () => { if (done) return; done = true; try { if (sub) sub.dispose(); } catch (_) { } clearTimeout(tq); clearTimeout(tmax); meosShelfFollow().catch(() => { }); };
+  const left = (e2) => { try { if (!e2 || !e2.document) return false; if (e2.document.uri.toString() !== src) return true; return !(e2.visibleRanges || []).some(v => head >= v.start.line && head <= v.end.line); } catch (_) { return false; } };
+  sub = vscode.window.onDidChangeTextEditorVisibleRanges(e => { if (e.textEditor === vscode.window.activeTextEditor && left(e.textEditor)) { clearTimeout(tq); tq = setTimeout(fire, 150); } });
+  tmax = setTimeout(() => { meosDbg('[shelf] 4秒待っても画面が動かない→ その場で探す'); fire(); }, 4000);
   try { await vscode.commands.executeCommand(MEOS_SHELF_CMD[key]); } catch (_) { }
-  setTimeout(() => { meosShelfFollow().catch(() => { }); }, 350);   // 着地して画面が落ち着いてから
+  try { const ae = vscode.window.activeTextEditor; if (ae && left(ae)) { clearTimeout(tq); tq = setTimeout(fire, 150); } } catch (_) { }   // 別の文書へ開いて範囲の知らせが来ない時
 }
 async function meosShelfFollow() {
   const ed = vscode.window.activeTextEditor; if (!ed || !ed.document || ed.document.languageId !== 'markdown') return;
