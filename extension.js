@@ -15691,11 +15691,16 @@ function meosGateLogoCopy(dir) {
 }
 // ★v5.1.473(俊克 11.04 am03:43「macOS上では、VSCmを起動直後に、デフォルトとして、自動で、メニューバーの下にmGATEを起動しよう」):
 //   V-helper が入っている= 起動のたびに Barman を出す(出しっぱなし・Shift クリックで閉じる)。入っていない= 初めての時に1度だけ訊く(黙ってログイン項目を足さない)→ はいなら入れて出す
+// ★v5.1.976: mGATE を人が隠しているか= 係が書く dockout-off(Shift クリック/…で隠すと書き、出すと消す)を見張って context laiMembrane.gateHidden へ
+let _meosGateHidWatch = false;
+function meosGateHiddenSync() { try { const f = require('path').join(meosHelperDir(), 'dockout-off'); vscode.commands.executeCommand('setContext', 'laiMembrane.gateHidden', require('fs').existsSync(f)); if (!_meosGateHidWatch && process.platform === 'darwin' && meosRealHost()) { _meosGateHidWatch = true; require('fs').watchFile(f, { interval: 1500 }, () => meosGateHiddenSync()); } } catch (_) { } }
+function meosGateHideToggle() { try { if (process.platform !== 'darwin' || !meosRealHost()) return; const fs = require('fs'); fs.mkdirSync(meosHelperDir(), { recursive: true }); fs.writeFileSync(require('path').join(meosHelperDir(), 'dockout-hide'), String(Date.now())); setTimeout(meosGateHiddenSync, 900); } catch (_) { } }
 function meosMgateShowSoon() {
   try { if (!meosRealHost() || !meosHelperOn()) return; const fs = require('fs'), path = require('path'); fs.mkdirSync(meosHelperDir(), { recursive: true }); fs.writeFileSync(path.join(meosHelperDir(), 'dockout-show'), String(Date.now())); } catch (_) { }
 }
 async function meosMgateStartup() {
   if (process.platform !== 'darwin' || !meosRealHost()) return;
+  meosGateHiddenSync();   // v5.1.976
   if (meosHelperOn()) { meosMgateShowSoon(); return; }
   const gs = extensionContext.globalState; if (gs.get('meosMgateAsked')) return; await gs.update('meosMgateAsked', true);
   const yes = 'Use mGATE', no = 'Not now';
@@ -49817,8 +49822,9 @@ vscode.languages.registerInlayHintsProvider(foldingSelector, {
     vscode.commands.registerCommand('laiMembrane.gateFofOn', (u) => meosGateGo('/fof', u)),   // v5.1.961: ♥(印が在る時の絵)
     vscode.commands.registerCommand('laiMembrane.gateBarHide', () => vscode.workspace.getConfiguration('laiMembrane').update('tabGate', false, vscode.ConfigurationTarget.Global)),   // ★v5.1.961(960 改良1「…メニューに、タブツールバーの表示/非表示」)
     vscode.commands.registerCommand('laiMembrane.gateMenuBarOff', async () => { if (process.platform !== 'darwin') return; await meosVHelperSet(false); }),   // ★v5.1.975(俊克 am10:18「☑︎/□をサイズを合わせて」): 絵文字でなく字の ☑︎(U+2611+FE0E)/□(U+25A1・角丸で太さも大きさも揃う・☐U+2610は一回り小さい=実測)→ メニューの字の色に従う ※拡張は本物の✓(toggled)を持てない // ★v5.1.974(俊克 am10:00「☑️と◻️の違いで見せる・一本化」): 入=「☑️ 🛟 Show in Menu Bar ⭐️⭐️⭐️」(押すと切る)/切=「◻️ …」(押すと入れる)・同じ席(0_meos@2) // ★v5.1.973(俊克 am09:47「丸の色を」): …の項目名の頭に Me Dock の🛟の輪と同じ色の丸(入=🟠/切=⚪)・🛟の回転はメニューでは描けない ★v5.1.972(俊克 11.29 am09:29 改良1「『🛟 Hide in Menu Bar』も必要……で出した人は、ここで隠すこともできると思うはず」): Me Dock の🛟を切るのと同じ
-    vscode.commands.registerCommand('laiMembrane.gateToggle', () => { try { if (process.platform !== 'darwin' || !meosRealHost()) return; const fs = require('fs'); fs.mkdirSync(meosHelperDir(), { recursive: true }); fs.writeFileSync(require('path').join(meosHelperDir(), 'dockout-hide'), String(Date.now())); } catch (_) { } }),   // ★v5.1.972(同「Shiftクリックで隠す・Shift長押しで復活を忘れていた→ mGATE on/off(shift click mGATE)」): Me Dock の mGATE を Shift クリックしたのと同じ知らせ(係が出す/隠すを切り替える)
-    vscode.commands.registerCommand('laiMembrane.gateMenuBar', async () => { if (process.platform !== 'darwin') return; await meosVHelperSet(true); setTimeout(meosMgateShowSoon, 1500); }),   // ★v5.1.970(俊克 11.29 am09:17「…メニューの中に、macOSの場合だけ『🛟メニューバーに表示(推奨)』を」・v5.1.971 am09:27「⭐️⭐️⭐️が良いんじゃない?」= recommended は長い): Me Dock の🛟は気づきにくい= タブ右を見た人が🛟を入れるきっかけ。入れたら項目は消える(menuBarHelper)
+    vscode.commands.registerCommand('laiMembrane.gateToggle', () => meosGateHideToggle()),
+    vscode.commands.registerCommand('laiMembrane.gateToggleOn', () => meosGateHideToggle()),   // ★v5.1.976(俊克 am10:27 改良1「mGATE on/off も ☑︎/□式に」): 隠れている時=「☑︎ Hide mGATE (long-press Shift)」/出ている時=「□ Hide mGATE (Shift click mGATE)」・どちらも同じ切替   // ★v5.1.972(同「Shiftクリックで隠す・Shift長押しで復活を忘れていた→ mGATE on/off(shift click mGATE)」): Me Dock の mGATE を Shift クリックしたのと同じ知らせ(係が出す/隠すを切り替える)
+    vscode.commands.registerCommand('laiMembrane.gateMenuBar', async () => { if (process.platform !== 'darwin') return; await meosVHelperSet(true); setTimeout(meosMgateShowSoon, 1500); meosGateHiddenSync(); }),   // ★v5.1.970(俊克 11.29 am09:17「…メニューの中に、macOSの場合だけ『🛟メニューバーに表示(推奨)』を」・v5.1.971 am09:27「⭐️⭐️⭐️が良いんじゃない?」= recommended は長い): Me Dock の🛟は気づきにくい= タブ右を見た人が🛟を入れるきっかけ。入れたら項目は消える(menuBarHelper)
     vscode.commands.registerCommand('laiMembrane.gateBarShow', () => vscode.workspace.getConfiguration('laiMembrane').update('tabGate', true, vscode.ConfigurationTarget.Global)),
     vscode.commands.registerCommand('laiMembrane.gateFofAlt', (u) => meosGateGo('/fof?alt=1', u)),
     vscode.commands.registerCommand('laiMembrane.gateBack', (u) => meosGateGo('/pin', u)),
