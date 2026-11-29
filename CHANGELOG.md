@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.989 (2026-11-29)
+- Toolbar Anywhere rows are now M D c Ⓣ ↩/📌 / e o k ♥ 👁️✏️ (table): both rows have the same count, and reading down the columns follows the mGATE order.
+
 ### v5.1.988 (2026-11-29)
 - Toolbar Anywhere no longer has the mGATE logo (no Me Dock toggle or quit right next to your work). ↩/📌 moves to the first row, right of ♥: M D c Ⓣ ♥ ↩ / e o k 👁️✏️ (table).
 
