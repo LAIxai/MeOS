@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.979 (2026-11-29)
+
+- The "…" menu's Hide/Show MDcⓉ♥↩ is now one checkbox: "☑︎ Show MDcⓉ♥↩ in Tab Bar" while the buttons are shown, "□ …" while hidden. It sits just above the 🛟 checkbox.
+
 ### v5.1.978 (2026-11-29)
 
 - mGATE: after an update, the version label blinks right away again (it waited until the pointer came near mGATE).

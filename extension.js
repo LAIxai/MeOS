@@ -49821,6 +49821,7 @@ vscode.languages.registerInlayHintsProvider(foldingSelector, {
     vscode.commands.registerCommand('laiMembrane.gate_T__r2', (u) => meosGateGo('/puzzle?ch=T', u)),
     vscode.commands.registerCommand('laiMembrane.gate_T__r3', (u) => meosGateGo('/puzzle?ch=T', u)),
     vscode.commands.registerCommand('laiMembrane.gateFofOn', (u) => meosGateGo('/fof', u)),   // v5.1.961: ♥(印が在る時の絵)
+    // ★v5.1.979(俊克 11.29 am11:12「Hide MDcⓉ♥↩ も ☑︎/□式に・ポジティブなので Show・in Tab Bar は入れるか」): 出ている=「☑︎ Show MDcⓉ♥↩ in Tab Bar」(押すと隠す)/隠れている=「□ …」(押すと出す)・同じ席 0_meos@1(🛟の上)
     vscode.commands.registerCommand('laiMembrane.gateBarHide', () => vscode.workspace.getConfiguration('laiMembrane').update('tabGate', false, vscode.ConfigurationTarget.Global)),   // ★v5.1.961(960 改良1「…メニューに、タブツールバーの表示/非表示」)
     vscode.commands.registerCommand('laiMembrane.gateMenuBarOff', async () => { if (process.platform !== 'darwin') return; await meosVHelperSet(false); }),   // ★v5.1.975(俊克 am10:18「☑︎/□をサイズを合わせて」): 絵文字でなく字の ☑︎(U+2611+FE0E)/□(U+25A1・角丸で太さも大きさも揃う・☐U+2610は一回り小さい=実測)→ メニューの字の色に従う ※拡張は本物の✓(toggled)を持てない // ★v5.1.974(俊克 am10:00「☑️と◻️の違いで見せる・一本化」): 入=「☑️ 🛟 Show in Menu Bar ⭐️⭐️⭐️」(押すと切る)/切=「◻️ …」(押すと入れる)・同じ席(0_meos@2) // ★v5.1.973(俊克 am09:47「丸の色を」): …の項目名の頭に Me Dock の🛟の輪と同じ色の丸(入=🟠/切=⚪)・🛟の回転はメニューでは描けない ★v5.1.972(俊克 11.29 am09:29 改良1「『🛟 Hide in Menu Bar』も必要……で出した人は、ここで隠すこともできると思うはず」): Me Dock の🛟を切るのと同じ
     vscode.commands.registerCommand('laiMembrane.gateToggle', () => meosGateHideToggle()),
