@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.987 (2026-11-29)
+- Toolbar Anywhere: Opt+click now does the same alternative action as Opt+click on the tab bar buttons (the logo quits the editor), instead of adding a second cursor that opened the pause line as raw text.
+
 ### v5.1.986 (2026-11-29)
 - Toolbar Anywhere shows a green table button at the end of its second row while the cursor is in a table. Click it to align that table (same as the green table button in Me Dock).
 

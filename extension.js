@@ -8159,7 +8159,7 @@ const MEOS_SHELF_CMD = { logo: 'laiMembrane.gateLogo', M: 'laiMembrane.gate_M', 
 //   ツールバーが作る線= 薄い点線(... ⚪)。旅立つ時= 2本目は必ず消す・2本とも薄い点線なら2本とも消す。着地= 近場の停止線に薄い点線の2本目／無ければカーソル行の上に薄い点線を2本
 const MEOS_SHELF_WARP = 'MDcTeokfp', MEOS_SHELF_ADD_LINE = '<!-- Mew!UFC ... \u26aa -->';
 function meosShelfIsFaintDot(doc, i) { try { return i >= 0 && i < doc.lineCount && /^\s*<!--\s*Mew!UFC\s+\.{3,}\s*\u26aa\s*-->\s*$/.test(doc.lineAt(i).text); } catch (_) { return false; } }
-async function meosShelfWarp(ed, head, key) {
+async function meosShelfWarp(ed, head, key, cmd) {
   try { const doc = ed.document; if (meosShelfIsRule(doc, head + 1)) { const both = meosShelfIsFaintDot(doc, head) && meosShelfIsFaintDot(doc, head + 1), from = both ? head : head + 1;
       const we = new vscode.WorkspaceEdit(); we.delete(doc.uri, new vscode.Range(from, 0, head + 2, 0)); await vscode.workspace.applyEdit(we); meosDbg('[shelf] 飛ぶ前に' + (both ? '2本とも(薄い点線)' : '2本目を') + '消した 行' + (from + 1)); } } catch (_) { }
   // ★v5.1.984(983 バグ1「飛び先で2本目が足されない・元の位置の2本目も消えていない」): 実測= 39万行でワープの着地は押して1.0秒後・0.35秒で探した時はまだ元の画面= 元の線に足し直していた。
@@ -8169,7 +8169,7 @@ async function meosShelfWarp(ed, head, key) {
   const left = (e2) => { try { if (!e2 || !e2.document) return false; if (e2.document.uri.toString() !== src) return true; return !(e2.visibleRanges || []).some(v => head >= v.start.line && head <= v.end.line); } catch (_) { return false; } };
   sub = vscode.window.onDidChangeTextEditorVisibleRanges(e => { if (e.textEditor === vscode.window.activeTextEditor && left(e.textEditor)) { clearTimeout(tq); tq = setTimeout(fire, 150); } });
   tmax = setTimeout(() => { meosDbg('[shelf] 4秒待っても画面が動かない→ その場で探す'); fire(); }, 4000);
-  try { await vscode.commands.executeCommand(MEOS_SHELF_CMD[key]); } catch (_) { }
+  try { await vscode.commands.executeCommand(cmd || MEOS_SHELF_CMD[key]); } catch (_) { }
   try { const ae = vscode.window.activeTextEditor; if (ae && left(ae)) { clearTimeout(tq); tq = setTimeout(fire, 150); } } catch (_) { }   // 別の文書へ開いて範囲の知らせが来ない時
 }
 async function meosShelfFollow() {
@@ -8190,6 +8190,10 @@ async function meosShelfFollow() {
   await ed.edit(eb => { if (last) eb.insert(doc.lineAt(host).range.end, '\n' + ind + MEOS_SHELF_ADD_LINE); else eb.insert(new vscode.Position(host + 1, 0), ind + MEOS_SHELF_ADD_LINE + '\n'); });
   meosDbg('[shelf] 着地先の停止線 行' + (host + 1) + ' に2本目を足した');
 }
+// ★v5.1.987(俊克 pm05:12 改良1「どこでもツールバーのmGATEロゴは cmdクリックしても Me Dock が開閉する・Optクリックでは Raw のコメントが出てボタンはそのまま・なぜ VSCm が終了しない?」):
+//   棚の札は選択の知らせで押したと知る= 修飾キーは届かない。Cmd+クリックは Monaco ではただのクリック(リンクでない所)= 見分けられない。
+//   Opt+クリックは Monaco が「カーソルを足す」= 選択が2つになる(足したカーソルの行= 停止線が Raw に開いていた)→ それを Opt+クリックと読み、タブ右の札の Opt と同じ別の役(ロゴ= 終了)へ・カーソルは1つに戻す
+const MEOS_SHELF_ALT = { logo: 'laiMembrane.gateQuit', M: 'laiMembrane.gate_M_alt', D: 'laiMembrane.gate_D_alt', c: 'laiMembrane.gate_c_alt', T: 'laiMembrane.gate_T_alt', f: 'laiMembrane.gateFofAlt', e: 'laiMembrane.gate_e_alt', o: 'laiMembrane.gate_o_alt', k: 'laiMembrane.gate_k_alt' };
 let _meosGateSt = null, _meosGateTOn = false, _meosGatePinG = '', _meosShelfImgs = {}, _meosShelfTbl = false;
 const MEOS_SHELF_TABLE_IMG = 'data:image/svg+xml;base64,' + Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><rect x="0.5" y="0.5" width="15" height="13" rx="3" fill="#217346" stroke="#17552f"/><g transform="translate(2.6 1.9) scale(0.6)" fill="none" stroke="#fff"><path d="M1.4 0.6H16.6" stroke-width="1"/><path d="M0.8 1.3V6.5M11.7 1.3V6.5M17.2 1.3V6.5" stroke-width="1.8"/><path d="M1.4 7.3H16.6" stroke-width="1.6"/><path d="M0.8 8.1V13.9M6.3 8.1V13.9M11.7 8.1V13.9M17.2 8.1V13.9" stroke-width="1.8"/><path d="M1.4 14.8H16.6" stroke-width="1"/></g></svg>').toString('base64');
 function meosShelfImg(rel) { try { if (_meosShelfImgs[rel]) return _meosShelfImgs[rel]; const fp = require('path').join(extensionContext.extensionPath, 'media', rel), b = require('fs').readFileSync(fp);
@@ -8230,6 +8234,15 @@ function meosShelfPaint(ed) {
   } catch (_) { }
 }
 function meosShelfClick(e, prevSel) {
+  try { const ed0 = e && e.textEditor;
+    if (ed0 && e.selections && e.selections.length === 2 && e.kind === vscode.TextEditorSelectionChangeKind.Mouse) {   // v5.1.987: Opt+クリック= カーソルが足された
+      const d0 = ed0.document, hit = e.selections.find(x => x.isEmpty && meosShelfBtns(d0, x.active.line).some(b => b.col === x.active.character));
+      if (hit) { const b = meosShelfBtns(d0, hit.active.line).find(x => x.col === hit.active.character), rest = e.selections.find(x => x !== hit), head = meosShelfHeadAt(d0, hit.active.line) ? hit.active.line : hit.active.line - 1;
+        try { ed0.selection = rest || prevSel; } catch (_) { }
+        const alt = MEOS_SHELF_ALT[b.key]; meosDbg('[shelf] Opt+押した ' + b.key + ' → ' + (alt || MEOS_SHELF_CMD[b.key]));
+        setTimeout(() => { try { if (b.key === 't') meosFormatTableAtCursor(ed0); else if (MEOS_SHELF_WARP.indexOf(b.key) >= 0) meosShelfWarp(ed0, head, b.key, alt); else vscode.commands.executeCommand(alt || MEOS_SHELF_CMD[b.key]); } catch (_) { } }, 0);
+        return true; } }
+  } catch (_) { }
   try { const ed = e && e.textEditor, sel = e && e.selections && e.selections[0]; if (!ed || !sel || !sel.isEmpty || e.selections.length > 1) return false;
     const doc = ed.document, ln = sel.active.line; const bs = meosShelfBtns(doc, ln); if (!bs.length) return false;
     const K = vscode.TextEditorSelectionChangeKind, kn = e.kind === K.Mouse ? 'Mouse' : e.kind === K.Keyboard ? 'Keyboard' : e.kind === K.Command ? 'Command' : String(e.kind);
