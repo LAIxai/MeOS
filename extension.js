@@ -8148,7 +8148,23 @@ function meosWysClick(e, prevSel) {
 //   棚= オンの停止線が2本続いた所の1本目(棚の頭)。頭の線の箱の中にボタンを並べる(押す桁= 隠れたコメントの中= 👁️✏️ と同じ理屈)。
 //   上端に止める= 棚の頭から次の棚(無ければ文書の終わり)までを1つの「記号」(DocumentSymbol)として渡す→ Sticky Scroll(アウトラインの型)が頭の線を上端に貼る。
 //   試作で測ること= ①貼られた行に絵が描かれるか ②貼られた行を押すと選択の知らせが来るか・どの桁・どの種類か(ログ [shelf] 着地)
-const MEOS_SHELF_BTNS = [{ col: 10, pic: '🅰️', name: 'A' }, { col: 12, pic: '🅱️', name: 'B' }];
+// ★★v5.1.982(俊克 11.29 pm02:40「停止線が連続すると…mGATEのすべてのボタンを並べたらどうか? ここが第4のゲート」「どこでもToolbar」/ pm02:58「折返し幅50で使えるように、2段に」):
+//   1段目(棚の頭の線)= ロゴ M D c Ⓣ ♥ / 2段目(次の線)= ↩📌 e o k 👁️✏️。絵と点はタブ右の札と同じ(_meosGateSt)・押すとタブ右と同じコマンド。押す桁= 隠れたコメントの中の 10桁目から1字ずつ(8= 👁️✏️ の印・1〜6= 停止線の札)
+const MEOS_SHELF_ROWS = [['logo', 'M', 'D', 'c', 'T', 'f'], ['p', 'e', 'o', 'k', 'w']], MEOS_SHELF_COL0 = 10;
+const MEOS_SHELF_CMD = { logo: 'laiMembrane.gateLogo', M: 'laiMembrane.gate_M', D: 'laiMembrane.gate_D', c: 'laiMembrane.gate_c', T: 'laiMembrane.gate_T', f: 'laiMembrane.gateFof', p: 'laiMembrane.gatePin', e: 'laiMembrane.gate_e', o: 'laiMembrane.gate_o', k: 'laiMembrane.gate_k', w: 'laiMembrane.wysEye' };
+let _meosGateSt = null, _meosGateTOn = false, _meosGatePinG = '', _meosShelfImgs = {};
+function meosShelfImg(rel) { try { if (_meosShelfImgs[rel]) return _meosShelfImgs[rel]; const fp = require('path').join(extensionContext.extensionPath, 'media', rel), b = require('fs').readFileSync(fp);
+    return (_meosShelfImgs[rel] = 'data:' + (rel.endsWith('.png') ? 'image/png' : 'image/svg+xml') + ';base64,' + b.toString('base64')); } catch (_) { return ''; } }
+function meosShelfBtns(doc, i) { try { const r = meosShelfHeadAt(doc, i) ? 0 : (meosShelfHeadAt(doc, i - 1) ? 1 : -1); if (r < 0) return [];
+    const keys = MEOS_SHELF_ROWS[r].filter(k => (k !== 'T' || _meosGateTOn) && (k !== 'p' || !!_meosGatePinG)); return keys.map((key, n) => ({ col: MEOS_SHELF_COL0 + n, key })); } catch (_) { return []; } }
+function meosShelfPic(key) {   // { img } か { text }
+  const st = _meosGateSt || {};
+  if (key === 'logo') { const kd = vscode.window.activeColorTheme ? vscode.window.activeColorTheme.kind : 2; return { img: meosShelfImg('logo/' + (kd === 1 || kd === 4 ? 'mgate-l.png' : 'mgate-d.png')) }; }
+  if (key === 'f') return { img: meosShelfImg('gate/' + (st.f ? 'fof_on.svg' : 'fof_off.svg')) };
+  if (key === 'p') return { img: meosShelfImg('gate/' + (_meosGatePinG === 'back' ? 'back.svg' : 'pin.svg')) };
+  if (key === 'w') return { text: meosWysOn() ? '👁️✏️' : '#️⃣✏️' };
+  return { img: meosShelfImg('gate/' + key + '_' + (st[key] || 'n') + '.svg') };
+}
 let _meosShelfDeco = null, _meosShelfIdx = { uri: '', ver: -1, heads: [] };
 function meosShelfIsRule(doc, i) { try { if (i < 0 || i >= doc.lineCount) return false; const t = doc.lineAt(i).text; return t.indexOf('Mew!UFC') >= 0 && MEOS_RULE_LINE_RE.test(t); } catch (_) { return false; } }
 function meosShelfHeadAt(doc, i) { return meosShelfIsRule(doc, i) && meosShelfIsRule(doc, i + 1) && !meosShelfIsRule(doc, i - 1); }
@@ -8156,36 +8172,40 @@ function meosShelfHeads(doc) { try { const k = doc.uri.toString(); if (_meosShel
     const heads = [], n = doc.lineCount; let prev = false;
     for (let i = 0; i < n; i++) { const t = doc.lineAt(i).text, r = t.indexOf('Mew!UFC') >= 0 && MEOS_RULE_LINE_RE.test(t); if (r && !prev && i + 1 < n && meosShelfIsRule(doc, i + 1)) heads.push(i); prev = r; }
     _meosShelfIdx = { uri: k, ver: doc.version, heads }; return heads; } catch (_) { return []; } }
-function meosShelfCuts(doc, i) { return meosShelfHeadAt(doc, i) ? MEOS_SHELF_BTNS.map(b => b.col) : []; }
+function meosShelfCuts(doc, i) { return meosShelfBtns(doc, i).map(b => b.col); }
 function meosShelfPaint(ed) {
   try { if (!ed || !ed.document || ed.document.languageId !== 'markdown') return;
     if (!_meosShelfDeco) _meosShelfDeco = vscode.window.createTextEditorDecorationType({ rangeBehavior: vscode.DecorationRangeBehavior.ClosedClosed });
     const doc = ed.document, out = [];
     for (const vr of (ed.visibleRanges || [])) for (let i = vr.start.line; i <= vr.end.line && i < doc.lineCount; i++) {
-      if (!meosShelfHeadAt(doc, i)) continue; const sp = meosStopBtnSpots(doc, i, ed); if (!sp || !sp.on || !(sp.pad > 0)) continue;
+      const bs = meosShelfBtns(doc, i); if (!bs.length) continue; const sp = meosStopBtnSpots(doc, i, ed); if (!sp || !sp.on || !(sp.pad > 0)) continue;
       const len = doc.lineAt(i).text.length;
-      MEOS_SHELF_BTNS.forEach((b, k) => { if (b.col >= len) return;
-        out.push({ range: new vscode.Range(i, b.col, i, b.col), renderOptions: { before: { contentText: b.pic, textDecoration: 'none; position: absolute; left: ' + (24 + k * 5) + 'ch; top: 50%; transform: translateY(-50%); z-index: 5; white-space: nowrap; line-height: 1.2; padding: 0 0.4ch; background-color: var(--vscode-editor-background); cursor: ' + meosHandCursor() + '; pointer-events: auto;' } } }); }); }
+      bs.forEach((b, k) => { if (b.col >= len) return; const pc = meosShelfPic(b.key), L = 22 + k * 3.4;
+        const base = 'none; position: absolute; left: ' + L + 'ch; top: 50%; transform: translateY(-50%); z-index: 5; white-space: nowrap; cursor: ' + meosHandCursor() + '; pointer-events: auto; ';
+        const css = pc.img ? base + 'display: inline-block; width: 1.6em; height: 1.45em; line-height: 1.45em; background: var(--vscode-editor-background) url(' + pc.img + ') center / 1.35em 1.35em no-repeat;'
+                           : base + 'line-height: 1.2; padding: 0 0.3ch; background-color: var(--vscode-editor-background);';
+        out.push({ range: new vscode.Range(i, b.col, i, b.col), renderOptions: { before: { contentText: pc.img ? '\u00a0' : pc.text, textDecoration: css } } }); });
+    }
     ed.setDecorations(_meosShelfDeco, out);
   } catch (_) { }
 }
 function meosShelfClick(e, prevSel) {
   try { const ed = e && e.textEditor, sel = e && e.selections && e.selections[0]; if (!ed || !sel || !sel.isEmpty || e.selections.length > 1) return false;
-    const doc = ed.document, ln = sel.active.line; if (!meosShelfHeadAt(doc, ln)) return false;
+    const doc = ed.document, ln = sel.active.line; const bs = meosShelfBtns(doc, ln); if (!bs.length) return false;
     const K = vscode.TextEditorSelectionChangeKind, kn = e.kind === K.Mouse ? 'Mouse' : e.kind === K.Keyboard ? 'Keyboard' : e.kind === K.Command ? 'Command' : String(e.kind);
     const top = (ed.visibleRanges && ed.visibleRanges[0]) ? ed.visibleRanges[0].start.line : -1;
     meosDbg('[shelf] 着地 行' + (ln + 1) + ' 桁' + sel.active.character + ' 種類=' + kn + ' 画面の上端=' + (top + 1) + ' 前=' + (prevSel ? (prevSel.active.line + 1) + ':' + prevSel.active.character : '-'));
     if (e.kind === K.Keyboard) return false;
-    const b = MEOS_SHELF_BTNS.find(x => x.col === sel.active.character); if (!b) return false;
-    vscode.window.showInformationMessage('棚のボタン ' + b.pic + ' (' + b.name + ') を押しました [' + kn + ']');
+    const b = bs.find(x => x.col === sel.active.character); if (!b) return false;
     try { if (prevSel) ed.selection = prevSel; } catch (_) { }
+    meosDbg('[shelf] 押した ' + b.key + ' → ' + MEOS_SHELF_CMD[b.key]); setTimeout(() => { try { vscode.commands.executeCommand(MEOS_SHELF_CMD[b.key]); } catch (_) { } }, 0);   // v5.1.982: タブ右の札と同じコマンド
     return true;
   } catch (_) { return false; }
 }
 let _meosShelfCtxT = null, _meosShelfCtxOn = null;
 function meosShelfCtxSoon() { try { if (_meosShelfCtxT) clearTimeout(_meosShelfCtxT); _meosShelfCtxT = setTimeout(() => { _meosShelfCtxT = null; try { const ed = vscode.window.activeTextEditor; const on = !!(ed && ed.document && ed.document.languageId === 'markdown' && meosShelfHeads(ed.document).length > 0);
     if (on !== _meosShelfCtxOn) { _meosShelfCtxOn = on; vscode.commands.executeCommand('setContext', 'laiMembrane.shelfHere', on); } } catch (_) { } }, 700); } catch (_) { } }   // v5.1.954 試作: 棚がある文書だけタブ右に出す(全行を数えるので打鍵ごとにはしない)
-function meosShelfTitleBtn(name) { try { const b = MEOS_SHELF_BTNS.find(x => x.name === name); const ed = vscode.window.activeTextEditor; const n = ed ? meosShelfHeads(ed.document).length : 0;
+function meosShelfTitleBtn(name) { try { const b = null; const ed = vscode.window.activeTextEditor; const n = ed ? meosShelfHeads(ed.document).length : 0;
     meosDbg('[shelf] タブ右 ' + name + ' 棚=' + n); vscode.window.showInformationMessage('タブ右の ' + (b ? b.pic : name) + ' (' + name + ') を押しました [棚 ' + n + ' か所]'); } catch (_) { } }
 function meosGhostShownKey(doc, line, col) { try { return doc.uri.toString() + '#' + doc.version + '#' + line + '#' + col; } catch (_) { return ''; } }
 // その桁が ~~👻~~ の上か(マウスの着地は👻の左右で ~~ の端に落ちる= 6字の範囲で見る)。当たれば ~~ の頭の桁
@@ -15622,11 +15642,12 @@ async function meosGateGo(path, uri) { try { meosDbg('[gate] タブ右 ' + path)
 function meosPuzzleBadgeFile() {
   meosMbmPzPost();   // v5.1.462: Me Dock の分身の2枚も
   try { const _q = meosPinJump(meosCurFilePath()), _t = String(meosPuzzleDotLetters || '').indexOf('T') >= 0, _p = _q ? (_q.g === '\u21A9' ? 'back' : 'pin') : '', _k = _t + '|' + _p;
-    if (_k !== _meosGateCtx) { _meosGateCtx = _k; vscode.commands.executeCommand('setContext', 'laiMembrane.gateT', _t); vscode.commands.executeCommand('setContext', 'laiMembrane.gatePin', _p); } } catch (_) { }   // v5.1.958: タブ右の Ⓣ(日記帳だけ)と ↩/📌
+    _meosGateTOn = _t; _meosGatePinG = _p;   // v5.1.982: どこでもToolbar(棚)も同じ物を読む
+    if (_k !== _meosGateCtx) { _meosGateCtx = _k; try { const _ed = vscode.window.activeTextEditor; if (_ed) { meosShelfPaint(_ed); meosApplyTimerLineDecorations(_ed); } } catch (_) { } vscode.commands.executeCommand('setContext', 'laiMembrane.gateT', _t); vscode.commands.executeCommand('setContext', 'laiMembrane.gatePin', _p); } } catch (_) { }   // v5.1.958: タブ右の Ⓣ(日記帳だけ)と ↩/📌
   try { const gs = extensionContext.globalState, last = String(gs.get('meosPuzzleLast') || ''), lv = Math.min(3, Math.max(1, Number(gs.get('meosDotLv')) || 1)), dots = String(meosPuzzleDotLetters || '');
     const st = {}; for (const c of 'MeDockT') st[c] = (c === last && (c !== 'T' || dots.indexOf('T') >= 0)) ? 'r' + lv : (dots.indexOf(c) >= 0 ? 'w' : 'n');
     st.f = dots.indexOf('f') >= 0; const k2 = JSON.stringify(st);
-    if (k2 !== _meosGateDots) { _meosGateDots = k2; for (const c of 'MeDockT') vscode.commands.executeCommand('setContext', 'laiMembrane.gd_' + c, st[c]); vscode.commands.executeCommand('setContext', 'laiMembrane.gd_f', st.f); } } catch (_) { }   // ★v5.1.961(960 改良2「タブツールバーに🔴/⚪️」): mGATE と同じ決め方(最後の字=🔴・大きさは段・印の在る字=⚪・Ⓣは日記帳だけ)→ 絵を差し替える
+    _meosGateSt = st; if (k2 !== _meosGateDots) { _meosGateDots = k2; try { const _ed = vscode.window.activeTextEditor; if (_ed) meosShelfPaint(_ed); } catch (_) { } for (const c of 'MeDockT') vscode.commands.executeCommand('setContext', 'laiMembrane.gd_' + c, st[c]); vscode.commands.executeCommand('setContext', 'laiMembrane.gd_f', st.f); } } catch (_) { }   // ★v5.1.961(960 改良2「タブツールバーに🔴/⚪️」): mGATE と同じ決め方(最後の字=🔴・大きさは段・印の在る字=⚪・Ⓣは日記帳だけ)→ 絵を差し替える
   if (!meosRealHost()) return;
   try { const gs = extensionContext.globalState, j = JSON.stringify({ ch: String(gs.get('meosPuzzleLast') || ''), lv: Number(gs.get('meosDotLv')) || 1, prev: String(gs.get('meosPuzzlePrev') || ''), ord: meosDockTiles(), dots: meosPuzzleDotLetters, tips: meosPuzzleDotTips, pj: (() => { const q = meosPinJump(meosCurFilePath()); return q ? { g: q.g, tip: q.tip, go: !!q.path } : null; })(), wys: meosWysOn() ? 'eye' : 'raw' });   /* v5.1.958: mGATE の右端の 👁️✏️ / #️⃣✏️ */   /* v5.1.932: pj= mGATE の📌/↩(肩のボタンの写し) */   // v5.1.421: dots= 白い点の字(Me Dock と同じ)。v5.1.407: prev= 1つ前。v5.1.412: ord= Me Dock の並び(wGATE の出張所が同じ順に並べる)
     if (j === _meosPuzzleBadgeLast) return; _meosPuzzleBadgeLast = j;

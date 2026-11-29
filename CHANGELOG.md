@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.982 (2026-11-29)
+- Prototype "Toolbar Anywhere": two pause lines in a row become a toolbar with all mGATE buttons in two rows (logo M D c Ⓣ ♥ / ↩📌 e o k 👁️✏️), fitting a wrap width of 50. Same pictures, dots and actions as the tab bar buttons. Delete the lines when done.
+
 ### v5.1.981 (2026-11-29)
 - The "…" menu keeps the 🛟 Show in Menu Bar and Hide mGATE rows when the tab bar buttons are hidden, so "Show MDcⓉ♥↩ in Tab Bar" only flips its box instead of moving.
 
