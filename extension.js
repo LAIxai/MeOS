@@ -8158,10 +8158,11 @@ const MEOS_SHELF_CMD = { logo: 'laiMembrane.gateLogo', M: 'laiMembrane.gate_M', 
 // ★v5.1.985(俊克 pm03:48「元の場所の二本目は強制的に消していい」「飛び先の近場に線がなかったら2本線を引けばいい・薄い点線で」「何も無い所に作った線は二本とも薄い点線・そこからワープする時は二本とも消す」「自分で二本引く時も同様」):
 //   ツールバーが作る線= 薄い点線(... ⚪)。旅立つ時= 2本目は必ず消す・2本とも薄い点線なら2本とも消す。着地= 近場の停止線に薄い点線の2本目／無ければカーソル行の上に薄い点線を2本
 const MEOS_SHELF_WARP = 'MDcTeokfp', MEOS_SHELF_ADD_LINE = '<!-- Mew!UFC ... \u26aa -->';
-function meosShelfIsFaintDot(doc, i) { try { return i >= 0 && i < doc.lineCount && /^\s*<!--\s*Mew!UFC\s+\.{3,}\s*\u26aa\s*-->\s*$/.test(doc.lineAt(i).text); } catch (_) { return false; } }
+function meosShelfIsFaintDot(doc, i) { try { return i >= 0 && i < doc.lineCount && /^\s*<!--\s*Mew!UFC\s+\.{3,}(?:\s*\u26aa)?\s*-->\s*$/.test(doc.lineAt(i).text); } catch (_) { return false; } }   // ★v5.1.993(俊克 pm07:05「常設したい所では二重実線が2本、一時的な所では点線を2本」「実線+点線なら点線だけ消せばいい」): 点線(濃くても薄くても)= 一時の線= 旅立つ時に消す・点線でない線は消さない(常設の棚は残る)
 async function meosShelfWarp(ed, head, key, cmd) {
-  try { const doc = ed.document; if (meosShelfIsRule(doc, head + 1)) { const both = meosShelfIsFaintDot(doc, head) && meosShelfIsFaintDot(doc, head + 1), from = both ? head : head + 1;
-      const we = new vscode.WorkspaceEdit(); we.delete(doc.uri, new vscode.Range(from, 0, head + 2, 0)); await vscode.workspace.applyEdit(we); meosDbg('[shelf] 飛ぶ前に' + (both ? '2本とも(薄い点線)' : '2本目を') + '消した 行' + (from + 1)); } } catch (_) { }
+  try { const doc = ed.document; const d2 = meosShelfIsRule(doc, head + 1) && meosShelfIsFaintDot(doc, head + 1), d1 = d2 && meosShelfIsFaintDot(doc, head);
+    if (d2) { const from = d1 ? head : head + 1; const we = new vscode.WorkspaceEdit(); we.delete(doc.uri, new vscode.Range(from, 0, head + 2, 0)); await vscode.workspace.applyEdit(we); meosDbg('[shelf] 飛ぶ前に' + (d1 ? '2本とも(点線)' : '2本目(点線)を') + '消した 行' + (from + 1)); }
+    else meosDbg('[shelf] 2本目が点線でない= 常設の棚→ 消さない'); } catch (_) { }
   // ★v5.1.984(983 バグ1「飛び先で2本目が足されない・元の位置の2本目も消えていない」): 実測= 39万行でワープの着地は押して1.0秒後・0.35秒で探した時はまだ元の画面= 元の線に足し直していた。
   //   → 着地を待つ= 画面(見えている範囲)が元の棚を離れた知らせ／別の文書になった知らせが来てから0.15秒後に探す。4秒来なければ(飛ばなかった)その場で探す= 元に戻る
   const src = ed.document.uri.toString(); let done = false, sub = null, tq = null, tmax = null;

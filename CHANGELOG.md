@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.993 (2026-11-29)
+- Toolbar Anywhere: dotted lines mean temporary. When you jump away, only dotted lines are removed (both if both are dotted, the second if only it is dotted). A toolbar made of two non-dotted lines (for example two double lines) stays as a permanent toolbar.
+
 ### v5.1.992 (2026-11-29)
 - Toolbar Anywhere: larger #️⃣✏️ / 👁️✏️ on the same tile.
 
