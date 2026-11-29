@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.974 (2026-11-29)
+
+- The 🛟 items in the "…" menu are now one checkbox: "☑️ 🛟 Show in Menu Bar ⭐️⭐️⭐️" while on, "◻️ …" while off. Clicking it switches the menu bar helper.
+
 ### v5.1.973 (2026-11-29)
 
 - The 🛟 items in the "…" menu now carry the same on/off dot as Me Dock: 🟠 while the menu bar helper is on (Hide), ⚪ while it is off (Show).
