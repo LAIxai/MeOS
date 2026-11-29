@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.973 (2026-11-29)
+
+- The 🛟 items in the "…" menu now carry the same on/off dot as Me Dock: 🟠 while the menu bar helper is on (Hide), ⚪ while it is off (Show).
+
 ### v5.1.972 (2026-11-29)
 
 - Tab toolbar "…" menu (macOS, while mGATE is on): "mGATE on/off (Shift click mGATE)" shows or hides the mGATE window, and "🛟 Hide in Menu Bar" turns the menu bar helper off.
