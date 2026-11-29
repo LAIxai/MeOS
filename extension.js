@@ -8083,6 +8083,7 @@ function meosWysSpot(ed) {
     //   印の家= 画面に見えている一番近い停止線(上を先・無ければ下)。押す桁= 停止線の隠れたコメントの中の桁(MEOS_WYS_STOP_COL)= ふつうのクリックは落ちない(停止線の札と同じ理屈)。
     //   ふだんの FC 行は畳まれて見えないので家にならない。本文の字は隠さない・書き換えない。見える停止線が無い時は出さない
     const eye = meosWysOn();   // v5.1.958: 印の絵= 全体の書き方(👻の行も同じ)
+    try { const hs = meosShelfHeads(doc); for (const vr of (ed.visibleRanges || [])) if (hs.some(h => h >= vr.start.line && h <= vr.end.line + 1)) return null; } catch (_) { }   // ★v5.1.983(俊克 982 改良1「どこでもツールバーが出ている画面では出さない」): 棚の 👁️✏️ と重なる
     let host = -1, best = Infinity;
     for (const vr of (ed.visibleRanges || [])) for (let i = vr.start.line; i <= vr.end.line && i < doc.lineCount; i++) {
       if (i === ln) continue; const d = i < ln ? (ln - i) * 2 : (i - ln) * 2 + 1; if (d >= best) continue;   // ★v5.1.950(俊克 949 改良1): 上下どちらでも一番近い線(同じ近さなら上) / ★v5.1.952(950 バグ1「12行も下」): 950 でこの注釈が後ろの if を注釈にしてしまい、画面の一番下の線が選ばれていた
@@ -8152,6 +8153,28 @@ function meosWysClick(e, prevSel) {
 //   1段目(棚の頭の線)= ロゴ M D c Ⓣ ♥ / 2段目(次の線)= ↩📌 e o k 👁️✏️。絵と点はタブ右の札と同じ(_meosGateSt)・押すとタブ右と同じコマンド。押す桁= 隠れたコメントの中の 10桁目から1字ずつ(8= 👁️✏️ の印・1〜6= 停止線の札)
 const MEOS_SHELF_ROWS = [['logo', 'M', 'D', 'c', 'T', 'f'], ['p', 'e', 'o', 'k', 'w']], MEOS_SHELF_COL0 = 10;
 const MEOS_SHELF_CMD = { logo: 'laiMembrane.gateLogo', M: 'laiMembrane.gate_M', D: 'laiMembrane.gate_D', c: 'laiMembrane.gate_c', T: 'laiMembrane.gate_T', f: 'laiMembrane.gateFof', p: 'laiMembrane.gatePin', e: 'laiMembrane.gate_e', o: 'laiMembrane.gate_o', k: 'laiMembrane.gate_k', w: 'laiMembrane.wysEye' };
+// ★v5.1.983(俊克 982 改良2「ワープ先の近場の停止線に2本目を足して、そこに表示する。飛ぶ前に2本目を削除して痕跡を消す」= 真のどこでもツールバー): ワープする札(M D c Ⓣ e o k ♥ ↩📌)だけ。
+//   足す2本目= 目立たない薄い実線(--- ⚪)。着地の近く= 画面に見えているオンの停止線で、カーソルに一番近い物(上を先)。既に棚が見えていれば足さない。近くに線が無ければ足さない(棚はそこで消える)
+const MEOS_SHELF_WARP = 'MDcTeokfp', MEOS_SHELF_ADD_LINE = '<!-- Mew!UFC --- \u26aa -->';
+async function meosShelfWarp(ed, head, key) {
+  try { const doc = ed.document; if (meosShelfIsRule(doc, head + 1)) { const we = new vscode.WorkspaceEdit(); we.delete(doc.uri, new vscode.Range(head + 1, 0, head + 2, 0)); await vscode.workspace.applyEdit(we); meosDbg('[shelf] 飛ぶ前に2本目を消した 行' + (head + 2)); } } catch (_) { }
+  try { await vscode.commands.executeCommand(MEOS_SHELF_CMD[key]); } catch (_) { }
+  setTimeout(() => { meosShelfFollow().catch(() => { }); }, 350);   // 着地して画面が落ち着いてから
+}
+async function meosShelfFollow() {
+  const ed = vscode.window.activeTextEditor; if (!ed || !ed.document || ed.document.languageId !== 'markdown') return;
+  const doc = ed.document, ln = ed.selection.active.line, hs = meosShelfHeads(doc);
+  for (const vr of (ed.visibleRanges || [])) if (hs.some(h => h >= vr.start.line && h <= vr.end.line)) { meosDbg('[shelf] 着地先に棚が見えている→ 足さない'); return; }
+  let host = -1, best = Infinity;
+  for (const vr of (ed.visibleRanges || [])) for (let i = vr.start.line; i <= vr.end.line && i < doc.lineCount; i++) {
+    const d = i < ln ? (ln - i) * 2 : (i - ln) * 2 + 1; if (d >= best) continue; if (doc.lineAt(i).text.indexOf('Mew!UFC') < 0) continue;
+    const sp = meosStopBtnSpots(doc, i, ed); if (!sp || !sp.on || !(sp.pad > 0)) continue; host = i; best = d; }
+  if (host < 0) { meosDbg('[shelf] 着地先の近くに停止線が無い→ 足さない'); return; }
+  if (meosShelfIsRule(doc, host + 1) || meosShelfIsRule(doc, host - 1)) return;
+  const ind = (doc.lineAt(host).text.match(/^\s*/) || [''])[0], last = host + 1 >= doc.lineCount;
+  await ed.edit(eb => { if (last) eb.insert(doc.lineAt(host).range.end, '\n' + ind + MEOS_SHELF_ADD_LINE); else eb.insert(new vscode.Position(host + 1, 0), ind + MEOS_SHELF_ADD_LINE + '\n'); });
+  meosDbg('[shelf] 着地先の停止線 行' + (host + 1) + ' に2本目を足した');
+}
 let _meosGateSt = null, _meosGateTOn = false, _meosGatePinG = '', _meosShelfImgs = {};
 function meosShelfImg(rel) { try { if (_meosShelfImgs[rel]) return _meosShelfImgs[rel]; const fp = require('path').join(extensionContext.extensionPath, 'media', rel), b = require('fs').readFileSync(fp);
     return (_meosShelfImgs[rel] = 'data:' + (rel.endsWith('.png') ? 'image/png' : 'image/svg+xml') + ';base64,' + b.toString('base64')); } catch (_) { return ''; } }
@@ -8198,7 +8221,9 @@ function meosShelfClick(e, prevSel) {
     if (e.kind === K.Keyboard) return false;
     const b = bs.find(x => x.col === sel.active.character); if (!b) return false;
     try { if (prevSel) ed.selection = prevSel; } catch (_) { }
-    meosDbg('[shelf] 押した ' + b.key + ' → ' + MEOS_SHELF_CMD[b.key]); setTimeout(() => { try { vscode.commands.executeCommand(MEOS_SHELF_CMD[b.key]); } catch (_) { } }, 0);   // v5.1.982: タブ右の札と同じコマンド
+    meosDbg('[shelf] 押した ' + b.key + ' → ' + MEOS_SHELF_CMD[b.key]);
+    const head = meosShelfHeadAt(doc, ln) ? ln : ln - 1;
+    setTimeout(() => { try { if (MEOS_SHELF_WARP.indexOf(b.key) >= 0) meosShelfWarp(ed, head, b.key); else vscode.commands.executeCommand(MEOS_SHELF_CMD[b.key]); } catch (_) { } }, 0);   // v5.1.982: タブ右の札と同じコマンド
     return true;
   } catch (_) { return false; }
 }
