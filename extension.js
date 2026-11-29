@@ -49816,6 +49816,7 @@ vscode.languages.registerInlayHintsProvider(foldingSelector, {
     vscode.commands.registerCommand('laiMembrane.gate_T__r3', (u) => meosGateGo('/puzzle?ch=T', u)),
     vscode.commands.registerCommand('laiMembrane.gateFofOn', (u) => meosGateGo('/fof', u)),   // v5.1.961: ♥(印が在る時の絵)
     vscode.commands.registerCommand('laiMembrane.gateBarHide', () => vscode.workspace.getConfiguration('laiMembrane').update('tabGate', false, vscode.ConfigurationTarget.Global)),   // ★v5.1.961(960 改良1「…メニューに、タブツールバーの表示/非表示」)
+    vscode.commands.registerCommand('laiMembrane.gateMenuBar', async () => { if (process.platform !== 'darwin') return; await meosVHelperSet(true); setTimeout(meosMgateShowSoon, 1500); }),   // ★v5.1.970(俊克 11.29 am09:17「…メニューの中に、macOSの場合だけ『🛟メニューバーに表示(推奨)』を」): Me Dock の🛟は気づきにくい= タブ右を見た人が🛟を入れるきっかけ。入れたら項目は消える(menuBarHelper)
     vscode.commands.registerCommand('laiMembrane.gateBarShow', () => vscode.workspace.getConfiguration('laiMembrane').update('tabGate', true, vscode.ConfigurationTarget.Global)),
     vscode.commands.registerCommand('laiMembrane.gateFofAlt', (u) => meosGateGo('/fof?alt=1', u)),
     vscode.commands.registerCommand('laiMembrane.gateBack', (u) => meosGateGo('/pin', u)),
