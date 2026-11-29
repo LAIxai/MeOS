@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.972 (2026-11-29)
+
+- Tab toolbar "…" menu (macOS, while mGATE is on): "mGATE on/off (Shift click mGATE)" shows or hides the mGATE window, and "🛟 Hide in Menu Bar" turns the menu bar helper off.
+
 ### v5.1.971 (2026-11-29)
 
 - The "…" menu item is now "🛟 Show in Menu Bar ⭐️⭐️⭐️" (three stars instead of the long "(recommended)").
