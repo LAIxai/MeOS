@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.988 (2026-11-29)
+- Toolbar Anywhere no longer has the mGATE logo (no Me Dock toggle or quit right next to your work). ↩/📌 moves to the first row, right of ♥: M D c Ⓣ ♥ ↩ / e o k 👁️✏️ (table).
+
 ### v5.1.987 (2026-11-29)
 - Toolbar Anywhere: Opt+click now does the same alternative action as Opt+click on the tab bar buttons (the logo quits the editor), instead of adding a second cursor that opened the pause line as raw text.
 
