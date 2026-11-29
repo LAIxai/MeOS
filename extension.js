@@ -8155,9 +8155,13 @@ const MEOS_SHELF_ROWS = [['logo', 'M', 'D', 'c', 'T', 'f'], ['p', 'e', 'o', 'k',
 const MEOS_SHELF_CMD = { logo: 'laiMembrane.gateLogo', M: 'laiMembrane.gate_M', D: 'laiMembrane.gate_D', c: 'laiMembrane.gate_c', T: 'laiMembrane.gate_T', f: 'laiMembrane.gateFof', p: 'laiMembrane.gatePin', e: 'laiMembrane.gate_e', o: 'laiMembrane.gate_o', k: 'laiMembrane.gate_k', w: 'laiMembrane.wysEye' };
 // ★v5.1.983(俊克 982 改良2「ワープ先の近場の停止線に2本目を足して、そこに表示する。飛ぶ前に2本目を削除して痕跡を消す」= 真のどこでもツールバー): ワープする札(M D c Ⓣ e o k ♥ ↩📌)だけ。
 //   足す2本目= 目立たない薄い実線(--- ⚪)。着地の近く= 画面に見えているオンの停止線で、カーソルに一番近い物(上を先)。既に棚が見えていれば足さない。近くに線が無ければ足さない(棚はそこで消える)
-const MEOS_SHELF_WARP = 'MDcTeokfp', MEOS_SHELF_ADD_LINE = '<!-- Mew!UFC --- \u26aa -->';
+// ★v5.1.985(俊克 pm03:48「元の場所の二本目は強制的に消していい」「飛び先の近場に線がなかったら2本線を引けばいい・薄い点線で」「何も無い所に作った線は二本とも薄い点線・そこからワープする時は二本とも消す」「自分で二本引く時も同様」):
+//   ツールバーが作る線= 薄い点線(... ⚪)。旅立つ時= 2本目は必ず消す・2本とも薄い点線なら2本とも消す。着地= 近場の停止線に薄い点線の2本目／無ければカーソル行の上に薄い点線を2本
+const MEOS_SHELF_WARP = 'MDcTeokfp', MEOS_SHELF_ADD_LINE = '<!-- Mew!UFC ... \u26aa -->';
+function meosShelfIsFaintDot(doc, i) { try { return i >= 0 && i < doc.lineCount && /^\s*<!--\s*Mew!UFC\s+\.{3,}\s*\u26aa\s*-->\s*$/.test(doc.lineAt(i).text); } catch (_) { return false; } }
 async function meosShelfWarp(ed, head, key) {
-  try { const doc = ed.document; if (meosShelfIsRule(doc, head + 1)) { const we = new vscode.WorkspaceEdit(); we.delete(doc.uri, new vscode.Range(head + 1, 0, head + 2, 0)); await vscode.workspace.applyEdit(we); meosDbg('[shelf] 飛ぶ前に2本目を消した 行' + (head + 2)); } } catch (_) { }
+  try { const doc = ed.document; if (meosShelfIsRule(doc, head + 1)) { const both = meosShelfIsFaintDot(doc, head) && meosShelfIsFaintDot(doc, head + 1), from = both ? head : head + 1;
+      const we = new vscode.WorkspaceEdit(); we.delete(doc.uri, new vscode.Range(from, 0, head + 2, 0)); await vscode.workspace.applyEdit(we); meosDbg('[shelf] 飛ぶ前に' + (both ? '2本とも(薄い点線)' : '2本目を') + '消した 行' + (from + 1)); } } catch (_) { }
   // ★v5.1.984(983 バグ1「飛び先で2本目が足されない・元の位置の2本目も消えていない」): 実測= 39万行でワープの着地は押して1.0秒後・0.35秒で探した時はまだ元の画面= 元の線に足し直していた。
   //   → 着地を待つ= 画面(見えている範囲)が元の棚を離れた知らせ／別の文書になった知らせが来てから0.15秒後に探す。4秒来なければ(飛ばなかった)その場で探す= 元に戻る
   const src = ed.document.uri.toString(); let done = false, sub = null, tq = null, tmax = null;
@@ -8176,7 +8180,11 @@ async function meosShelfFollow() {
   for (const vr of (ed.visibleRanges || [])) for (let i = vr.start.line; i <= vr.end.line && i < doc.lineCount; i++) {
     const d = i < ln ? (ln - i) * 2 : (i - ln) * 2 + 1; if (d >= best) continue; if (doc.lineAt(i).text.indexOf('Mew!UFC') < 0) continue;
     const sp = meosStopBtnSpots(doc, i, ed); if (!sp || !sp.on || !(sp.pad > 0)) continue; host = i; best = d; }
-  if (host < 0) { meosDbg('[shelf] 着地先の近くに停止線が無い→ 足さない'); return; }
+  if (host < 0) {   // v5.1.985: 近場に線が無い= カーソル行の上に薄い点線を2本
+    if (meosFenceLines(doc).has(ln)) { meosDbg('[shelf] 着地先が囲いの中→ 引かない'); return; }
+    const ind0 = (doc.lineAt(ln).text.match(/^\s*/) || [''])[0];
+    await ed.edit(eb => eb.insert(new vscode.Position(ln, 0), ind0 + MEOS_SHELF_ADD_LINE + '\n' + ind0 + MEOS_SHELF_ADD_LINE + '\n'));
+    meosDbg('[shelf] 着地先の近くに停止線が無い→ 行' + (ln + 1) + ' の上に薄い点線を2本引いた'); return; }
   if (meosShelfIsRule(doc, host + 1) || meosShelfIsRule(doc, host - 1)) return;
   const ind = (doc.lineAt(host).text.match(/^\s*/) || [''])[0], last = host + 1 >= doc.lineCount;
   await ed.edit(eb => { if (last) eb.insert(doc.lineAt(host).range.end, '\n' + ind + MEOS_SHELF_ADD_LINE); else eb.insert(new vscode.Position(host + 1, 0), ind + MEOS_SHELF_ADD_LINE + '\n'); });

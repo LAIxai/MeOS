@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.985 (2026-11-29)
+- Toolbar Anywhere lines are now faint dotted (... ⚪). When you jump away, the second line is always removed, and if both lines are faint dotted, both are removed. At the landing spot it adds a faint dotted second line to the nearest pause line, or draws two faint dotted lines above the cursor line when there is none. Draw your own two lines as faint dotted and they leave no trace when you leave.
+
 ### v5.1.984 (2026-11-29)
 - Fix: Toolbar Anywhere re-added its second line at the old place in large files, because it looked for the landing spot before the jump had finished. It now waits until the view has really moved.
 
