@@ -8205,7 +8205,7 @@ function meosShelfPic(key) {   // { img } か { text }
   if (key === 'logo') { const kd = vscode.window.activeColorTheme ? vscode.window.activeColorTheme.kind : 2; return { img: meosShelfImg('logo/' + (kd === 1 || kd === 4 ? 'mgate-l.png' : 'mgate-d.png')) }; }
   if (key === 'f') return { img: meosShelfImg('gate/' + (st.f ? 'fof_on.svg' : 'fof_off.svg')) };
   if (key === 'p') return { img: meosShelfImg('gate/' + (_meosGatePinG === 'back' ? 'back.svg' : 'pin.svg')) };
-  if (key === 'w') return { text: meosWysOn() ? '👁️✏️' : '#️⃣✏️' };
+  if (key === 'w') return { tile: meosWysOn() ? '👁️✏️' : '#️⃣✏️' };   // ★v5.1.990(俊克 989 改良1「#️⃣✏️は、メニューバーのように、角丸四角の絵を使えないのか?」): mGATE と同じ白い角丸の板＋灰色の縁
   if (key === 't') return { img: MEOS_SHELF_TABLE_IMG };
   return { img: meosShelfImg('gate/' + key + '_' + (st[key] || 'n') + '.svg') };
 }
@@ -8227,8 +8227,9 @@ function meosShelfPaint(ed) {
       bs.forEach((b, k) => { if (b.col >= len) return; const pc = meosShelfPic(b.key), L = 22 + k * 3.4;
         const base = 'none; position: absolute; left: ' + L + 'ch; top: 50%; transform: translateY(-50%); z-index: 5; white-space: nowrap; cursor: ' + meosHandCursor() + '; pointer-events: auto; ';
         const css = pc.img ? base + 'display: inline-block; width: 1.6em; height: 1.45em; line-height: 1.45em; background: var(--vscode-editor-background) url(' + pc.img + ') center / 1.35em 1.35em no-repeat;'
+                  : pc.tile ? base.replace('translateY(-50%)', 'translateY(calc(-50% - 0.28em))') + 'display: inline-block; font-size: 0.6em; width: 2.75em; height: 1.75em; line-height: 1.75em; text-align: center; letter-spacing: -0.05em; background: #fff; border: 1.5px solid rgba(0,0,0,0.55); border-radius: 0.55em; box-shadow: 0 0 0 0.45em var(--vscode-editor-background); margin-left: 0.15em;'
                            : base + 'line-height: 1.2; padding: 0 0.3ch; background-color: var(--vscode-editor-background);';
-        out.push({ range: new vscode.Range(i, b.col, i, b.col), renderOptions: { before: { contentText: pc.img ? '\u00a0' : pc.text, textDecoration: css } } }); });
+        out.push({ range: new vscode.Range(i, b.col, i, b.col), renderOptions: { before: { contentText: pc.img ? '\u00a0' : (pc.tile || pc.text), textDecoration: css } } }); });
     }
     ed.setDecorations(_meosShelfDeco, out);
   } catch (_) { }
