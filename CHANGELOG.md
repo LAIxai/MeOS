@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.980 (2026-11-29)
+- Fix: the menu bar menu could stay open but invisible after clicking the logo (Shift/Cmd/plain), holding the keyboard so the editor took no keys. The helper now checks that a cancelled menu really closes, closes it again if not, and restarts itself as a last resort.
+
 ### v5.1.979 (2026-11-29)
 
 - The "…" menu's Hide/Show MDcⓉ♥↩ is now one checkbox: "☑︎ Show MDcⓉ♥↩ in Tab Bar" while the buttons are shown, "□ …" while hidden. It sits just above the 🛟 checkbox.
