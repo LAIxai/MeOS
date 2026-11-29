@@ -15692,9 +15692,10 @@ function meosGateLogoCopy(dir) {
 // ★v5.1.473(俊克 11.04 am03:43「macOS上では、VSCmを起動直後に、デフォルトとして、自動で、メニューバーの下にmGATEを起動しよう」):
 //   V-helper が入っている= 起動のたびに Barman を出す(出しっぱなし・Shift クリックで閉じる)。入っていない= 初めての時に1度だけ訊く(黙ってログイン項目を足さない)→ はいなら入れて出す
 // ★v5.1.976: mGATE を人が隠しているか= 係が書く dockout-off(Shift クリック/…で隠すと書き、出すと消す)を見張って context laiMembrane.gateHidden へ
+// ★v5.1.977(俊克 am10:46「1.5秒ごとにチェックするのは無駄・Shift クリックか長押しをした時にモードが変わるだけ」): 1.5秒の見回り(watchFile)をやめ、置き場所の変化の知らせ(fs.watch= macOS の FSEvents)で dockout-off が書かれた/消えた時だけ読む
 let _meosGateHidWatch = false;
-function meosGateHiddenSync() { try { const f = require('path').join(meosHelperDir(), 'dockout-off'); vscode.commands.executeCommand('setContext', 'laiMembrane.gateHidden', require('fs').existsSync(f)); if (!_meosGateHidWatch && process.platform === 'darwin' && meosRealHost()) { _meosGateHidWatch = true; require('fs').watchFile(f, { interval: 1500 }, () => meosGateHiddenSync()); } } catch (_) { } }
-function meosGateHideToggle() { try { if (process.platform !== 'darwin' || !meosRealHost()) return; const fs = require('fs'); fs.mkdirSync(meosHelperDir(), { recursive: true }); fs.writeFileSync(require('path').join(meosHelperDir(), 'dockout-hide'), String(Date.now())); setTimeout(meosGateHiddenSync, 900); } catch (_) { } }
+function meosGateHiddenSync() { try { const f = require('path').join(meosHelperDir(), 'dockout-off'); vscode.commands.executeCommand('setContext', 'laiMembrane.gateHidden', require('fs').existsSync(f)); if (!_meosGateHidWatch && process.platform === 'darwin' && meosRealHost()) { _meosGateHidWatch = true; try { require('fs').watch(meosHelperDir(), (ev, fn) => { if (String(fn || '') === 'dockout-off') meosGateHiddenSync(); }); } catch (_) { _meosGateHidWatch = false; } } } catch (_) { } }
+function meosGateHideToggle() { try { if (process.platform !== 'darwin' || !meosRealHost()) return; const fs = require('fs'); fs.mkdirSync(meosHelperDir(), { recursive: true }); fs.writeFileSync(require('path').join(meosHelperDir(), 'dockout-hide'), String(Date.now())); if (!_meosGateHidWatch) meosGateHiddenSync(); } catch (_) { } }   // 見張りがまだ無ければ付けるだけ(読むのは知らせが来た時)
 function meosMgateShowSoon() {
   try { if (!meosRealHost() || !meosHelperOn()) return; const fs = require('fs'), path = require('path'); fs.mkdirSync(meosHelperDir(), { recursive: true }); fs.writeFileSync(path.join(meosHelperDir(), 'dockout-show'), String(Date.now())); } catch (_) { }
 }

@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.977 (2026-11-29)
+
+- The mGATE checkbox no longer polls every 1.5 s; it updates only when mGATE is actually shown or hidden (file-change event).
+
 ### v5.1.976 (2026-11-29)
 
 - The "…" menu's mGATE switch is now a checkbox too: "□ Hide mGATE (Shift click mGATE)" while mGATE is shown, "☑︎ Hide mGATE (long-press Shift)" while you have hidden it.
