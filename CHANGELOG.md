@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.992 (2026-11-29)
+- Toolbar Anywhere: larger #️⃣✏️ / 👁️✏️ on the same tile.
+
 ### v5.1.991 (2026-11-29)
 - Fix: the 👁️✏️ / #️⃣✏️ tile on Toolbar Anywhere covered the e button (its position was measured in its own smaller font).
 
