@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.978 (2026-11-29)
+
+- mGATE: after an update, the version label blinks right away again (it waited until the pointer came near mGATE).
+
 ### v5.1.977 (2026-11-29)
 
 - The mGATE checkbox no longer polls every 1.5 s; it updates only when mGATE is actually shown or hidden (file-change event).
