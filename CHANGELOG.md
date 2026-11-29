@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.971 (2026-11-29)
+
+- The "…" menu item is now "🛟 Show in Menu Bar ⭐️⭐️⭐️" (three stars instead of the long "(recommended)").
+
 ### v5.1.970 (2026-11-29)
 
 - Tab toolbar "…" menu (macOS only): new item "🛟 Show in Menu Bar (recommended)" turns on mGATE under the menu bar. It disappears once mGATE is on.
