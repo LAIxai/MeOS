@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.975 (2026-11-29)
+
+- The 🛟 checkbox in the "…" menu now uses plain text marks of the same size, ☑︎ / □, which take the menu's text color like the built-in ✓.
+
 ### v5.1.974 (2026-11-29)
 
 - The 🛟 items in the "…" menu are now one checkbox: "☑️ 🛟 Show in Menu Bar ⭐️⭐️⭐️" while on, "◻️ …" while off. Clicking it switches the menu bar helper.
