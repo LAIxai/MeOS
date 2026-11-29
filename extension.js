@@ -8151,7 +8151,7 @@ function meosWysClick(e, prevSel) {
 //   試作で測ること= ①貼られた行に絵が描かれるか ②貼られた行を押すと選択の知らせが来るか・どの桁・どの種類か(ログ [shelf] 着地)
 // ★★v5.1.982(俊克 11.29 pm02:40「停止線が連続すると…mGATEのすべてのボタンを並べたらどうか? ここが第4のゲート」「どこでもToolbar」/ pm02:58「折返し幅50で使えるように、2段に」):
 //   1段目(棚の頭の線)= ロゴ M D c Ⓣ ♥ / 2段目(次の線)= ↩📌 e o k 👁️✏️。絵と点はタブ右の札と同じ(_meosGateSt)・押すとタブ右と同じコマンド。押す桁= 隠れたコメントの中の 10桁目から1字ずつ(8= 👁️✏️ の印・1〜6= 停止線の札)
-const MEOS_SHELF_ROWS = [['logo', 'M', 'D', 'c', 'T', 'f'], ['p', 'e', 'o', 'k', 'w']], MEOS_SHELF_COL0 = 10;
+const MEOS_SHELF_ROWS = [['logo', 'M', 'D', 'c', 'T', 'f'], ['p', 'e', 'o', 'k', 'w', 't']], MEOS_SHELF_COL0 = 10;   // ★v5.1.986(俊克 985 別件の改良1「表の中に入ると、近くの二本停止線に緑色の表ボタン」): t= カーソルが表の中の時だけ(Me Dock の緑の表ボタンと同じ= その表を揃える)
 const MEOS_SHELF_CMD = { logo: 'laiMembrane.gateLogo', M: 'laiMembrane.gate_M', D: 'laiMembrane.gate_D', c: 'laiMembrane.gate_c', T: 'laiMembrane.gate_T', f: 'laiMembrane.gateFof', p: 'laiMembrane.gatePin', e: 'laiMembrane.gate_e', o: 'laiMembrane.gate_o', k: 'laiMembrane.gate_k', w: 'laiMembrane.wysEye' };
 // ★v5.1.983(俊克 982 改良2「ワープ先の近場の停止線に2本目を足して、そこに表示する。飛ぶ前に2本目を削除して痕跡を消す」= 真のどこでもツールバー): ワープする札(M D c Ⓣ e o k ♥ ↩📌)だけ。
 //   足す2本目= 目立たない薄い実線(--- ⚪)。着地の近く= 画面に見えているオンの停止線で、カーソルに一番近い物(上を先)。既に棚が見えていれば足さない。近くに線が無ければ足さない(棚はそこで消える)
@@ -8190,17 +8190,19 @@ async function meosShelfFollow() {
   await ed.edit(eb => { if (last) eb.insert(doc.lineAt(host).range.end, '\n' + ind + MEOS_SHELF_ADD_LINE); else eb.insert(new vscode.Position(host + 1, 0), ind + MEOS_SHELF_ADD_LINE + '\n'); });
   meosDbg('[shelf] 着地先の停止線 行' + (host + 1) + ' に2本目を足した');
 }
-let _meosGateSt = null, _meosGateTOn = false, _meosGatePinG = '', _meosShelfImgs = {};
+let _meosGateSt = null, _meosGateTOn = false, _meosGatePinG = '', _meosShelfImgs = {}, _meosShelfTbl = false;
+const MEOS_SHELF_TABLE_IMG = 'data:image/svg+xml;base64,' + Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><rect x="0.5" y="0.5" width="15" height="13" rx="3" fill="#217346" stroke="#17552f"/><g transform="translate(2.6 1.9) scale(0.6)" fill="none" stroke="#fff"><path d="M1.4 0.6H16.6" stroke-width="1"/><path d="M0.8 1.3V6.5M11.7 1.3V6.5M17.2 1.3V6.5" stroke-width="1.8"/><path d="M1.4 7.3H16.6" stroke-width="1.6"/><path d="M0.8 8.1V13.9M6.3 8.1V13.9M11.7 8.1V13.9M17.2 8.1V13.9" stroke-width="1.8"/><path d="M1.4 14.8H16.6" stroke-width="1"/></g></svg>').toString('base64');
 function meosShelfImg(rel) { try { if (_meosShelfImgs[rel]) return _meosShelfImgs[rel]; const fp = require('path').join(extensionContext.extensionPath, 'media', rel), b = require('fs').readFileSync(fp);
     return (_meosShelfImgs[rel] = 'data:' + (rel.endsWith('.png') ? 'image/png' : 'image/svg+xml') + ';base64,' + b.toString('base64')); } catch (_) { return ''; } }
 function meosShelfBtns(doc, i) { try { const r = meosShelfHeadAt(doc, i) ? 0 : (meosShelfHeadAt(doc, i - 1) ? 1 : -1); if (r < 0) return [];
-    const keys = MEOS_SHELF_ROWS[r].filter(k => (k !== 'T' || _meosGateTOn) && (k !== 'p' || !!_meosGatePinG)); return keys.map((key, n) => ({ col: MEOS_SHELF_COL0 + n, key })); } catch (_) { return []; } }
+    const keys = MEOS_SHELF_ROWS[r].filter(k => (k !== 'T' || _meosGateTOn) && (k !== 'p' || !!_meosGatePinG) && (k !== 't' || _meosShelfTbl)); return keys.map((key, n) => ({ col: MEOS_SHELF_COL0 + n, key })); } catch (_) { return []; } }
 function meosShelfPic(key) {   // { img } か { text }
   const st = _meosGateSt || {};
   if (key === 'logo') { const kd = vscode.window.activeColorTheme ? vscode.window.activeColorTheme.kind : 2; return { img: meosShelfImg('logo/' + (kd === 1 || kd === 4 ? 'mgate-l.png' : 'mgate-d.png')) }; }
   if (key === 'f') return { img: meosShelfImg('gate/' + (st.f ? 'fof_on.svg' : 'fof_off.svg')) };
   if (key === 'p') return { img: meosShelfImg('gate/' + (_meosGatePinG === 'back' ? 'back.svg' : 'pin.svg')) };
   if (key === 'w') return { text: meosWysOn() ? '👁️✏️' : '#️⃣✏️' };
+  if (key === 't') return { img: MEOS_SHELF_TABLE_IMG };
   return { img: meosShelfImg('gate/' + key + '_' + (st[key] || 'n') + '.svg') };
 }
 let _meosShelfDeco = null, _meosShelfIdx = { uri: '', ver: -1, heads: [] };
@@ -8238,7 +8240,7 @@ function meosShelfClick(e, prevSel) {
     try { if (prevSel) ed.selection = prevSel; } catch (_) { }
     meosDbg('[shelf] 押した ' + b.key + ' → ' + MEOS_SHELF_CMD[b.key]);
     const head = meosShelfHeadAt(doc, ln) ? ln : ln - 1;
-    setTimeout(() => { try { if (MEOS_SHELF_WARP.indexOf(b.key) >= 0) meosShelfWarp(ed, head, b.key); else vscode.commands.executeCommand(MEOS_SHELF_CMD[b.key]); } catch (_) { } }, 0);   // v5.1.982: タブ右の札と同じコマンド
+    setTimeout(() => { try { if (b.key === 't') meosFormatTableAtCursor(ed); else if (MEOS_SHELF_WARP.indexOf(b.key) >= 0) meosShelfWarp(ed, head, b.key); else vscode.commands.executeCommand(MEOS_SHELF_CMD[b.key]); } catch (_) { } }, 0);   // v5.1.982: タブ右の札と同じコマンド
     return true;
   } catch (_) { return false; }
 }
@@ -42514,6 +42516,8 @@ function meosUpdateInTableContext(editor) {
   let v = false;
   try { if (editor && editor.document && editor.selection) v = !!meosTableInfoAny(editor.document, editor.selection.active.line); } catch (_) {}   // v5.1.279: 見せかけで描いている表でも、カーソルが居れば表の中
   if (MEOS_RELEASE_PHASE < 3) v = false; // v1.0.0: テーブル未解禁フェーズでは inTable を常にfalse=セル移動keybindingを無効化
+  try { let tb = v; if (!v && editor && editor.document && meosShelfBtns(editor.document, editor.selection.active.line).length) tb = _meosShelfTbl;   // v5.1.986: 棚の札を押した瞬間(カーソルが棚の行)は消さない
+    if (tb !== _meosShelfTbl) { _meosShelfTbl = tb; meosShelfPaint(editor); meosApplyTimerLineDecorations(editor); } } catch (_) { }
   if (v !== _meosInTableCtx) { _meosInTableCtx = v; try { vscode.commands.executeCommand('setContext', 'meos.inTable', v); } catch (_) {} try { if (meDockPanel) meDockPanel.webview.postMessage({ type: 'inTable', on: v }); } catch (_) {} }   // ★v5.1.815(俊克 11.19「表の中か外かで、ボタンの色を変えれば分かりやすい」): Me Dock の表ボタンへ
   // v4.0.400: bs/改行/fs を横取りするかどうか。変わった時だけ送る(打鍵の道に仕事を足さない)。
   // ★v5.1.579→580: 罫線の近く(上下200行)に居る間だけ ↑↓ を預かる(打鍵の道に仕事を足さない)
