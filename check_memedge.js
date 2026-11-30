@@ -43,7 +43,7 @@ const origLoad = Module._load;
 Module._load = function (r) { if (r === 'vscode') return stub; return origLoad.apply(this, arguments); };
 const SRC = path.join(__dirname, 'extension.js');
 const TMP = path.join(require('os').tmpdir(), 'meos_check_edge_' + process.pid + '.js');
-fs.writeFileSync(TMP, fs.readFileSync(SRC, 'utf8') + '\nmodule.exports.__t = { meosMembraneRuleTarget, meosMemEdgeAt, meosMemJumpTarget, meosDoubleRuleTarget, meosOptJump, meosOptUturn, meosOptTrailOnSel, trail: () => _meosOptTrail };\n', 'utf8');
+fs.writeFileSync(TMP, fs.readFileSync(SRC, 'utf8') + '\nmodule.exports.__t = { meosMembraneRuleTarget, meosMemEdgeAt, meosMemJumpTarget, meosDoubleRuleTarget, meosOptJump, meosOptTrailOnSel, trail: () => _meosOptTrail };\n', 'utf8');
 let T; try { T = require(TMP).__t; } finally { try { fs.unlinkSync(TMP); } catch (_) { } }
 
 let ng = 0;
@@ -106,7 +106,7 @@ const S='<!-- Mew!UFC === -->', M=['top',S,'x2',H1,R,'a5','a6',S,'a8','a9',R,H2,
 // ★v5.1.604: 閉じない ```` が1本あっても、その後の ``` の囲いは囲い(生涯日記193973行)
 { const P=[O,'a','````','b','```',C,'```','c',C]; const dp={...doc,uri:{toString:()=>'file:///f.md',fsPath:'/f.md',scheme:'file'},fileName:'/f.md',lineCount:P.length,lineAt:n=>({text:P[n]}),getText:()=>P.join('\n')};
   ok(T.meosMemJumpTarget(dp,0,true)===8,'迷子の```` の後の囲いの中の閉じ膜を数えない',T.meosMemJumpTarget(dp,0,true)); }
-// ★v5.1.605: U-turn= Opt ジャンプで来た道を1歩ずつ逆にたどる
+// ★v5.1.605: U-turn= Opt ジャンプで来た道を1歩ずつ逆にたどる → v5.1.994 で撤去
 // ★v5.1.938: Opt+↑/↓ は二重線(===)専用= 二重線の次の行(ノートの頭)へ。一点鎖線と膜の行は飛ばす(着地が膜の行なら次の行)
 const DL=['x','<!-- Mew!UFC === -->','a','b','<!-- Mew!UFC -.- -->','c','<!-- Mew!UFC === -->',O2,'d','<!-- Mew!UFC === -->','f','g'];
 const ddoc={uri:{toString:()=>'file:///d.md',fsPath:'/d.md',scheme:'file'},languageId:'markdown',lineCount:DL.length,lineAt:n=>({text:DL[n]}),getText:()=>DL.join('\n'),eol:1,fileName:'/d.md',isClosed:false,version:1};
@@ -115,15 +115,8 @@ const ddoc={uri:{toString:()=>'file:///d.md',fsPath:'/d.md',scheme:'file'},langu
 (async () => { const ed={document:ddoc,selection:new stub.Selection(new stub.Position(3,1),new stub.Position(3,1)),selections:[1],revealRange(){},viewColumn:1};
   stub.window.activeTextEditor=ed; stub.window.showTextDocument=()=>Promise.resolve(); const at=()=>ed.selection.active.line;
   await T.meosOptJump(true); await T.meosOptJump(true); await T.meosOptJump(true); const way=[at()];
-  T.meosOptUturn(); way.push(at()); T.meosOptUturn(); way.push(at()); T.meosOptUturn(); way.push(at(), ed.selection.active.character); T.meosOptUturn(); way.push(at());
-  ok(JSON.stringify(way)==='[8,5,3,3,1,3]','U-turn で二重線の内側→3行(桁も)へ逆にたどる・足跡が尽きたら動かない',way);
-  // v5.1.606: 向きを逆にした時だけ明るい・普通に動いたら消える
-  { ed.selection=new stub.Selection(new stub.Position(0,0),new stub.Position(0,0)); T.meosOptTrailOnSel({textEditor:ed});
-    await T.meosOptJump(true); const l1=T.trail().lit; await T.meosOptJump(true); const l2=T.trail().lit; await T.meosOptJump(false); const l3=T.trail().lit;
-    T.meosOptTrailOnSel({textEditor:ed}); const keep=T.trail().stack.length;   // 着地した所= 自分の動き
-    T.meosOptUturn(); T.meosOptTrailOnSel({textEditor:ed}); const l4=T.trail().lit, n4=T.trail().stack.length;
-    ed.selection=new stub.Selection(new stub.Position(3,0),new stub.Position(3,0)); T.meosOptTrailOnSel({textEditor:ed}); const l5=T.trail().lit, n5=T.trail().stack.length;
-    ok(!l1&&!l2&&l3&&keep===3&&l4&&n4===2&&!l5&&n5===0,'U-turnは向きを逆にした時に明るく・途中まで戻っても明るいまま・普通に動いたら消える',[l1,l2,l3,keep,l4,n4,l5,n5]); }
-  console.log(ng?'NG '+ng:'全項目 PASS(U-turn後)'); })();
+  ok(JSON.stringify(way)==='[8]'&&T.trail().at&&T.trail().at.line===8,'v5.1.994: Opt+↓ 3回= 二重線の内側を渡って8行で止まる・着地点だけ控える(足跡は積まない)',[way,T.trail()]);
+  ed.selection=new stub.Selection(new stub.Position(3,0),new stub.Position(3,0)); T.meosOptTrailOnSel({textEditor:ed}); ok(!('stack' in T.trail()),'v5.1.994: U-turn の足跡は無い',T.trail());
+  console.log(ng?'NG '+ng:'全項目 PASS(Opt ジャンプ後)'); })();
 ok(T.meosMemEdgeAt(Q,false)===0,'`…` の中の♥は膜の行でない',T.meosMemEdgeAt(Q,false));
 console.log(ng?('NG '+ng):'全項目 PASS');

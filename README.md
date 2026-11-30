@@ -188,12 +188,11 @@ back into the membrane. Copy a mark and paste it elsewhere to make one.
 
 **♥ A membrane with a one-day fuse.** A new ♥ membrane starts a one-shot ⏰ for 24 hours, written `↺↻(0y1d0h0m0s)×1` — change the digits for another length. The ⏰ list shows the moment it ends, and takes you back there. Delete the ⏰ line if you don't want it. Five seconds before the end a fuse starts to hiss. On the final *pssh* the closing ♥, the ⏰ and the stop lines go, and the opening ♥ and all your text stay, so the ♥ on the menu bar still takes you there.
 
-**Opt+↑/↓ — Jump to M-🛑.** In VSCodium, Opt+↑/↓ moves a line up or down. On the Mac it has always meant "to the start
-or end of the paragraph" — and in MeOS a membrane is a paragraph. Press **Opt+↑/↓** in Format Me and it becomes
-**Jump to M-🛑**: Opt+↓ jumps to the closing membrane, Opt+↑ to the opening one, and on a membrane line to its mate.
-Each press climbs one membrane outward, and from outside a membrane it walks only the ends — so the way back is not
-the way there. When you turn round, **U-turn** lights up orange and takes you back one jump per click; move the cursor
-any other way and it goes out. Code files keep Opt+↑/↓ for moving lines.
+**Opt+↑/↓ — Jump to ══.** On the Mac, Opt+↑/↓ has always meant "to the start or end of the paragraph". In Markdown,
+MeOS uses it to turn the pages of your notes: Opt+↓ stops just above the next double stop line (`===`), Opt+↑ just below
+the one above — like Cmd+↓/↑, but passing every other kind of line by. Add Shift to select only what lies between the
+double lines. While it is on, Opt+→/← goes to the end/start of the line. It is on from the start; the button in
+Navigate Me! switches Opt+↑/↓ back to moving a line up or down, as VSCodium does. Code files keep Opt+↑/↓ for moving lines.
 
 **⛓️ Clocks on a chain.** A chain mark on a ⏰ line links it to its neighbours. Lines without one stay independent.
 
