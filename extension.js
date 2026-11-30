@@ -8197,6 +8197,7 @@ async function meosShelfFollow0(edArg) {
     if (meosFenceLines(doc).has(ln)) { const fb = (meosFenceBlocks(doc) || []).find(b => ln >= b.open && ln <= b.close); if (!fb) return; meosDbg('[shelf] 着地 行' + (ln + 1) + ' は囲いの中→ 囲いの上(行' + (fb.open + 1) + ')に引く ' + doc.uri.fsPath); ln = fb.open; }   // ★v5.1.1009(俊克 pm03:41 バグ1「↩ で日記でないファイルへ移った時、停止線が1本も無いと棚が作られない」): ログ= 「着地先が囲いの中→ 引かない」で諦めていた→ 囲いの上に引く
     const ind0 = (doc.lineAt(ln).text.match(/^\s*/) || [''])[0];
     await meosShelfEditNoHist(ed, () => ed.edit(eb => eb.insert(new vscode.Position(ln, 0), ind0 + MEOS_SHELF_ADD_LINE + '\n' + ind0 + MEOS_SHELF_ADD_LINE + '\n')), ln, 2); meosShelfPaint(ed);
+    for (const ms of [400, 1200]) setTimeout(() => { try { meosSyncFcFoldForCursor(ed); } catch (_) { } }, ms);   // ★v5.1.1026(1025 バグ1「終了線がおかしな表示・中に入って出ると正しくなる」): ログ= 年↓で終了の印の上に着地→ 点線2本を足して印が2行下へずれた後、畳み直しが走らなかった→ 足した後に畳みを合わせ直す
     meosDbg('[shelf] 着地先の近くに停止線が無い→ 行' + (ln + 1) + ' の上に薄い点線を2本引いた'); return; }
   if (meosShelfIsRule(doc, host + 1) || meosShelfIsRule(doc, host - 1)) { meosDbg('[shelf] 着地に一番近い線 行' + (host + 1) + ' は棚→ 足さない'); meosShelfPaint(ed); return; }
   const ind = (doc.lineAt(host).text.match(/^\s*/) || [''])[0], last = host + 1 >= doc.lineCount;
@@ -8252,7 +8253,7 @@ function meosShelfNavKey(key, ed, head) {
     vscode.window.showInputBox({ prompt: 'Line', value: v, valueSelection: [0, v.length], validateInput: t => /^\s*\d*\s*$/.test(t) ? null : 'Line number' }).then(t => { if (t && t.trim()) meosShelfTravel(ed, head, () => jumpMeDockTargetLine(t.trim(), false)); }); return true; }
   if (key === 'J') { meosOptJumpSet(!meosOptJumpOn()); return true; }
   if (key === 'v') return true;
-  if ('[]{}'.indexOf(key) >= 0) { meosShelfTravel(ed, head, () => meosCalJump(ed, (key === '[' || key === '{') ? 1 : -1,   /* ★v5.1.1025(1024 バグ2「完全に逆・私の日記は新しいものが先頭寄り」): 前(⬅️)= 古い= 下へ / 次(➡️)= 新しい= 上へ */ (key === '[' || key === ']') ? 'm' : 'y')); return true; }   // v5.1.1012
+  if ('[]{}'.indexOf(key) >= 0) { meosShelfTravel(ed, head, () => meosCalJump(ed, meosCalKeyDir(key),   /* ★v5.1.1025(1024 バグ2「完全に逆・私の日記は新しいものが先頭寄り」): 前(⬅️)= 古い= 下へ / 次(➡️)= 新しい= 上へ */ (key === '[' || key === ']') ? 'm' : 'y')); return true; }   // v5.1.1012
   return false;
 }
 // ★v5.1.996(俊克 am09:29「戻る/進むを押すと、戻った先にもどこでもツールバーを作る必要がある・元々あった可能性も高い」): ← → Ln もワープの札と同じ旅= 着地の近くに棚(既に見えていれば作らない)・元の一時の点線は消す。
@@ -8277,11 +8278,17 @@ function meosCalKind(doc, h) { try { const a = meosStopKindOf(doc.lineAt(h).text
 let _meosCalIdx = { uri: '', ver: -1, list: [] };
 function meosCalPairs(doc) { try { const k = doc.uri.toString(); if (_meosCalIdx.uri === k && _meosCalIdx.ver === doc.version) return _meosCalIdx.list;
     const list = []; for (const h of meosShelfHeads(doc)) { const c = meosCalKind(doc, h); if (c) list.push({ h, c }); } _meosCalIdx = { uri: k, ver: doc.version, list }; return list; } catch (_) { return []; } }
+function meosCalKeyDir(key) { return (key === '[' || key === '{') ? 1 : -1; }   // v5.1.1025: 前(⬅️)= 古い= 下へ / 次(➡️)= 新しい= 上へ(新しい日が上の日記)
 function meosCalHas(doc) { return meosCalPairs(doc).length > 0; }
-function meosCalJump(ed, dir, unit) { try { ed = ed || vscode.window.activeTextEditor || (typeof getMeDockTargetEditor === 'function' ? getMeDockTargetEditor() : null); if (!ed || !ed.document) return;
-    const doc = ed.document, cur = ed.selection.active.line, ok = (p) => unit === 'm' ? true : p.c === 'y', R3 = meosRule3Heads(doc), RR = R3.role || new Map();   // 月= 月の組と年の組 / 年= 年の組だけ
+function meosCalPeek(doc, cur, dir, unit) { try { const ok = (p) => unit === 'm' ? true : p.c === 'y', R3 = meosRule3Heads(doc), RR = R3.role || new Map();   // 月= 月の組と年の組 / 年= 年の組だけ
     const L = meosCalPairs(doc).filter(ok).map(p => ({ h: p.h, c: p.c, to: p.h + 2 })).concat(Array.from(R3).filter(h => RR.get(h) === 9 || RR.get(h) === 10).map(h => ({ h, c: RR.get(h) === 9 ? 'start' : 'end', to: RR.get(h) === 9 ? h + 3 : Math.max(0, h - 1) }))).sort((a, b) => a.to - b.to); let hit = null;   // ★v5.1.1025(1024 バグ3「11月と12月の境界で押しても日記の開始へ飛ばない」): 日記の開始(下の行)/終了(上の行)も止まり場
     if (dir > 0) hit = L.find(p => p.to > cur); else { for (let i = L.length - 1; i >= 0; i--) if (L[i].to < cur) { hit = L[i]; break; } }   // 上へ= 今いる組(2本目・すぐ下の行= 着地)は数えない   ★v5.1.1014(1013 バグ1「月↑が反応しない」): 着地は組の2行下= h+1 では今の組を拾っていた
+    return hit; } catch (_) { return null; } }   // v5.1.1026: 押した時の行先(札の tip も同じ答えを読む)
+// ★v5.1.1026(俊克 1025 改良2「🌔と☀️の札に強制的にtip・🌔は「2026.12」・☀️は「2026」」): 行先の日付= 着地の下の最初の日付(終了の印は上の最後の日付)
+const MEOS_CAL_DATE_RE = /(\d{1,2})\/(\d{1,2})[A-Za-z]?\s+(\d{4})/;
+function meosCalLabel(doc, hit, unit) { try { if (!hit) return ''; let from = hit.to; if (hit.c === 'end') { const S = meosRule3Heads(doc), R = S.role || new Map(); from = -1; for (const p of meosCalPairs(doc)) if (p.h + 2 < hit.h && p.h + 2 > from) from = p.h + 2; for (const h of S) if (R.get(h) === 9 && h + 3 < hit.h && h + 3 > from) from = h + 3; if (from < 0) return ''; }   /* 終了の印= 上の印(日付の入れ子・来年の雛形を拾わない)からその区画の最初の日付 */ for (let k = 0, j = from; k < 400 && j >= 0 && j < doc.lineCount; k++, j++) { if (k > 0 && meosShelfHeadAt(doc, j)) break; const m = MEOS_CAL_DATE_RE.exec(doc.lineAt(j).text); if (m) return unit === 'y' ? m[3] : m[3] + '.' + String(m[1]).padStart(2, '0'); } return ''; } catch (_) { return ''; } }
+function meosCalJump(ed, dir, unit) { try { ed = ed || vscode.window.activeTextEditor || (typeof getMeDockTargetEditor === 'function' ? getMeDockTargetEditor() : null); if (!ed || !ed.document) return;
+    const doc = ed.document, cur = ed.selection.active.line, hit = meosCalPeek(doc, cur, dir, unit);
     if (!hit) { meosDbg('[cal] ' + (unit === 'm' ? '月' : '年') + (dir > 0 ? '↓' : '↑') + ' 先に組が無い'); try { vscode.window.setStatusBarMessage('MeOS: ' + (unit === 'm' ? 'No more months' : 'No more years') + (dir > 0 ? ' below' : ' above'), 2500); } catch (_) { } return; }
     const to = Math.min(doc.lineCount - 1, hit.to), p = new vscode.Position(to, 0);   // 着地= 組のすぐ下(組の行に乗ると Raw に開いて棚が隠れる)
     ed.selection = new vscode.Selection(p, p); ed.revealRange(new vscode.Range(Math.min(hit.h, to), 0, Math.max(hit.h, to), 0), vscode.TextEditorRevealType.InCenter);
@@ -8343,7 +8350,10 @@ function meosShelfPaint(ed) {
                   : pc.img ? base + 'display: inline-block; width: 1.6em; height: 1.45em; line-height: 1.45em; background: var(--vscode-editor-background) url(' + pc.img + ') center / 1.35em 1.35em no-repeat;'
                   : pc.tile ? base.replace('left: ' + L + 'ch', 'left: ' + (L / 0.75).toFixed(2) + 'ch').replace('translateY(-50%)', 'translateY(calc(-50% - 0.224em))') + 'display: inline-block; font-size: 0.75em; width: 2.2em; height: 1.4em; line-height: 1.4em; text-align: center; letter-spacing: -0.1em; text-indent: -0.05em; background: #fff; border: 1.5px solid rgba(0,0,0,0.55); border-radius: 0.44em; box-shadow: 0 0 0 0.36em var(--vscode-editor-background); margin-left: 0.12em;'   /* ★v5.1.992(俊克 991 改良1「#️⃣と✏️をもう一回り大きく」): 字 0.6→0.75em・板の大きさと位置は同じ(em と ch を 0.6/0.75 で換算) */   /* ★v5.1.991(990 バグ「eの場所を乗っ取った」): 字を0.6倍にすると ch もその字で測る= left が0.6倍で左へずれ e に被った→ left を÷0.6 */
                            : base + 'line-height: 1.2; padding: 0 0.3ch; background-color: var(--vscode-editor-background);';
-        out.push({ range: new vscode.Range(i, b.col, i, b.col), renderOptions: { before: { contentText: (pc.img || pc.verImg) ? '\u00a0' : (pc.chip || pc.ver || pc.tile || pc.text), textDecoration: css } } }); });
+        const ro = { before: { contentText: (pc.img || pc.verImg) ? '\u00a0' : (pc.chip || pc.ver || pc.tile || pc.text), textDecoration: css } };
+        if (pc.cal) { const u = (b.key === '[' || b.key === ']') ? 'm' : 'y', lb = meosCalLabel(doc, meosCalPeek(doc, ed.selection.active.line, meosCalKeyDir(b.key), u), u);   /* v5.1.1026: 札の tip を常に出す= 月の札(上段)は上に・年の札(下段)は下に */
+          if (lb) ro.after = { contentText: lb, textDecoration: 'none; position: absolute; left: ' + (L / 0.62).toFixed(2) + 'ch; ' + (zi === 6 ? 'top: calc(50% - 2.05em)' : 'top: calc(50% + 0.75em)') + '; font-size: 0.62em; min-width: 3.5em; box-sizing: border-box; text-align: center; line-height: 1.2; padding: 0 0.4em; border-radius: 0.4em; color: #f0e2b8; background: rgba(57,47,28,0.92); z-index: 7; pointer-events: none; white-space: nowrap;' }; }
+        out.push({ range: new vscode.Range(i, b.col, i, b.col), renderOptions: ro }); });
     }
     ed.setDecorations(_meosShelfDeco, out);
   } catch (_) { }
@@ -42571,8 +42581,9 @@ function meosDoubleRuleTarget(doc, cur, down, ed) {
   //   着地が膜の行なら1行内側へ。止まるのは二重線(===)だけ・囲いの中と畳んで隠れた線は数えない。返すのは行(桁は呼ぶ側: ↓=末尾/↑=頭)
   const L = meosDocLines(doc), fence = meosFenceLines(doc), dir = down ? 1 : -1, beyond = l => l >= 0 && l < L.length && (down ? l > cur : l < cur);
   for (let i = cur + dir; i >= 0 && i < L.length; i += dir) {
+    { const r3 = fence.has(i) ? -1 : meosRule3HeadOf(doc, i); if (r3 >= 0) { let to = down ? r3 - 1 : r3 + 3; if (to >= 0 && to < L.length && meosMemEdgeAt(L[to], fence.has(to))) to -= dir;   // ★v5.1.1026(1025 改良1「終了線の後ろから Opt+↑ で終了線の手前で止まらず、開始線の真中の実線まで跳ぶ」): 真因= 終了の印の頭は -.- で二重線と見ず素通り・開始の印は頭(1本目)で止まり着地が2本目だった→ 印の3行を1つの壁として扱い、外側(↓= 上の行 / ↑= 下の行)に着地
+        if (beyond(to) && !meosMemEdgeAt(L[to], fence.has(to))) return to; i = down ? r3 + 2 : r3; continue; } }
     if (fence.has(i) || !MEOS_RULE_LINE_RE.test(L[i]) || meosStopKindOf(L[i]) !== 1 || (ed && meosRuleHidden(ed, i))) continue;
-    if (meosRule3Member(doc, i) && !meosRule3At(doc, i)) continue;   // v5.1.1014: 6本線(3本)は頭の1か所だけで止まる(開いていても2本目/3本目では止まらない)
     let to = i - dir; if (to >= 0 && to < L.length && meosMemEdgeAt(L[to], fence.has(to))) to -= dir;
     if (beyond(to) && !meosMemEdgeAt(L[to], fence.has(to))) return to;
   }

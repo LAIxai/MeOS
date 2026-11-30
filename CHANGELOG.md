@@ -4,6 +4,11 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1026 (2026-12-01)
+- Opt+↑/↓ treats each diary band as one wall and stops just outside it (it used to skip the closing band and land inside the opening one).
+- The closing band folds right away after a jump lands next to it.
+- Month/year buttons always show where they lead: the month buttons show the target month (e.g. 2026.12), the year buttons the target year (e.g. 2026). When there is no further year, the year buttons go to the first and last day of that year.
+
 ### v5.1.1025 (2026-12-01)
 - Diary bands are found even when more stop lines follow them, so the closing band folds and the month/year buttons stay inside the diary.
 - Month/year buttons follow a newest-first diary: ⬅️ (previous) goes down to older entries, ➡️ (next) goes up to newer ones.
