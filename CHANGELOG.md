@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1015 (2026-11-30)
+- Fixed: Toolbar Anywhere buttons disappeared in v5.1.1014 (a broken line in the shelf painter).
+
 ### v5.1.1014 (2026-11-30)
 - 月↑ / 年↑ now move up: they had been finding the boundary just above the landing line again.
 - Toolbar Anywhere starts further left (4 columns instead of 22), so the month/year buttons fit.
