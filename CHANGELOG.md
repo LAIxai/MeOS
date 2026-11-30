@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1010 (2026-11-30)
+- Toolbar Anywhere also follows warps started from Me Dock (the M e D o c k tiles, ♥, and the 📌/↩ file jump).
+- Toolbar Anywhere: right after switching files, the shelf no longer reads the previous file's visible range (which drew two dotted lines under an existing stop line); it searches around the landing instead.
+
 ### v5.1.1009 (2026-11-30)
 - Toolbar Anywhere: the bottom edges of the first-row buttons (📌/↩, the line number) are no longer cut off by the second row.
 - Toolbar Anywhere: after ↩/📌 opens another file, the shelf waits until the cursor settles; if the landing is inside a code block, the dotted lines go just above the block instead of being skipped.
