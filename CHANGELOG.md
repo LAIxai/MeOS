@@ -4,6 +4,12 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.999 (2026-11-30)
+- Toolbar Anywhere: the version reads v5.1.999, with 5 and 1 in red as on the menu bar.
+- The top row now ends Ln ← →, so ← and → sit side by side for going back and forth.
+- TOP and E (end of file) in Navigate Me! now bring the toolbar along: it appears near where you land, so ← → are at hand to come back.
+- Fixed: pressing a toolbar button inside a ⏰ database could start the timer on the line where the cursor was.
+
 ### v5.1.998 (2026-11-30)
 - Toolbar Anywhere: the Ln button now shows the current line number. Its width is fixed for six digits, so the → beside it does not move as the number grows.
 
