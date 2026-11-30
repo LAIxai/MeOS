@@ -8232,7 +8232,7 @@ function meosShelfPic(key) {   // { img } か { text }
   if (key === 'L') return { chip: String(_meosShelfCurLn || 'Ln'), ln: true };   // v5.1.995 / ★v5.1.998(俊克 am10:07「Ln をカレント行番号の表示に」): 今の行番号(6桁分の幅で固定= 桁で隣が動かない)
   if (key === 'J') { const on = meosOptJumpOn(); return { chip: on ? '══' : 'Opt↑↓', on, off: !on }; }   // ★v5.1.997(996 改良4「緑の══を押すと黒地の══で分かり難い・Navigate Me と同じ灰色地の Opt↑↓ に」)
   if (key === 'v') return meosShelfVerPic();
-  if ('[]{}'.indexOf(key) >= 0) return { chip: (key === '[' || key === ']' ? '\u6708' : '\u5e74') + (key === '[' || key === '{' ? '\u2191' : '\u2193'), cal: true };   // v5.1.1012: 月↑ 月↓ / 年↑ 年↓
+  if ('[]{}'.indexOf(key) >= 0) return { chip: { '[': '\u2b05\ufe0f\u{1F314}', ']': '\u{1F316}\u27a1\ufe0f', '{': '\u2b05\ufe0f\u2600\ufe0f', '}': '\u2600\ufe0f\u27a1\ufe0f' }[key], cal: true };   // v5.1.1012: 月/年の上下 / ★v5.1.1016(1015 改良2「上下は降順/正順で意味が違う→左右で決める・横書きの左が始まり右が終り」): ⬅️🌔 前の月 / 🌖➡️ 次の月 / ⬅️☀️ 前年 / ☀️➡️ 翌年(🌔=右が明るい=月の前半・🌖=左が明るい=後半)
   return { img: meosShelfImg('gate/' + key + '_' + (st[key] || 'n') + '.svg') };
 }
 let _meosShelfDeco = null, _meosShelfIdx = { uri: '', ver: -1, heads: [] };
@@ -8328,7 +8328,7 @@ function meosShelfPaint(ed) {
     for (const vr of (ed.visibleRanges || [])) for (let i = vr.start.line; i <= vr.end.line && i < doc.lineCount; i++) {
       const bs = meosShelfBtns(doc, i); if (!bs.length) continue; const sp = meosStopBtnSpots(doc, i, ed); if (!sp || !sp.on || !(sp.pad > 0)) continue;
       const len = doc.lineAt(i).text.length, zi = meosShelfHeadAt(doc, i) ? 6 : 5;   // ★v5.1.1009(俊克 pm03:41 改良1「📌/↩ の下が欠けている」「1行目のボタンの下端が欠ける」): 真因= 2段目の札の地(♥ の板・#️⃣✏️ の縁取りの影)が後に描かれ1段目の下に被っていた→ 1段目を上に重ねる
-      let x = 4; /* ★v5.1.1014(1013 改良1「左が空き過ぎ」): 22→4字 / ★v5.1.1015(1014「通常の停止線にボタンが全く出ない」= 1014 でここに行末コメントを入れ、続きの式までコメントにしていた) */ bs.forEach((b, k) => { const L = x; x += (b.key === 'J' ? 5.4 : b.key === 'L' ? 6 : '[]{}'.indexOf(b.key) >= 0 ? 4 : 3.4); if (b.col >= len) return; const pc = meosShelfPic(b.key);   // v5.1.997: 札ごとの幅を積む(Opt↑↓ は広い)
+      let x = 7; /* ★v5.1.1014(1013 改良1「左が空き過ぎ」): 22→4字 / ★v5.1.1015(1014「通常の停止線にボタンが全く出ない」= 1014 でここに行末コメントを入れ、続きの式までコメントにしていた) / ★v5.1.1016(1015 改良1「左に寄せ過ぎて停止線の濃さボタンが隠れた」): 4→7字= 🛑↻⚫ の右から / 版の札は実の幅(em→字 ÷0.6)・月/年の札は詰まらないよう 4.6 */ bs.forEach((b, k) => { const L = x; x += (b.key === 'J' ? 5.4 : b.key === 'L' ? 6 : b.key === 'v' ? ((parseFloat((meosShelfVerPic() || {}).w) || 5) / 0.6 + 0.8) : '[]{}'.indexOf(b.key) >= 0 ? 4.6 : 3.4); if (b.col >= len) return; const pc = meosShelfPic(b.key);   // v5.1.997: 札ごとの幅を積む(Opt↑↓ は広い)
         const base = 'none; position: absolute; left: ' + L + 'ch; top: 50%; transform: translateY(-50%); z-index: ' + zi + '; white-space: nowrap; cursor: ' + meosHandCursor() + '; pointer-events: auto; ';
         const sc = (f) => base.replace('left: ' + L + 'ch', 'left: ' + (L / f).toFixed(2) + 'ch') + 'font-size: ' + f + 'em; ';   // v5.1.995: 字を縮めると ch もその字で測る→ left を割り戻す(v5.1.991 と同じ)
         const css = pc.verImg ? base.replace('cursor: ' + meosHandCursor(), 'cursor: text') + 'display: inline-block; width: ' + pc.w + 'em; height: 1.2em; background: url(' + pc.verImg + ') center / contain no-repeat; box-shadow: 0 0 0 0.3em var(--vscode-editor-background); border-radius: 0.3em;'

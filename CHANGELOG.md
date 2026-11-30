@@ -4,6 +4,11 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1016 (2026-11-30)
+- Anywhere toolbar: the shelf starts a little further right again, so the stop line's density button is no longer hidden behind it.
+- Diary month/year buttons now read left-to-right: ⬅️🌔 previous month, 🌖➡️ next month, ⬅️☀️ previous year, ☀️➡️ next year.
+- The version badge and the year buttons no longer overlap.
+
 ### v5.1.1015 (2026-11-30)
 - Fixed: Toolbar Anywhere buttons disappeared in v5.1.1014 (a broken line in the shelf painter).
 
