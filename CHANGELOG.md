@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1008 (2026-11-30)
+- Toolbar Anywhere: after a restart (for example after an update), landing on today's diary or the last line also draws the shelf at the nearest stop line.
+
 ### v5.1.1007 (2026-11-30)
 - Toolbar Anywhere: landing on the line just below a stop line no longer draws two new dotted lines. The stop line was skipped while it was briefly shown as raw text; it is now chosen regardless.
 

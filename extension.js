@@ -8255,7 +8255,7 @@ function meosShelfGateHook(u) { try { if (_meosShelfWarping || !u || !/^\/(puzzl
 function meosShelfTravelPrep(ed, head) { const doc = ed.document, d2 = head >= 0 && meosShelfIsRule(doc, head + 1) && meosShelfIsFaintDot(doc, head + 1); return { ed, doc, src: doc.uri.toString(), head, d2, d1: d2 && meosShelfIsFaintDot(doc, head), v0: doc.version, before: ed.selection.active.line }; }
 async function meosShelfTravelAfter(c) {
   try { const ae = (vscode.window.visibleTextEditors || []).find(x => x.document.uri.toString() === c.src) || null;
-    if (!ae || ae.selection.active.line === c.before) { meosDbg('[shelf] 動かなかった→ 棚はそのまま'); return; }
+    if (!ae) return; if (ae.selection.active.line === c.before) { if (c.head >= 0) { meosDbg('[shelf] 動かなかった→ 棚はそのまま'); return; } meosDbg('[shelf] 動かなかったが棚が無かった→ その場に棚'); }   // v5.1.1008: 起動時は既にその行に居ることがある
     const far = !(ae.visibleRanges || []).some(v => c.head >= v.start.line && c.head <= v.end.line);
     if (c.d2 && far && c.doc.version === c.v0) { const from = c.d1 ? c.head : c.head + 1; const we = new vscode.WorkspaceEdit(); we.delete(c.doc.uri, new vscode.Range(from, 0, c.head + 2, 0)); await meosShelfEditNoHist(ae, () => vscode.workspace.applyEdit(we), from, -(c.head + 2 - from)); meosDbg('[shelf] 旅の後で元の点線を消した 行' + (from + 1)); }
     setTimeout(() => { meosShelfFollow(ae).catch(() => { }); }, 150);
@@ -48660,7 +48660,7 @@ function meosRestoreLastLineOnStart(attempt, wait) {
       }
       if (_hit) {
         setMeDockTargetEditor(ed);
-        jumpToWorkingTocItem(_hit.id);
+        meosShelfTravel(ed, -1, () => jumpToWorkingTocItem(_hit.id));   // ★v5.1.1008(俊克 pm03:09 改良1「VSCm が再起動して今日の日記に着地しても、すぐ上の停止線に棚が出ない」): 起動時の着地も棚の旅
         meosLastLineFinish('Ⓣの飛び先へ ' + _hit.id + ' ' + doc.uri.fsPath);
         return;
       }
@@ -48669,8 +48669,8 @@ function meosRestoreLastLineOnStart(attempt, wait) {
     const ln = Math.max(0, Math.min(doc.lineCount - 1, Math.trunc(Number(_memLn) || 0)));
     if (!(ln > 0)) { meosLastLineFinish('記憶が無い(または先頭) ' + doc.uri.fsPath); return; }   // 起動時に驚かせない
     const p = new vscode.Position(ln, Math.max(0, Math.min(doc.lineAt(ln).text.length, Math.trunc(Number(Array.isArray(_mem) ? _mem[1] : 0) || 0))));   // v5.1.225: 桁も
-    ed.selection = new vscode.Selection(p, p);             // カーソルを置く= 畳まれていればVS Codeが開いて見せる
-    ed.revealRange(new vscode.Range(p, p), vscode.TextEditorRevealType.InCenter);
+    meosShelfTravel(ed, -1, () => { ed.selection = new vscode.Selection(p, p);             // カーソルを置く= 畳まれていればVS Codeが開いて見せる
+    ed.revealRange(new vscode.Range(p, p), vscode.TextEditorRevealType.InCenter); });   // v5.1.1008: 最後の行へ戻った時も棚の旅
     // ★v4.0.310(俊克「そのままだったので、**飛んだかどうか分らない**」): 静かに1行だけ名乗る。
     //   ★通知(ポップアップ)は出さない= 起動時に驚かせない、はv4.0.43の約束のまま。ステータスバーに数秒。
     try { vscode.window.setStatusBarMessage('MeOS: 最後の行(' + (ln + 1) + ')へ戻りました', 3000); } catch (_) { }
