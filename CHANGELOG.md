@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1004 (2026-11-30)
+- README: the hint under stop lines now trails off.
+
 ### v5.1.1003 (2026-11-30)
 - README: a one-line hint under stop lines.
 

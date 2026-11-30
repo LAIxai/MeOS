@@ -143,7 +143,7 @@ arrow turns 45° with each style. Press a digit within a second of the click to 
 Cmd+↓/↑ and holding ↑/↓ halt there just the same — it only stays quiet, for a writer's soft break. Click ⚪ for the dark
 line again.
 
-*Try drawing two stop lines in a row.*
+*Try drawing two stop lines in a row, ...*
 
 A heading made with the heading button gets a faint stop line under it, after its FC line: Cmd+↓ lands on its
 FC line, one more ↓ takes you into the text, and Cmd+↑ from below lands at the start of the text.
