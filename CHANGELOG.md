@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1017 (2026-11-30)
+- Diary month/year buttons: borderless, on a magenta ground like the version badge style.
+
 ### v5.1.1016 (2026-11-30)
 - Anywhere toolbar: the shelf starts a little further right again, so the stop line's density button is no longer hidden behind it.
 - Diary month/year buttons now read left-to-right: ⬅️🌔 previous month, 🌖➡️ next month, ⬅️☀️ previous year, ☀️➡️ next year.
