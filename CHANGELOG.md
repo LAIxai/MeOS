@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1011 (2026-11-30)
+- After a warp, if the cursor has landed but the view stopped scrolling partway (seen right after a restart in very large files), the view is scrolled to the landing again.
+
 ### v5.1.1010 (2026-11-30)
 - Toolbar Anywhere also follows warps started from Me Dock (the M e D o c k tiles, ♥, and the 📌/↩ file jump).
 - Toolbar Anywhere: right after switching files, the shelf no longer reads the previous file's visible range (which drew two dotted lines under an existing stop line); it searches around the landing instead.

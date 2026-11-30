@@ -8177,7 +8177,13 @@ async function meosShelfWarp(ed, head, key, cmd) {
   _meosShelfWarping = true; try { if (typeof cmd === 'function') await cmd(); else await vscode.commands.executeCommand(cmd || MEOS_SHELF_CMD[key]); } catch (_) { } _meosShelfWarping = false;
   try { const ae = AE(); if (ae && left(ae)) { clearTimeout(tq); tq = setTimeout(fire, 150); } } catch (_) { }   // 別の文書へ開いて範囲の知らせが来ない時
 }
-async function meosShelfFollow(edArg) {
+// ★v5.1.1011(俊克 pm04:12 バグ1「かなり前からある症状= 再起動で日記に着地してすぐ c を押すと、途中(行173004 辺り)で止まる・Line は 178877 を表示」): ログ= カーソルは 178877 へ着いた(caretJump)が、
+//   1秒後も見えている範囲が着地を含まない= 起動直後の39万行は画面の送りが途中で止まる。棚の行の足し引きも送りを乱しうる→ 棚の後で、カーソルが画面の外なら見せ直す(棚を出す全部の旅に効く)
+async function meosShelfFollow(edArg) { await meosShelfFollow0(edArg); const ed = edArg || vscode.window.activeTextEditor; if (!ed || !ed.document) return;
+  for (const ms of [250, 900]) { await new Promise(r => setTimeout(r, ms)); try { const ln = ed.selection.active.line; if ((ed.visibleRanges || []).some(v => ln >= v.start.line && ln <= v.end.line)) return;
+      meosDbg('[shelf] 着地 行' + (ln + 1) + ' が画面の外(見えている ' + (ed.visibleRanges || []).map(v => (v.start.line + 1) + '〜' + (v.end.line + 1)).join(',') + ')→ 見せ直す');
+      ed.revealRange(new vscode.Range(ln, 0, ln, 0), vscode.TextEditorRevealType.InCenter); } catch (_) { return; } } }
+async function meosShelfFollow0(edArg) {
   const ed = edArg || vscode.window.activeTextEditor; if (!ed || !ed.document || ed.document.languageId !== 'markdown') return;
   const doc = ed.document, hs = meosShelfHeads(doc); let ln = ed.selection.active.line;
   let VR = (ed.visibleRanges || []).filter(v => v.end.line < doc.lineCount + 1); if (!VR.some(v => ln >= v.start.line && ln <= v.end.line)) { meosDbg('[shelf] 見えている範囲がまだ古い(着地 行' + (ln + 1) + ' を含まない)→ 着地の前後25行で探す'); VR = [{ start: { line: Math.max(0, ln - 25) }, end: { line: Math.min(doc.lineCount - 1, ln + 25) } }]; }   // ★v5.1.1010(俊克 pm03:48 バグ1「また実線の下に点線2本」): ログ= 別のファイルへ移った直後、見えている範囲が前の文書(行178852〜)のまま= 1本も探せず「近くに停止線が無い」→ 着地を含まない範囲は使わない
