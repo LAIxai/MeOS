@@ -4,6 +4,12 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.997 (2026-11-30)
+- Toolbar Anywhere: ← and → are round orange buttons, like the ones in Navigate Me!.
+- Ln now puts the cursor in the Line box of Navigate Me!, with the number selected. Type a number and press Enter: the jump is made, the toolbar moves with you, and you are back in the text. Without Me Dock, Ln still opens a small box.
+- The Opt+↑/↓ switch shows a grey Opt↑↓ when it is off (green ══ when on), as Navigate Me! does.
+- The version sits on a small grey tile and no longer overlaps the button beside it.
+
 ### v5.1.996 (2026-11-30)
 - Toolbar Anywhere: ← → and Ln now travel the way the gate buttons do. Where you land, the toolbar appears on the nearest stop line (or two faint dotted lines are drawn), unless one is already in view. The dotted lines you left are removed after the jump, so the line you asked for is not shifted.
 

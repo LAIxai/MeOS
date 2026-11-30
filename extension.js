@@ -8173,8 +8173,8 @@ async function meosShelfWarp(ed, head, key, cmd) {
   try { await vscode.commands.executeCommand(cmd || MEOS_SHELF_CMD[key]); } catch (_) { }
   try { const ae = vscode.window.activeTextEditor; if (ae && left(ae)) { clearTimeout(tq); tq = setTimeout(fire, 150); } } catch (_) { }   // 別の文書へ開いて範囲の知らせが来ない時
 }
-async function meosShelfFollow() {
-  const ed = vscode.window.activeTextEditor; if (!ed || !ed.document || ed.document.languageId !== 'markdown') return;
+async function meosShelfFollow(edArg) {
+  const ed = edArg || vscode.window.activeTextEditor; if (!ed || !ed.document || ed.document.languageId !== 'markdown') return;
   const doc = ed.document, ln = ed.selection.active.line, hs = meosShelfHeads(doc);
   for (const vr of (ed.visibleRanges || [])) if (hs.some(h => h >= vr.start.line && h <= vr.end.line)) { meosDbg('[shelf] 着地先に棚が見えている→ 足さない'); return; }
   let host = -1, best = Infinity;
@@ -8197,6 +8197,8 @@ async function meosShelfFollow() {
 const MEOS_SHELF_ALT = { logo: 'laiMembrane.gateQuit', M: 'laiMembrane.gate_M_alt', D: 'laiMembrane.gate_D_alt', c: 'laiMembrane.gate_c_alt', T: 'laiMembrane.gate_T_alt', f: 'laiMembrane.gateFofAlt', e: 'laiMembrane.gate_e_alt', o: 'laiMembrane.gate_o_alt', k: 'laiMembrane.gate_k_alt' };
 let _meosGateSt = null, _meosGateTOn = false, _meosGatePinG = '', _meosShelfImgs = {}, _meosShelfTbl = false;
 const MEOS_SHELF_TABLE_IMG = 'data:image/svg+xml;base64,' + Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><rect x="0.5" y="0.5" width="15" height="13" rx="3" fill="#217346" stroke="#17552f"/><g transform="translate(2.6 1.9) scale(0.6)" fill="none" stroke="#fff"><path d="M1.4 0.6H16.6" stroke-width="1"/><path d="M0.8 1.3V6.5M11.7 1.3V6.5M17.2 1.3V6.5" stroke-width="1.8"/><path d="M1.4 7.3H16.6" stroke-width="1.6"/><path d="M0.8 8.1V13.9M6.3 8.1V13.9M11.7 8.1V13.9M17.2 8.1V13.9" stroke-width="1.8"/><path d="M1.4 14.8H16.6" stroke-width="1"/></g></svg>').toString('base64');
+const meosShelfArrowImg = (left) => 'data:image/svg+xml;base64,' + Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.2" fill="#e09b37" stroke="#6b4310" stroke-width="0.9"/><g fill="none" stroke="#111" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" transform="' + (left ? '' : 'translate(16 0) scale(-1 1)') + '"><path d="M11.8 8H4.6"/><path d="M7.6 4.9L4.5 8l3.1 3.1"/></g></svg>').toString('base64');   // ★v5.1.997(俊克 996 改良1「Navigate Me と同じ丸いボタンに」): 橙の丸＋黒い矢印
+const MEOS_SHELF_BACK_IMG = meosShelfArrowImg(true), MEOS_SHELF_FWD_IMG = meosShelfArrowImg(false);
 function meosShelfImg(rel) { try { if (_meosShelfImgs[rel]) return _meosShelfImgs[rel]; const fp = require('path').join(extensionContext.extensionPath, 'media', rel), b = require('fs').readFileSync(fp);
     return (_meosShelfImgs[rel] = 'data:' + (rel.endsWith('.png') ? 'image/png' : 'image/svg+xml') + ';base64,' + b.toString('base64')); } catch (_) { return ''; } }
 function meosShelfBtns(doc, i) { try { const r = meosShelfHeadAt(doc, i) ? 0 : (meosShelfHeadAt(doc, i - 1) ? 1 : -1); if (r < 0) return [];
@@ -8208,8 +8210,9 @@ function meosShelfPic(key) {   // { img } か { text }
   if (key === 'p') return { img: meosShelfImg('gate/' + (_meosGatePinG === 'back' ? 'back.svg' : 'pin.svg')) };
   if (key === 'w') return { tile: meosWysOn() ? '👁️✏️' : '#️⃣✏️' };   // ★v5.1.990(俊克 989 改良1「#️⃣✏️は、メニューバーのように、角丸四角の絵を使えないのか?」): mGATE と同じ白い角丸の板＋灰色の縁
   if (key === 't') return { img: MEOS_SHELF_TABLE_IMG };
-  if (key === '<' || key === '>' || key === 'L') return { chip: key === 'L' ? 'Ln' : (key === '<' ? '←' : '→') };   // v5.1.995
-  if (key === 'J') return { chip: '══', on: meosOptJumpOn() };
+  if (key === '<' || key === '>') return { img: key === '<' ? MEOS_SHELF_BACK_IMG : MEOS_SHELF_FWD_IMG };   // v5.1.997: 丸いボタン
+  if (key === 'L') return { chip: 'Ln', ln: true };   // v5.1.995
+  if (key === 'J') { const on = meosOptJumpOn(); return { chip: on ? '══' : 'Opt↑↓', on, off: !on }; }   // ★v5.1.997(996 改良4「緑の══を押すと黒地の══で分かり難い・Navigate Me と同じ灰色地の Opt↑↓ に」)
   if (key === 'v') return { ver: (() => { try { return String(extensionContext.extension.packageJSON.version || ''); } catch (_) { return ''; } })() };
   return { img: meosShelfImg('gate/' + key + '_' + (st[key] || 'n') + '.svg') };
 }
@@ -8223,7 +8226,10 @@ function meosShelfHeads(doc) { try { const k = doc.uri.toString(); if (_meosShel
 // ★v5.1.995: 棚の ← → Ln ══ 版。← → = Navigate Me! の ← → と同じ履歴 / Ln = 小さな入力欄(Navigate Me! の Line と同じ飛び方= 履歴に積む) / ══ = Opt+↑/↓ の切替(Navigate Me! のボタンと揃える) / 版= 何もしない
 function meosShelfNavKey(key, ed, head) {
   if (key === '<' || key === '>') { meosShelfTravel(ed, head, () => goMeDockLineHistory(key === '<' ? -1 : 1)); return true; }
-  if (key === 'L') { let v = ''; try { v = String(meDockCurrentLineNumber(ed) || (ed.selection.active.line + 1)); } catch (_) { }
+  if (key === 'L') {   // ★v5.1.997(俊克 996 改良2「Ln を押した時は Navigate Me の Line 表示をフォーカスした方が良い」): Me Dock が開いていれば Line の欄へ。Enter で決めた時に棚の旅(元の点線を消す・着地に棚)
+    if (meDockPanel) { _meosShelfLnPend = { ctx: meosShelfTravelPrep(ed, head), until: Date.now() + 60000 };
+      try { meDockPanel.reveal(meDockPanel.viewColumn, false); } catch (_) { } setTimeout(() => { try { meDockPanel && meDockPanel.webview.postMessage({ type: 'focusLine' }); } catch (_) { } }, 80); return true; }
+    let v = ''; try { v = String(meDockCurrentLineNumber(ed) || (ed.selection.active.line + 1)); } catch (_) { }   // Me Dock が無い時= 小さな入力欄
     vscode.window.showInputBox({ prompt: 'Line', value: v, valueSelection: [0, v.length], validateInput: t => /^\s*\d*\s*$/.test(t) ? null : 'Line number' }).then(t => { if (t && t.trim()) meosShelfTravel(ed, head, () => jumpMeDockTargetLine(t.trim(), false)); }); return true; }
   if (key === 'J') { meosOptJumpSet(!meosOptJumpOn()); return true; }
   if (key === 'v') return true;
@@ -8231,15 +8237,17 @@ function meosShelfNavKey(key, ed, head) {
 }
 // ★v5.1.996(俊克 am09:29「戻る/進むを押すと、戻った先にもどこでもツールバーを作る必要がある・元々あった可能性も高い」): ← → Ln もワープの札と同じ旅= 着地の近くに棚(既に見えていれば作らない)・元の一時の点線は消す。
 //   行番号で飛ぶので、消すのは飛んだ後(先に消すと行き先が2行ずれる)。カーソルは編集に連れて動くので着地は保たれる
-async function meosShelfTravel(ed, head, go) {
-  try { const doc = ed.document, src = doc.uri.toString(), d2 = head >= 0 && meosShelfIsRule(doc, head + 1) && meosShelfIsFaintDot(doc, head + 1), d1 = d2 && meosShelfIsFaintDot(doc, head), v0 = doc.version;
-    const before = ed.selection.active.line; go(); await new Promise(r => setTimeout(r, 120));
-    const ae = vscode.window.activeTextEditor; if (!ae || ae.document.uri.toString() !== src || ae.selection.active.line === before) { meosDbg('[shelf] 動かなかった→ 棚はそのまま'); return; }
-    const far = !(ae.visibleRanges || []).some(v => head >= v.start.line && head <= v.end.line);
-    if (d2 && far && doc.version === v0) { const from = d1 ? head : head + 1; const we = new vscode.WorkspaceEdit(); we.delete(doc.uri, new vscode.Range(from, 0, head + 2, 0)); await vscode.workspace.applyEdit(we); meosDbg('[shelf] 旅の後で元の点線を消した 行' + (from + 1)); }
-    setTimeout(() => { meosShelfFollow().catch(() => { }); }, 150);
+let _meosShelfLnPend = null;
+function meosShelfTravelPrep(ed, head) { const doc = ed.document, d2 = head >= 0 && meosShelfIsRule(doc, head + 1) && meosShelfIsFaintDot(doc, head + 1); return { ed, doc, src: doc.uri.toString(), head, d2, d1: d2 && meosShelfIsFaintDot(doc, head), v0: doc.version, before: ed.selection.active.line }; }
+async function meosShelfTravelAfter(c) {
+  try { const ae = (vscode.window.visibleTextEditors || []).find(x => x.document.uri.toString() === c.src) || null;
+    if (!ae || ae.selection.active.line === c.before) { meosDbg('[shelf] 動かなかった→ 棚はそのまま'); return; }
+    const far = !(ae.visibleRanges || []).some(v => c.head >= v.start.line && c.head <= v.end.line);
+    if (c.d2 && far && c.doc.version === c.v0) { const from = c.d1 ? c.head : c.head + 1; const we = new vscode.WorkspaceEdit(); we.delete(c.doc.uri, new vscode.Range(from, 0, c.head + 2, 0)); await vscode.workspace.applyEdit(we); meosDbg('[shelf] 旅の後で元の点線を消した 行' + (from + 1)); }
+    setTimeout(() => { meosShelfFollow(ae).catch(() => { }); }, 150);
   } catch (_) { }
 }
+async function meosShelfTravel(ed, head, go) { try { const c = meosShelfTravelPrep(ed, head); go(); await new Promise(r => setTimeout(r, 120)); await meosShelfTravelAfter(c); } catch (_) { } }
 function meosShelfCuts(doc, i) { return meosShelfBtns(doc, i).map(b => b.col); }
 function meosShelfPaint(ed) {
   try { if (!ed || !ed.document || ed.document.languageId !== 'markdown') return;
@@ -8248,11 +8256,11 @@ function meosShelfPaint(ed) {
     for (const vr of (ed.visibleRanges || [])) for (let i = vr.start.line; i <= vr.end.line && i < doc.lineCount; i++) {
       const bs = meosShelfBtns(doc, i); if (!bs.length) continue; const sp = meosStopBtnSpots(doc, i, ed); if (!sp || !sp.on || !(sp.pad > 0)) continue;
       const len = doc.lineAt(i).text.length;
-      bs.forEach((b, k) => { if (b.col >= len) return; const pc = meosShelfPic(b.key), L = 22 + k * 3.4;
+      let x = 22; bs.forEach((b, k) => { const L = x; x += (b.key === 'J' ? 5.4 : 3.4); if (b.col >= len) return; const pc = meosShelfPic(b.key);   // v5.1.997: 札ごとの幅を積む(Opt↑↓ は広い)
         const base = 'none; position: absolute; left: ' + L + 'ch; top: 50%; transform: translateY(-50%); z-index: 5; white-space: nowrap; cursor: ' + meosHandCursor() + '; pointer-events: auto; ';
         const sc = (f) => base.replace('left: ' + L + 'ch', 'left: ' + (L / f).toFixed(2) + 'ch') + 'font-size: ' + f + 'em; ';   // v5.1.995: 字を縮めると ch もその字で測る→ left を割り戻す(v5.1.991 と同じ)
-        const css = pc.chip ? sc(0.75) + 'display: inline-block; min-width: 2.2em; height: 1.4em; line-height: 1.3em; text-align: center; font-weight: 700; padding: 0 0.25em; border-radius: 0.44em; border: 1.5px solid ' + (pc.on ? '#0f7a36' : 'rgba(210,140,0,0.75)') + '; background: ' + (pc.on ? '#16a34a' : 'var(--vscode-editor-background)') + '; color: ' + (pc.on ? '#fff' : 'var(--vscode-foreground)') + ';'
-                  : pc.ver ? sc(0.7) + 'line-height: 1.2; padding: 0 0.2ch; opacity: 0.75; color: var(--vscode-descriptionForeground); background-color: var(--vscode-editor-background);'
+        const css = pc.chip ? sc(0.75) + 'display: inline-block; min-width: 2.2em; height: 1.4em; line-height: 1.3em; text-align: center; font-weight: 700; padding: 0 0.25em; border-radius: 0.44em; border: 1.5px solid ' + (pc.on ? '#0f7a36' : 'rgba(210,140,0,0.75)') + '; background: ' + (pc.on ? '#16a34a' : pc.off ? '#4a4a4a' : 'var(--vscode-editor-background)') + '; color: ' + (pc.on ? '#fff' : pc.off ? '#e8e8e8' : pc.ln ? '#e0a040' : 'var(--vscode-foreground)') + ';'
+                  : pc.ver ? sc(0.7) + 'display: inline-block; height: 1.5em; line-height: 1.5em; padding: 0 0.45em; border-radius: 0.5em; color: #e0e0e0; background: #4a4a4a; box-shadow: 0 0 0 0.3em var(--vscode-editor-background);'   /* ★v5.1.997(996 改良3「版が被っている・灰色の角丸四角の上に」) */
                   : pc.img ? base + 'display: inline-block; width: 1.6em; height: 1.45em; line-height: 1.45em; background: var(--vscode-editor-background) url(' + pc.img + ') center / 1.35em 1.35em no-repeat;'
                   : pc.tile ? base.replace('left: ' + L + 'ch', 'left: ' + (L / 0.75).toFixed(2) + 'ch').replace('translateY(-50%)', 'translateY(calc(-50% - 0.224em))') + 'display: inline-block; font-size: 0.75em; width: 2.2em; height: 1.4em; line-height: 1.4em; text-align: center; letter-spacing: -0.1em; text-indent: -0.05em; background: #fff; border: 1.5px solid rgba(0,0,0,0.55); border-radius: 0.44em; box-shadow: 0 0 0 0.36em var(--vscode-editor-background); margin-left: 0.12em;'   /* ★v5.1.992(俊克 991 改良1「#️⃣と✏️をもう一回り大きく」): 字 0.6→0.75em・板の大きさと位置は同じ(em と ch を 0.6/0.75 で換算) */   /* ★v5.1.991(990 バグ「eの場所を乗っ取った」): 字を0.6倍にすると ch もその字で測る= left が0.6倍で左へずれ e に被った→ left を÷0.6 */
                            : base + 'line-height: 1.2; padding: 0 0.3ch; background-color: var(--vscode-editor-background);';
@@ -38168,11 +38176,11 @@ lineInput.addEventListener('keydown',ev=>{
     try{lineInput.select();}catch(_){}
     return;
   }
-  if(ev.key==='Enter'){ev.preventDefault();clearTimeout(lineJumpTimer);vscode.postMessage({type:'jumpLine',line:lineInput.value});
+  if(ev.key==='Enter'){ev.preventDefault();clearTimeout(lineJumpTimer);vscode.postMessage({type:'jumpLine',line:lineInput.value,commit:1});
 return;}
   if(ev.key==='Escape'){lineInput.value=currentLine||'';lineInput.blur();return;}
 });
-window.addEventListener('message',event=>{const m=event.data;if(m&&m.type==='opResult'){showMeDockToast(m.text);return;}
+window.addEventListener('message',event=>{const m=event.data;if(m&&m.type==='focusLine'){try{window.focus();lineInput.focus();lineInput.select();}catch(_){}return;}/* v5.1.997: 棚の Ln */if(m&&m.type==='opResult'){showMeDockToast(m.text);return;}
 if(m&&m.type==='headWrap'){/* v0.9.780: 端→端の巡回時、Navigate Me!枠内に回転矢印を約2秒+その間tipを抑止。 */const ov=document.getElementById('head-wrap-overlay');
 if(ov){ov.classList.add('show');window.__headWrapUntil=Date.now()+300;if(typeof hideTocTip==='function')hideTocTip();clearTimeout(window.__headWrapT);
 window.__headWrapT=setTimeout(()=>{ov.classList.remove('show');window.__headWrapUntil=0;},300);}return;}if(m&&m.type==='bookmarkState'){renderBookmarkState(m.count||0,!!m.full,m.pending||[],!!m.pendingFull,m.marksInfo||[],m.home||null);
@@ -40213,6 +40221,7 @@ function toggleMeDock(editorOverride) {
     }
     if (message && message.type === 'jumpLine') {
       jumpMeDockTargetLine(message.line);
+      const lp = _meosShelfLnPend; if (message.commit && lp && Date.now() < lp.until) { _meosShelfLnPend = null; setTimeout(async () => { await meosShelfTravelAfter(lp.ctx); try { const te = (vscode.window.visibleTextEditors || []).find(x => x.document.uri.toString() === lp.ctx.src); if (te) vscode.window.showTextDocument(te.document, { viewColumn: te.viewColumn, preserveFocus: false }); } catch (_) { } }, 120); }   // v5.1.997: 棚の Ln から来た時だけ= 決めたら旅の後始末をして本文へ戻る
       return;
     }
     if (message && message.type === 'diaryMode') { try { await extensionContext.globalState.update('meosDiaryMode', Math.max(0, Math.min(3, Number(message.mode) || 0))); } catch (_) { } meosPostDiaryMode(); return; }   // v4.2.777-3
