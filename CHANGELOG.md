@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1006 (2026-11-30)
+- Toolbar Anywhere follows every mGATE warp, not only warps from the shelf: the tab-bar buttons and the menu-bar mGATE also tidy the temporary dotted shelf and draw a new one near the landing.
+
 ### v5.1.1005 (2026-11-30)
 - Toolbar Anywhere: after a jump, the shelf now goes to the stop line nearest the landing, even when another shelf is visible elsewhere on screen.
 - Toolbar Anywhere: the version badge shows a text cursor instead of a pointing hand (it is not a button).

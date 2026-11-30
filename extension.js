@@ -8160,17 +8160,17 @@ const MEOS_SHELF_CMD = { logo: 'laiMembrane.gateLogo', M: 'laiMembrane.gate_M', 
 const MEOS_SHELF_WARP = 'MDcTeokfp', MEOS_SHELF_ADD_LINE = '<!-- Mew!UFC ... \u26aa -->';
 function meosShelfIsFaintDot(doc, i) { try { return i >= 0 && i < doc.lineCount && /^\s*<!--\s*Mew!UFC\s+\.{3,}(?:\s*\u26aa)?\s*-->\s*$/.test(doc.lineAt(i).text); } catch (_) { return false; } }   // ★v5.1.993(俊克 pm07:05「常設したい所では二重実線が2本、一時的な所では点線を2本」「実線+点線なら点線だけ消せばいい」): 点線(濃くても薄くても)= 一時の線= 旅立つ時に消す・点線でない線は消さない(常設の棚は残る)
 async function meosShelfWarp(ed, head, key, cmd) {
-  try { const doc = ed.document; const d2 = meosShelfIsRule(doc, head + 1) && meosShelfIsFaintDot(doc, head + 1), d1 = d2 && meosShelfIsFaintDot(doc, head);
+  try { const doc = ed.document; const d2 = head >= 0 && meosShelfIsRule(doc, head + 1) && meosShelfIsFaintDot(doc, head + 1), d1 = d2 && meosShelfIsFaintDot(doc, head);
     if (d2) { const from = d1 ? head : head + 1; const we = new vscode.WorkspaceEdit(); we.delete(doc.uri, new vscode.Range(from, 0, head + 2, 0)); await meosShelfEditNoHist(ed, () => vscode.workspace.applyEdit(we), from, -(head + 2 - from)); meosDbg('[shelf] 飛ぶ前に' + (d1 ? '2本とも(点線)' : '2本目(点線)を') + '消した 行' + (from + 1)); }
     else meosDbg('[shelf] 2本目が点線でない= 常設の棚→ 消さない'); } catch (_) { }
   // ★v5.1.984(983 バグ1「飛び先で2本目が足されない・元の位置の2本目も消えていない」): 実測= 39万行でワープの着地は押して1.0秒後・0.35秒で探した時はまだ元の画面= 元の線に足し直していた。
   //   → 着地を待つ= 画面(見えている範囲)が元の棚を離れた知らせ／別の文書になった知らせが来てから0.15秒後に探す。4秒来なければ(飛ばなかった)その場で探す= 元に戻る
-  const src = ed.document.uri.toString(); let done = false, sub = null, tq = null, tmax = null;
+  const src = ed.document.uri.toString(), anc = head >= 0 ? head : ed.selection.active.line; let done = false, sub = null, tq = null, tmax = null;
   const fire = () => { if (done) return; done = true; try { if (sub) sub.dispose(); } catch (_) { } clearTimeout(tq); clearTimeout(tmax); meosShelfFollow().catch(() => { }); };
-  const left = (e2) => { try { if (!e2 || !e2.document) return false; if (e2.document.uri.toString() !== src) return true; return !(e2.visibleRanges || []).some(v => head >= v.start.line && head <= v.end.line); } catch (_) { return false; } };
+  const left = (e2) => { try { if (!e2 || !e2.document) return false; if (e2.document.uri.toString() !== src) return true; return !(e2.visibleRanges || []).some(v => anc >= v.start.line && anc <= v.end.line); } catch (_) { return false; } };
   sub = vscode.window.onDidChangeTextEditorVisibleRanges(e => { if (e.textEditor === vscode.window.activeTextEditor && left(e.textEditor)) { clearTimeout(tq); tq = setTimeout(fire, 150); } });
   tmax = setTimeout(() => { meosDbg('[shelf] 4秒待っても画面が動かない→ その場で探す'); fire(); }, 4000);
-  try { await vscode.commands.executeCommand(cmd || MEOS_SHELF_CMD[key]); } catch (_) { }
+  _meosShelfWarping = true; try { if (typeof cmd === 'function') await cmd(); else await vscode.commands.executeCommand(cmd || MEOS_SHELF_CMD[key]); } catch (_) { } _meosShelfWarping = false;
   try { const ae = vscode.window.activeTextEditor; if (ae && left(ae)) { clearTimeout(tq); tq = setTimeout(fire, 150); } } catch (_) { }   // 別の文書へ開いて範囲の知らせが来ない時
 }
 async function meosShelfFollow(edArg) {
@@ -8244,7 +8244,14 @@ function meosShelfNavKey(key, ed, head) {
 }
 // ★v5.1.996(俊克 am09:29「戻る/進むを押すと、戻った先にもどこでもツールバーを作る必要がある・元々あった可能性も高い」): ← → Ln もワープの札と同じ旅= 着地の近くに棚(既に見えていれば作らない)・元の一時の点線は消す。
 //   行番号で飛ぶので、消すのは飛んだ後(先に消すと行き先が2行ずれる)。カーソルは編集に連れて動くので着地は保たれる
-let _meosShelfLnPend = null, _meosShelfCurLn = 0, _meosShelfPressAt = 0;
+let _meosShelfLnPend = null, _meosShelfCurLn = 0, _meosShelfPressAt = 0, _meosShelfWarping = false;
+// ★v5.1.1006(俊克 pm02:41 改良1「どこでもツールバー以外の従来の mGATE でワープする時に、棚を出す処理を足していないのでは?」/ pm02:53「いつでも= 点線の上の棚は自動追尾方式・2本自分で引くのは固定の目印」):
+//   タブ右の札・メニューバー(V-helper)の mGATE も URI の口を通る→ 口の入口で棚の旅に包む(見えている棚の一時の点線を片付け・着地に棚)。棚の札から来た時は二重にしない
+function meosShelfGateHook(u) { try { if (_meosShelfWarping || !u || !/^\/(puzzle|fof|pin)$/.test(u.path || '')) return false; const ed = vscode.window.activeTextEditor; if (!ed || !ed.document || ed.document.languageId !== 'markdown') return false;
+    const ln = ed.selection.active.line; let head = -1, bd = Infinity;
+    for (const h of meosShelfHeads(ed.document)) if ((ed.visibleRanges || []).some(v => h >= v.start.line && h <= v.end.line)) { const d = Math.abs(h - ln); if (d < bd) { bd = d; head = h; } }
+    meosDbg('[shelf] mGATE ' + u.path + (u.query ? '?' + u.query : '') + ' も棚の旅に(見えている棚 ' + (head >= 0 ? '行' + (head + 1) : 'なし') + ')');
+    meosShelfWarp(ed, head, null, () => _meosUriHandle(u)).catch(() => { }); return true; } catch (_) { return false; } }
 function meosShelfTravelPrep(ed, head) { const doc = ed.document, d2 = head >= 0 && meosShelfIsRule(doc, head + 1) && meosShelfIsFaintDot(doc, head + 1); return { ed, doc, src: doc.uri.toString(), head, d2, d1: d2 && meosShelfIsFaintDot(doc, head), v0: doc.version, before: ed.selection.active.line }; }
 async function meosShelfTravelAfter(c) {
   try { const ae = (vscode.window.visibleTextEditors || []).find(x => x.document.uri.toString() === c.src) || null;
@@ -49491,7 +49498,7 @@ function activate(context) {
   }));
   // ★v4.2.310: ヘルパーが開く vscodium://lai.lai-membrane/warp?uri=…&key=…&name=…&bell=1 = 膜へ飛び、鐘を引き継ぐ
   try {
-    context.subscriptions.push(vscode.window.registerUriHandler({ handleUri: _meosUriHandle = async (u) => {   // v5.1.958: タブ右の mGATE の札も同じ口を呼ぶ
+    context.subscriptions.push(vscode.window.registerUriHandler({ handleUri: _meosUriHandle = async (u) => { if (meosShelfGateHook(u)) return;   // v5.1.958: タブ右の mGATE の札も同じ口を呼ぶ
       try {
         try { require('fs').unlinkSync(require('path').join(meosHelperDir(), 'warp-pending.json')); } catch (_) { }   // v5.1.352: 行き先が届いた
         if (u && u.path === '/wys') { meosDbg('[helper] wys'); const _ed = vscode.window.activeTextEditor; if (_ed) meosWysToggle(_ed, _ed.selection.active.line); else { _meosWys = !meosWysOn(); try { extensionContext.globalState.update('meosWriteMode', _meosWys ? 'wys' : 'raw'); } catch (_) { } meosPuzzleBadgeFile(); } return; }   // ★v5.1.958: mGATE の右端の 👁️✏️
