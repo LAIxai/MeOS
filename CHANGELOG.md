@@ -4,6 +4,11 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.995 (2026-11-30)
+- Toolbar Anywhere: four more buttons, so you need not look up at Me Dock.
+  - Top row, on the right: ← Ln →. ← and → go back and forward through the same line history as Navigate Me!. Ln opens a small box with the current line number; type a number and press Enter to jump there (the jump joins the history).
+  - Bottom row, on the right: ══ switches Opt+↑/↓ between Jump to ══ (green) and moving lines, in step with the button in Navigate Me!. Beside it, the MeOS version is shown.
+
 ### v5.1.994 (2026-11-30)
 - Jump to ══ is now the default: in Markdown, Opt+↓/↑ jumps between double stop lines from the start. If you switched it off before, it stays off.
 - The Opt+↑/↓ switch moved from Format Me to Navigate Me!, next to the other jumps.
