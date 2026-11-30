@@ -8220,7 +8220,7 @@ function meosShelfVerPic() { try { if (_meosShelfVer) return _meosShelfVer; cons
 function meosShelfImg(rel) { try { if (_meosShelfImgs[rel]) return _meosShelfImgs[rel]; const fp = require('path').join(extensionContext.extensionPath, 'media', rel), b = require('fs').readFileSync(fp);
     return (_meosShelfImgs[rel] = 'data:' + (rel.endsWith('.png') ? 'image/png' : 'image/svg+xml') + ';base64,' + b.toString('base64')); } catch (_) { return ''; } }
 function meosShelfBtns(doc, i) { try { const r = meosShelfHeadAt(doc, i) ? 0 : (meosShelfHeadAt(doc, i - 1) ? 1 : -1); if (r < 0) return []; if (meosRule3Member(doc, i)) return [];   // v5.1.1013: 6本線(3本)に棚は出さない
-    const keys = MEOS_SHELF_ROWS[r].filter(k => (k !== 'T' || _meosGateTOn) && (k !== 'p' || !!_meosGatePinG) && (k !== 't' || _meosShelfTbl) && ('[]{}'.indexOf(k) < 0 || meosCalHas(doc))); return keys.map((key, n) => ({ col: MEOS_SHELF_COL0 + n, key })); } catch (_) { return []; } }
+    const keys = MEOS_SHELF_ROWS[r].filter(k => (k !== 'T' || _meosGateTOn) && (k !== 'p' || !!_meosGatePinG) && (k !== 't' || _meosShelfTbl) && ('[]{}'.indexOf(k) < 0 || (meosCalHas(doc) && meosCalIn(doc, i)))); return keys.map((key, n) => ({ col: MEOS_SHELF_COL0 + n, key })); } catch (_) { return []; } }
 function meosShelfPic(key) {   // { img } か { text }
   const st = _meosGateSt || {};
   if (key === 'logo') { const kd = vscode.window.activeColorTheme ? vscode.window.activeColorTheme.kind : 2; return { img: meosShelfImg('logo/' + (kd === 1 || kd === 4 ? 'mgate-l.png' : 'mgate-d.png')) }; }
@@ -8267,6 +8267,9 @@ function meosRule3Heads(doc) { try { const k = doc.uri.toString(); if (_meosRule
     for (const h of meosShelfHeads(doc)) if (dbl(h) && dbl(h + 1) && dbl(h + 2) && !meosShelfIsRule(doc, h + 3)) set.add(h);
     _meosRule3Idx = { uri: k, ver: doc.version, set }; return set; } catch (_) { return new Set(); } }
 function meosRule3At(doc, i) { return meosRule3Heads(doc).has(i); }
+// ★v5.1.1020(俊克 1019 改良1「6重線の開始と終了が分からない→開始は3本目が一点鎖線・終了は1本目が一点鎖線」): 6本線をファイルの上から順に 開始/終了/開始… と数える= 9(開始= 下の組が一点鎖線)/10(終了= 上の組が一点鎖線)。中の日記の側が一点鎖線になる
+function meosRule3Kind(doc, i) { const S = meosRule3Heads(doc); if (!S.has(i)) return 0; const a = Array.from(S).sort((x, y) => x - y); return (a.indexOf(i) % 2 === 0) ? 9 : 10; }
+function meosCalIn(doc, i) { const a = Array.from(meosRule3Heads(doc)).sort((x, y) => x - y); if (!a.length) return true; for (let k = 0; k < a.length; k += 2) { const e = k + 1 < a.length ? a[k + 1] : Infinity; if (i > a[k] + 2 && i < e) return true; } return false; }   // v5.1.1020(1019 改良1「1ファイルに1つの日記・この範囲の外では🌔☀️を出さない」): 6本線が無いファイルは今まで通り
 function meosRule3Member(doc, i) { const S = meosRule3Heads(doc); return S.has(i) || S.has(i - 1) || S.has(i - 2); }
 function meosCalKind(doc, h) { try { const a = meosStopKindOf(doc.lineAt(h).text), b = meosStopKindOf(doc.lineAt(h + 1).text); return a === b ? (a === 2 ? 'y' : a === 3 ? 'm' : '') : ''; } catch (_) { return ''; } }
 let _meosCalIdx = { uri: '', ver: -1, list: [] };
@@ -16614,7 +16617,7 @@ function meosStopWaveUrl(c, two) { const key = c + (two ? '2' : '1'); let u = _m
 function meosStopLineCss(kind, x, edge, xl, al, grey, wEm) { const _a = al > 0 ? al : 0.98, c = grey ? meosStopOffGrey() : edge === 1 ? 'rgba(22, 163, 74, ' + _a + ')' : edge === -1 ? 'rgba(37, 99, 235, ' + _a + ')' : (al > 0 ? 'rgba(224, 128, 58, ' + al + ')' : '#e0803a'),   /* v5.1.753: al= 濃さ(薄い線/オフ= MEOS_STOP_FAINT) */ w = typeof wEm === 'string' ? wEm : wEm > 0 ? wEm + 'em' : 'calc(100% - ' + (x + (xl > 0 ? xl : x)) + 'em)';   /* v5.1.760: wEm= 線の長さを決め打ち(オフ= 左の標識の幅) */   // v5.1.739: xl= 左の余白(↺の後ろから線)
   if (xl > 0) { const css = meosStopLineCss(kind, x, edge, 0, al, grey).split(x + 'em ').join(xl + 'em '); return css.split('calc(100% - ' + (2 * x) + 'em)').join(w); }
   if (kind === 1) return 'linear-gradient(' + c + ', ' + c + ') ' + x + 'em calc(50% - 2px) / ' + w + ' 1px no-repeat, linear-gradient(' + c + ', ' + c + ') ' + x + 'em calc(50% + 2px) / ' + w + ' 1px no-repeat';
-  if (kind === 8) return [-6, -4, -1, 1, 4, 6].map(d => 'linear-gradient(' + c + ', ' + c + ') ' + x + 'em calc(50% ' + (d < 0 ? '- ' : '+ ') + Math.abs(d) + 'px) / ' + w + ' 1px no-repeat').join(', ');   // v5.1.1013: 二重実線3本を畳んだ頭= 6本線
+  if (kind >= 8 && kind <= 10) return [-6, -4, -1, 1, 4, 6].map(d => ((kind === 9 && d > 2) || (kind === 10 && d < -2) ? 'repeating-linear-gradient(90deg, ' + c + ' 0 12px, transparent 12px 16px, ' + c + ' 16px 18px, transparent 18px 22px) ' : 'linear-gradient(' + c + ', ' + c + ') ') + x + 'em calc(50% ' + (d < 0 ? '- ' : '+ ') + Math.abs(d) + 'px) / ' + w + ' 1px no-repeat').join(', ');   /* v5.1.1020: 9= 開始(下の組が一点鎖線)/10= 終了(上の組が一点鎖線) */   // v5.1.1013: 二重実線3本を畳んだ頭= 6本線
   if (kind === 2) return 'repeating-linear-gradient(90deg, ' + c + ' 0 12px, transparent 12px 16px, ' + c + ' 16px 18px, transparent 18px 22px) ' + x + 'em center / ' + w + ' 1px no-repeat';
   if (kind === 3) return 'repeating-linear-gradient(90deg, ' + c + ' 0 12px, transparent 12px 16px, ' + c + ' 16px 18px, transparent 18px 22px, ' + c + ' 22px 24px, transparent 24px 28px) ' + x + 'em center / ' + w + ' 1px no-repeat';
   if (kind === 4) return 'repeating-linear-gradient(90deg, ' + c + ' 0 8px, transparent 8px 13px) ' + x + 'em center / ' + w + ' 1px no-repeat';
@@ -16818,12 +16821,12 @@ function meosApplyTimerLineDecorations(editor, fromHints) {
               // ★v5.1.751(俊克 am01:54「1つ穴があった。OFFにすると、10秒経っても、ステルスモードにならない」): オフの線もステルス= 普段は同じ線種の線を薄く(30%→v5.1.752 で15%)=「線はあるが今は止まらない」。押すと10秒 青OFF と信号
               const _al53 = (!_off45 && meosStopIsFaint(txt)) ? MEOS_STOP_FAINT : 0;   // ★v5.1.756: オフは薄くせず灰色(MEOS_STOP_OFF_GREY)   // ★v5.1.753: 薄い線(⚪)とオフは同じ薄さ(1つの値)
               const _dot53 = (_sb45 && _sb45.dot > 0) ? ', url(' + meosStopDotUrl(meosStopEdgeColor(meosStopEdgeOf(doc, i)), !!_al53) + ') ' + (MEOS_STOP_BTN_CH * 2 + MEOS_STOP_HIT_DOT) + 'ch center / ' + (_S * 0.6) + 'em ' + (_S * 0.6) + 'em no-repeat' : '';
-              const _bg45 = !_lit48 ? meosStopLineCss(meosRule3At(doc, i) ? 8 : meosStopKindOf(txt), 0, meosStopEdgeOf(doc, i), 0, _al53, _off45, _off45 ? 'calc(' + (MEOS_STOP_BTN_CH * 2) + 'ch + ' + (_S * 0.6 + 1.1) + 'em)' : 0) :   /* ★v5.1.761(俊克「3つの幅にしよう」): STOP・↻・⚫ の3つ分(⚫の右端まで) / ★v5.1.762(俊克「二点鎖線の二点がもう一個出るくらい」): +1.1em */   // ★v5.1.760(俊克 pm04:12 改良1「OFFの灰色の線の長さを左のボタンの幅に」): 素通りするのも、そこに線が在るのも分かる
+              const _bg45 = !_lit48 ? meosStopLineCss((meosRule3Kind(doc, i) || meosStopKindOf(txt)), 0, meosStopEdgeOf(doc, i), 0, _al53, _off45, _off45 ? 'calc(' + (MEOS_STOP_BTN_CH * 2) + 'ch + ' + (_S * 0.6 + 1.1) + 'em)' : 0) :   /* ★v5.1.761(俊克「3つの幅にしよう」): STOP・↻・⚫ の3つ分(⚫の右端まで) / ★v5.1.762(俊克「二点鎖線の二点がもう一個出るくらい」): +1.1em */   // ★v5.1.760(俊克 pm04:12 改良1「OFFの灰色の線の長さを左のボタンの幅に」): 素通りするのも、そこに線が在るのも分かる
                 _off45
                 ? _sign(MEOS_STOP_OFF_URL, 'left') + ', ' + _sign(_nextU, (MEOS_STOP_BTN_CH + 0.5) + 'ch')   // オフ= 線は消して左端に青OFF・隣に次の信号
                 : (_sb45 && _sb45.rot > 0)   // v5.1.739: 左の標識の右の真横に↺(札は桁2)・線は↺の後ろから
-                  ? _sign(MEOS_STOP_SIGN_URL, 'left') + ', ' + 'url(' + meosStopRotUrl(meosStopEdgeColor(meosStopEdgeOf(doc, i)), meosStopKindOf(txt)) + ') ' + (MEOS_STOP_BTN_CH + MEOS_STOP_HIT_ROT) + 'ch center / ' + (_S * 0.85) + 'em ' + (_S * 0.85) + 'em no-repeat' + _dot53 + ', ' + _sign(_nextU, 'right') + ', ' + meosStopLineCss(meosRule3At(doc, i) ? 8 : meosStopKindOf(txt), _S + 0.3, meosStopEdgeOf(doc, i), _S * 0.85 + 1.5 + (_dot53 ? 1.25 + 0.5 : 0), _al53)
-                  : _sign(MEOS_STOP_SIGN_URL, 'left') + ', ' + _sign(_nextU, 'right') + ', ' + meosStopLineCss(meosRule3At(doc, i) ? 8 : meosStopKindOf(txt), _S + 0.3, meosStopEdgeOf(doc, i));
+                  ? _sign(MEOS_STOP_SIGN_URL, 'left') + ', ' + 'url(' + meosStopRotUrl(meosStopEdgeColor(meosStopEdgeOf(doc, i)), meosStopKindOf(txt)) + ') ' + (MEOS_STOP_BTN_CH + MEOS_STOP_HIT_ROT) + 'ch center / ' + (_S * 0.85) + 'em ' + (_S * 0.85) + 'em no-repeat' + _dot53 + ', ' + _sign(_nextU, 'right') + ', ' + meosStopLineCss((meosRule3Kind(doc, i) || meosStopKindOf(txt)), _S + 0.3, meosStopEdgeOf(doc, i), _S * 0.85 + 1.5 + (_dot53 ? 1.25 + 0.5 : 0), _al53)
+                  : _sign(MEOS_STOP_SIGN_URL, 'left') + ', ' + _sign(_nextU, 'right') + ', ' + meosStopLineCss((meosRule3Kind(doc, i) || meosStopKindOf(txt)), _S + 0.3, meosStopEdgeOf(doc, i));
               // ★v5.1.646(俊克 pm09:48 バグ1「開始膜の線がオンのときに、右の🛑上で選択指に変わらない。オフにすれば押せる」): 645 は右端の札の位置を詰め物の札(空白56個)の幅で見積もった= 札の字の幅と箱の ch がずれ、札が標識の下に来ていなかった。
               //   → 開始膜の線のオンは、箱そのものを札と札の間(桁2)に置き、左右に負の余白(札1つ分)= 箱は行頭から60ch に広がり、右の札は箱の右端(標識の所)から始まる。見積もりの詰め物は要らない
               const _mid46 = !!(_sb45 && _sb45.pad > 0);
@@ -33852,8 +33855,8 @@ main.body{padding:4px;gap:3px}   /* v4.2.602(俊克「Timed Meの回りの四角
 .th-split{position:relative;display:inline-block}
 /* v4.2.375: 鐘の音= Theme と同じ形の部品(色だけ鐘の琥珀) */
 .sd-split{position:relative;display:inline-block;margin-left:6px}
-.sd-btn{border:1px solid var(--meos-frame);border-radius:6px;background:color-mix(in srgb,var(--vscode-editor-background) 84%,#d18400 16%);color:var(--vscode-foreground);font-size:11px;font-weight:800;line-height:1;padding:4px 8px;cursor:var(--meos-hand);white-space:nowrap;overflow:hidden}
-.sd-btn.on{border-bottom-left-radius:0;border-bottom-right-radius:0;background:color-mix(in srgb,var(--vscode-editor-background) 72%,#d18400 28%)}
+.sd-btn{border:1px solid var(--meos-frame);border-radius:6px;background:#f3e3bc;color:#3a2a10;font-size:11px;font-weight:800;line-height:1;padding:4px 8px;cursor:var(--meos-hand);white-space:nowrap;overflow:hidden}
+.sd-btn.on{border-bottom-left-radius:0;border-bottom-right-radius:0;background:#e6cf96}   /* ★v5.1.1020(俊克 1019 改良2「八咫烏(🔔の札)が前から見えにくい→クリーム色か茜色」): 暗い茶の混ぜ色→ クリーム地に濃い茶の字 */
 .sd-btn:hover{filter:brightness(1.15)}
 .sd-pop{position:absolute;top:100%;right:0;margin-top:-1px;display:none;flex-direction:column;min-width:160px;max-height:340px;overflow:auto;padding:5px 0;background:color-mix(in srgb,var(--vscode-editor-background) 84%,#d18400 16%);border:1px solid var(--meos-frame);border-radius:9px 0 9px 9px;box-shadow:0 8px 22px rgba(0,0,0,.3);z-index:60}
 .sd-pop.on{display:flex}
