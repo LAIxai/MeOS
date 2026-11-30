@@ -8151,7 +8151,7 @@ function meosWysClick(e, prevSel) {
 //   試作で測ること= ①貼られた行に絵が描かれるか ②貼られた行を押すと選択の知らせが来るか・どの桁・どの種類か(ログ [shelf] 着地)
 // ★★v5.1.982(俊克 11.29 pm02:40「停止線が連続すると…mGATEのすべてのボタンを並べたらどうか? ここが第4のゲート」「どこでもToolbar」/ pm02:58「折返し幅50で使えるように、2段に」):
 //   1段目(棚の頭の線)= ロゴ M D c Ⓣ ♥ / 2段目(次の線)= ↩📌 e o k 👁️✏️。絵と点はタブ右の札と同じ(_meosGateSt)・押すとタブ右と同じコマンド。押す桁= 隠れたコメントの中の 10桁目から1字ずつ(8= 👁️✏️ の印・1〜6= 停止線の札)
-const MEOS_SHELF_ROWS = [['M', 'D', 'c', 'T', 'p', 'L', '<', '>'],   /* ★v5.1.999(998 改良4「Ln ← → の順に= 進む/戻るを交互に使う時に操作しやすい」) */ ['e', 'o', 'k', 'f', 'w', 't', 'J', 'v']], MEOS_SHELF_COL0 = 10;   // ★v5.1.995(俊克 am09:17「戻る/進むボタン・←[Line]→・バージョン表示(視線を上げなくて良い)・Jump to ══(行の入れ換えを使いたい人に重要)」): 上段の右= ← Ln →(Navigate Me! と同じ履歴/行)・下段の右= ══(Opt+↑/↓ の切替)と版(表示だけ)   // ★v5.1.989(俊克 pm05:37「M D c Ⓣ ↩/📌 / e o k ♥👁️✏️ = 上下の数が揃う・縦書きの順番が元々の並び(MeDockⓉ♥↩👁️✏️)と合う」)   // ★v5.1.988(俊克 pm05:25「どこでもツールバーには mGATE ボタンを置かない・作業現場に近過ぎる所に VSCm の終了があるのも良くない・↩ボタンを♥の右に」): ロゴを外し ↩📌 を1段目の♥の右へ   // ★v5.1.986(俊克 985 別件の改良1「表の中に入ると、近くの二本停止線に緑色の表ボタン」): t= カーソルが表の中の時だけ(Me Dock の緑の表ボタンと同じ= その表を揃える)
+const MEOS_SHELF_ROWS = [['M', 'D', 'c', 'T', 'p', 'L', '<', '>', '[', ']'],   /* ★v5.1.999(998 改良4「Ln ← → の順に= 進む/戻るを交互に使う時に操作しやすい」) */ ['e', 'o', 'k', 'f', 'w', 't', 'J', 'v', '{', '}']], MEOS_SHELF_COL0 = 10;   // ★v5.1.995(俊克 am09:17「戻る/進むボタン・←[Line]→・バージョン表示(視線を上げなくて良い)・Jump to ══(行の入れ換えを使いたい人に重要)」): 上段の右= ← Ln →(Navigate Me! と同じ履歴/行)・下段の右= ══(Opt+↑/↓ の切替)と版(表示だけ)   // ★v5.1.989(俊克 pm05:37「M D c Ⓣ ↩/📌 / e o k ♥👁️✏️ = 上下の数が揃う・縦書きの順番が元々の並び(MeDockⓉ♥↩👁️✏️)と合う」)   // ★v5.1.988(俊克 pm05:25「どこでもツールバーには mGATE ボタンを置かない・作業現場に近過ぎる所に VSCm の終了があるのも良くない・↩ボタンを♥の右に」): ロゴを外し ↩📌 を1段目の♥の右へ   // ★v5.1.986(俊克 985 別件の改良1「表の中に入ると、近くの二本停止線に緑色の表ボタン」): t= カーソルが表の中の時だけ(Me Dock の緑の表ボタンと同じ= その表を揃える)
 const MEOS_SHELF_CMD = { logo: 'laiMembrane.gateLogo', M: 'laiMembrane.gate_M', D: 'laiMembrane.gate_D', c: 'laiMembrane.gate_c', T: 'laiMembrane.gate_T', f: 'laiMembrane.gateFof', p: 'laiMembrane.gatePin', e: 'laiMembrane.gate_e', o: 'laiMembrane.gate_o', k: 'laiMembrane.gate_k', w: 'laiMembrane.wysEye' };
 // ★v5.1.983(俊克 982 改良2「ワープ先の近場の停止線に2本目を足して、そこに表示する。飛ぶ前に2本目を削除して痕跡を消す」= 真のどこでもツールバー): ワープする札(M D c Ⓣ e o k ♥ ↩📌)だけ。
 //   足す2本目= 目立たない薄い実線(--- ⚪)。着地の近く= 画面に見えているオンの停止線で、カーソルに一番近い物(上を先)。既に棚が見えていれば足さない。近くに線が無ければ足さない(棚はそこで消える)
@@ -8220,7 +8220,7 @@ function meosShelfVerPic() { try { if (_meosShelfVer) return _meosShelfVer; cons
 function meosShelfImg(rel) { try { if (_meosShelfImgs[rel]) return _meosShelfImgs[rel]; const fp = require('path').join(extensionContext.extensionPath, 'media', rel), b = require('fs').readFileSync(fp);
     return (_meosShelfImgs[rel] = 'data:' + (rel.endsWith('.png') ? 'image/png' : 'image/svg+xml') + ';base64,' + b.toString('base64')); } catch (_) { return ''; } }
 function meosShelfBtns(doc, i) { try { const r = meosShelfHeadAt(doc, i) ? 0 : (meosShelfHeadAt(doc, i - 1) ? 1 : -1); if (r < 0) return [];
-    const keys = MEOS_SHELF_ROWS[r].filter(k => (k !== 'T' || _meosGateTOn) && (k !== 'p' || !!_meosGatePinG) && (k !== 't' || _meosShelfTbl)); return keys.map((key, n) => ({ col: MEOS_SHELF_COL0 + n, key })); } catch (_) { return []; } }
+    const keys = MEOS_SHELF_ROWS[r].filter(k => (k !== 'T' || _meosGateTOn) && (k !== 'p' || !!_meosGatePinG) && (k !== 't' || _meosShelfTbl) && ('[]{}'.indexOf(k) < 0 || meosCalHas(doc))); return keys.map((key, n) => ({ col: MEOS_SHELF_COL0 + n, key })); } catch (_) { return []; } }
 function meosShelfPic(key) {   // { img } か { text }
   const st = _meosGateSt || {};
   if (key === 'logo') { const kd = vscode.window.activeColorTheme ? vscode.window.activeColorTheme.kind : 2; return { img: meosShelfImg('logo/' + (kd === 1 || kd === 4 ? 'mgate-l.png' : 'mgate-d.png')) }; }
@@ -8232,6 +8232,7 @@ function meosShelfPic(key) {   // { img } か { text }
   if (key === 'L') return { chip: String(_meosShelfCurLn || 'Ln'), ln: true };   // v5.1.995 / ★v5.1.998(俊克 am10:07「Ln をカレント行番号の表示に」): 今の行番号(6桁分の幅で固定= 桁で隣が動かない)
   if (key === 'J') { const on = meosOptJumpOn(); return { chip: on ? '══' : 'Opt↑↓', on, off: !on }; }   // ★v5.1.997(996 改良4「緑の══を押すと黒地の══で分かり難い・Navigate Me と同じ灰色地の Opt↑↓ に」)
   if (key === 'v') return meosShelfVerPic();
+  if ('[]{}'.indexOf(key) >= 0) return { chip: (key === '[' || key === ']' ? '\u6708' : '\u5e74') + (key === '[' || key === '{' ? '\u2191' : '\u2193'), cal: true };   // v5.1.1012: 月↑ 月↓ / 年↑ 年↓
   return { img: meosShelfImg('gate/' + key + '_' + (st[key] || 'n') + '.svg') };
 }
 let _meosShelfDeco = null, _meosShelfIdx = { uri: '', ver: -1, heads: [] };
@@ -8251,10 +8252,28 @@ function meosShelfNavKey(key, ed, head) {
     vscode.window.showInputBox({ prompt: 'Line', value: v, valueSelection: [0, v.length], validateInput: t => /^\s*\d*\s*$/.test(t) ? null : 'Line number' }).then(t => { if (t && t.trim()) meosShelfTravel(ed, head, () => jumpMeDockTargetLine(t.trim(), false)); }); return true; }
   if (key === 'J') { meosOptJumpSet(!meosOptJumpOn()); return true; }
   if (key === 'v') return true;
+  if ('[]{}'.indexOf(key) >= 0) { meosShelfTravel(ed, head, () => meosCalJump(ed, (key === '[' || key === '{') ? -1 : 1, (key === '[' || key === ']') ? 'm' : 'y')); return true; }   // v5.1.1012
   return false;
 }
 // ★v5.1.996(俊克 am09:29「戻る/進むを押すと、戻った先にもどこでもツールバーを作る必要がある・元々あった可能性も高い」): ← → Ln もワープの札と同じ旅= 着地の近くに棚(既に見えていれば作らない)・元の一時の点線は消す。
 //   行番号で飛ぶので、消すのは飛んだ後(先に消すと行き先が2行ずれる)。カーソルは編集に連れて動くので着地は保たれる
+// ★★v5.1.1012(俊克 11.30 pm05:05〜06:28「停止線の新しい使い道= 日記の年と月の境を2本の停止線で表す」): 1日= 二重実線2本(Opt+↑/↓ のまま・選択も)/ 日記全体= 二重実線3本(鉄壁)/
+//   月= 二点鎖線2本(-..-) / 年= 一点鎖線2本(-.-)・年は月の境を兼ねる。1本だけの一点鎖線・二点鎖線は自由。月と年はボタンで巡る(棚の右端: 1段目 月↑月↓ / 2段目 年↑年↓)・キーは決めない(コマンドだけ)
+function meosCalKind(doc, h) { try { const a = meosStopKindOf(doc.lineAt(h).text), b = meosStopKindOf(doc.lineAt(h + 1).text); return a === b ? (a === 2 ? 'y' : a === 3 ? 'm' : '') : ''; } catch (_) { return ''; } }
+let _meosCalIdx = { uri: '', ver: -1, list: [] };
+function meosCalPairs(doc) { try { const k = doc.uri.toString(); if (_meosCalIdx.uri === k && _meosCalIdx.ver === doc.version) return _meosCalIdx.list;
+    const list = []; for (const h of meosShelfHeads(doc)) { const c = meosCalKind(doc, h); if (c) list.push({ h, c }); } _meosCalIdx = { uri: k, ver: doc.version, list }; return list; } catch (_) { return []; } }
+function meosCalHas(doc) { return meosCalPairs(doc).length > 0; }
+function meosCalJump(ed, dir, unit) { try { ed = ed || vscode.window.activeTextEditor || (typeof getMeDockTargetEditor === 'function' ? getMeDockTargetEditor() : null); if (!ed || !ed.document) return;
+    const doc = ed.document, cur = ed.selection.active.line, ok = (p) => unit === 'm' ? true : p.c === 'y', L = meosCalPairs(doc).filter(ok); let hit = null;   // 月= 月の組と年の組 / 年= 年の組だけ
+    if (dir > 0) hit = L.find(p => p.h > cur); else { for (let i = L.length - 1; i >= 0; i--) if (L[i].h + 1 < cur) { hit = L[i]; break; } }   // 上へ= 今いる組(2本目・すぐ下の行)は数えない
+    if (!hit) { meosDbg('[cal] ' + (unit === 'm' ? '月' : '年') + (dir > 0 ? '↓' : '↑') + ' 先に組が無い'); try { vscode.window.setStatusBarMessage('MeOS: ' + (unit === 'm' ? 'No more months' : 'No more years') + (dir > 0 ? ' below' : ' above'), 2500); } catch (_) { } return; }
+    const to = Math.min(doc.lineCount - 1, hit.h + 2), p = new vscode.Position(to, 0);   // 着地= 組のすぐ下(組の行に乗ると Raw に開いて棚が隠れる)
+    ed.selection = new vscode.Selection(p, p); ed.revealRange(new vscode.Range(hit.h, 0, to, 0), vscode.TextEditorRevealType.InCenter);
+    meosDbg('[cal] ' + (unit === 'm' ? '月' : '年') + (dir > 0 ? '↓' : '↑') + ' 行' + (cur + 1) + '→ 組 行' + (hit.h + 1) + '(' + hit.c + ')'); } catch (e) { meosDbg('[cal] 例外 ' + e); } }
+function meosCalCmd(dir, unit) { const ed = vscode.window.activeTextEditor || (typeof getMeDockTargetEditor === 'function' ? getMeDockTargetEditor() : null); if (!ed) return;
+  if (ed.document.languageId === 'markdown') { let head = -1, bd = Infinity; const ln = ed.selection.active.line; for (const h of meosShelfHeads(ed.document)) if ((ed.visibleRanges || []).some(v => h >= v.start.line && h <= v.end.line)) { const d = Math.abs(h - ln); if (d < bd) { bd = d; head = h; } } meosShelfTravel(ed, head, () => meosCalJump(ed, dir, unit)); }
+  else meosCalJump(ed, dir, unit); }
 let _meosShelfLnPend = null, _meosShelfCurLn = 0, _meosShelfPressAt = 0, _meosShelfWarping = false;
 // ★v5.1.1006(俊克 pm02:41 改良1「どこでもツールバー以外の従来の mGATE でワープする時に、棚を出す処理を足していないのでは?」/ pm02:53「いつでも= 点線の上の棚は自動追尾方式・2本自分で引くのは固定の目印」):
 //   タブ右の札・メニューバー(V-helper)の mGATE も URI の口を通る→ 口の入口で棚の旅に包む(見えている棚の一時の点線を片付け・着地に棚)。棚の札から来た時は二重にしない
@@ -8300,11 +8319,11 @@ function meosShelfPaint(ed) {
     for (const vr of (ed.visibleRanges || [])) for (let i = vr.start.line; i <= vr.end.line && i < doc.lineCount; i++) {
       const bs = meosShelfBtns(doc, i); if (!bs.length) continue; const sp = meosStopBtnSpots(doc, i, ed); if (!sp || !sp.on || !(sp.pad > 0)) continue;
       const len = doc.lineAt(i).text.length, zi = meosShelfHeadAt(doc, i) ? 6 : 5;   // ★v5.1.1009(俊克 pm03:41 改良1「📌/↩ の下が欠けている」「1行目のボタンの下端が欠ける」): 真因= 2段目の札の地(♥ の板・#️⃣✏️ の縁取りの影)が後に描かれ1段目の下に被っていた→ 1段目を上に重ねる
-      let x = 22; bs.forEach((b, k) => { const L = x; x += (b.key === 'J' ? 5.4 : b.key === 'L' ? 6 : 3.4); if (b.col >= len) return; const pc = meosShelfPic(b.key);   // v5.1.997: 札ごとの幅を積む(Opt↑↓ は広い)
+      let x = 22; bs.forEach((b, k) => { const L = x; x += (b.key === 'J' ? 5.4 : b.key === 'L' ? 6 : '[]{}'.indexOf(b.key) >= 0 ? 4 : 3.4); if (b.col >= len) return; const pc = meosShelfPic(b.key);   // v5.1.997: 札ごとの幅を積む(Opt↑↓ は広い)
         const base = 'none; position: absolute; left: ' + L + 'ch; top: 50%; transform: translateY(-50%); z-index: ' + zi + '; white-space: nowrap; cursor: ' + meosHandCursor() + '; pointer-events: auto; ';
         const sc = (f) => base.replace('left: ' + L + 'ch', 'left: ' + (L / f).toFixed(2) + 'ch') + 'font-size: ' + f + 'em; ';   // v5.1.995: 字を縮めると ch もその字で測る→ left を割り戻す(v5.1.991 と同じ)
         const css = pc.verImg ? base.replace('cursor: ' + meosHandCursor(), 'cursor: text') + 'display: inline-block; width: ' + pc.w + 'em; height: 1.2em; background: url(' + pc.verImg + ') center / contain no-repeat; box-shadow: 0 0 0 0.3em var(--vscode-editor-background); border-radius: 0.3em;'
-                  : pc.chip ? sc(0.75) + 'display: inline-block; min-width: ' + (pc.ln ? '6.6ch' : '2.2em') + '; height: 1.4em; line-height: 1.3em; text-align: center; font-weight: 700; padding: 0 0.25em; border-radius: 0.44em; border: 1.5px solid ' + (pc.on ? '#0f7a36' : 'rgba(210,140,0,0.75)') + '; background: ' + (pc.on ? '#16a34a' : pc.off ? '#4a4a4a' : 'var(--vscode-editor-background)') + '; color: ' + (pc.on ? '#fff' : pc.off ? '#e8e8e8' : pc.ln ? 'var(--vscode-foreground)' : 'var(--vscode-foreground)') + ';'
+                  : pc.chip ? sc(0.75) + 'display: inline-block; min-width: ' + (pc.ln ? '6.6ch' : pc.cal ? '2.9em' : '2.2em') + '; height: 1.4em; line-height: 1.3em; text-align: center; font-weight: 700; padding: 0 0.25em; border-radius: 0.44em; border: 1.5px solid ' + (pc.on ? '#0f7a36' : 'rgba(210,140,0,0.75)') + '; background: ' + (pc.on ? '#16a34a' : pc.off ? '#4a4a4a' : 'var(--vscode-editor-background)') + '; color: ' + (pc.on ? '#fff' : pc.off ? '#e8e8e8' : pc.ln ? 'var(--vscode-foreground)' : 'var(--vscode-foreground)') + ';'
                   : pc.ver ? sc(0.7) + 'display: inline-block; height: 1.5em; line-height: 1.5em; padding: 0 0.45em; border-radius: 0.5em; color: #e0e0e0; background: #4a4a4a; box-shadow: 0 0 0 0.3em var(--vscode-editor-background);'   /* ★v5.1.997(996 改良3「版が被っている・灰色の角丸四角の上に」) */
                   : pc.img ? base + 'display: inline-block; width: 1.6em; height: 1.45em; line-height: 1.45em; background: var(--vscode-editor-background) url(' + pc.img + ') center / 1.35em 1.35em no-repeat;'
                   : pc.tile ? base.replace('left: ' + L + 'ch', 'left: ' + (L / 0.75).toFixed(2) + 'ch').replace('translateY(-50%)', 'translateY(calc(-50% - 0.224em))') + 'display: inline-block; font-size: 0.75em; width: 2.2em; height: 1.4em; line-height: 1.4em; text-align: center; letter-spacing: -0.1em; text-indent: -0.05em; background: #fff; border: 1.5px solid rgba(0,0,0,0.55); border-radius: 0.44em; box-shadow: 0 0 0 0.36em var(--vscode-editor-background); margin-left: 0.12em;'   /* ★v5.1.992(俊克 991 改良1「#️⃣と✏️をもう一回り大きく」): 字 0.6→0.75em・板の大きさと位置は同じ(em と ch を 0.6/0.75 で換算) */   /* ★v5.1.991(990 バグ「eの場所を乗っ取った」): 字を0.6倍にすると ch もその字で測る= left が0.6倍で左へずれ e に被った→ left を÷0.6 */
@@ -49985,6 +50004,8 @@ vscode.languages.registerInlayHintsProvider(foldingSelector, {
     vscode.commands.registerCommand('laiMembrane.gateFofAlt', (u) => meosGateGo('/fof?alt=1', u)),
     vscode.commands.registerCommand('laiMembrane.gateBack', (u) => meosGateGo('/pin', u)),
     vscode.commands.registerCommand('laiMembrane.gatePin', (u) => meosGateGo('/pin', u)),
+    vscode.commands.registerCommand('laiMembrane.calMonthPrev', () => meosCalCmd(-1, 'm')), vscode.commands.registerCommand('laiMembrane.calMonthNext', () => meosCalCmd(1, 'm')),   // v5.1.1012: キーは決めない(使う人が付ける)
+    vscode.commands.registerCommand('laiMembrane.calYearPrev', () => meosCalCmd(-1, 'y')), vscode.commands.registerCommand('laiMembrane.calYearNext', () => meosCalCmd(1, 'y')),
     vscode.commands.registerCommand('laiMembrane.wysEye', (u) => meosWysTitleBtn(u)),   // v5.1.957: タブ右の 👁️✏️ / #️⃣✏️
     vscode.commands.registerCommand('laiMembrane.wysRaw', (u) => meosWysTitleBtn(u)),
     vscode.commands.registerCommand('laiMembrane.shelfA', () => meosShelfTitleBtn('A')),   // v5.1.954 試作: 棚の出張所をタブ右へ(Sticky Scroll は飾りを描かないので外した)

@@ -4,6 +4,11 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1012 (2026-11-30)
+- Diary boundaries with stop lines: two dash-dot lines (`-.-`) in a row mark a year, two two-dot lines (`-..-`) mark a month (a year boundary also counts as a month boundary). A single dash-dot or two-dot line stays free for any use. Days stay on two double lines (Opt+↑/↓ as before).
+- Toolbar Anywhere: in a file that has year or month boundaries, the shelf gains 月↑ 月↓ (first row) and 年↑ 年↓ (second row). The shelf travels with the jump.
+- New commands without default keys: Diary: Previous/Next month boundary, Diary: Previous/Next year boundary.
+
 ### v5.1.1011 (2026-11-30)
 - After a warp, if the cursor has landed but the view stopped scrolling partway (seen right after a restart in very large files), the view is scrolled to the landing again.
 
