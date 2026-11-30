@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.998 (2026-11-30)
+- Toolbar Anywhere: the Ln button now shows the current line number. Its width is fixed for six digits, so the → beside it does not move as the number grows.
+
 ### v5.1.997 (2026-11-30)
 - Toolbar Anywhere: ← and → are round orange buttons, like the ones in Navigate Me!.
 - Ln now puts the cursor in the Line box of Navigate Me!, with the number selected. Type a number and press Enter: the jump is made, the toolbar moves with you, and you are back in the text. Without Me Dock, Ln still opens a small box.

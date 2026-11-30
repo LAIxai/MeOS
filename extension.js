@@ -8211,7 +8211,7 @@ function meosShelfPic(key) {   // { img } か { text }
   if (key === 'w') return { tile: meosWysOn() ? '👁️✏️' : '#️⃣✏️' };   // ★v5.1.990(俊克 989 改良1「#️⃣✏️は、メニューバーのように、角丸四角の絵を使えないのか?」): mGATE と同じ白い角丸の板＋灰色の縁
   if (key === 't') return { img: MEOS_SHELF_TABLE_IMG };
   if (key === '<' || key === '>') return { img: key === '<' ? MEOS_SHELF_BACK_IMG : MEOS_SHELF_FWD_IMG };   // v5.1.997: 丸いボタン
-  if (key === 'L') return { chip: 'Ln', ln: true };   // v5.1.995
+  if (key === 'L') return { chip: String(_meosShelfCurLn || 'Ln'), ln: true };   // v5.1.995 / ★v5.1.998(俊克 am10:07「Ln をカレント行番号の表示に」): 今の行番号(6桁分の幅で固定= 桁で隣が動かない)
   if (key === 'J') { const on = meosOptJumpOn(); return { chip: on ? '══' : 'Opt↑↓', on, off: !on }; }   // ★v5.1.997(996 改良4「緑の══を押すと黒地の══で分かり難い・Navigate Me と同じ灰色地の Opt↑↓ に」)
   if (key === 'v') return { ver: (() => { try { return String(extensionContext.extension.packageJSON.version || ''); } catch (_) { return ''; } })() };
   return { img: meosShelfImg('gate/' + key + '_' + (st[key] || 'n') + '.svg') };
@@ -8237,7 +8237,7 @@ function meosShelfNavKey(key, ed, head) {
 }
 // ★v5.1.996(俊克 am09:29「戻る/進むを押すと、戻った先にもどこでもツールバーを作る必要がある・元々あった可能性も高い」): ← → Ln もワープの札と同じ旅= 着地の近くに棚(既に見えていれば作らない)・元の一時の点線は消す。
 //   行番号で飛ぶので、消すのは飛んだ後(先に消すと行き先が2行ずれる)。カーソルは編集に連れて動くので着地は保たれる
-let _meosShelfLnPend = null;
+let _meosShelfLnPend = null, _meosShelfCurLn = 0;
 function meosShelfTravelPrep(ed, head) { const doc = ed.document, d2 = head >= 0 && meosShelfIsRule(doc, head + 1) && meosShelfIsFaintDot(doc, head + 1); return { ed, doc, src: doc.uri.toString(), head, d2, d1: d2 && meosShelfIsFaintDot(doc, head), v0: doc.version, before: ed.selection.active.line }; }
 async function meosShelfTravelAfter(c) {
   try { const ae = (vscode.window.visibleTextEditors || []).find(x => x.document.uri.toString() === c.src) || null;
@@ -8252,14 +8252,14 @@ function meosShelfCuts(doc, i) { return meosShelfBtns(doc, i).map(b => b.col); }
 function meosShelfPaint(ed) {
   try { if (!ed || !ed.document || ed.document.languageId !== 'markdown') return;
     if (!_meosShelfDeco) _meosShelfDeco = vscode.window.createTextEditorDecorationType({ rangeBehavior: vscode.DecorationRangeBehavior.ClosedClosed });
-    const doc = ed.document, out = [];
+    const doc = ed.document, out = []; try { _meosShelfCurLn = ed.selection.active.line + 1; } catch (_) { }
     for (const vr of (ed.visibleRanges || [])) for (let i = vr.start.line; i <= vr.end.line && i < doc.lineCount; i++) {
       const bs = meosShelfBtns(doc, i); if (!bs.length) continue; const sp = meosStopBtnSpots(doc, i, ed); if (!sp || !sp.on || !(sp.pad > 0)) continue;
       const len = doc.lineAt(i).text.length;
-      let x = 22; bs.forEach((b, k) => { const L = x; x += (b.key === 'J' ? 5.4 : 3.4); if (b.col >= len) return; const pc = meosShelfPic(b.key);   // v5.1.997: 札ごとの幅を積む(Opt↑↓ は広い)
+      let x = 22; bs.forEach((b, k) => { const L = x; x += (b.key === 'J' ? 5.4 : b.key === 'L' ? 6 : 3.4); if (b.col >= len) return; const pc = meosShelfPic(b.key);   // v5.1.997: 札ごとの幅を積む(Opt↑↓ は広い)
         const base = 'none; position: absolute; left: ' + L + 'ch; top: 50%; transform: translateY(-50%); z-index: 5; white-space: nowrap; cursor: ' + meosHandCursor() + '; pointer-events: auto; ';
         const sc = (f) => base.replace('left: ' + L + 'ch', 'left: ' + (L / f).toFixed(2) + 'ch') + 'font-size: ' + f + 'em; ';   // v5.1.995: 字を縮めると ch もその字で測る→ left を割り戻す(v5.1.991 と同じ)
-        const css = pc.chip ? sc(0.75) + 'display: inline-block; min-width: 2.2em; height: 1.4em; line-height: 1.3em; text-align: center; font-weight: 700; padding: 0 0.25em; border-radius: 0.44em; border: 1.5px solid ' + (pc.on ? '#0f7a36' : 'rgba(210,140,0,0.75)') + '; background: ' + (pc.on ? '#16a34a' : pc.off ? '#4a4a4a' : 'var(--vscode-editor-background)') + '; color: ' + (pc.on ? '#fff' : pc.off ? '#e8e8e8' : pc.ln ? '#e0a040' : 'var(--vscode-foreground)') + ';'
+        const css = pc.chip ? sc(0.75) + 'display: inline-block; min-width: ' + (pc.ln ? '6.6ch' : '2.2em') + '; height: 1.4em; line-height: 1.3em; text-align: center; font-weight: 700; padding: 0 0.25em; border-radius: 0.44em; border: 1.5px solid ' + (pc.on ? '#0f7a36' : 'rgba(210,140,0,0.75)') + '; background: ' + (pc.on ? '#16a34a' : pc.off ? '#4a4a4a' : 'var(--vscode-editor-background)') + '; color: ' + (pc.on ? '#fff' : pc.off ? '#e8e8e8' : pc.ln ? 'var(--vscode-foreground)' : 'var(--vscode-foreground)') + ';'
                   : pc.ver ? sc(0.7) + 'display: inline-block; height: 1.5em; line-height: 1.5em; padding: 0 0.45em; border-radius: 0.5em; color: #e0e0e0; background: #4a4a4a; box-shadow: 0 0 0 0.3em var(--vscode-editor-background);'   /* ★v5.1.997(996 改良3「版が被っている・灰色の角丸四角の上に」) */
                   : pc.img ? base + 'display: inline-block; width: 1.6em; height: 1.45em; line-height: 1.45em; background: var(--vscode-editor-background) url(' + pc.img + ') center / 1.35em 1.35em no-repeat;'
                   : pc.tile ? base.replace('left: ' + L + 'ch', 'left: ' + (L / 0.75).toFixed(2) + 'ch').replace('translateY(-50%)', 'translateY(calc(-50% - 0.224em))') + 'display: inline-block; font-size: 0.75em; width: 2.2em; height: 1.4em; line-height: 1.4em; text-align: center; letter-spacing: -0.1em; text-indent: -0.05em; background: #fff; border: 1.5px solid rgba(0,0,0,0.55); border-radius: 0.44em; box-shadow: 0 0 0 0.36em var(--vscode-editor-background); margin-left: 0.12em;'   /* ★v5.1.992(俊克 991 改良1「#️⃣と✏️をもう一回り大きく」): 字 0.6→0.75em・板の大きさと位置は同じ(em と ch を 0.6/0.75 で換算) */   /* ★v5.1.991(990 バグ「eの場所を乗っ取った」): 字を0.6倍にすると ch もその字で測る= left が0.6倍で左へずれ e に被った→ left を÷0.6 */
