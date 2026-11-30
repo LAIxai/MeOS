@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1002 (2026-11-30)
+- Fixed: after E (end of file), ← on the toolbar only stepped one line up and down. When the toolbar added its dotted line, the cursor moved down a line and that move went into the history. The toolbar's own edits no longer add anything to the history.
+
 ### v5.1.1001 (2026-11-30)
 - Fixed: ← on the toolbar (and ← in Navigate Me!) could take several presses to go back after E. Each press on a toolbar button briefly put the cursor on the toolbar line and back, and both places went into the line history. Pressing a toolbar button no longer adds anything to the history.
 

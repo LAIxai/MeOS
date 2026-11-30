@@ -8161,7 +8161,7 @@ const MEOS_SHELF_WARP = 'MDcTeokfp', MEOS_SHELF_ADD_LINE = '<!-- Mew!UFC ... \u2
 function meosShelfIsFaintDot(doc, i) { try { return i >= 0 && i < doc.lineCount && /^\s*<!--\s*Mew!UFC\s+\.{3,}(?:\s*\u26aa)?\s*-->\s*$/.test(doc.lineAt(i).text); } catch (_) { return false; } }   // ★v5.1.993(俊克 pm07:05「常設したい所では二重実線が2本、一時的な所では点線を2本」「実線+点線なら点線だけ消せばいい」): 点線(濃くても薄くても)= 一時の線= 旅立つ時に消す・点線でない線は消さない(常設の棚は残る)
 async function meosShelfWarp(ed, head, key, cmd) {
   try { const doc = ed.document; const d2 = meosShelfIsRule(doc, head + 1) && meosShelfIsFaintDot(doc, head + 1), d1 = d2 && meosShelfIsFaintDot(doc, head);
-    if (d2) { const from = d1 ? head : head + 1; const we = new vscode.WorkspaceEdit(); we.delete(doc.uri, new vscode.Range(from, 0, head + 2, 0)); await vscode.workspace.applyEdit(we); meosShelfHistShift(ed, from, -(head + 2 - from)); meosDbg('[shelf] 飛ぶ前に' + (d1 ? '2本とも(点線)' : '2本目(点線)を') + '消した 行' + (from + 1)); }
+    if (d2) { const from = d1 ? head : head + 1; const we = new vscode.WorkspaceEdit(); we.delete(doc.uri, new vscode.Range(from, 0, head + 2, 0)); await meosShelfEditNoHist(ed, () => vscode.workspace.applyEdit(we), from, -(head + 2 - from)); meosDbg('[shelf] 飛ぶ前に' + (d1 ? '2本とも(点線)' : '2本目(点線)を') + '消した 行' + (from + 1)); }
     else meosDbg('[shelf] 2本目が点線でない= 常設の棚→ 消さない'); } catch (_) { }
   // ★v5.1.984(983 バグ1「飛び先で2本目が足されない・元の位置の2本目も消えていない」): 実測= 39万行でワープの着地は押して1.0秒後・0.35秒で探した時はまだ元の画面= 元の線に足し直していた。
   //   → 着地を待つ= 画面(見えている範囲)が元の棚を離れた知らせ／別の文書になった知らせが来てから0.15秒後に探す。4秒来なければ(飛ばなかった)その場で探す= 元に戻る
@@ -8184,11 +8184,11 @@ async function meosShelfFollow(edArg) {
   if (host < 0) {   // v5.1.985: 近場に線が無い= カーソル行の上に薄い点線を2本
     if (meosFenceLines(doc).has(ln)) { meosDbg('[shelf] 着地先が囲いの中→ 引かない'); return; }
     const ind0 = (doc.lineAt(ln).text.match(/^\s*/) || [''])[0];
-    await ed.edit(eb => eb.insert(new vscode.Position(ln, 0), ind0 + MEOS_SHELF_ADD_LINE + '\n' + ind0 + MEOS_SHELF_ADD_LINE + '\n')); meosShelfHistShift(ed, ln, 2); meosShelfPaint(ed);
+    await meosShelfEditNoHist(ed, () => ed.edit(eb => eb.insert(new vscode.Position(ln, 0), ind0 + MEOS_SHELF_ADD_LINE + '\n' + ind0 + MEOS_SHELF_ADD_LINE + '\n')), ln, 2); meosShelfPaint(ed);
     meosDbg('[shelf] 着地先の近くに停止線が無い→ 行' + (ln + 1) + ' の上に薄い点線を2本引いた'); return; }
   if (meosShelfIsRule(doc, host + 1) || meosShelfIsRule(doc, host - 1)) return;
   const ind = (doc.lineAt(host).text.match(/^\s*/) || [''])[0], last = host + 1 >= doc.lineCount;
-  await ed.edit(eb => { if (last) eb.insert(doc.lineAt(host).range.end, '\n' + ind + MEOS_SHELF_ADD_LINE); else eb.insert(new vscode.Position(host + 1, 0), ind + MEOS_SHELF_ADD_LINE + '\n'); }); if (!last) meosShelfHistShift(ed, host + 1, 1); meosShelfPaint(ed);
+  await meosShelfEditNoHist(ed, () => ed.edit(eb => { if (last) eb.insert(doc.lineAt(host).range.end, '\n' + ind + MEOS_SHELF_ADD_LINE); else eb.insert(new vscode.Position(host + 1, 0), ind + MEOS_SHELF_ADD_LINE + '\n'); }), host + 1, last ? 0 : 1); meosShelfPaint(ed);
   meosDbg('[shelf] 着地先の停止線 行' + (host + 1) + ' に2本目を足した');
 }
 // ★v5.1.987(俊克 pm05:12 改良1「どこでもツールバーのmGATEロゴは cmdクリックしても Me Dock が開閉する・Optクリックでは Raw のコメントが出てボタンはそのまま・なぜ VSCm が終了しない?」):
@@ -8249,7 +8249,7 @@ async function meosShelfTravelAfter(c) {
   try { const ae = (vscode.window.visibleTextEditors || []).find(x => x.document.uri.toString() === c.src) || null;
     if (!ae || ae.selection.active.line === c.before) { meosDbg('[shelf] 動かなかった→ 棚はそのまま'); return; }
     const far = !(ae.visibleRanges || []).some(v => c.head >= v.start.line && c.head <= v.end.line);
-    if (c.d2 && far && c.doc.version === c.v0) { const from = c.d1 ? c.head : c.head + 1; const we = new vscode.WorkspaceEdit(); we.delete(c.doc.uri, new vscode.Range(from, 0, c.head + 2, 0)); await vscode.workspace.applyEdit(we); meosShelfHistShift(ae, from, -(c.head + 2 - from)); meosDbg('[shelf] 旅の後で元の点線を消した 行' + (from + 1)); }
+    if (c.d2 && far && c.doc.version === c.v0) { const from = c.d1 ? c.head : c.head + 1; const we = new vscode.WorkspaceEdit(); we.delete(c.doc.uri, new vscode.Range(from, 0, c.head + 2, 0)); await meosShelfEditNoHist(ae, () => vscode.workspace.applyEdit(we), from, -(c.head + 2 - from)); meosDbg('[shelf] 旅の後で元の点線を消した 行' + (from + 1)); }
     setTimeout(() => { meosShelfFollow(ae).catch(() => { }); }, 150);
   } catch (_) { }
 }
@@ -8258,6 +8258,9 @@ async function meosShelfTravelAfter(c) {
 //   棚を押す= 棚の線へ一瞬着地＋元へ戻す の2点が積まれ、押すたびに EOF の近くの点が増えていた。棚を押した瞬間の履歴を控え、押し終わるまで積まず、動く前に控えへ戻す
 function meosShelfHistFreeze(ed) { try { const h = meDockHistoryForEditor(ed); if (!h) return () => { }; const snap = { stack: (h.stack || []).slice(), index: h.index, insertions: (h.insertions || []).slice(), run: h.activeInsertionRun };
     meDockSuppressHistory = true; return () => { try { h.stack = snap.stack; h.index = snap.index; h.insertions = snap.insertions; h.activeInsertionRun = snap.run; } catch (_) { } meDockSuppressHistory = false; }; } catch (_) { meDockSuppressHistory = false; return () => { }; } }
+// ★v5.1.1002(俊克 1001 バグ1「EOF で飛んだ時は、まだ棚の戻るで戻れない・TOP は戻れる」): ログ= 戻るを押すたびに 397533⇄397534 を1行ずつ往復。棚が2本目を足す→ カーソルが1行下がる→ その動きが履歴に1点積まれ、その後でずらしたので2点が並んでいた。
+//   棚が自分で行を足す/消す間は履歴を凍らせ、済んでから(知らせが落ち着く40ms後)控えへ戻して、ずらす
+async function meosShelfEditNoHist(ed, fn, at, delta) { const thaw = meosShelfHistFreeze(ed); try { await fn(); } catch (_) { } await new Promise(r => setTimeout(r, 40)); thaw(); meosShelfHistShift(ed, at, delta); }
 function meosShelfHistShift(ed, at, delta) { try { const h = meDockHistoryForEditor(ed); if (!h || !Array.isArray(h.stack) || !delta) return;
     h.stack = h.stack.map(v => { if (typeof v !== 'number') return v; if (delta > 0) return v >= at ? v + delta : v; const n = -delta; return v >= at + n ? v - n : (v >= at ? at : v); }); } catch (_) { } }
 function meosShelfTravelFromDock(go) {   // v5.1.999: Me Dock の TOP / EOF も棚の旅= 着地の近くに棚・元の一時の点線(画面に見えていた棚)は片付ける
