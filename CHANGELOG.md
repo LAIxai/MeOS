@@ -4,6 +4,12 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1025 (2026-12-01)
+- Diary bands are found even when more stop lines follow them, so the closing band folds and the month/year buttons stay inside the diary.
+- Month/year buttons follow a newest-first diary: ⬅️ (previous) goes down to older entries, ➡️ (next) goes up to newer ones.
+- Month/year jumps also stop at the diary's opening and closing bands.
+- With the caret on any line of a band, all three lines show as raw text, so you can edit or delete one of them.
+
 ### v5.1.1024 (2026-11-30)
 - Diary bands are now recognised from the text itself: two `===` lines followed by one `-.-` line open the diary, and one `-.-` line followed by two `===` lines close it. Each band folds into five lines.
 
