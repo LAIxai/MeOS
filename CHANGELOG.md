@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1001 (2026-11-30)
+- Fixed: ← on the toolbar (and ← in Navigate Me!) could take several presses to go back after E. Each press on a toolbar button briefly put the cursor on the toolbar line and back, and both places went into the line history. Pressing a toolbar button no longer adds anything to the history.
+
 ### v5.1.1000 (2026-11-30)
 - Toolbar Anywhere: after E (end of file) in Navigate Me!, the toolbar near where you land is now drawn at once. It was there, but was not drawn while Me Dock had the focus.
 - Toolbar Anywhere: ← after TOP now takes you back. When the toolbar adds or removes its dotted lines, the line numbers in the history move with them.
