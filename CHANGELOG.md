@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1024 (2026-11-30)
+- Diary bands are now recognised from the text itself: two `===` lines followed by one `-.-` line open the diary, and one `-.-` line followed by two `===` lines close it. Each band folds into five lines.
+
 ### v5.1.1023 (2026-11-30)
 - Diary opening/closing bands: the dash-dot side is a single line, so each band shows five lines.
 
