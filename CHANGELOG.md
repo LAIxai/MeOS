@@ -4,6 +4,11 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1000 (2026-11-30)
+- Toolbar Anywhere: after E (end of file) in Navigate Me!, the toolbar near where you land is now drawn at once. It was there, but was not drawn while Me Dock had the focus.
+- Toolbar Anywhere: ← after TOP now takes you back. When the toolbar adds or removes its dotted lines, the line numbers in the history move with them.
+- Toolbar Anywhere: ← and → wait for the jump to finish in a long file before moving the toolbar.
+
 ### v5.1.999 (2026-11-30)
 - Toolbar Anywhere: the version reads v5.1.999, with 5 and 1 in red as on the menu bar.
 - The top row now ends Ln ← →, so ← and → sit side by side for going back and forth.
