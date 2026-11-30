@@ -8187,10 +8187,10 @@ async function meosShelfFollow0(edArg) {
   const ed = edArg || vscode.window.activeTextEditor; if (!ed || !ed.document || ed.document.languageId !== 'markdown') return;
   const doc = ed.document, hs = meosShelfHeads(doc); let ln = ed.selection.active.line;
   let VR = (ed.visibleRanges || []).filter(v => v.end.line < doc.lineCount + 1); if (!VR.some(v => ln >= v.start.line && ln <= v.end.line)) { meosDbg('[shelf] 見えている範囲がまだ古い(着地 行' + (ln + 1) + ' を含まない)→ 着地の前後25行で探す'); VR = [{ start: { line: Math.max(0, ln - 25) }, end: { line: Math.min(doc.lineCount - 1, ln + 25) } }]; }   // ★v5.1.1010(俊克 pm03:48 バグ1「また実線の下に点線2本」): ログ= 別のファイルへ移った直後、見えている範囲が前の文書(行178852〜)のまま= 1本も探せず「近くに停止線が無い」→ 着地を含まない範囲は使わない
-  const shelfSeen = VR.some(vr => hs.some(h => h >= vr.start.line && h <= vr.end.line));   // ★v5.1.1005(俊克 pm02:29 改良1「飛んだ先の直ぐ上に停止線があるのに、かなり下の停止線に棚が出る」): 真因= 画面のどこかに棚が見えていれば足さなかった→ 着地に一番近い線を先に選び、それが棚でなければ足す   // ★v5.1.1000(999 改良1「EOF で飛ぶと棚が出ない」): Me Dock から飛ぶと本文は手前でない(焦点は Me Dock)= 描き直しが走らず、そこにある棚が描かれていなかった→ ここで描く
+  const shelfSeen = VR.some(vr => hs.some(h => h >= vr.start.line && h <= vr.end.line && !meosRule3At(doc, h)));   // ★v5.1.1005(俊克 pm02:29 改良1「飛んだ先の直ぐ上に停止線があるのに、かなり下の停止線に棚が出る」): 真因= 画面のどこかに棚が見えていれば足さなかった→ 着地に一番近い線を先に選び、それが棚でなければ足す   // ★v5.1.1000(999 改良1「EOF で飛ぶと棚が出ない」): Me Dock から飛ぶと本文は手前でない(焦点は Me Dock)= 描き直しが走らず、そこにある棚が描かれていなかった→ ここで描く
   let host = -1, best = Infinity;
   for (const vr of VR) for (let i = vr.start.line; i <= vr.end.line && i < doc.lineCount; i++) {
-    const d = i < ln ? (ln - i) * 2 : (i - ln) * 2 + 1; if (d >= best) continue; if (doc.lineAt(i).text.indexOf('Mew!UFC') < 0) continue;
+    const d = i < ln ? (ln - i) * 2 : (i - ln) * 2 + 1; if (d >= best) continue; if (doc.lineAt(i).text.indexOf('Mew!UFC') < 0) continue; if (meosRule3Member(doc, i)) continue;   // v5.1.1013: 6本線は棚の宿にしない
     const sp = meosStopBtnSpots(doc, i); if (!sp || !sp.on || !(sp.pad > 0)) continue; host = i; best = d; }   // ★v5.1.1007(俊克 pm03:00 バグ1「実線のすぐ下の行に着地すると点線が2本引かれる・再度やると1本」): ログ= 着地 行178874 の真上の実線を線と見なかった→ 真因= 着地の直後はカーソルの近くの線が Raw に開いて見え(editor を渡すと Raw の線は札なし= null)外していた。選ぶ時は Raw の見え方を問わない(描くのは Raw が閉じてから)
   if (host < 0 && shelfSeen) { meosDbg('[shelf] 近い線は無いが棚が見えている→ 足さない'); meosShelfPaint(ed); return; }
   if (host < 0) {   // v5.1.985: 近場に線が無い= カーソル行の上に薄い点線を2本
@@ -8219,7 +8219,7 @@ function meosShelfVerPic() { try { if (_meosShelfVer) return _meosShelfVer; cons
     return (_meosShelfVer = { verImg: 'data:image/svg+xml;base64,' + Buffer.from(svg).toString('base64'), w: (1.2 * w / 20).toFixed(2) }); } catch (_) { return { ver: '' }; } }
 function meosShelfImg(rel) { try { if (_meosShelfImgs[rel]) return _meosShelfImgs[rel]; const fp = require('path').join(extensionContext.extensionPath, 'media', rel), b = require('fs').readFileSync(fp);
     return (_meosShelfImgs[rel] = 'data:' + (rel.endsWith('.png') ? 'image/png' : 'image/svg+xml') + ';base64,' + b.toString('base64')); } catch (_) { return ''; } }
-function meosShelfBtns(doc, i) { try { const r = meosShelfHeadAt(doc, i) ? 0 : (meosShelfHeadAt(doc, i - 1) ? 1 : -1); if (r < 0) return [];
+function meosShelfBtns(doc, i) { try { const r = meosShelfHeadAt(doc, i) ? 0 : (meosShelfHeadAt(doc, i - 1) ? 1 : -1); if (r < 0) return []; if (meosRule3Member(doc, i)) return [];   // v5.1.1013: 6本線(3本)に棚は出さない
     const keys = MEOS_SHELF_ROWS[r].filter(k => (k !== 'T' || _meosGateTOn) && (k !== 'p' || !!_meosGatePinG) && (k !== 't' || _meosShelfTbl) && ('[]{}'.indexOf(k) < 0 || meosCalHas(doc))); return keys.map((key, n) => ({ col: MEOS_SHELF_COL0 + n, key })); } catch (_) { return []; } }
 function meosShelfPic(key) {   // { img } か { text }
   const st = _meosGateSt || {};
@@ -8259,6 +8259,15 @@ function meosShelfNavKey(key, ed, head) {
 //   行番号で飛ぶので、消すのは飛んだ後(先に消すと行き先が2行ずれる)。カーソルは編集に連れて動くので着地は保たれる
 // ★★v5.1.1012(俊克 11.30 pm05:05〜06:28「停止線の新しい使い道= 日記の年と月の境を2本の停止線で表す」): 1日= 二重実線2本(Opt+↑/↓ のまま・選択も)/ 日記全体= 二重実線3本(鉄壁)/
 //   月= 二点鎖線2本(-..-) / 年= 一点鎖線2本(-.-)・年は月の境を兼ねる。1本だけの一点鎖線・二点鎖線は自由。月と年はボタンで巡る(棚の右端: 1段目 月↑月↓ / 2段目 年↑年↓)・キーは決めない(コマンドだけ)
+// ★v5.1.1013(俊克 pm06:40「3本の二重線がある時、折り畳んで1つの6本線として見せよう・3つ並ぶと見栄えが良くない・ここには棚を出さない」):
+//   二重実線(Mew!UFC ===)がちょうど3本続く所= 日記全体の仕切り(鉄壁)。頭の行を6本線で描き、2本目と3本目は頭の下へ畳む(畳みの形は meosFcFoldShape の1か所)・棚は出さない
+let _meosRule3Idx = { uri: '', ver: -1, set: new Set() };
+function meosRule3Heads(doc) { try { const k = doc.uri.toString(); if (_meosRule3Idx.uri === k && _meosRule3Idx.ver === doc.version) return _meosRule3Idx.set;
+    const set = new Set(), dbl = (i) => meosShelfIsRule(doc, i) && meosStopKindOf(doc.lineAt(i).text) === 1;
+    for (const h of meosShelfHeads(doc)) if (dbl(h) && dbl(h + 1) && dbl(h + 2) && !meosShelfIsRule(doc, h + 3)) set.add(h);
+    _meosRule3Idx = { uri: k, ver: doc.version, set }; return set; } catch (_) { return new Set(); } }
+function meosRule3At(doc, i) { return meosRule3Heads(doc).has(i); }
+function meosRule3Member(doc, i) { const S = meosRule3Heads(doc); return S.has(i) || S.has(i - 1) || S.has(i - 2); }
 function meosCalKind(doc, h) { try { const a = meosStopKindOf(doc.lineAt(h).text), b = meosStopKindOf(doc.lineAt(h + 1).text); return a === b ? (a === 2 ? 'y' : a === 3 ? 'm' : '') : ''; } catch (_) { return ''; } }
 let _meosCalIdx = { uri: '', ver: -1, list: [] };
 function meosCalPairs(doc) { try { const k = doc.uri.toString(); if (_meosCalIdx.uri === k && _meosCalIdx.ver === doc.version) return _meosCalIdx.list;
@@ -16605,6 +16614,7 @@ function meosStopWaveUrl(c, two) { const key = c + (two ? '2' : '1'); let u = _m
 function meosStopLineCss(kind, x, edge, xl, al, grey, wEm) { const _a = al > 0 ? al : 0.98, c = grey ? meosStopOffGrey() : edge === 1 ? 'rgba(22, 163, 74, ' + _a + ')' : edge === -1 ? 'rgba(37, 99, 235, ' + _a + ')' : (al > 0 ? 'rgba(224, 128, 58, ' + al + ')' : '#e0803a'),   /* v5.1.753: al= 濃さ(薄い線/オフ= MEOS_STOP_FAINT) */ w = typeof wEm === 'string' ? wEm : wEm > 0 ? wEm + 'em' : 'calc(100% - ' + (x + (xl > 0 ? xl : x)) + 'em)';   /* v5.1.760: wEm= 線の長さを決め打ち(オフ= 左の標識の幅) */   // v5.1.739: xl= 左の余白(↺の後ろから線)
   if (xl > 0) { const css = meosStopLineCss(kind, x, edge, 0, al, grey).split(x + 'em ').join(xl + 'em '); return css.split('calc(100% - ' + (2 * x) + 'em)').join(w); }
   if (kind === 1) return 'linear-gradient(' + c + ', ' + c + ') ' + x + 'em calc(50% - 2px) / ' + w + ' 1px no-repeat, linear-gradient(' + c + ', ' + c + ') ' + x + 'em calc(50% + 2px) / ' + w + ' 1px no-repeat';
+  if (kind === 8) return [-10, -6, -2, 2, 6, 10].map(d => 'linear-gradient(' + c + ', ' + c + ') ' + x + 'em calc(50% ' + (d < 0 ? '- ' : '+ ') + Math.abs(d) + 'px) / ' + w + ' 1px no-repeat').join(', ');   // v5.1.1013: 二重実線3本を畳んだ頭= 6本線
   if (kind === 2) return 'repeating-linear-gradient(90deg, ' + c + ' 0 12px, transparent 12px 16px, ' + c + ' 16px 18px, transparent 18px 22px) ' + x + 'em center / ' + w + ' 1px no-repeat';
   if (kind === 3) return 'repeating-linear-gradient(90deg, ' + c + ' 0 12px, transparent 12px 16px, ' + c + ' 16px 18px, transparent 18px 22px, ' + c + ' 22px 24px, transparent 24px 28px) ' + x + 'em center / ' + w + ' 1px no-repeat';
   if (kind === 4) return 'repeating-linear-gradient(90deg, ' + c + ' 0 8px, transparent 8px 13px) ' + x + 'em center / ' + w + ' 1px no-repeat';
@@ -16808,12 +16818,12 @@ function meosApplyTimerLineDecorations(editor, fromHints) {
               // ★v5.1.751(俊克 am01:54「1つ穴があった。OFFにすると、10秒経っても、ステルスモードにならない」): オフの線もステルス= 普段は同じ線種の線を薄く(30%→v5.1.752 で15%)=「線はあるが今は止まらない」。押すと10秒 青OFF と信号
               const _al53 = (!_off45 && meosStopIsFaint(txt)) ? MEOS_STOP_FAINT : 0;   // ★v5.1.756: オフは薄くせず灰色(MEOS_STOP_OFF_GREY)   // ★v5.1.753: 薄い線(⚪)とオフは同じ薄さ(1つの値)
               const _dot53 = (_sb45 && _sb45.dot > 0) ? ', url(' + meosStopDotUrl(meosStopEdgeColor(meosStopEdgeOf(doc, i)), !!_al53) + ') ' + (MEOS_STOP_BTN_CH * 2 + MEOS_STOP_HIT_DOT) + 'ch center / ' + (_S * 0.6) + 'em ' + (_S * 0.6) + 'em no-repeat' : '';
-              const _bg45 = !_lit48 ? meosStopLineCss(meosStopKindOf(txt), 0, meosStopEdgeOf(doc, i), 0, _al53, _off45, _off45 ? 'calc(' + (MEOS_STOP_BTN_CH * 2) + 'ch + ' + (_S * 0.6 + 1.1) + 'em)' : 0) :   /* ★v5.1.761(俊克「3つの幅にしよう」): STOP・↻・⚫ の3つ分(⚫の右端まで) / ★v5.1.762(俊克「二点鎖線の二点がもう一個出るくらい」): +1.1em */   // ★v5.1.760(俊克 pm04:12 改良1「OFFの灰色の線の長さを左のボタンの幅に」): 素通りするのも、そこに線が在るのも分かる
+              const _bg45 = !_lit48 ? meosStopLineCss(meosRule3At(doc, i) ? 8 : meosStopKindOf(txt), 0, meosStopEdgeOf(doc, i), 0, _al53, _off45, _off45 ? 'calc(' + (MEOS_STOP_BTN_CH * 2) + 'ch + ' + (_S * 0.6 + 1.1) + 'em)' : 0) :   /* ★v5.1.761(俊克「3つの幅にしよう」): STOP・↻・⚫ の3つ分(⚫の右端まで) / ★v5.1.762(俊克「二点鎖線の二点がもう一個出るくらい」): +1.1em */   // ★v5.1.760(俊克 pm04:12 改良1「OFFの灰色の線の長さを左のボタンの幅に」): 素通りするのも、そこに線が在るのも分かる
                 _off45
                 ? _sign(MEOS_STOP_OFF_URL, 'left') + ', ' + _sign(_nextU, (MEOS_STOP_BTN_CH + 0.5) + 'ch')   // オフ= 線は消して左端に青OFF・隣に次の信号
                 : (_sb45 && _sb45.rot > 0)   // v5.1.739: 左の標識の右の真横に↺(札は桁2)・線は↺の後ろから
-                  ? _sign(MEOS_STOP_SIGN_URL, 'left') + ', ' + 'url(' + meosStopRotUrl(meosStopEdgeColor(meosStopEdgeOf(doc, i)), meosStopKindOf(txt)) + ') ' + (MEOS_STOP_BTN_CH + MEOS_STOP_HIT_ROT) + 'ch center / ' + (_S * 0.85) + 'em ' + (_S * 0.85) + 'em no-repeat' + _dot53 + ', ' + _sign(_nextU, 'right') + ', ' + meosStopLineCss(meosStopKindOf(txt), _S + 0.3, meosStopEdgeOf(doc, i), _S * 0.85 + 1.5 + (_dot53 ? 1.25 + 0.5 : 0), _al53)
-                  : _sign(MEOS_STOP_SIGN_URL, 'left') + ', ' + _sign(_nextU, 'right') + ', ' + meosStopLineCss(meosStopKindOf(txt), _S + 0.3, meosStopEdgeOf(doc, i));
+                  ? _sign(MEOS_STOP_SIGN_URL, 'left') + ', ' + 'url(' + meosStopRotUrl(meosStopEdgeColor(meosStopEdgeOf(doc, i)), meosStopKindOf(txt)) + ') ' + (MEOS_STOP_BTN_CH + MEOS_STOP_HIT_ROT) + 'ch center / ' + (_S * 0.85) + 'em ' + (_S * 0.85) + 'em no-repeat' + _dot53 + ', ' + _sign(_nextU, 'right') + ', ' + meosStopLineCss(meosRule3At(doc, i) ? 8 : meosStopKindOf(txt), _S + 0.3, meosStopEdgeOf(doc, i), _S * 0.85 + 1.5 + (_dot53 ? 1.25 + 0.5 : 0), _al53)
+                  : _sign(MEOS_STOP_SIGN_URL, 'left') + ', ' + _sign(_nextU, 'right') + ', ' + meosStopLineCss(meosRule3At(doc, i) ? 8 : meosStopKindOf(txt), _S + 0.3, meosStopEdgeOf(doc, i));
               // ★v5.1.646(俊克 pm09:48 バグ1「開始膜の線がオンのときに、右の🛑上で選択指に変わらない。オフにすれば押せる」): 645 は右端の札の位置を詰め物の札(空白56個)の幅で見積もった= 札の字の幅と箱の ch がずれ、札が標識の下に来ていなかった。
               //   → 開始膜の線のオンは、箱そのものを札と札の間(桁2)に置き、左右に負の余白(札1つ分)= 箱は行頭から60ch に広がり、右の札は箱の右端(標識の所)から始まる。見積もりの詰め物は要らない
               const _mid46 = !!(_sb45 && _sb45.pad > 0);
@@ -44578,6 +44588,9 @@ function meosFcFoldShape(document, caretLine) {
       try { if (!_opens126) { _opens126 = new Set(); for (const pr of collectPairs(document, { excludeIndex: false })) _opens126.add(pr.start); } _onOpen126 = _opens126.has(head); } catch (_) { }
       out.push({ b, head, end, shift, open, hasRange: (end > head) && !_keepOpen51 && !_onOpen126, keepOpen: _keepOpen51 });
     }
+    try { if (document.languageId === 'markdown') { const _heads = new Set(out.filter(it => it.hasRange).map(it => it.head)); for (const h of meosRule3Heads(document)) { if (_heads.has(h)) continue;   // v5.1.1013: 6本線= 2本目と3本目を頭の下へ畳む(カーソルが2本目/3本目に居る時・Raw の時は開く)
+          const _op = meosModeAtLine(document, h) === 'raw' || caretLine === h + 1 || caretLine === h + 2;
+          out.push({ b: { start: h + 1, end: h + 2, top: h + 1, fc: true, open: null, rule3: true }, head: h, end: h + 2, shift: false, open: _op, hasRange: true, keepOpen: false }); } } } catch (_) { }
     try { _meosGhostHeadCache.set(String(document.uri), { ver: document.version, heads: out.filter(it => (it.b.ghostHead != null || it.b.ghostPart) && it.hasRange).map(it => it.head) }); } catch (_) { }   // v5.1.864: ⋯の右の👻を描く所が読む(v5.1.866: 一部👻の行も)
   } catch (_) { }
   return out;

@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1013 (2026-11-30)
+- Exactly three double lines in a row (the whole-diary wall) now fold into one: the first line is drawn as a six-line band and the other two fold under it. Moving the cursor onto the folded lines (or Raw mode) opens them. No shelf appears there.
+
 ### v5.1.1012 (2026-11-30)
 - Diary boundaries with stop lines: two dash-dot lines (`-.-`) in a row mark a year, two two-dot lines (`-..-`) mark a month (a year boundary also counts as a month boundary). A single dash-dot or two-dot line stays free for any use. Days stay on two double lines (Opt+↑/↓ as before).
 - Toolbar Anywhere: in a file that has year or month boundaries, the shelf gains 月↑ 月↓ (first row) and 年↑ 年↓ (second row). The shelf travels with the jump.
