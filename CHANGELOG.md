@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1021 (2026-11-30)
+- Sound button: uses the same pale green as the selected row in the sound menu.
+
 ### v5.1.1020 (2026-11-30)
 - Six-line diary band: the opening band draws its bottom pair as dash-dot lines, the closing band its top pair, so you can tell where the diary starts and ends.
 - Month/year buttons appear only inside the diary (between the opening and closing bands). Files without bands behave as before.

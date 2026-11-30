@@ -33855,8 +33855,8 @@ main.body{padding:4px;gap:3px}   /* v4.2.602(俊克「Timed Meの回りの四角
 .th-split{position:relative;display:inline-block}
 /* v4.2.375: 鐘の音= Theme と同じ形の部品(色だけ鐘の琥珀) */
 .sd-split{position:relative;display:inline-block;margin-left:6px}
-.sd-btn{border:1px solid var(--meos-frame);border-radius:6px;background:#f3e3bc;color:#3a2a10;font-size:11px;font-weight:800;line-height:1;padding:4px 8px;cursor:var(--meos-hand);white-space:nowrap;overflow:hidden}
-.sd-btn.on{border-bottom-left-radius:0;border-bottom-right-radius:0;background:#e6cf96}   /* ★v5.1.1020(俊克 1019 改良2「八咫烏(🔔の札)が前から見えにくい→クリーム色か茜色」): 暗い茶の混ぜ色→ クリーム地に濃い茶の字 */
+.sd-btn{border:1px solid var(--meos-frame);border-radius:6px;background:#d6efcb;color:#26361f;font-size:11px;font-weight:800;line-height:1;padding:4px 8px;cursor:var(--meos-hand);white-space:nowrap;overflow:hidden}
+.sd-btn.on{border-bottom-left-radius:0;border-bottom-right-radius:0;background:#c3e6b4}   /* ★v5.1.1021(俊克 pm11:20「メニューを選択した時の薄緑がかった色をボタンの地に・並んでいる地の色をそのままボタンにしたのが間違い」): 選んだ行(.sd-row.act)と同じ #d6efcb/#26361f・開いている時は .act:hover の #c3e6b4 / ★v5.1.1020(俊克 1019 改良2「八咫烏(🔔の札)が前から見えにくい→クリーム色か茜色」): 暗い茶の混ぜ色→ クリーム地に濃い茶の字 */
 .sd-btn:hover{filter:brightness(1.15)}
 .sd-pop{position:absolute;top:100%;right:0;margin-top:-1px;display:none;flex-direction:column;min-width:160px;max-height:340px;overflow:auto;padding:5px 0;background:color-mix(in srgb,var(--vscode-editor-background) 84%,#d18400 16%);border:1px solid var(--meos-frame);border-radius:9px 0 9px 9px;box-shadow:0 8px 22px rgba(0,0,0,.3);z-index:60}
 .sd-pop.on{display:flex}
