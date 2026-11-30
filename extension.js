@@ -8221,13 +8221,24 @@ function meosShelfHeads(doc) { try { const k = doc.uri.toString(); if (_meosShel
     for (let i = 0; i < n; i++) { const t = doc.lineAt(i).text, r = t.indexOf('Mew!UFC') >= 0 && MEOS_RULE_LINE_RE.test(t); if (r && !prev && i + 1 < n && meosShelfIsRule(doc, i + 1)) heads.push(i); prev = r; }
     _meosShelfIdx = { uri: k, ver: doc.version, heads }; return heads; } catch (_) { return []; } }
 // ★v5.1.995: 棚の ← → Ln ══ 版。← → = Navigate Me! の ← → と同じ履歴 / Ln = 小さな入力欄(Navigate Me! の Line と同じ飛び方= 履歴に積む) / ══ = Opt+↑/↓ の切替(Navigate Me! のボタンと揃える) / 版= 何もしない
-function meosShelfNavKey(key, ed) {
-  if (key === '<' || key === '>') { goMeDockLineHistory(key === '<' ? -1 : 1); return true; }
+function meosShelfNavKey(key, ed, head) {
+  if (key === '<' || key === '>') { meosShelfTravel(ed, head, () => goMeDockLineHistory(key === '<' ? -1 : 1)); return true; }
   if (key === 'L') { let v = ''; try { v = String(meDockCurrentLineNumber(ed) || (ed.selection.active.line + 1)); } catch (_) { }
-    vscode.window.showInputBox({ prompt: 'Line', value: v, valueSelection: [0, v.length], validateInput: t => /^\s*\d*\s*$/.test(t) ? null : 'Line number' }).then(t => { if (t && t.trim()) jumpMeDockTargetLine(t.trim(), false); }); return true; }
+    vscode.window.showInputBox({ prompt: 'Line', value: v, valueSelection: [0, v.length], validateInput: t => /^\s*\d*\s*$/.test(t) ? null : 'Line number' }).then(t => { if (t && t.trim()) meosShelfTravel(ed, head, () => jumpMeDockTargetLine(t.trim(), false)); }); return true; }
   if (key === 'J') { meosOptJumpSet(!meosOptJumpOn()); return true; }
   if (key === 'v') return true;
   return false;
+}
+// ★v5.1.996(俊克 am09:29「戻る/進むを押すと、戻った先にもどこでもツールバーを作る必要がある・元々あった可能性も高い」): ← → Ln もワープの札と同じ旅= 着地の近くに棚(既に見えていれば作らない)・元の一時の点線は消す。
+//   行番号で飛ぶので、消すのは飛んだ後(先に消すと行き先が2行ずれる)。カーソルは編集に連れて動くので着地は保たれる
+async function meosShelfTravel(ed, head, go) {
+  try { const doc = ed.document, src = doc.uri.toString(), d2 = head >= 0 && meosShelfIsRule(doc, head + 1) && meosShelfIsFaintDot(doc, head + 1), d1 = d2 && meosShelfIsFaintDot(doc, head), v0 = doc.version;
+    const before = ed.selection.active.line; go(); await new Promise(r => setTimeout(r, 120));
+    const ae = vscode.window.activeTextEditor; if (!ae || ae.document.uri.toString() !== src || ae.selection.active.line === before) { meosDbg('[shelf] 動かなかった→ 棚はそのまま'); return; }
+    const far = !(ae.visibleRanges || []).some(v => head >= v.start.line && head <= v.end.line);
+    if (d2 && far && doc.version === v0) { const from = d1 ? head : head + 1; const we = new vscode.WorkspaceEdit(); we.delete(doc.uri, new vscode.Range(from, 0, head + 2, 0)); await vscode.workspace.applyEdit(we); meosDbg('[shelf] 旅の後で元の点線を消した 行' + (from + 1)); }
+    setTimeout(() => { meosShelfFollow().catch(() => { }); }, 150);
+  } catch (_) { }
 }
 function meosShelfCuts(doc, i) { return meosShelfBtns(doc, i).map(b => b.col); }
 function meosShelfPaint(ed) {
@@ -8257,7 +8268,7 @@ function meosShelfClick(e, prevSel) {
       if (hit) { const b = meosShelfBtns(d0, hit.active.line).find(x => x.col === hit.active.character), rest = e.selections.find(x => x !== hit), head = meosShelfHeadAt(d0, hit.active.line) ? hit.active.line : hit.active.line - 1;
         try { ed0.selection = rest || prevSel; } catch (_) { }
         const alt = MEOS_SHELF_ALT[b.key]; meosDbg('[shelf] Opt+押した ' + b.key + ' → ' + (alt || MEOS_SHELF_CMD[b.key]));
-        setTimeout(() => { try { if (meosShelfNavKey(b.key, ed0)) return; if (b.key === 't') meosFormatTableAtCursor(ed0); else if (MEOS_SHELF_WARP.indexOf(b.key) >= 0) meosShelfWarp(ed0, head, b.key, alt); else vscode.commands.executeCommand(alt || MEOS_SHELF_CMD[b.key]); } catch (_) { } }, 0);
+        setTimeout(() => { try { if (meosShelfNavKey(b.key, ed0, head)) return; if (b.key === 't') meosFormatTableAtCursor(ed0); else if (MEOS_SHELF_WARP.indexOf(b.key) >= 0) meosShelfWarp(ed0, head, b.key, alt); else vscode.commands.executeCommand(alt || MEOS_SHELF_CMD[b.key]); } catch (_) { } }, 0);
         return true; } }
   } catch (_) { }
   try { const ed = e && e.textEditor, sel = e && e.selections && e.selections[0]; if (!ed || !sel || !sel.isEmpty || e.selections.length > 1) return false;
@@ -8270,7 +8281,7 @@ function meosShelfClick(e, prevSel) {
     try { if (prevSel) ed.selection = prevSel; } catch (_) { }
     meosDbg('[shelf] 押した ' + b.key + ' → ' + MEOS_SHELF_CMD[b.key]);
     const head = meosShelfHeadAt(doc, ln) ? ln : ln - 1;
-    setTimeout(() => { try { if (meosShelfNavKey(b.key, ed)) return; if (b.key === 't') meosFormatTableAtCursor(ed); else if (MEOS_SHELF_WARP.indexOf(b.key) >= 0) meosShelfWarp(ed, head, b.key); else vscode.commands.executeCommand(MEOS_SHELF_CMD[b.key]); } catch (_) { } }, 0);   // v5.1.982: タブ右の札と同じコマンド
+    setTimeout(() => { try { if (meosShelfNavKey(b.key, ed, head)) return; if (b.key === 't') meosFormatTableAtCursor(ed); else if (MEOS_SHELF_WARP.indexOf(b.key) >= 0) meosShelfWarp(ed, head, b.key); else vscode.commands.executeCommand(MEOS_SHELF_CMD[b.key]); } catch (_) { } }, 0);   // v5.1.982: タブ右の札と同じコマンド
     return true;
   } catch (_) { return false; }
 }

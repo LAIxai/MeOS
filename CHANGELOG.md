@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.996 (2026-11-30)
+- Toolbar Anywhere: ← → and Ln now travel the way the gate buttons do. Where you land, the toolbar appears on the nearest stop line (or two faint dotted lines are drawn), unless one is already in view. The dotted lines you left are removed after the jump, so the line you asked for is not shifted.
+
 ### v5.1.995 (2026-11-30)
 - Toolbar Anywhere: four more buttons, so you need not look up at Me Dock.
   - Top row, on the right: ← Ln →. ← and → go back and forward through the same line history as Navigate Me!. Ln opens a small box with the current line number; type a number and press Enter to jump there (the jump joins the history).
