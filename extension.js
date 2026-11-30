@@ -8269,7 +8269,7 @@ function meosRule3Heads(doc) { try { const k = doc.uri.toString(); if (_meosRule
 function meosRule3At(doc, i) { return meosRule3Heads(doc).has(i); }
 // ★v5.1.1020(俊克 1019 改良1「6重線の開始と終了が分からない→開始は3本目が一点鎖線・終了は1本目が一点鎖線」): 6本線をファイルの上から順に 開始/終了/開始… と数える= 9(開始= 下の組が一点鎖線)/10(終了= 上の組が一点鎖線)。中の日記の側が一点鎖線になる
 function meosRule3Kind(doc, i) { const S = meosRule3Heads(doc); if (!S.has(i)) return 0; const a = Array.from(S).sort((x, y) => x - y); return (a.indexOf(i) % 2 === 0) ? 9 : 10; }
-function meosCalIn(doc, i) { const a = Array.from(meosRule3Heads(doc)).sort((x, y) => x - y); if (!a.length) return true; for (let k = 0; k < a.length; k += 2) { const e = k + 1 < a.length ? a[k + 1] : Infinity; if (i > a[k] + 2 && i < e) return true; } return false; }   // v5.1.1020(1019 改良1「1ファイルに1つの日記・この範囲の外では🌔☀️を出さない」): 6本線が無いファイルは今まで通り
+function meosCalIn(doc, i) { const a = Array.from(meosRule3Heads(doc)).sort((x, y) => x - y); if (!a.length) return false; for (let k = 0; k < a.length; k += 2) { const e = k + 1 < a.length ? a[k + 1] : Infinity; if (i > a[k] + 2 && i < e) return true; } return false; }   // v5.1.1020(1019 改良1「1ファイルに1つの日記・この範囲の外では🌔☀️を出さない」) / ★v5.1.1022(俊克 pm11:24「6本線が無いファイルで🌔☀️の札を出す意味がない」): 6本線が無ければ出さない
 function meosRule3Member(doc, i) { const S = meosRule3Heads(doc); return S.has(i) || S.has(i - 1) || S.has(i - 2); }
 function meosCalKind(doc, h) { try { const a = meosStopKindOf(doc.lineAt(h).text), b = meosStopKindOf(doc.lineAt(h + 1).text); return a === b ? (a === 2 ? 'y' : a === 3 ? 'm' : '') : ''; } catch (_) { return ''; } }
 let _meosCalIdx = { uri: '', ver: -1, list: [] };

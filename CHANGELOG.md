@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1022 (2026-11-30)
+- Month/year buttons appear only in files that have the six-line diary bands.
+
 ### v5.1.1021 (2026-11-30)
 - Sound button: uses the same pale green as the selected row in the sound menu.
 
