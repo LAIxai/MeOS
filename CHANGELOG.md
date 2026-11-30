@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1007 (2026-11-30)
+- Toolbar Anywhere: landing on the line just below a stop line no longer draws two new dotted lines. The stop line was skipped while it was briefly shown as raw text; it is now chosen regardless.
+
 ### v5.1.1006 (2026-11-30)
 - Toolbar Anywhere follows every mGATE warp, not only warps from the shelf: the tab-bar buttons and the menu-bar mGATE also tidy the temporary dotted shelf and draw a new one near the landing.
 
