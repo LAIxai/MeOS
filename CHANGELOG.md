@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1019 (2026-11-30)
+- Diary month/year buttons: dark brown ground instead of magenta.
+
 ### v5.1.1018 (2026-11-30)
 - Diary month/year buttons: the moon and sun sit a little lower, centred in the button.
 
