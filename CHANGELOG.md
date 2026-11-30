@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1003 (2026-11-30)
+- README: a one-line hint under stop lines.
+
 ### v5.1.1002 (2026-11-30)
 - Fixed: after E (end of file), ← on the toolbar only stepped one line up and down. When the toolbar added its dotted line, the cursor moved down a line and that move went into the history. The toolbar's own edits no longer add anything to the history.
 
