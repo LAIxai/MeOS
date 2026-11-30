@@ -8176,17 +8176,18 @@ async function meosShelfWarp(ed, head, key, cmd) {
 async function meosShelfFollow(edArg) {
   const ed = edArg || vscode.window.activeTextEditor; if (!ed || !ed.document || ed.document.languageId !== 'markdown') return;
   const doc = ed.document, ln = ed.selection.active.line, hs = meosShelfHeads(doc);
-  for (const vr of (ed.visibleRanges || [])) if (hs.some(h => h >= vr.start.line && h <= vr.end.line)) { meosDbg('[shelf] 着地先に棚が見えている→ 足さない'); meosShelfPaint(ed); return; }   // ★v5.1.1000(999 改良1「EOF で飛ぶと棚が出ない」): Me Dock から飛ぶと本文は手前でない(焦点は Me Dock)= 描き直しが走らず、そこにある棚が描かれていなかった→ ここで描く
+  const shelfSeen = (ed.visibleRanges || []).some(vr => hs.some(h => h >= vr.start.line && h <= vr.end.line));   // ★v5.1.1005(俊克 pm02:29 改良1「飛んだ先の直ぐ上に停止線があるのに、かなり下の停止線に棚が出る」): 真因= 画面のどこかに棚が見えていれば足さなかった→ 着地に一番近い線を先に選び、それが棚でなければ足す   // ★v5.1.1000(999 改良1「EOF で飛ぶと棚が出ない」): Me Dock から飛ぶと本文は手前でない(焦点は Me Dock)= 描き直しが走らず、そこにある棚が描かれていなかった→ ここで描く
   let host = -1, best = Infinity;
   for (const vr of (ed.visibleRanges || [])) for (let i = vr.start.line; i <= vr.end.line && i < doc.lineCount; i++) {
     const d = i < ln ? (ln - i) * 2 : (i - ln) * 2 + 1; if (d >= best) continue; if (doc.lineAt(i).text.indexOf('Mew!UFC') < 0) continue;
     const sp = meosStopBtnSpots(doc, i, ed); if (!sp || !sp.on || !(sp.pad > 0)) continue; host = i; best = d; }
+  if (host < 0 && shelfSeen) { meosDbg('[shelf] 近い線は無いが棚が見えている→ 足さない'); meosShelfPaint(ed); return; }
   if (host < 0) {   // v5.1.985: 近場に線が無い= カーソル行の上に薄い点線を2本
     if (meosFenceLines(doc).has(ln)) { meosDbg('[shelf] 着地先が囲いの中→ 引かない'); return; }
     const ind0 = (doc.lineAt(ln).text.match(/^\s*/) || [''])[0];
     await meosShelfEditNoHist(ed, () => ed.edit(eb => eb.insert(new vscode.Position(ln, 0), ind0 + MEOS_SHELF_ADD_LINE + '\n' + ind0 + MEOS_SHELF_ADD_LINE + '\n')), ln, 2); meosShelfPaint(ed);
     meosDbg('[shelf] 着地先の近くに停止線が無い→ 行' + (ln + 1) + ' の上に薄い点線を2本引いた'); return; }
-  if (meosShelfIsRule(doc, host + 1) || meosShelfIsRule(doc, host - 1)) return;
+  if (meosShelfIsRule(doc, host + 1) || meosShelfIsRule(doc, host - 1)) { meosDbg('[shelf] 着地に一番近い線 行' + (host + 1) + ' は棚→ 足さない'); meosShelfPaint(ed); return; }
   const ind = (doc.lineAt(host).text.match(/^\s*/) || [''])[0], last = host + 1 >= doc.lineCount;
   await meosShelfEditNoHist(ed, () => ed.edit(eb => { if (last) eb.insert(doc.lineAt(host).range.end, '\n' + ind + MEOS_SHELF_ADD_LINE); else eb.insert(new vscode.Position(host + 1, 0), ind + MEOS_SHELF_ADD_LINE + '\n'); }), host + 1, last ? 0 : 1); meosShelfPaint(ed);
   meosDbg('[shelf] 着地先の停止線 行' + (host + 1) + ' に2本目を足した');
@@ -8282,7 +8283,7 @@ function meosShelfPaint(ed) {
       let x = 22; bs.forEach((b, k) => { const L = x; x += (b.key === 'J' ? 5.4 : b.key === 'L' ? 6 : 3.4); if (b.col >= len) return; const pc = meosShelfPic(b.key);   // v5.1.997: 札ごとの幅を積む(Opt↑↓ は広い)
         const base = 'none; position: absolute; left: ' + L + 'ch; top: 50%; transform: translateY(-50%); z-index: 5; white-space: nowrap; cursor: ' + meosHandCursor() + '; pointer-events: auto; ';
         const sc = (f) => base.replace('left: ' + L + 'ch', 'left: ' + (L / f).toFixed(2) + 'ch') + 'font-size: ' + f + 'em; ';   // v5.1.995: 字を縮めると ch もその字で測る→ left を割り戻す(v5.1.991 と同じ)
-        const css = pc.verImg ? base + 'display: inline-block; width: ' + pc.w + 'em; height: 1.2em; background: url(' + pc.verImg + ') center / contain no-repeat; box-shadow: 0 0 0 0.3em var(--vscode-editor-background); border-radius: 0.3em;'
+        const css = pc.verImg ? base.replace('cursor: ' + meosHandCursor(), 'cursor: text') + 'display: inline-block; width: ' + pc.w + 'em; height: 1.2em; background: url(' + pc.verImg + ') center / contain no-repeat; box-shadow: 0 0 0 0.3em var(--vscode-editor-background); border-radius: 0.3em;'
                   : pc.chip ? sc(0.75) + 'display: inline-block; min-width: ' + (pc.ln ? '6.6ch' : '2.2em') + '; height: 1.4em; line-height: 1.3em; text-align: center; font-weight: 700; padding: 0 0.25em; border-radius: 0.44em; border: 1.5px solid ' + (pc.on ? '#0f7a36' : 'rgba(210,140,0,0.75)') + '; background: ' + (pc.on ? '#16a34a' : pc.off ? '#4a4a4a' : 'var(--vscode-editor-background)') + '; color: ' + (pc.on ? '#fff' : pc.off ? '#e8e8e8' : pc.ln ? 'var(--vscode-foreground)' : 'var(--vscode-foreground)') + ';'
                   : pc.ver ? sc(0.7) + 'display: inline-block; height: 1.5em; line-height: 1.5em; padding: 0 0.45em; border-radius: 0.5em; color: #e0e0e0; background: #4a4a4a; box-shadow: 0 0 0 0.3em var(--vscode-editor-background);'   /* ★v5.1.997(996 改良3「版が被っている・灰色の角丸四角の上に」) */
                   : pc.img ? base + 'display: inline-block; width: 1.6em; height: 1.45em; line-height: 1.45em; background: var(--vscode-editor-background) url(' + pc.img + ') center / 1.35em 1.35em no-repeat;'

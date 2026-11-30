@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1005 (2026-11-30)
+- Toolbar Anywhere: after a jump, the shelf now goes to the stop line nearest the landing, even when another shelf is visible elsewhere on screen.
+- Toolbar Anywhere: the version badge shows a text cursor instead of a pointing hand (it is not a button).
+
 ### v5.1.1004 (2026-11-30)
 - README: the hint under stop lines now trails off.
 
