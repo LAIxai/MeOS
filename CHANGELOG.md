@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1009 (2026-11-30)
+- Toolbar Anywhere: the bottom edges of the first-row buttons (📌/↩, the line number) are no longer cut off by the second row.
+- Toolbar Anywhere: after ↩/📌 opens another file, the shelf waits until the cursor settles; if the landing is inside a code block, the dotted lines go just above the block instead of being skipped.
+
 ### v5.1.1008 (2026-11-30)
 - Toolbar Anywhere: after a restart (for example after an update), landing on today's diary or the last line also draws the shelf at the nearest stop line.
 

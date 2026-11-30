@@ -8166,7 +8166,10 @@ async function meosShelfWarp(ed, head, key, cmd) {
   // ★v5.1.984(983 バグ1「飛び先で2本目が足されない・元の位置の2本目も消えていない」): 実測= 39万行でワープの着地は押して1.0秒後・0.35秒で探した時はまだ元の画面= 元の線に足し直していた。
   //   → 着地を待つ= 画面(見えている範囲)が元の棚を離れた知らせ／別の文書になった知らせが来てから0.15秒後に探す。4秒来なければ(飛ばなかった)その場で探す= 元に戻る
   const src = ed.document.uri.toString(), anc = head >= 0 ? head : ed.selection.active.line; let done = false, sub = null, tq = null, tmax = null;
-  const fire = () => { if (done) return; done = true; try { if (sub) sub.dispose(); } catch (_) { } clearTimeout(tq); clearTimeout(tmax); meosShelfFollow().catch(() => { }); };
+  const fire = () => { if (done) return; done = true; try { if (sub) sub.dispose(); } catch (_) { } clearTimeout(tq); clearTimeout(tmax);
+    const ae = vscode.window.activeTextEditor; if (!ae || ae.document.uri.toString() === src) { meosShelfFollow().catch(() => { }); return; }
+    let qt = null, s2 = null; const t0 = Date.now(), go2 = () => { try { s2 && s2.dispose(); } catch (_) { } meosShelfFollow().catch(() => { }); };   // v5.1.1009: 別の文書= 開いた直後はカーソルが落ち着いていない(タブが覚えた行へ戻る途中)→ 選択の知らせが0.3秒止むまで待つ(最長2秒)
+    s2 = vscode.window.onDidChangeTextEditorSelection(() => { clearTimeout(qt); qt = setTimeout(go2, Date.now() - t0 > 1700 ? 0 : 300); }); qt = setTimeout(go2, 300); };
   const left = (e2) => { try { if (!e2 || !e2.document) return false; if (e2.document.uri.toString() !== src) return true; return !(e2.visibleRanges || []).some(v => anc >= v.start.line && anc <= v.end.line); } catch (_) { return false; } };
   sub = vscode.window.onDidChangeTextEditorVisibleRanges(e => { if (e.textEditor === vscode.window.activeTextEditor && left(e.textEditor)) { clearTimeout(tq); tq = setTimeout(fire, 150); } });
   tmax = setTimeout(() => { meosDbg('[shelf] 4秒待っても画面が動かない→ その場で探す'); fire(); }, 4000);
@@ -8175,7 +8178,7 @@ async function meosShelfWarp(ed, head, key, cmd) {
 }
 async function meosShelfFollow(edArg) {
   const ed = edArg || vscode.window.activeTextEditor; if (!ed || !ed.document || ed.document.languageId !== 'markdown') return;
-  const doc = ed.document, ln = ed.selection.active.line, hs = meosShelfHeads(doc);
+  const doc = ed.document, hs = meosShelfHeads(doc); let ln = ed.selection.active.line;
   const shelfSeen = (ed.visibleRanges || []).some(vr => hs.some(h => h >= vr.start.line && h <= vr.end.line));   // ★v5.1.1005(俊克 pm02:29 改良1「飛んだ先の直ぐ上に停止線があるのに、かなり下の停止線に棚が出る」): 真因= 画面のどこかに棚が見えていれば足さなかった→ 着地に一番近い線を先に選び、それが棚でなければ足す   // ★v5.1.1000(999 改良1「EOF で飛ぶと棚が出ない」): Me Dock から飛ぶと本文は手前でない(焦点は Me Dock)= 描き直しが走らず、そこにある棚が描かれていなかった→ ここで描く
   let host = -1, best = Infinity;
   for (const vr of (ed.visibleRanges || [])) for (let i = vr.start.line; i <= vr.end.line && i < doc.lineCount; i++) {
@@ -8183,7 +8186,7 @@ async function meosShelfFollow(edArg) {
     const sp = meosStopBtnSpots(doc, i); if (!sp || !sp.on || !(sp.pad > 0)) continue; host = i; best = d; }   // ★v5.1.1007(俊克 pm03:00 バグ1「実線のすぐ下の行に着地すると点線が2本引かれる・再度やると1本」): ログ= 着地 行178874 の真上の実線を線と見なかった→ 真因= 着地の直後はカーソルの近くの線が Raw に開いて見え(editor を渡すと Raw の線は札なし= null)外していた。選ぶ時は Raw の見え方を問わない(描くのは Raw が閉じてから)
   if (host < 0 && shelfSeen) { meosDbg('[shelf] 近い線は無いが棚が見えている→ 足さない'); meosShelfPaint(ed); return; }
   if (host < 0) {   // v5.1.985: 近場に線が無い= カーソル行の上に薄い点線を2本
-    if (meosFenceLines(doc).has(ln)) { meosDbg('[shelf] 着地先が囲いの中→ 引かない'); return; }
+    if (meosFenceLines(doc).has(ln)) { const fb = (meosFenceBlocks(doc) || []).find(b => ln >= b.open && ln <= b.close); if (!fb) return; meosDbg('[shelf] 着地 行' + (ln + 1) + ' は囲いの中→ 囲いの上(行' + (fb.open + 1) + ')に引く ' + doc.uri.fsPath); ln = fb.open; }   // ★v5.1.1009(俊克 pm03:41 バグ1「↩ で日記でないファイルへ移った時、停止線が1本も無いと棚が作られない」): ログ= 「着地先が囲いの中→ 引かない」で諦めていた→ 囲いの上に引く
     const ind0 = (doc.lineAt(ln).text.match(/^\s*/) || [''])[0];
     await meosShelfEditNoHist(ed, () => ed.edit(eb => eb.insert(new vscode.Position(ln, 0), ind0 + MEOS_SHELF_ADD_LINE + '\n' + ind0 + MEOS_SHELF_ADD_LINE + '\n')), ln, 2); meosShelfPaint(ed);
     meosDbg('[shelf] 着地先の近くに停止線が無い→ 行' + (ln + 1) + ' の上に薄い点線を2本引いた'); return; }
@@ -8286,9 +8289,9 @@ function meosShelfPaint(ed) {
     const doc = ed.document, out = []; try { _meosShelfCurLn = ed.selection.active.line + 1; } catch (_) { }
     for (const vr of (ed.visibleRanges || [])) for (let i = vr.start.line; i <= vr.end.line && i < doc.lineCount; i++) {
       const bs = meosShelfBtns(doc, i); if (!bs.length) continue; const sp = meosStopBtnSpots(doc, i, ed); if (!sp || !sp.on || !(sp.pad > 0)) continue;
-      const len = doc.lineAt(i).text.length;
+      const len = doc.lineAt(i).text.length, zi = meosShelfHeadAt(doc, i) ? 6 : 5;   // ★v5.1.1009(俊克 pm03:41 改良1「📌/↩ の下が欠けている」「1行目のボタンの下端が欠ける」): 真因= 2段目の札の地(♥ の板・#️⃣✏️ の縁取りの影)が後に描かれ1段目の下に被っていた→ 1段目を上に重ねる
       let x = 22; bs.forEach((b, k) => { const L = x; x += (b.key === 'J' ? 5.4 : b.key === 'L' ? 6 : 3.4); if (b.col >= len) return; const pc = meosShelfPic(b.key);   // v5.1.997: 札ごとの幅を積む(Opt↑↓ は広い)
-        const base = 'none; position: absolute; left: ' + L + 'ch; top: 50%; transform: translateY(-50%); z-index: 5; white-space: nowrap; cursor: ' + meosHandCursor() + '; pointer-events: auto; ';
+        const base = 'none; position: absolute; left: ' + L + 'ch; top: 50%; transform: translateY(-50%); z-index: ' + zi + '; white-space: nowrap; cursor: ' + meosHandCursor() + '; pointer-events: auto; ';
         const sc = (f) => base.replace('left: ' + L + 'ch', 'left: ' + (L / f).toFixed(2) + 'ch') + 'font-size: ' + f + 'em; ';   // v5.1.995: 字を縮めると ch もその字で測る→ left を割り戻す(v5.1.991 と同じ)
         const css = pc.verImg ? base.replace('cursor: ' + meosHandCursor(), 'cursor: text') + 'display: inline-block; width: ' + pc.w + 'em; height: 1.2em; background: url(' + pc.verImg + ') center / contain no-repeat; box-shadow: 0 0 0 0.3em var(--vscode-editor-background); border-radius: 0.3em;'
                   : pc.chip ? sc(0.75) + 'display: inline-block; min-width: ' + (pc.ln ? '6.6ch' : '2.2em') + '; height: 1.4em; line-height: 1.3em; text-align: center; font-weight: 700; padding: 0 0.25em; border-radius: 0.44em; border: 1.5px solid ' + (pc.on ? '#0f7a36' : 'rgba(210,140,0,0.75)') + '; background: ' + (pc.on ? '#16a34a' : pc.off ? '#4a4a4a' : 'var(--vscode-editor-background)') + '; color: ' + (pc.on ? '#fff' : pc.off ? '#e8e8e8' : pc.ln ? 'var(--vscode-foreground)' : 'var(--vscode-foreground)') + ';'
