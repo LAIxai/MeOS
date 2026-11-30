@@ -4,6 +4,12 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1014 (2026-11-30)
+- 月↑ / 年↑ now move up: they had been finding the boundary just above the landing line again.
+- Toolbar Anywhere starts further left (4 columns instead of 22), so the month/year buttons fit.
+- The six-line band is drawn as three tight pairs so all six lines show (the outer pair was being clipped).
+- Clicking the six-line band opens all three double lines at once. Opt+↑/↓ stops only at the first of the three, even when they are open.
+
 ### v5.1.1013 (2026-11-30)
 - Exactly three double lines in a row (the whole-diary wall) now fold into one: the first line is drawn as a six-line band and the other two fold under it. Moving the cursor onto the folded lines (or Raw mode) opens them. No shelf appears there.
 

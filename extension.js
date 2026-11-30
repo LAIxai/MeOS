@@ -8275,7 +8275,7 @@ function meosCalPairs(doc) { try { const k = doc.uri.toString(); if (_meosCalIdx
 function meosCalHas(doc) { return meosCalPairs(doc).length > 0; }
 function meosCalJump(ed, dir, unit) { try { ed = ed || vscode.window.activeTextEditor || (typeof getMeDockTargetEditor === 'function' ? getMeDockTargetEditor() : null); if (!ed || !ed.document) return;
     const doc = ed.document, cur = ed.selection.active.line, ok = (p) => unit === 'm' ? true : p.c === 'y', L = meosCalPairs(doc).filter(ok); let hit = null;   // 月= 月の組と年の組 / 年= 年の組だけ
-    if (dir > 0) hit = L.find(p => p.h > cur); else { for (let i = L.length - 1; i >= 0; i--) if (L[i].h + 1 < cur) { hit = L[i]; break; } }   // 上へ= 今いる組(2本目・すぐ下の行)は数えない
+    if (dir > 0) hit = L.find(p => p.h > cur); else { for (let i = L.length - 1; i >= 0; i--) if (L[i].h + 2 < cur) { hit = L[i]; break; } }   // 上へ= 今いる組(2本目・すぐ下の行= 着地)は数えない   ★v5.1.1014(1013 バグ1「月↑が反応しない」): 着地は組の2行下= h+1 では今の組を拾っていた
     if (!hit) { meosDbg('[cal] ' + (unit === 'm' ? '月' : '年') + (dir > 0 ? '↓' : '↑') + ' 先に組が無い'); try { vscode.window.setStatusBarMessage('MeOS: ' + (unit === 'm' ? 'No more months' : 'No more years') + (dir > 0 ? ' below' : ' above'), 2500); } catch (_) { } return; }
     const to = Math.min(doc.lineCount - 1, hit.h + 2), p = new vscode.Position(to, 0);   // 着地= 組のすぐ下(組の行に乗ると Raw に開いて棚が隠れる)
     ed.selection = new vscode.Selection(p, p); ed.revealRange(new vscode.Range(hit.h, 0, to, 0), vscode.TextEditorRevealType.InCenter);
@@ -8328,7 +8328,7 @@ function meosShelfPaint(ed) {
     for (const vr of (ed.visibleRanges || [])) for (let i = vr.start.line; i <= vr.end.line && i < doc.lineCount; i++) {
       const bs = meosShelfBtns(doc, i); if (!bs.length) continue; const sp = meosStopBtnSpots(doc, i, ed); if (!sp || !sp.on || !(sp.pad > 0)) continue;
       const len = doc.lineAt(i).text.length, zi = meosShelfHeadAt(doc, i) ? 6 : 5;   // ★v5.1.1009(俊克 pm03:41 改良1「📌/↩ の下が欠けている」「1行目のボタンの下端が欠ける」): 真因= 2段目の札の地(♥ の板・#️⃣✏️ の縁取りの影)が後に描かれ1段目の下に被っていた→ 1段目を上に重ねる
-      let x = 22; bs.forEach((b, k) => { const L = x; x += (b.key === 'J' ? 5.4 : b.key === 'L' ? 6 : '[]{}'.indexOf(b.key) >= 0 ? 4 : 3.4); if (b.col >= len) return; const pc = meosShelfPic(b.key);   // v5.1.997: 札ごとの幅を積む(Opt↑↓ は広い)
+      let x = 4; bs.forEach((b, k) => {   // ★v5.1.1014(1013 改良1「ボタンが収まらない・なぜ左がこんなに空いている・停止線のボタンの所まで寄せられるはず」): 22→4字 const L = x; x += (b.key === 'J' ? 5.4 : b.key === 'L' ? 6 : '[]{}'.indexOf(b.key) >= 0 ? 4 : 3.4); if (b.col >= len) return; const pc = meosShelfPic(b.key);   // v5.1.997: 札ごとの幅を積む(Opt↑↓ は広い)
         const base = 'none; position: absolute; left: ' + L + 'ch; top: 50%; transform: translateY(-50%); z-index: ' + zi + '; white-space: nowrap; cursor: ' + meosHandCursor() + '; pointer-events: auto; ';
         const sc = (f) => base.replace('left: ' + L + 'ch', 'left: ' + (L / f).toFixed(2) + 'ch') + 'font-size: ' + f + 'em; ';   // v5.1.995: 字を縮めると ch もその字で測る→ left を割り戻す(v5.1.991 と同じ)
         const css = pc.verImg ? base.replace('cursor: ' + meosHandCursor(), 'cursor: text') + 'display: inline-block; width: ' + pc.w + 'em; height: 1.2em; background: url(' + pc.verImg + ') center / contain no-repeat; box-shadow: 0 0 0 0.3em var(--vscode-editor-background); border-radius: 0.3em;'
@@ -16614,7 +16614,7 @@ function meosStopWaveUrl(c, two) { const key = c + (two ? '2' : '1'); let u = _m
 function meosStopLineCss(kind, x, edge, xl, al, grey, wEm) { const _a = al > 0 ? al : 0.98, c = grey ? meosStopOffGrey() : edge === 1 ? 'rgba(22, 163, 74, ' + _a + ')' : edge === -1 ? 'rgba(37, 99, 235, ' + _a + ')' : (al > 0 ? 'rgba(224, 128, 58, ' + al + ')' : '#e0803a'),   /* v5.1.753: al= 濃さ(薄い線/オフ= MEOS_STOP_FAINT) */ w = typeof wEm === 'string' ? wEm : wEm > 0 ? wEm + 'em' : 'calc(100% - ' + (x + (xl > 0 ? xl : x)) + 'em)';   /* v5.1.760: wEm= 線の長さを決め打ち(オフ= 左の標識の幅) */   // v5.1.739: xl= 左の余白(↺の後ろから線)
   if (xl > 0) { const css = meosStopLineCss(kind, x, edge, 0, al, grey).split(x + 'em ').join(xl + 'em '); return css.split('calc(100% - ' + (2 * x) + 'em)').join(w); }
   if (kind === 1) return 'linear-gradient(' + c + ', ' + c + ') ' + x + 'em calc(50% - 2px) / ' + w + ' 1px no-repeat, linear-gradient(' + c + ', ' + c + ') ' + x + 'em calc(50% + 2px) / ' + w + ' 1px no-repeat';
-  if (kind === 8) return [-10, -6, -2, 2, 6, 10].map(d => 'linear-gradient(' + c + ', ' + c + ') ' + x + 'em calc(50% ' + (d < 0 ? '- ' : '+ ') + Math.abs(d) + 'px) / ' + w + ' 1px no-repeat').join(', ');   // v5.1.1013: 二重実線3本を畳んだ頭= 6本線
+  if (kind === 8) return [-6, -4, -1, 1, 4, 6].map(d => 'linear-gradient(' + c + ', ' + c + ') ' + x + 'em calc(50% ' + (d < 0 ? '- ' : '+ ') + Math.abs(d) + 'px) / ' + w + ' 1px no-repeat').join(', ');   // v5.1.1013: 二重実線3本を畳んだ頭= 6本線
   if (kind === 2) return 'repeating-linear-gradient(90deg, ' + c + ' 0 12px, transparent 12px 16px, ' + c + ' 16px 18px, transparent 18px 22px) ' + x + 'em center / ' + w + ' 1px no-repeat';
   if (kind === 3) return 'repeating-linear-gradient(90deg, ' + c + ' 0 12px, transparent 12px 16px, ' + c + ' 16px 18px, transparent 18px 22px, ' + c + ' 22px 24px, transparent 24px 28px) ' + x + 'em center / ' + w + ' 1px no-repeat';
   if (kind === 4) return 'repeating-linear-gradient(90deg, ' + c + ' 0 8px, transparent 8px 13px) ' + x + 'em center / ' + w + ' 1px no-repeat';
@@ -42566,6 +42566,7 @@ function meosDoubleRuleTarget(doc, cur, down, ed) {
   const L = meosDocLines(doc), fence = meosFenceLines(doc), dir = down ? 1 : -1, beyond = l => l >= 0 && l < L.length && (down ? l > cur : l < cur);
   for (let i = cur + dir; i >= 0 && i < L.length; i += dir) {
     if (fence.has(i) || !MEOS_RULE_LINE_RE.test(L[i]) || meosStopKindOf(L[i]) !== 1 || (ed && meosRuleHidden(ed, i))) continue;
+    if (meosRule3Member(doc, i) && !meosRule3At(doc, i)) continue;   // v5.1.1014: 6本線(3本)は頭の1か所だけで止まる(開いていても2本目/3本目では止まらない)
     let to = i - dir; if (to >= 0 && to < L.length && meosMemEdgeAt(L[to], fence.has(to))) to -= dir;
     if (beyond(to) && !meosMemEdgeAt(L[to], fence.has(to))) return to;
   }
@@ -44589,7 +44590,7 @@ function meosFcFoldShape(document, caretLine) {
       out.push({ b, head, end, shift, open, hasRange: (end > head) && !_keepOpen51 && !_onOpen126, keepOpen: _keepOpen51 });
     }
     try { if (document.languageId === 'markdown') { const _heads = new Set(out.filter(it => it.hasRange).map(it => it.head)); for (const h of meosRule3Heads(document)) { if (_heads.has(h)) continue;   // v5.1.1013: 6本線= 2本目と3本目を頭の下へ畳む(カーソルが2本目/3本目に居る時・Raw の時は開く)
-          const _op = meosModeAtLine(document, h) === 'raw' || caretLine === h + 1 || caretLine === h + 2;
+          const _op = meosModeAtLine(document, h) === 'raw' || (caretLine >= h && caretLine <= h + 2);   // ★v5.1.1014(1013 改良4「6本線をクリックしても1発で3本の Raw が出ない・⋯を5、6回押してやっと」): 頭の行に居る時も開く(畳まれた2本目/3本目にはカーソルを置けない= MeOS が畳み直して ⋯ と喧嘩していた)
           out.push({ b: { start: h + 1, end: h + 2, top: h + 1, fc: true, open: null, rule3: true }, head: h, end: h + 2, shift: false, open: _op, hasRange: true, keepOpen: false }); } } } catch (_) { }
     try { _meosGhostHeadCache.set(String(document.uri), { ver: document.version, heads: out.filter(it => (it.b.ghostHead != null || it.b.ghostPart) && it.hasRange).map(it => it.head) }); } catch (_) { }   // v5.1.864: ⋯の右の👻を描く所が読む(v5.1.866: 一部👻の行も)
   } catch (_) { }
