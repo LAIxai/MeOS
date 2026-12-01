@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1044 (2026-12-01)
+- Shelf: the date tips above or below the month/year and ±W/M/Y chips can now be clicked too. They act like the chip itself, so a click that lands on a tip no longer falls through to the line end.
+
 ### v5.1.1043 (2026-12-01)
 - Shelf Ln chip: the number is now vertically centered (it sat slightly high). The editing box now has the same size as the normal chip.
 
