@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1037 (2026-12-01)
+- Shelf Ln chip is now editable in place. Click it and type digits to replace the number: Backspace deletes, Enter jumps, Esc cancels. Clicking elsewhere or waiting 20 seconds also cancels. This replaces focusing the Me Dock Line field or the small input box.
+
 ### v5.1.1036 (2026-12-01)
 - Me Dock date button: the day list now opens on the month of the diary day the caret is in, the same day the button shows. Before, it opened on today's month unless a date was typed.
 
