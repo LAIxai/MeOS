@@ -8580,6 +8580,68 @@ function meosUpdateGhostEditContext(ed) {
   let v = false; try { if (ed && ed.selections.length === 1 && ed.selection.isEmpty) v = !!meosGhostOpenSpanAt(ed.document, ed.selection.active.line, ed.selection.active.character); } catch (_) { }
   if (v !== _meosGhostEditCtx) { _meosGhostEditCtx = v; try { vscode.commands.executeCommand('setContext', 'meos.ghostEdit', v); } catch (_) { } }
 }
+// ★★v5.1.1051(俊克 12.02 am00:39「WYSIWYWや👻がある行で、ハイライトなどの部分の境界をまたぐ時に、例えば***の3文字分を読み飛ばして、移動できるようにする。あたかもプレーンなテキストであるかのように」
+//   / am01:29「ab|***cd*** で→を打つと、ab|cd と言うプレーンテキストと同様に abc|d のように c の右に移動する」・Backspace/Delete も):
+//   隠した記号(幅0で隠す飾り= ** == ~~ ## ` リンク MeTeX 関数 と行末の FC コメント)の控え= 飾りを渡す口で同じ範囲を写す(物差しは1つ= 見えなくした範囲そのもの)。
+//   Raw の行は飾りが隠さない= 控えも空= 今までどおり1字ずつ。文書の版が控えと違う間(打った直後・描き直し前)は控えを使わない
+const _meosHidRec = new Map();   // uri → Map(tag → { v: 文書の版, byLn: Map(行 → [[s,e],…]) })
+const MEOS_HID_TAGS = new Set(['hiMarker', 'stMarker', 'hMarker', 'mdHide', 'refPtHide', 'meItemHide']);
+function meosHidRecord(editor, tag, ranges) {
+  try { const doc = editor.document, u = doc.uri.toString(); let m = _meosHidRec.get(u); if (!m) { m = new Map(); _meosHidRec.set(u, m); }
+    const byLn = new Map();
+    for (const it of (ranges || [])) { const r = it && it.range ? it.range : it; if (!r || !r.start || r.start.line !== r.end.line || r.end.character <= r.start.character) continue; const l = r.start.line; let a = byLn.get(l); if (!a) byLn.set(l, a = []); a.push([r.start.character, r.end.character]); }
+    m.set(tag, { v: doc.version, byLn });
+    if (editor === vscode.window.activeTextEditor) meosUpdateHidSkipContext(editor);
+  } catch (_) { }
+}
+// その行の隠した範囲(重なり・隣り合いは1つに)。無ければ []
+function meosHidRuns(doc, ln) {
+  const out = [];
+  try { const m = _meosHidRec.get(doc.uri.toString()); if (!m) return out; const v = doc.version;
+    for (const e of m.values()) { if (e.v !== v) continue; const a = e.byLn.get(ln); if (a) for (const r of a) out.push([r[0], r[1]]); }
+    out.sort((x, y) => x[0] - y[0]); const mg = [];
+    for (const r of out) { const L = mg[mg.length - 1]; if (L && r[0] <= L[1]) L[1] = Math.max(L[1], r[1]); else mg.push(r); }
+    return mg;
+  } catch (_) { return out; }
+}
+let _meosHidSkipCtx = false;
+function meosUpdateHidSkipContext(ed) {
+  let v = false; try { if (ed && ed.document && ed.document.languageId === 'markdown' && ed.selections.length === 1) v = meosHidRuns(ed.document, ed.selection.active.line).length > 0; } catch (_) { }
+  if (v !== _meosHidSkipCtx) { _meosHidSkipCtx = v; try { vscode.commands.executeCommand('setContext', 'meos.hidSkip', v); } catch (_) { } }
+}
+let _meosHidSeg = null;
+function meosHidGrapheme(t, p, fwd) {   // 次(前)の字の境(絵文字の合字を割らない)
+  try { if (!_meosHidSeg) _meosHidSeg = new Intl.Segmenter(undefined, { granularity: 'grapheme' }); let prev = 0;
+    for (const sg of _meosHidSeg.segment(t)) { if (fwd) { if (sg.index > p) return sg.index; } else { if (sg.index >= p) return prev; prev = sg.index; } }
+    return fwd ? t.length : prev;
+  } catch (_) { if (fwd) return Math.min(t.length, p + (((t.charCodeAt(p) & 0xFC00) === 0xD800) ? 2 : 1)); return Math.max(0, p - (((t.charCodeAt(p - 1) & 0xFC00) === 0xDC00) ? 2 : 1)); }
+}
+async function meosHidSkipKey(k) {
+  const ed = vscode.window.activeTextEditor;
+  const nat = { left: 'cursorLeft', right: 'cursorRight', sleft: 'cursorLeftSelect', sright: 'cursorRightSelect', bs: 'deleteLeft', del: 'deleteRight' }[k];
+  try {
+    if (!ed || !ed.document || ed.selections.length !== 1) return vscode.commands.executeCommand(nat);
+    const doc = ed.document, sel = ed.selection, sh = (k === 'sleft' || k === 'sright'), fwd = (k === 'right' || k === 'sright' || k === 'del');
+    if (!sh && !sel.isEmpty) return vscode.commands.executeCommand(nat);   // 選択を畳む・消すのは今までどおり
+    const c = sel.active, ln = c.line, t = doc.lineAt(ln).text, runs = meosHidRuns(doc, ln);
+    if (!runs.length) return vscode.commands.executeCommand(nat);
+    let q = c.character;
+    if (fwd) { for (const r of runs) if (r[0] <= q && q < r[1]) q = r[1]; }   // 前にある隠れた記号を飛び越える(並びは左から)
+    else { for (let i = runs.length - 1; i >= 0; i--) { const r = runs[i]; if (r[0] < q && q <= r[1]) q = r[0]; } }
+    const anc = sh ? sel.anchor : null;
+    const put = (col) => { const P = new vscode.Position(ln, col); ed.selection = new vscode.Selection(anc || P, P); };
+    // 行の端= 隣の行へ移る/結ぶのは VS Code に任せる(畳んだ行を開かない・FC 行の結び直しも今までの口)
+    if (fwd ? q >= t.length : q <= 0) { if (q !== c.character) put(q); return vscode.commands.executeCommand(nat); }
+    const to = meosHidGrapheme(t, q, fwd);
+    if (k === 'bs' || k === 'del') {
+      const a = Math.min(q, to), b = Math.max(q, to);
+      const ok = await ed.edit(eb => eb.delete(new vscode.Range(ln, a, ln, b)));
+      if (ok) { const P = new vscode.Position(ln, a); ed.selection = new vscode.Selection(P, P); }
+      return;
+    }
+    put(to); ed.revealRange(new vscode.Range(ln, to, ln, to));
+  } catch (_) { try { return vscode.commands.executeCommand(nat); } catch (_2) { } }
+}
 async function meosGhostEditKey(k) {
   const now = Date.now(), gap = now - _meosGhostKey.at; _meosGhostKey.at = now;
   const ed = vscode.window.activeTextEditor; const nat = { left: 'cursorLeft', right: 'cursorRight', up: _meosRuleNearCtx ? 'laiMembrane.ruleStepUp' : 'cursorUp', down: _meosRuleNearCtx ? 'laiMembrane.ruleStepDown' : 'cursorDown' }[k];
@@ -24496,6 +24558,7 @@ function setDecoCached(editor, deco, tag, ranges) {
   if (false && _decoSigCache.get(key) === sig) return;
   _decoSigCache.set(key, sig);
   editor.setDecorations(deco, ranges);
+  if (MEOS_HID_TAGS.has(tag)) meosHidRecord(editor, tag, ranges);   // v5.1.1051: 隠した記号の控え(←→が飛び越える)
 }
 
 function refresh(editor = vscode.window.activeTextEditor) {
@@ -42786,6 +42849,7 @@ function meosUpdateInTableContext(editor) {
   // v4.0.400: bs/改行/fs を横取りするかどうか。変わった時だけ送る(打鍵の道に仕事を足さない)。
   // ★v5.1.579→580: 罫線の近く(上下200行)に居る間だけ ↑↓ を預かる(打鍵の道に仕事を足さない)
   meosUpdateGhostEditContext(editor);   // v5.1.886: 開いた👻の中の ←→↑↓
+  meosUpdateHidSkipContext(editor);   // v5.1.1051: 隠した記号を←→/Backspace/Delete で飛び越える
   let rn = false; try { if (editor && editor.document && editor.selection && meosIsProseDoc(editor.document)) { const d = editor.document, l = editor.selection.active.line; for (let i = Math.max(0, l - 200), e = Math.min(d.lineCount - 1, l + 200); i <= e; i++) if (MEOS_RULE_LINE_RE.test(d.lineAt(i).text)) { rn = true; break; } } } catch (_) { }
   if (rn !== _meosRuleNearCtx) { _meosRuleNearCtx = rn; try { vscode.commands.executeCommand('setContext', 'meos.ruleNear', rn); } catch (_) { } }
   const fk = meosFcKeysNeeded(editor);
@@ -46489,7 +46553,7 @@ function meosApplyMeTexDecorations(editor) {
         while ((cm = MEOS_METEX_SPEC_COMMENT_RE.exec(_mtText)) !== null) { if (meosIsMeTexSpec(cm[1])) hideRanges.push(new vscode.Range(ln, cm.index, ln, cm.index + cm[0].length)); }
       }
     }
-    editor.setDecorations(meTexHideDeco, hideRanges);
+    editor.setDecorations(meTexHideDeco, hideRanges); meosHidRecord(editor, 'metex', hideRanges);   // v5.1.1051
     if (!meTexBarDeco) meTexBarDeco = vscode.window.createTextEditorDecorationType({ textDecoration: 'overline !important', rangeBehavior: vscode.DecorationRangeBehavior.ClosedClosed }); // v4.0.265: 見出しの `text-decoration: none` に負けないよう !important // v4.0.222: √の横棒
     editor.setDecorations(meTexBarDeco, barRanges);
     // v4.0.273: 上下限は**1つの型＋範囲ごとの renderOptions**(中身that行ごとに違うので型は増やさない)。
@@ -47290,7 +47354,7 @@ function meosApplyMeLinkDecorations(editor) {
         }
       }
     }
-    editor.setDecorations(meLinkHideDeco, hideRanges);
+    editor.setDecorations(meLinkHideDeco, hideRanges); meosHidRecord(editor, 'link', hideRanges);   // v5.1.1051
     if (!meosLinkGhostBtnDeco) meosLinkGhostBtnDeco = vscode.window.createTextEditorDecorationType({ textDecoration: 'none; cursor: ' + meosHandCursor() + ';', rangeBehavior: vscode.DecorationRangeBehavior.ClosedClosed });
     editor.setDecorations(meosLinkGhostBtnDeco, linkGhostBtn);   // v5.1.901
     if (!meosLinkGhostSquashDeco) meosLinkGhostSquashDeco = vscode.window.createTextEditorDecorationType({ textDecoration: 'none; ' + MEOS_GHOST_SQUASH_CSS + ' cursor: ' + meosHandCursor() + ';', rangeBehavior: vscode.DecorationRangeBehavior.ClosedClosed });
@@ -47933,7 +47997,7 @@ function meosApplyCodeSpanDecorations(editor) {
       if (!P.boxes.length) return null; const k = P.codes.findIndex(c => c.line === ln && c.ch === s0); if (k < 0 || !P.boxes[k] || /^not$/i.test(P.boxes[k])) return null;
       const c = meosFusenColorOf(P.boxes[k]); return c === 'yellow' ? null : c; } catch (_) { return null; } };
     if (!_codeFusenDecos) { _codeFusenDecos = {}; for (const c of ['pink', 'blue']) { const k = MEOS_FUSEN_COLORS[c]; _codeFusenDecos[c] = vscode.window.createTextEditorDecorationType({ borderRadius: '4px', rangeBehavior: vscode.DecorationRangeBehavior.ClosedClosed, backgroundColor: k.paper, border: '1px solid ' + k.edge }); } }
-    const put = () => { try { for (const c of ['pink', 'blue']) editor.setDecorations(_codeFusenDecos[c], icCol[c]); } catch (_) { } editor.setDecorations(codeHeadPillDeco, heads300); editor.setDecorations(codeHeadPillMidDeco, headsMid); editor.setDecorations(codeHeadPillEndDeco, headsEnd); editor.setDecorations(codeHideDeco, hide); editor.setDecorations(codePillDeco, pills); editor.setDecorations(codeSetDeco, sets); editor.setDecorations(codeClockDeco, clocks); editor.setDecorations(codeCreamTextDeco, creamTx); editor.setDecorations(codeFileDeco, files); editor.setDecorations(codeTickGhostDeco, ghosts); editor.setDecorations(codeVerDeco, vers); const nf = new Set(); for (const r of hide) if (r.end.character > r.start.character) nf.add(r.start.line); editor.setDecorations(codeNoFastDeco, [...nf].map(ln => { const n = doc.lineAt(ln).text.length; return new vscode.Range(ln, n, ln, n); })); };
+    const put = () => { try { for (const c of ['pink', 'blue']) editor.setDecorations(_codeFusenDecos[c], icCol[c]); } catch (_) { } editor.setDecorations(codeHeadPillDeco, heads300); editor.setDecorations(codeHeadPillMidDeco, headsMid); editor.setDecorations(codeHeadPillEndDeco, headsEnd); editor.setDecorations(codeHideDeco, hide); meosHidRecord(editor, 'code', hide); editor.setDecorations(codePillDeco, pills); editor.setDecorations(codeSetDeco, sets); editor.setDecorations(codeClockDeco, clocks); editor.setDecorations(codeCreamTextDeco, creamTx); editor.setDecorations(codeFileDeco, files); editor.setDecorations(codeTickGhostDeco, ghosts); editor.setDecorations(codeVerDeco, vers); const nf = new Set(); for (const r of hide) if (r.end.character > r.start.character) nf.add(r.start.line); editor.setDecorations(codeNoFastDeco, [...nf].map(ln => { const n = doc.lineAt(ln).text.length; return new vscode.Range(ln, n, ln, n); })); };
     if (!meosIsProseDoc(doc)) { put(); return; }
     const raw = meosRawLines(editor, meosRawSuppressedAt(editor)), fence = meosFenceLines(doc), lines = meosDocLines(doc);   // v5.1.313: 付箋へ飛んできた直後(着地の一時抑止)は板のまま
     const vrs = meosScanSpans(editor, doc);
@@ -48613,7 +48677,7 @@ function meosApplyBoldDecorations(editor) {
     }
     // ★v4.0.412: v4.0.410の「生データの行だけを回す2本目の道」は撤去した。
     //   上の走査が生表示の行も回すようになったので、間を素に戻すのも同じ1つの道で足りる。
-    editor.setDecorations(boldHideDeco, hideRAll);
+    editor.setDecorations(boldHideDeco, hideRAll); meosHidRecord(editor, 'bold', hideRAll);   // v5.1.1051
     for (const [t, items] of boldFmtTypeCache.size ? [...boldFmtTypeCache].map(([k, t]) => [t, itemsByType.get(t) || []]) : []) editor.setDecorations(t, items);
   } catch (_) {}
   } finally { try { const _ms = Date.now() - _t0meosApplyBoldDecorations; if (_ms > 300) meosDbg('[Bold] ' + _ms + 'ms lines=' + (editor && editor.document ? editor.document.lineCount : 0)); } catch (_) { } }
@@ -48772,7 +48836,7 @@ function meosApplyFuncDecorations(editor) {
         }
       }
     }
-    editor.setDecorations(funcHideDeco, hideRanges);
+    editor.setDecorations(funcHideDeco, hideRanges); meosHidRecord(editor, 'func', hideRanges);   // v5.1.1051
     editor.setDecorations(funcResultDeco, resultOpts);
   } catch (_) {}
   } finally { try { const _ms = Date.now() - _t0meosApplyFuncDecorations; if (_ms > 300) meosDbg('[Func] ' + _ms + 'ms lines=' + (editor && editor.document ? editor.document.lineCount : 0)); } catch (_) { } }
@@ -50633,7 +50697,8 @@ vscode.languages.registerInlayHintsProvider(foldingSelector, {
     vscode.commands.registerCommand('laiMembrane.aliasMe', aliasMe),
     vscode.commands.registerCommand('laiMembrane.enterAtCloseRightEdge', handleEnterAtMembraneRightEdge),
     vscode.commands.registerCommand('laiMembrane.ddEditKey', (a) => meosDdEditKey(a && a.k)),
-    vscode.commands.registerCommand('laiMembrane.ghostEditKey', (a) => meosGhostEditKey(a && a.k)),   // v5.1.886
+    vscode.commands.registerCommand('laiMembrane.ghostEditKey', (a) => meosGhostEditKey(a && a.k)),
+    vscode.commands.registerCommand('laiMembrane.hidSkipKey', (a) => meosHidSkipKey(a && a.k)),   // v5.1.1051   // v5.1.886
     vscode.commands.registerCommand('laiMembrane.ddEditEsc', () => meosDdEditEsc()),   // v5.1.849
     vscode.commands.registerCommand('laiMembrane.shelfLnKey', (a) => meosShelfLnKey(a && a.k)),   // v5.1.1037
     vscode.commands.registerCommand('laiMembrane.stopKindDigit', (a) => meosStopDigitKey(a && a.n)),   // v5.1.745: ↻の後1秒の数字   // v5.1.729: 窓は入力枠= キーを先に受け取る

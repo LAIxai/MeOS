@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1051 (2026-12-02)
+- Hidden marks are skipped like plain text. On a line that shows the look as you see it (👁️ WYSIWYW, or a 👻 line), ← / → (and Shift+← / → for selecting) jump over hidden marks such as `***`, `==`, `~~`, `##`, backticks, link parts and FC comments in one press: in `ab|***cd***`, → lands at `abc|d`, just as in `ab|cd`. Backspace / Delete also skip them and remove the next visible character, leaving the marks intact. On a Raw line (#️⃣) nothing changes: one character per press.
+
 ### v5.1.1050 (2026-12-01)
 - Edit Me Day box: shows `YYYYMMDD` instead of `none`, and takes dates without separators, like the timestamps (`20301201`). One-digit month/day is also fine (`202615`) when it reads only one way; `2026125` (12/5 or 1/25) is refused.
 
