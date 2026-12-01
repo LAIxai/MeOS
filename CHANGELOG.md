@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1038 (2026-12-01)
+- Shelf Ln edit fix: the field now starts with the current line number and its own cursor. ←/→, Home/End, Backspace and Delete edit inside the chip. The arrow keys no longer move the caret in the text.
+
 ### v5.1.1037 (2026-12-01)
 - Shelf Ln chip is now editable in place. Click it and type digits to replace the number: Backspace deletes, Enter jumps, Esc cancels. Clicking elsewhere or waiting 20 seconds also cancels. This replaces focusing the Me Dock Line field or the small input box.
 
