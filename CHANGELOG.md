@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1028 (2026-12-01)
+- Previous/next-day buttons: just the calendar, no arrows (narrower toolbar).
+- Month/year labels line up with the left edge of their buttons.
+
 ### v5.1.1027 (2026-12-01)
 - Anywhere toolbar: new previous-day / next-day buttons inside the diary. Each shows a small calendar with the target date, drawn on the fly (left arrow = previous day, right arrow = next day).
 - Month/year labels use a narrow font and stay within the button's width.
