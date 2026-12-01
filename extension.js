@@ -7122,6 +7122,7 @@ const MEOS_PUZZLE_TAG_FULL_RE = /(?:<!--[ \t]*|\/\*[ \t]*)?\{\*[ \t]*(?:\u2665\u
 // v5.1.427(俊克 am05:40「入力のしやすさを考えると、単純に、#Diaryにしようか」): 印= #Diary(大文字小文字は問わない)
 const MEOS_DIARY_MARK = 'Diary';
 function meosIsDiaryFile(doc) {
+  try { const R = meosRule3Heads(doc).role; if (R && [...R.values()].includes(9)) return true; } catch (_) { }   // ★v5.1.1046(俊克「日記線の範囲が日記を定義しているので #Diary はもう要らない」): 始まりの帯(=== === -.-)があれば日記帳・#Diary は帯の無い古いファイルのため
   try { const os = collectAllOpenMembranes(doc);
     for (const o of os) { if (os.some(q => q !== o && q.start < o.start && q.end >= o.end)) continue;
       if (meosMembraneTags(doc, o.start).some(g => g.toLowerCase() === MEOS_DIARY_MARK.toLowerCase())) return true; } } catch (_) { }
@@ -7156,7 +7157,7 @@ function meosWarpToDate(message) {
       if (hit && !_exact && _isToday && _diary) { meosDiaryNewDay(ed, hit, { y: ty, mo: tmo, d: td }); return; }
       if (hit) { jumpToWorkingTocItem(hit.id); }
       else if (_isToday && _diary) { meosDiaryNewDay(ed, null, { y: ty, mo: tmo, d: td }); }
-      else if (_isToday) { vscode.window.showInformationMessage('MeOS: no new day — put #' + MEOS_DIARY_MARK + ' in the outer membrane’s comment.'); }   // v5.1.425: 通知は約66字で切れる(424でも切れた)→ 1行に収まる長さ   // v4.2.777-6: 日記が1つも無い= 新しい人。原型(無ければ内蔵の原型)で今日を作る
+      else if (_isToday) { vscode.window.showInformationMessage('MeOS: no new day — add the diary bands (=== === -.-) first.'); }   // v5.1.425: 通知は約66字で切れる(424でも切れた)→ 1行に収まる長さ   // v4.2.777-6: 日記が1つも無い= 新しい人。原型(無ければ内蔵の原型)で今日を作る
       else { vscode.window.showInformationMessage('Date Warp: no diary entry for ' + tmo + '/' + td + ' ' + ty + ' (exact match only).'); }
 }
 // ★v4.2.777-2(俊克「マウス操作が難しい人でも1ファイル生涯日記を。次の日の日記を自動作成」「新しいものが先頭に近い方」

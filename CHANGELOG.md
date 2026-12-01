@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1046 (2026-12-01)
+- A file with diary bands (=== === -.-) now counts as a diary, with no #Diary tag needed. Me Dock shows the Ⓣ and date buttons, and Date Warp to today can create the new day. #Diary still works for older files without bands.
+
 ### v5.1.1045 (2026-12-01)
 - Shelf: reverted 1044. Tips are display-only again, and the hand pointer shows only on the chips themselves. Clicks on tips did not reliably reach the chip: the upper tips never worked.
 
