@@ -8362,8 +8362,8 @@ function meosShelfLnKey(k) { const e = _meosShelfLnEdit, ed = vscode.window.acti
   meosShelfLnArm(); meosShelfPaint(ed); }
 function meosShelfLnSvg(e) { const W = 99, H = 35, cw = 11, n = e.buf.length, x0 = (W - n * cw) / 2, has = e.an != null && e.an !== e.pos, a = has ? Math.min(e.an, e.pos) : 0, b = has ? Math.max(e.an, e.pos) : 0;   // v5.1.1040: 書き換え中の札= 絵(選択の色・カーソルの棒を字ごとに置く)
   let t = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '"><rect x="1" y="1" width="' + (W - 2) + '" height="' + (H - 2) + '" rx="8" fill="#252526" stroke="#3b82f6" stroke-width="2"/>';
-  if (has) t += '<rect x="' + (x0 + a * cw) + '" y="6" width="' + ((b - a) * cw) + '" height="' + (H - 12) + '" fill="#264f78"/>';
-  for (let k = 0; k < n; k++) t += '<text x="' + (x0 + k * cw + cw / 2) + '" y="24.5" text-anchor="middle" font-family="Menlo, Monaco, monospace" font-weight="700" font-size="18" fill="#e8e8e8">' + e.buf[k] + '</text>';
+  if (has) t += '<rect x="' + (x0 + a * cw) + '" y="6" width="' + ((b - a) * cw) + '" height="' + (H - 12) + '" rx="3" fill="#d0342c"/>';   /* ★v5.1.1041(1040 改良1「選択の色が分かり難い→濃い色か赤」): #264f78→ 赤(打つと置き換わる所)・字は白 */
+  for (let k = 0; k < n; k++) t += '<text x="' + (x0 + k * cw + cw / 2) + '" y="24.5" text-anchor="middle" font-family="Menlo, Monaco, monospace" font-weight="700" font-size="18" fill="' + (has && k >= a && k < b ? '#ffffff' : '#e8e8e8') + '">' + e.buf[k] + '</text>';
   if (!has) t += '<rect x="' + (x0 + e.pos * cw - 0.75) + '" y="6" width="1.5" height="' + (H - 12) + '" fill="#aeafad"/>';
   return 'data:image/svg+xml;base64,' + Buffer.from(t + '</svg>').toString('base64'); }
 let _meosShelfLnPend = null, _meosShelfCurLn = 0, _meosShelfPressAt = 0, _meosShelfWarping = false;

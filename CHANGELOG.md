@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1041 (2026-12-01)
+- Shelf Ln edit: the selection is now red with white digits, much easier to see than the old dark blue.
+
 ### v5.1.1040 (2026-12-01)
 - Shelf Ln edit: clicking selects the whole number. Shift+←/→, Shift+Home/End, Shift+↑/↓ and Cmd+A select; typing or Backspace replaces the selection. The chip is drawn as a picture while editing, so the selection shows.
 - The edit no longer resets after 20 seconds, or when you click back into the window from another app.
