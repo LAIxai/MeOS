@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1050 (2026-12-01)
+- Edit Me Day box: shows `YYYYMMDD` instead of `none`, and takes dates without separators, like the timestamps (`20301201`). One-digit month/day is also fine (`202615`) when it reads only one way; `2026125` (12/5 or 1/25) is refused.
+
 ### v5.1.1049 (2026-12-01)
 - Edit Me: new **Day** box beside ↻ / Reset / Create (empty = none, as before). Type a date such as `2030.12.01` or `1964.10.10` and press Create: the day membrane is made at its place in the diary (by date order inside the diary bands), and the caret lands inside it, ready to write. Use it to copy old paper diaries in, or to write plans ahead.
 - A day in the future gets a ⏰ at 09:00 of that day.
