@@ -7144,7 +7144,12 @@ function meosWarpToDate(message) {
         else { ty = base.getFullYear() + (message.step || 0); tmo = base.getMonth() + 1; td = base.getDate(); } // year
       }
       let hit = null;
-      for (const o of opens) { const dt = parseDiaryDateFromName(o.id); if (dt && dt.y === ty && dt.mo === tmo && dt.d === td) { if (!hit || o.start < hit.start) hit = o; } }
+      for (const o of opens) { const dt = parseDiaryDateFromName(o.id); if (dt && dt.y === ty && dt.mo === tmo && dt.d === td) { const pa = meosDiaryIsPlan(o.id), ph = hit ? meosDiaryIsPlan(hit.id) : true; if (!hit || (ph && !pa) || (ph === pa && o.start < hit.start)) hit = o; } }   // ★v5.1.1049: 同じ日に予定と日記が在れば日記へ
+      // ★v5.1.1049(俊克「その日が来て、その日の日記が自動生成した時、昔書いた予定がその日記と並ぶ。追いついたってことだね」): 今日の膜が予定だけ= Ⓣ は予定の隣(一番新しい過去の日の真上)に今日の日記を作る
+      { const n0 = new Date(); if (hit && message.orBefore && meosDiaryIsPlan(hit.id) && ty === n0.getFullYear() && tmo === n0.getMonth() + 1 && td === n0.getDate() && meosIsDiaryFile(ed.document)) {
+          const tk0 = ty * 10000 + tmo * 100 + td; let lt = null, lk = -1;
+          for (const o of opens) { const dt = parseDiaryDateFromName(o.id); if (!dt || meosDiaryIsPlan(o.id)) continue; const k = dt.y * 10000 + dt.mo * 100 + dt.d; if (k < tk0 && (k > lk || (k === lk && o.start < lt.start))) { lk = k; lt = o; } }
+          meosDiaryNewDay(ed, lt, { y: ty, mo: tmo, d: td }); return; } }
       // v2.0.6(俊克): 素のjumpLineは膜が畳まれたまま・カーソル復元なし→H-TOCと同じ jumpToWorkingTocItem を再利用。
       // 膜名で着地=最後にいた行(savedMeCursorLine)へ復元+revealRangeで自動展開(栞3兄弟と同じ「開いて表示」)。
       // ★v4.2.609(俊克「月が変わると、Ⓣボタンが効かなくなる。その時は先月の最終日を」): Ⓣ(orBefore)は今日の膜が無ければ、今日より前で一番新しい日の膜へ
@@ -7258,6 +7263,44 @@ async function meosDiaryNewDay(ed, latest, dt) {
     ed.revealRange(new vscode.Range(at, 0, at, 0), vscode.TextEditorRevealType.AtTop);
     vscode.window.setStatusBarMessage('MeOS: today’s diary made (' + (tpl ? 'template ' + '①②③'.charAt(mode - 1) : '⓪ copied from ' + oldId) + ')', 4000);
   } catch (e) { meosDbg('[diaryNewDay] 失敗 ' + (e && e.message)); }
+}
+// ★v5.1.1049(俊克 12.01 pm10:18〜10:33「昔、手帳に書いていた日記を書き写す」「未来の予定を書き込むことと同じ。未来の予定のときはタイマーを自動的に入れればいい」
+//   「Edit Me に 2030.12.01 / 1964.10.10 のように日付を指定する欄。デフォルトは none で従来と同じ」「作成と同時に、日付に応じてあるべき場所に移動・移動先にワープしてそのまま編集」):
+//   場所= 帯の中の日の膜の日付の順(新しい日が上なら、その日より古い最初の日の真上)。同じ日付が在れば、その後ろに並べる。未来の日= その日の 09:00 の⏰(朝9:00 固定・俊克)
+function meosDiaryParseDay(s) { const m = /^(\d{4})[.\/\-](\d{1,2})[.\/\-](\d{1,2})$/.exec(String(s || '').trim()); if (!m) return null; const y = +m[1], mo = +m[2], d = +m[3], t = new Date(y, mo - 1, d); return (t.getFullYear() === y && t.getMonth() === mo - 1 && t.getDate() === d) ? { y, mo, d } : null; }
+function meosDiarySlotFor(doc, dt) {
+  try { const L = meosDayHeads(doc), key = (x) => x.y * 10000 + x.mo * 100 + x.d, k = key(dt), nf = meosDiaryNewestFirst(doc);
+    for (const h of L) if (nf ? key(h) < k : key(h) > k) return h.line;
+    if (L.length) { const last = L[L.length - 1], p = collectPairs(doc, { excludeIndex: false }).find(q => q.start === last.line); return Math.min(doc.lineCount - 1, (p ? meosBlockEndForCarry(doc, p) : last.end) + 1); }
+    const H = meosRule3Heads(doc); for (const h of H) if (H.role.get(h) === 9) { let x = h; while (x < doc.lineCount - 1 && MEOS_RULE_LINE_RE.test(doc.lineAt(x).text)) x++; return x; }
+  } catch (_) { }
+  return null;
+}
+// 予定= 名前の日付より前に書かれた日の膜(名前の TS の日 < 名前の日付)。その日が来たら、Ⓣ は予定の隣に今日の日記を作る(追いつく)
+function meosDiaryIsPlan(id) { try { const dt = parseDiaryDateFromName(id), m = /_(\d{8})[SMTWtFs]\d{6}JST/.exec(String(id || '')); return !!(dt && m && +m[1] < dt.y * 10000 + dt.mo * 100 + dt.d); } catch (_) { return false; } }
+async function meosDiaryCreateAtDate(nameIn, color, dayStr) {
+  const dt = meosDiaryParseDay(dayStr);
+  if (!dt) { vscode.window.showWarningMessage('Edit Me: Day must be like 2030.12.01 (or empty = none).'); return; }
+  const ed = getMeDockTargetEditor(); if (!ed) return;
+  const doc = ed.document;
+  let extra = String(nameIn || '').trim().replace(/_?\d{8}[SMTWtFs]\d{6}JST$/, '').trim(); if (/^name$/i.test(extra)) extra = '';
+  const name = meosDiaryFormatDate(dt) + (extra ? ' ' + extra : '') + '_' + meosMembraneStamp(new Date());
+  const at = meosIsDiaryFile(doc) ? meosDiarySlotFor(doc, dt) : null;
+  if (at != null) { const pos = new vscode.Position(at, 0); ed.selection = new vscode.Selection(pos, pos); }
+  else if (!ed.selection.isEmpty) ed.selection = new vscode.Selection(ed.selection.active, ed.selection.active);
+  await addMembraneWithName(name, color);
+  try {
+    const e2 = getMeDockTargetEditor() || ed, d2 = e2.document, ln = e2.selection.active.line;
+    const p = collectPairs(d2, { excludeIndex: false }).find(q => q.start === ln);
+    const n = new Date(), future = dt.y * 10000 + dt.mo * 100 + dt.d > n.getFullYear() * 10000 + (n.getMonth() + 1) * 100 + n.getDate();
+    if (p && future) { await meosClockFcSet(d2, String(p.id || ''), { when: meosClockFcStamp(new Date(dt.y, dt.mo - 1, dt.d, 9, 0)), cycle: [], title: '' }); try { meosArmClockFcFor(d2); } catch (_) { } }
+    let c = ln + 1; if (c < d2.lineCount && MEOS_RULE_LINE_RE.test(d2.lineAt(c).text)) c++;
+    const sel = new vscode.Selection(c, d2.lineAt(c).text.length, c, d2.lineAt(c).text.length);
+    const e3 = await meosFocusBack(e2, sel);
+    e3.revealRange(new vscode.Range(ln, 0, c, 0), vscode.TextEditorRevealType.InCenter);
+    if (meDockPanel) meDockPanel.webview.postMessage({ type: 'setLineValue', value: String(c + 1) });
+    meosDbg('[diaryAtDate] ' + name + ' 行=' + (ln + 1) + (at != null ? '(日付の順)' : '(カーソル)') + (future ? ' ⏰09:00' : ''));
+  } catch (e) { meosDbg('[diaryAtDate] err ' + (e && e.message)); }
 }
 // ▾= 原型の登録/消去。登録はカーソルのある膜(日付の名前の膜を優先)を、選んだ番号へ
 // ★v4.2.777-5: ▾の箱(Me Dock の中)の中身と、そこからの登録。過去に登録した原型は5つまで覚える(meosDiaryTplHist)
@@ -33581,7 +33624,7 @@ body.meos-beginner .ml-split{min-height:44px}
 .zoom-me-status .loaded-label{color:#d18400;font-weight:900}
 .zoom-me-status .loaded-range{color:var(--vscode-editor-foreground);font-weight:900}
 .top-buttons{display:flex;justify-content:flex-end;gap:6px;margin-top:2px;margin-bottom:0}   /* v4.2.597(俊克「Edit Meの段の下の空白を詰める」): 8→0(枠の内側の余白8は残る) */
-.top-buttons.hidden{display:none}
+.top-buttons.hidden{display:none}.me-day-input{margin-right:auto;width:7.2em;min-width:0;box-sizing:border-box;padding:2px 6px;font:inherit;font-variant-numeric:tabular-nums;background:var(--vscode-input-background);color:var(--vscode-input-foreground);border:1px solid var(--vscode-input-border,#555);border-radius:4px}.me-day-input::placeholder{color:var(--vscode-input-placeholderForeground);opacity:.7}.me-day-input.hidden{visibility:hidden}   /* ★v5.1.1049(俊克 12.01 pm10:33「Edit Me に日付を指定する欄・デフォルトは none で従来と同じ」) */
 .membrane-panel{display:flex;align-items:stretch;justify-content:center;gap:8px;margin-top:0}   /* v4.2.601(俊克「Navigate Meの上下の隙間を削ろう。Mepyの上下も」): Navigate Me 7→4・間6→4/Mepy の上 4→0 */
 .membrane-panel.hidden{display:none}
 .membrane-visual{position:relative;isolation:isolate;max-width:210px;border:1.5px solid currentColor;border-radius:8px;background:color-mix(in srgb, currentColor 14%, transparent);overflow:hidden}
@@ -34998,7 +35041,7 @@ color:#ffffff;z-index:4;padding:0}
   <div class="me-name-wrap" id="me-name-wrap"><div class="name-tint" id="me-name-tint" aria-hidden="true"></div><input class="name-input" id="me-name-input" value="${esc(initial.value)}"/></div>
   <div class="zoom-me-panel hidden" id="zoom-me-panel"><div class="zoom-me-row" id="zoom-me-row" title="Zoom Me! / Me Lens Editor 2-way zoom"><span class="zoom-me-title">Zoom Me!</span><input class="zoom-me-input" id="zoom-me-start" value="${esc(zoomMeMode==='me'?zoomMeLastMeName:zoomMeLastStartValue)}" inputmode="numeric" tabindex="0"/><span class="zoom-me-sep" id="zoom-me-sep">〜</span><input class="zoom-me-input" id="zoom-me-end" value="${esc(zoomMeMode==='me'?zoomMeLastMeCount:zoomMeLastEndValue)}" tabindex="0"/><button class="zoom-me-mode" id="zoom-me-mode" title="Toggle Zoom Me! mode: Line ⇄ Me" tabindex="0">${zoomMeMode==='me'?'Me':'Line'}</button><button class="zoom-me-load" id="zoom-me-load" title="Load selected range into Me Lens Editor" tabindex="0">Load Me</button></div><div class="zoom-me-status" id="zoom-me-status"></div></div>
   <div class="ref-create-panel hidden" id="ref-create-panel"><div class="ref-sym-row" id="ref-sym-row"><button class="ref-sym" data-fam="1" title="R1 ※ — built-in reference mark">※</button><button class="ref-sym" data-fam="2" title="R2 † — built-in reference mark (dagger)">†</button><button class="ref-sym" data-fam="3" title="R3 ‡ — built-in reference mark (double dagger)">‡</button><button class="ref-sym" data-fam="4" title="R4 ∗ — built-in reference mark (asterisk)">∗</button><button class="ref-sym" data-fam="5" title="R5 § — built-in reference mark (section)">§</button><button class="ref-sym" data-fam="6" title="R6 ‖ — built-in reference mark (parallels)">‖</button><button class="ref-sym" data-fam="7" title="R7 ¶ — built-in reference mark (pilcrow)">¶</button><span class="ref-sym-sep">|</span><button class="ref-sym ref-custom-slot" data-fam="8" title="R8 — custom slot: set any symbol or emoji">R8</button><button class="ref-sym ref-custom-slot" data-fam="9" title="R9 — custom slot: set any symbol or emoji">R9</button></div><div class="ref-custom-row hidden" id="ref-custom-row"><span class="ref-lbl">Custom</span><input class="ref-input ref-custom-input" id="ref-custom-input" maxlength="2" placeholder="★ 🚩"/></div><div class="ref-field-row"><span class="ref-lbl">Name</span><input class="ref-input" id="ref-name-input" value="new"/><button class="cancel ref-ts-btn" id="ref-ts-btn" title="Time Stamp">↻</button></div><div class="ref-field-row"><span class="ref-lbl">Description</span><input class="ref-input" id="ref-desc-input" placeholder="(optional)"/></div><div class="ref-create-btnrow"><button class="set" id="ref-create-btn">Create</button></div></div>
-  <div class="top-buttons" id="top-buttons"><button class="cancel" id="refresh-btn" title="Time Stamp">↻</button><button class="cancel" id="reset-btn">Reset</button><button class="set" id="set-btn">${initial.mode==='rename'?'Set':'Create'}</button></div>
+  <div class="top-buttons" id="top-buttons"><input class="me-day-input" id="me-day-input" placeholder="none" spellcheck="false" data-tip="Day — type a date (2030.12.01 / 1964.10.10) and press Create: the day membrane goes to its place in the diary. A future day gets a ⏰ at 09:00. Empty = none (as before)."/><button class="cancel" id="refresh-btn" title="Time Stamp">↻</button><button class="cancel" id="reset-btn">Reset</button><button class="set" id="set-btn">${initial.mode==='rename'?'Set':'Create'}</button></div>
   <div class="encrypt-me-row" id="encrypt-me-row"><span class="encrypt-me-label">Encrypt Me</span><span class="enc-btns"><span class="enc-lockunit"><button class="enc-ul" id="enc-ul" style="display:none" data-tip="UL — Lock all 🔐">UL</button><button class="fmt-btn enc-btn" id="enc-lock" data-tip="Encrypt Me 🔐 | Lock this whole membrane with a passphrase (AES-256). Put the cursor inside the membrane first. ⚠ No recovery if you forget the passphrase.">🔐</button><span class="enc-away s1" id="enc-away">↻</span><button class="enc-away-caret s1" id="enc-away-caret">15</button><button class="enc-badge" id="enc-unlock" style="display:none" data-tip="Unlock Me 🔓 | Decrypt an encrypted membrane with its passphrase. (Bright on the shoulder when the membrane is encrypted.)">🔓</button></span><button class="fmt-btn enc-btn" id="enc-copy" data-tip="📋 Copy a password safely | The clipboard self-clears ~5s after you paste.">📋</button></span><div class="ww-pop enc-away-pop s1" id="enc-away-pop"><span class="enc-away-lab" id="enc-away-lab"></span><span class="ww-bar"><span class="ww-track" id="enc-away-track"></span><input type="range" class="ww-slider" id="enc-away-slider" min="3" max="60" step="any"/></span><input class="ww-num" id="enc-away-num" inputmode="numeric" spellcheck="false"/><span class="enc-away-unit">m</span></div><div class="enc-away-note" id="enc-away-note" style="display:none"><span id="enc-away-note-t"></span><button class="enc-pass-x" id="enc-away-note-x" data-tip="OK">✕</button></div><div class="enc-pass-row" id="enc-pass-row" style="display:none"><span class="enc-pass-label" id="enc-pass-label">🔐</span><input class="enc-pass-input" id="enc-pass-input" type="password" placeholder="passphrase — Enter" spellcheck="false"/><button class="enc-pass-eye enc-eye-off" id="enc-pass-eye" data-tip="Hidden — click to show (lets you type kana/kanji)">👁</button><button class="enc-pass-dice" id="enc-pass-dice" style="display:none" data-tip="🎲 Make a passphrase | 5 words of romaji (about 60 bits) — strong enough for 🛡️. Click again for another. It is shown, so write it down where you keep secrets.">🎲</button><span class="enc-legacy-period" id="enc-legacy-period" style="display:none"><input class="elp-free" id="enc-legacy-free" type="text" spellcheck="false" placeholder="1y30d" data-tip="Your own length — y (years) and d (days) only, up to 5y in all. Under a year, use days (30d, 182d). Join them: 1y30d. (m = minutes, for testing only — up to 5m)"/><span class="elp-say" id="enc-legacy-say"></span></span><button class="enc-pass-go" id="enc-pass-go">Go</button><button class="enc-pass-x" id="enc-pass-x" data-tip="Cancel (Esc)">✕</button></div></div>
   <div class="nav-center" id="nav-center">
     <div class="head-wrap-overlay" id="head-wrap-overlay">↻</div>
@@ -35364,7 +35407,7 @@ draftColor=currentColor;}flipMinusColor=nextFlipMinusColor||'';flipPlusColor=nex
 input.style.setProperty('--me-sel-fg',meDockReadableOn(_sel));}/* v0.9.999105: 名前選択色を膜の色に同期(俊克) / v4.0.389: 字の色は背景の明るさから決める */renderColorButton();
 renderAnchorButton(nextAnchor);const r=currentMode==='rename';if(meTitleWord){meTitleWord.classList.toggle('pending',!r);
 meTitleWord.style.color=r?colorHex(draftColor||currentColor||'G'):'';}if(membranePanel)membranePanel.classList.toggle('hidden',!r&&!inMembraneState);
-if(colorRow)colorRow.classList.toggle('hidden',!r&&!inMembraneState);renderMembraneTargetPanel();if(setBtn)setBtn.textContent=r?'Set':'Create';
+if(colorRow)colorRow.classList.toggle('hidden',!r&&!inMembraneState);renderMembraneTargetPanel();if(setBtn)setBtn.textContent=r?'Set':'Create';{const _dy=document.getElementById('me-day-input');if(_dy)_dy.classList.toggle('hidden',r);}
 lineBtn.classList.toggle('on',markerOn);const n=historyState&&typeof historyState.index==='number'?historyState.index:0;
 const total=historyState&&typeof historyState.total==='number'?historyState.total:0;if(lineMeter){lineMeter.innerHTML='<span class="lm-p">(</span><span class="lm-n">'+n+'</span><span class="lm-p">/</span>'+total+'<span class="lm-p">)</span>';/* v4.2.709(俊克「(68/70)の(/)を灰色、現在値68を紫の補色に」) */
 lineMeter.title='Time Machine Me: Line history '+n+' / '+total;}renderTimeMachineWorldLines();if(timeMachineIndex){timeMachineIndex.max=String(Math.max(total,1));
@@ -38309,7 +38352,7 @@ function cycleNewRenameFocus(ev){
 }
 document.addEventListener('keydown',cycleNewRenameFocus,true);   /* v4.2.465: 枠の外へ出た欄からの Tab も拾う */
 setBtn.addEventListener('click',()=>{draftName=input.value;draftDirty=false;vscode.postMessage({type:'runInlineNewRename',
-mode:currentMode,value:draftName,line:lineInput.value,color:draftColor||currentColor||''});});
+mode:currentMode,value:draftName,line:lineInput.value,color:draftColor||currentColor||'',day:(currentMode!=='rename'&&document.getElementById('me-day-input'))?document.getElementById('me-day-input').value.trim():''});const _dy=document.getElementById('me-day-input');if(_dy&&currentMode!=='rename')_dy.value='';});
 input.addEventListener('input',()=>{draftName=input.value;draftDirty=true;});
 input.addEventListener('focus',()=>vscode.postMessage({type:'requestMode'}));
 lineInput.addEventListener('focus',()=>vscode.postMessage({type:'requestMode'}));
@@ -40539,6 +40582,8 @@ function toggleMeDock(editorOverride) {
       const modeToRun = stateAfterJump.mode || message.mode;
       if (modeToRun === 'rename') {
         await renameMeWithName(message.value, message.color);
+      } else if (message.day) {
+        await meosDiaryCreateAtDate(message.value, message.color, message.day);   // ★v5.1.1049: 日付の欄= 日記帳の中のあるべき場所へ
       } else {
         await addMembraneWithName(message.value, message.color);
       }
@@ -40558,7 +40603,7 @@ function toggleMeDock(editorOverride) {
       }
 
       updateMeDockMode();
-      if (meDockPanel) {
+      if (meDockPanel && !(message.day && modeToRun !== 'rename')) {   // ★v5.1.1049: 日付で作った時は本文で書き続ける(焦点を Edit Me へ戻さない)
         setTimeout(() => meDockPanel && meDockPanel.webview.postMessage({ type: 'focusName', select: true }), 70);
       }
       return;

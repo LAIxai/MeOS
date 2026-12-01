@@ -4,6 +4,11 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1049 (2026-12-01)
+- Edit Me: new **Day** box beside ↻ / Reset / Create (empty = none, as before). Type a date such as `2030.12.01` or `1964.10.10` and press Create: the day membrane is made at its place in the diary (by date order inside the diary bands), and the caret lands inside it, ready to write. Use it to copy old paper diaries in, or to write plans ahead.
+- A day in the future gets a ⏰ at 09:00 of that day.
+- When a planned day arrives, Ⓣ makes today's diary right beside the plan (the plan is a day membrane written before its date); Ⓣ then goes to the diary, not the plan.
+
 ### v5.1.1048 (2026-12-01)
 - Shelf: when a column of the month/year or ±W/M/Y chips is empty on both rows, the visible chips move left to close the gap (a sparse diary no longer shows a lone chip far to the right).
 
