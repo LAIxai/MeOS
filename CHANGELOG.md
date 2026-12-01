@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1033 (2026-12-01)
+- Shelf 📅 day buttons: returning to a day now lands on the exact column where the caret was, not just the line start.
+
 ### v5.1.1032 (2026-12-01)
 - Fixed: the previous/next-day buttons did not move the cursor.
 - Day buttons open a folded day entry before entering it, and return to the line you were last on in that day.
