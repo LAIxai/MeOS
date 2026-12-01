@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1043 (2026-12-01)
+- Shelf Ln chip: the number is now vertically centered (it sat slightly high). The editing box now has the same size as the normal chip.
+
 ### v5.1.1042 (2026-12-01)
 - Shelf Ln edit: digits and box now match the normal Ln chip (0.75em text), instead of drawing smaller while editing.
 
