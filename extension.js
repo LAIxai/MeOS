@@ -8230,7 +8230,7 @@ function meosShelfPic(key) {   // { img } か { text }
   if (key === 'w') return { tile: meosWysOn() ? '👁️✏️' : '#️⃣✏️' };   // ★v5.1.990(俊克 989 改良1「#️⃣✏️は、メニューバーのように、角丸四角の絵を使えないのか?」): mGATE と同じ白い角丸の板＋灰色の縁
   if (key === 't') return { img: MEOS_SHELF_TABLE_IMG };
   if (key === '<' || key === '>') return { img: key === '<' ? MEOS_SHELF_BACK_IMG : MEOS_SHELF_FWD_IMG };   // v5.1.997: 丸いボタン
-  if (key === 'L') { const le = _meosShelfLnEdit, c = _meosDayCtx; if (le && c && c.doc && le.uri === c.doc.uri.toString() && le.head === c.cur - 2) return { chip: le.buf.slice(0, le.pos) + '\u258f' + le.buf.slice(le.pos), ln: true, edit: true }; return { chip: String(_meosShelfCurLn || 'Ln'), ln: true }; }   // v5.1.1037: 書き換え中= 打った数字＋縦棒(打つ前は今の行番号を選んだ姿)   // v5.1.995 / ★v5.1.998(俊克 am10:07「Ln をカレント行番号の表示に」): 今の行番号(6桁分の幅で固定= 桁で隣が動かない)
+  if (key === 'L') { const le = _meosShelfLnEdit, c = _meosDayCtx; if (le && c && c.doc && le.uri === c.doc.uri.toString() && le.head === c.cur - 2) return { dayImg: meosShelfLnSvg(le), w: 2.97 }; return { chip: String(_meosShelfCurLn || 'Ln'), ln: true }; }   // v5.1.1037: 書き換え中= 打った数字＋縦棒(打つ前は今の行番号を選んだ姿)   // v5.1.995 / ★v5.1.998(俊克 am10:07「Ln をカレント行番号の表示に」): 今の行番号(6桁分の幅で固定= 桁で隣が動かない)
   if (key === 'J') { const on = meosOptJumpOn(); return { chip: on ? '══' : 'Opt↑↓', on, off: !on }; }   // ★v5.1.997(996 改良4「緑の══を押すと黒地の══で分かり難い・Navigate Me と同じ灰色地の Opt↑↓ に」)
   if (key === 'v') return meosShelfVerPic();
   if (key === '(' || key === ')') return meosDayPic(key);
@@ -8344,16 +8344,28 @@ function meosCalJump(ed, dir, unit, base) { try { ed = ed || vscode.window.activ
 function meosCalCmd(dir, unit) { const ed = vscode.window.activeTextEditor || (typeof getMeDockTargetEditor === 'function' ? getMeDockTargetEditor() : null); if (!ed) return; if (typeof dir === 'string') dir = meosCalKeyDir(dir, ed.document);   // v5.1.1030: 前/次= 日記の向きで上下を決める
   if (ed.document.languageId === 'markdown') { let head = -1, bd = Infinity; const ln = ed.selection.active.line; for (const h of meosShelfHeads(ed.document)) if ((ed.visibleRanges || []).some(v => h >= v.start.line && h <= v.end.line)) { const d = Math.abs(h - ln); if (d < bd) { bd = d; head = h; } } meosShelfTravel(ed, head, () => meosCalJump(ed, dir, unit)); }
   else meosCalJump(ed, dir, unit); }
-let _meosShelfLnEdit = null;   // v5.1.1037: { uri, head, buf, t0, timer }
-function meosShelfLnStart(ed, head) { meosShelfLnEnd(); const v0 = String(_meosShelfCurLn || (ed.selection.active.line + 1)); _meosShelfLnEdit = { uri: ed.document.uri.toString(), head, buf: v0, pos: v0.length, t0: Date.now(), timer: null };   /* ★v5.1.1038(1037 バグ1「←で本文のカーソルも動く・数字が減る・一文字削除が効かない」): 真因= 矢印を受けておらず本文が動き、札は動いた行の番号を見せていた/打つ前は中身が空で消す字が無かった→ 今の番号を中身にして、←→ で中を動く */ meosShelfLnArm(); vscode.commands.executeCommand('setContext', 'meos.shelfLn', true); meosShelfPaint(ed); }
-function meosShelfLnArm() { const e = _meosShelfLnEdit; if (!e) return; if (e.timer) clearTimeout(e.timer); e.timer = setTimeout(() => meosShelfLnEnd(true), 20000); }
+let _meosShelfLnEdit = null, _meosWinBackAt = 0;   // v5.1.1040: 窓へ戻った時刻(戻るクリックで書き換えをやめない)   // v5.1.1037: { uri, head, buf, t0, timer }
+function meosShelfLnStart(ed, head) { meosShelfLnEnd(); const v0 = String(_meosShelfCurLn || (ed.selection.active.line + 1)); _meosShelfLnEdit = { uri: ed.document.uri.toString(), head, buf: v0, pos: v0.length, an: 0, t0: Date.now(), timer: null };   /* v5.1.1040: 押した時は全選択 */   /* ★v5.1.1038(1037 バグ1「←で本文のカーソルも動く・数字が減る・一文字削除が効かない」): 真因= 矢印を受けておらず本文が動き、札は動いた行の番号を見せていた/打つ前は中身が空で消す字が無かった→ 今の番号を中身にして、←→ で中を動く */ meosShelfLnArm(); vscode.commands.executeCommand('setContext', 'meos.shelfLn', true); meosShelfPaint(ed); }
+function meosShelfLnArm() { }   // ★v5.1.1040(1039 改良1「別の窓へ行って戻ると初期化される」): 20秒で消すのをやめた(やめるのは Enter/Esc/本文のクリックだけ)
 function meosShelfLnEnd(repaint) { const e = _meosShelfLnEdit; if (!e) return; if (e.timer) clearTimeout(e.timer); _meosShelfLnEdit = null; vscode.commands.executeCommand('setContext', 'meos.shelfLn', false); if (repaint) for (const ed of vscode.window.visibleTextEditors) if (ed.document.uri.toString() === e.uri) meosShelfPaint(ed); }
 function meosShelfLnKey(k) { const e = _meosShelfLnEdit, ed = vscode.window.activeTextEditor; if (!e || !ed || ed.document.uri.toString() !== e.uri) { meosShelfLnEnd(true); return; }
   if (k === 'esc') { meosShelfLnEnd(true); return; }
   if (k === 'enter') { const v = e.buf, head = e.head; meosShelfLnEnd(true); if (v) meosShelfTravel(ed, head, () => jumpMeDockTargetLine(v, false)); return; }
-  const P = e.pos; if (k === 'bs') { if (P > 0) { e.buf = e.buf.slice(0, P - 1) + e.buf.slice(P); e.pos--; } } else if (k === 'del') e.buf = e.buf.slice(0, P) + e.buf.slice(P + 1); else if (k === 'left') e.pos = Math.max(0, P - 1); else if (k === 'right') e.pos = Math.min(e.buf.length, P + 1); else if (k === 'home') e.pos = 0; else if (k === 'end') e.pos = e.buf.length;   /* v5.1.1039(俊克「ワンショットタイマーの設定枠の仕組みをそのまま= ↑/↓で頭と末尾」): ↑= Home・↓= End(package.json の割当)・←→は枠の端で止まる(meosDdEditKey と同じ) */
-   else if (/^\d$/.test(k) && e.buf.length < 7) { e.buf = e.buf.slice(0, P) + k + e.buf.slice(P); e.pos++; }
+  { const L = e.buf.length, has = e.an != null && e.an !== e.pos, a = has ? Math.min(e.an, e.pos) : e.pos, b = has ? Math.max(e.an, e.pos) : e.pos, cut = () => { e.buf = e.buf.slice(0, a) + e.buf.slice(b); e.pos = a; e.an = null; };   /* ★v5.1.1040(1039 改良1「Shift+矢印での選択や全選択は?・最初のクリックで全選択」): 選択= an(錨)〜pos */
+    const ext = (to) => { if (e.an == null) e.an = e.pos; e.pos = Math.max(0, Math.min(L, to)); }, mv = (to) => { e.an = null; e.pos = Math.max(0, Math.min(L, to)); };
+    if (k === 'bs') { if (has) cut(); else if (e.pos > 0) { e.buf = e.buf.slice(0, e.pos - 1) + e.buf.slice(e.pos); e.pos--; } }
+    else if (k === 'del') { if (has) cut(); else e.buf = e.buf.slice(0, e.pos) + e.buf.slice(e.pos + 1); }
+    else if (k === 'left') mv(has ? a : e.pos - 1); else if (k === 'right') mv(has ? b : e.pos + 1); else if (k === 'home') mv(0); else if (k === 'end') mv(L);
+    else if (k === 'sleft') ext(e.pos - 1); else if (k === 'sright') ext(e.pos + 1); else if (k === 'shome') ext(0); else if (k === 'send') ext(L); else if (k === 'all') { e.an = 0; e.pos = L; }
+    else if (/^\d$/.test(k)) { if (has) cut(); if (e.buf.length < 7) { e.buf = e.buf.slice(0, e.pos) + k + e.buf.slice(e.pos); e.pos++; } }
+    if (e.an === e.pos) e.an = null; }
   meosShelfLnArm(); meosShelfPaint(ed); }
+function meosShelfLnSvg(e) { const W = 99, H = 35, cw = 11, n = e.buf.length, x0 = (W - n * cw) / 2, has = e.an != null && e.an !== e.pos, a = has ? Math.min(e.an, e.pos) : 0, b = has ? Math.max(e.an, e.pos) : 0;   // v5.1.1040: 書き換え中の札= 絵(選択の色・カーソルの棒を字ごとに置く)
+  let t = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '"><rect x="1" y="1" width="' + (W - 2) + '" height="' + (H - 2) + '" rx="8" fill="#252526" stroke="#3b82f6" stroke-width="2"/>';
+  if (has) t += '<rect x="' + (x0 + a * cw) + '" y="6" width="' + ((b - a) * cw) + '" height="' + (H - 12) + '" fill="#264f78"/>';
+  for (let k = 0; k < n; k++) t += '<text x="' + (x0 + k * cw + cw / 2) + '" y="24.5" text-anchor="middle" font-family="Menlo, Monaco, monospace" font-weight="700" font-size="18" fill="#e8e8e8">' + e.buf[k] + '</text>';
+  if (!has) t += '<rect x="' + (x0 + e.pos * cw - 0.75) + '" y="6" width="1.5" height="' + (H - 12) + '" fill="#aeafad"/>';
+  return 'data:image/svg+xml;base64,' + Buffer.from(t + '</svg>').toString('base64'); }
 let _meosShelfLnPend = null, _meosShelfCurLn = 0, _meosShelfPressAt = 0, _meosShelfWarping = false;
 // ★v5.1.1006(俊克 pm02:41 改良1「どこでもツールバー以外の従来の mGATE でワープする時に、棚を出す処理を足していないのでは?」/ pm02:53「いつでも= 点線の上の棚は自動追尾方式・2本自分で引くのは固定の目印」):
 //   タブ右の札・メニューバー(V-helper)の mGATE も URI の口を通る→ 口の入口で棚の旅に包む(見えている棚の一時の点線を片付け・着地に棚)。棚の札から来た時は二重にしない
@@ -8563,7 +8575,7 @@ function meosGhostBtnClick(e) {
     if (meosWysClick(e, _prevSel)) return true;   // ★v5.1.944: 👁️✏️/#️⃣✏️
     if (meosShelfClick(e, _prevSel)) return true;   // ★v5.1.953 試作: 停止線の棚
     try { if (e && e.textEditor) meosDayNote(e.textEditor); } catch (_) { }   // v5.1.1032: その日に最後に居た行
-    try { if (_meosShelfLnEdit && e && e.kind === vscode.TextEditorSelectionChangeKind.Mouse && Date.now() - _meosShelfLnEdit.t0 > 400) meosShelfLnEnd(true); } catch (_) { }   // v5.1.1037: よそをクリックしたら書き換えをやめる
+    try { if (_meosShelfLnEdit && e && e.kind === vscode.TextEditorSelectionChangeKind.Mouse && Date.now() - _meosShelfLnEdit.t0 > 400 && Date.now() - (_meosWinBackAt || 0) > 800) meosShelfLnEnd(true); } catch (_) { }   // v5.1.1037: よそをクリックしたら書き換えをやめる
     if (!e || e.kind !== vscode.TextEditorSelectionChangeKind.Mouse) return false;
     const ed = e.textEditor, sel = e.selections && e.selections[0]; if (!ed || !sel || !sel.isEmpty || e.selections.length > 1) return false;
     const doc = ed.document, ln = sel.active.line;
@@ -49147,6 +49159,7 @@ function activate(context) {
     try { meosScheduleFcCursorSync(e.textEditor); } catch (_) { }
     try { meosNoteMembraneNameEdit(e.textEditor); } catch (_) { }   // v4.0.351: 膜名を直に直せるようにする
   }));
+  context.subscriptions.push(vscode.window.onDidChangeWindowState(st => { if (st && st.focused) _meosWinBackAt = Date.now(); }));   // v5.1.1040
   context.subscriptions.push(vscode.window.onDidChangeWindowState(st => { if (st && st.focused) setTimeout(() => { try { meosAutoFoldSpecLines(vscode.window.activeTextEditor); } catch (_) { } }, 500); }));
   // v4.0.140: 起動直後は「まだアクティブでない/範囲が未計算」で空振りしやすいso、間を空けて3回ぶつける(済みなら即returnするso無駄は無い)。
   try { for (const _e of vscode.window.visibleTextEditors) _meosActivatedAt.set(String(_e.document.uri), Date.now()); } catch (_) { }   // v5.1.217: 起動(インストール直後)も「入ってきた」= 範囲を取りに来るまで畳まない
