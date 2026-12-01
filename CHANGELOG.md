@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1047 (2026-12-01)
+- Shelf: ±W/M/Y chips that have nowhere to go are hidden instead of showing —. On today's shelf this frees the right end, so the stop line's right button shows again.
+
 ### v5.1.1046 (2026-12-01)
 - A file with diary bands (=== === -.-) now counts as a diary, with no #Diary tag needed. Me Dock shows the Ⓣ and date buttons, and Date Warp to today can create the new day. #Diary still works for older files without bands.
 
