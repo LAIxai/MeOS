@@ -35649,7 +35649,7 @@ function _dwOpenDial(){if(!_dwScope)return;var _bd=fixedTocBody||document.getEle
 var _tf=_bd?_bd.querySelector('.toc-field'):null;var _fl=_tf?_tf.getBoundingClientRect().left:_bdr.left;var _r=_dwScope.getBoundingClientRect();
 var _pt=window.__dwLastPt;window.__tocChildAt=(_pt&&Date.now()-_pt.t<3000)?{x:_pt.x,y:_pt.y,mx:_pt.mx,my:_pt.my,under:true}:((_bdr.width>0&&!_dwScope.closest('header'))?{x:_r.left+_r.width/2,y:_r.top+_r.height/2,boxLeft:_fl,boxWidth:_bdr.right-_fl}:{x:_r.right,y:_r.top+_r.height/2,openLeft:true});/* ★v4.2.713(俊克「なぜメニューをポインターの下に表示しないのか? 100mm移動しないと操作できないのは嘘の宣伝」): 押した時のポインターの位置(マウスの物差し)をそのまま使う= 今日の行がポインターの真下 */window.__tocChildOpen=true;window.__tocChildDial=true;/* ★v4.2.711(俊克 バグ2「Me Dockの幅を広げるとリストが遠くに出る」): H-TOC(ふだん閉)の枠を基準にしていた= 閉じていると左端0。Ⓣdayはヘッダーへ移った(v4.2.599)ので、ボタンの左隣に右端をそろえて出す */
 if(typeof hideTocTip==='function')hideTocTip();if(window.__dwSearch!=null){vscode.postMessage({type:'requestDiarySearch',
-q:window.__dwSearch});}else{vscode.postMessage({type:'requestDateDial',scope:_dwScopes[window.__dwScope],anchor:(window.__dwBaseDate||_dwToday())});
+q:window.__dwSearch});}else{vscode.postMessage({type:'requestDateDial',scope:_dwScopes[window.__dwScope],anchor:(window.__dwBaseDate||window.__dwCaretDay||_dwToday())});/* ★v5.1.1036(1035 改良1「−Wで11/24に着地して日付ボタンを押すと12月のリストしか出ない」): 基準= 打った日付＞今いる日記の日(ボタンに出ている日)＞今日 */
 }}
 function _dwOpenEdit(){if(!_dwScope||!_dwEdit)return;if(window.__dwScope!==0)return;var r=_dwScope.getBoundingClientRect();
 _dwEdit.style.left=r.left+'px';_dwEdit.style.top=r.top+'px';_dwEdit.style.width=Math.max(64,r.width-6)+'px';_dwEdit.style.height=r.height+'px';

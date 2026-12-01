@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1036 (2026-12-01)
+- Me Dock date button: the day list now opens on the month of the diary day the caret is in, the same day the button shows. Before, it opened on today's month unless a date was typed.
+
 ### v5.1.1035 (2026-12-01)
 - Shelf day jumps: the remembered last place no longer drifts when a shelf adds a line inside that day. The line's text is remembered too, and the jump goes to the nearest line in that day with the same text.
 
