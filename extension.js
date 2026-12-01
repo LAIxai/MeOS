@@ -8221,7 +8221,7 @@ function meosShelfVerPic() { try { if (_meosShelfVer) return _meosShelfVer; cons
 function meosShelfImg(rel) { try { if (_meosShelfImgs[rel]) return _meosShelfImgs[rel]; const fp = require('path').join(extensionContext.extensionPath, 'media', rel), b = require('fs').readFileSync(fp);
     return (_meosShelfImgs[rel] = 'data:' + (rel.endsWith('.png') ? 'image/png' : 'image/svg+xml') + ';base64,' + b.toString('base64')); } catch (_) { return ''; } }
 function meosShelfBtns(doc, i) { try { const r = meosShelfHeadAt(doc, i) ? 0 : (meosShelfHeadAt(doc, i - 1) ? 1 : -1); if (r < 0) return []; if (meosRule3Member(doc, i)) return [];   // v5.1.1013: 6本線(3本)に棚は出さない
-    const keys = MEOS_SHELF_ROWS[r].filter(k => (k !== 'T' || _meosGateTOn) && (k !== 'p' || !!_meosGatePinG) && (k !== 't' || _meosShelfTbl) && ('[]{}'.indexOf(k) < 0 || (meosCalHas(doc) && meosCalIn(doc, i))) && ('()'.indexOf(k) < 0 || (meosCalIn(doc, i) && meosDayHeads(doc).length > 0))); return keys.map((key, n) => ({ col: MEOS_SHELF_COL0 + n, key })); } catch (_) { return []; } }
+    const keys = MEOS_SHELF_ROWS[r].filter(k => (k !== 'T' || _meosGateTOn) && (k !== 'p' || !!_meosGatePinG) && (k !== 't' || _meosShelfTbl) && ('[]{}'.indexOf(k) < 0 || (meosCalHas(doc) && meosCalIn(doc, i))) && ('()'.indexOf(k) < 0 || (meosCalIn(doc, i) && meosDayHeads(doc).length > 0))); const sw = meosDiaryNewestFirst(doc) ? { '(': ')', ')': '(', '[': ']', ']': '[', '{': '}', '}': '{' } : null; return keys.map((key, n) => ({ col: MEOS_SHELF_COL0 + n, key: (sw && sw[key]) || key }));   /* ★v5.1.1030(1029 改良1「過去が下の日記では翌日を1段目・前日を2段目に」): 新しい日が上の日記= 次(翌日/翌月/翌年)を上段へ */ } catch (_) { return []; } }
 function meosShelfPic(key) {   // { img } か { text }
   const st = _meosGateSt || {};
   if (key === 'logo') { const kd = vscode.window.activeColorTheme ? vscode.window.activeColorTheme.kind : 2; return { img: meosShelfImg('logo/' + (kd === 1 || kd === 4 ? 'mgate-l.png' : 'mgate-d.png')) }; }
@@ -8254,8 +8254,8 @@ function meosShelfNavKey(key, ed, head) {
     vscode.window.showInputBox({ prompt: 'Line', value: v, valueSelection: [0, v.length], validateInput: t => /^\s*\d*\s*$/.test(t) ? null : 'Line number' }).then(t => { if (t && t.trim()) meosShelfTravel(ed, head, () => jumpMeDockTargetLine(t.trim(), false)); }); return true; }
   if (key === 'J') { meosOptJumpSet(!meosOptJumpOn()); return true; }
   if (key === 'v') return true;
-  if (key === '(' || key === ')') { meosShelfTravel(ed, head, () => meosDayJump(ed, key === '(' ? 1 : -1)); return true; }   // v5.1.1027: 前日= 古い= 下 / 翌日= 新しい= 上
-  if ('[]{}'.indexOf(key) >= 0) { meosShelfTravel(ed, head, () => meosCalJump(ed, meosCalKeyDir(key),   /* ★v5.1.1025(1024 バグ2「完全に逆・私の日記は新しいものが先頭寄り」): 前(⬅️)= 古い= 下へ / 次(➡️)= 新しい= 上へ */ (key === '[' || key === ']') ? 'm' : 'y')); return true; }   // v5.1.1012
+  if (key === '(' || key === ')') { meosShelfTravel(ed, head, () => meosDayJump(ed, meosCalKeyDir(key, ed.document))); return true; }   // v5.1.1027: 前日= 古い= 下 / 翌日= 新しい= 上
+  if ('[]{}'.indexOf(key) >= 0) { meosShelfTravel(ed, head, () => meosCalJump(ed, meosCalKeyDir(key, ed.document),   /* ★v5.1.1025(1024 バグ2「完全に逆・私の日記は新しいものが先頭寄り」): 前(⬅️)= 古い= 下へ / 次(➡️)= 新しい= 上へ */ (key === '[' || key === ']') ? 'm' : 'y')); return true; }   // v5.1.1012
   return false;
 }
 // ★v5.1.996(俊克 am09:29「戻る/進むを押すと、戻った先にもどこでもツールバーを作る必要がある・元々あった可能性も高い」): ← → Ln もワープの札と同じ旅= 着地の近くに棚(既に見えていれば作らない)・元の一時の点線は消す。
@@ -8280,7 +8280,8 @@ function meosCalKind(doc, h) { try { const a = meosStopKindOf(doc.lineAt(h).text
 let _meosCalIdx = { uri: '', ver: -1, list: [] };
 function meosCalPairs(doc) { try { const k = doc.uri.toString(); if (_meosCalIdx.uri === k && _meosCalIdx.ver === doc.version) return _meosCalIdx.list;
     const list = []; for (const h of meosShelfHeads(doc)) { const c = meosCalKind(doc, h); if (c) list.push({ h, c }); } _meosCalIdx = { uri: k, ver: doc.version, list }; return list; } catch (_) { return []; } }
-function meosCalKeyDir(key) { return (key === '[' || key === '{') ? 1 : -1; }   // v5.1.1025: 前(⬅️)= 古い= 下へ / 次(➡️)= 新しい= 上へ(新しい日が上の日記)
+function meosCalKeyDir(key, doc) { const older = (key === '[' || key === '{' || key === '('); return (older === (doc ? meosDiaryNewestFirst(doc) : true)) ? 1 : -1; }   // v5.1.1030: 前= 古い方。新しい日が上なら古い方は下(+1)/ 古い日が上なら上(-1)
+function meosDiaryNewestFirst(doc) { try { const L = meosDayHeads(doc); for (let k = 0; k + 1 < L.length; k++) { const a = L[k].y * 10000 + L[k].mo * 100 + L[k].d, b = L[k + 1].y * 10000 + L[k + 1].mo * 100 + L[k + 1].d; if (a !== b) return a > b; } } catch (_) { } return true; }   // v5.1.1030: 日の膜の上2つの日付で読む(無ければ MeOS の生涯日記と同じ= 新しい日が上)   // v5.1.1025: 前(⬅️)= 古い= 下へ / 次(➡️)= 新しい= 上へ(新しい日が上の日記)
 // ★v5.1.1027: 日の膜= 日記の範囲の中で日付を名に持つ膜のうち一番浅い段(入れ子の「去年/一昨年」は数えない)。行の順に並べる
 let _meosDayIdx = { uri: '', ver: -1, list: [] }, _meosDayCtx = null;
 function meosDayHeads(doc) { try { const k = doc.uri.toString(); if (_meosDayIdx.uri === k && _meosDayIdx.ver === doc.version) return _meosDayIdx.list;
@@ -8291,7 +8292,7 @@ function meosDayPeek(doc, cur, dir) { const L = meosDayHeads(doc); let i = -1; f
 function meosDayJump(ed, dir) { try { const doc = ed.document, t = meosDayPeek(doc, ed.selection.active.line, dir); if (!t) { try { vscode.window.setStatusBarMessage('MeOS: ' + (dir > 0 ? 'No earlier day' : 'No later day'), 2500); } catch (_) { } return; }
     const to = Math.min(doc.lineCount - 1, t.line + 1), P = new vscode.Position(to, 0); ed.selection = new vscode.Selection(P, P); ed.revealRange(new vscode.Range(t.line, 0, to, 0), vscode.TextEditorRevealType.InCenter);
     meosDbg('[day] ' + (dir > 0 ? '前日' : '翌日') + ' → 行' + (t.line + 1) + ' ' + t.y + '.' + t.mo + '.' + t.d); } catch (e) { meosDbg('[day] 例外 ' + e); } }
-function meosDayPic(key) { try { const c = _meosDayCtx, t = c ? meosDayPeek(c.doc, c.cur, key === '(' ? 1 : -1) : null, prev = key === '(';   // 📅を合成= 赤い帯に月・白地に日・外に矢印(左= 前日/右= 翌日)
+function meosDayPic(key) { try { const c = _meosDayCtx, t = c ? meosDayPeek(c.doc, c.cur, meosCalKeyDir(key, c.doc)) : null, prev = key === '(';   // 📅を合成= 赤い帯に月・白地に日・外に矢印(左= 前日/右= 翌日)
     const on = !!t, R = on ? '#e53935' : '#777', W = 34, cx = 0, ar = '';   // ★v5.1.1028(1027 改良1「▶/◀マークは表示しなくて良い・📅だけで意味は分かる・横幅を縮める」)
     const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="26" viewBox="0 0 ' + W + ' 26">' + ar + '<rect x="' + (cx + 0.5) + '" y="0.5" width="33" height="25" rx="4" fill="' + (on ? '#fff' : '#bbb') + '" stroke="rgba(0,0,0,0.55)"/><path d="M' + (cx + 0.5) + ' 9 V4.5 a4 4 0 0 1 4 -4 h25 a4 4 0 0 1 4 4 V9 Z" fill="' + R + '"/>'
       + '<text x="' + (cx + 17) + '" y="7.6" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="7.5" font-weight="700" fill="#fff">' + (on ? t.y + '.' + String(t.mo).padStart(2, '0') : '') + '</text>'
@@ -8311,7 +8312,7 @@ function meosCalJump(ed, dir, unit) { try { ed = ed || vscode.window.activeTextE
     const to = Math.min(doc.lineCount - 1, hit.to), p = new vscode.Position(to, 0);   // 着地= 組のすぐ下(組の行に乗ると Raw に開いて棚が隠れる)
     ed.selection = new vscode.Selection(p, p); ed.revealRange(new vscode.Range(Math.min(hit.h, to), 0, Math.max(hit.h, to), 0), vscode.TextEditorRevealType.InCenter);
     meosDbg('[cal] ' + (unit === 'm' ? '月' : '年') + (dir > 0 ? '↓' : '↑') + ' 行' + (cur + 1) + '→ 組 行' + (hit.h + 1) + '(' + hit.c + ')'); } catch (e) { meosDbg('[cal] 例外 ' + e); } }
-function meosCalCmd(dir, unit) { const ed = vscode.window.activeTextEditor || (typeof getMeDockTargetEditor === 'function' ? getMeDockTargetEditor() : null); if (!ed) return;
+function meosCalCmd(dir, unit) { const ed = vscode.window.activeTextEditor || (typeof getMeDockTargetEditor === 'function' ? getMeDockTargetEditor() : null); if (!ed) return; if (typeof dir === 'string') dir = meosCalKeyDir(dir, ed.document);   // v5.1.1030: 前/次= 日記の向きで上下を決める
   if (ed.document.languageId === 'markdown') { let head = -1, bd = Infinity; const ln = ed.selection.active.line; for (const h of meosShelfHeads(ed.document)) if ((ed.visibleRanges || []).some(v => h >= v.start.line && h <= v.end.line)) { const d = Math.abs(h - ln); if (d < bd) { bd = d; head = h; } } meosShelfTravel(ed, head, () => meosCalJump(ed, dir, unit)); }
   else meosCalJump(ed, dir, unit); }
 let _meosShelfLnPend = null, _meosShelfCurLn = 0, _meosShelfPressAt = 0, _meosShelfWarping = false;
@@ -8373,7 +8374,7 @@ function meosShelfPaint(ed) {
                   : pc.tile ? base.replace('left: ' + L + 'ch', 'left: ' + (L / 0.75).toFixed(2) + 'ch').replace('translateY(-50%)', 'translateY(calc(-50% - 0.224em))') + 'display: inline-block; font-size: 0.75em; width: 2.2em; height: 1.4em; line-height: 1.4em; text-align: center; letter-spacing: -0.1em; text-indent: -0.05em; background: #fff; border: 1.5px solid rgba(0,0,0,0.55); border-radius: 0.44em; box-shadow: 0 0 0 0.36em var(--vscode-editor-background); margin-left: 0.12em;'   /* ★v5.1.992(俊克 991 改良1「#️⃣と✏️をもう一回り大きく」): 字 0.6→0.75em・板の大きさと位置は同じ(em と ch を 0.6/0.75 で換算) */   /* ★v5.1.991(990 バグ「eの場所を乗っ取った」): 字を0.6倍にすると ch もその字で測る= left が0.6倍で左へずれ e に被った→ left を÷0.6 */
                            : base + 'line-height: 1.2; padding: 0 0.3ch; background-color: var(--vscode-editor-background);';
         const ro = { before: { contentText: (pc.img || pc.verImg || pc.dayImg) ? '\u00a0' : (pc.chip || pc.ver || pc.tile || pc.text), textDecoration: css } };
-        if (pc.cal) { const u = (b.key === '[' || b.key === ']') ? 'm' : 'y', lb = meosCalLabel(doc, meosCalPeek(doc, ed.selection.active.line, meosCalKeyDir(b.key), u), u);   /* v5.1.1026: 札の tip を常に出す= 月の札(上段)は上に・年の札(下段)は下に */
+        if (pc.cal) { const u = (b.key === '[' || b.key === ']') ? 'm' : 'y', lb = meosCalLabel(doc, meosCalPeek(doc, ed.selection.active.line, meosCalKeyDir(b.key, doc), u), u);   /* v5.1.1026: 札の tip を常に出す= 月の札(上段)は上に・年の札(下段)は下に */
           /* ★v5.1.1027(1026 改良1「フォントとサイズを変えて、ボタンの四角の幅の範囲に」): 札と同じ幅(0.75×3.4em÷0.5) / ★v5.1.1028(1027 改良2「tipの左端が本体の札と合っていない」): 真因= 細い字(system-ui)にしたので left の ch がその字の幅で測られた→ 字は札と同じ等幅のまま(0.5em) */ if (lb) ro.after = { contentText: lb, textDecoration: 'none; position: absolute; left: ' + (L / 0.5).toFixed(2) + 'ch; ' + (zi === 6 ? 'top: calc(50% - 2.35em)' : 'top: calc(50% + 0.95em)') + '; font-size: 0.5em; font-weight: 700; letter-spacing: -0.03em; width: 5.1em; box-sizing: border-box; overflow: hidden; text-align: center; line-height: 1.25; padding: 0; border-radius: 0.4em; color: #f0e2b8; background: rgba(57,47,28,0.92); z-index: 7; pointer-events: none; white-space: nowrap;' }; }
         out.push({ range: new vscode.Range(i, b.col, i, b.col), renderOptions: ro }); });
     }
@@ -50058,8 +50059,8 @@ vscode.languages.registerInlayHintsProvider(foldingSelector, {
     vscode.commands.registerCommand('laiMembrane.gateFofAlt', (u) => meosGateGo('/fof?alt=1', u)),
     vscode.commands.registerCommand('laiMembrane.gateBack', (u) => meosGateGo('/pin', u)),
     vscode.commands.registerCommand('laiMembrane.gatePin', (u) => meosGateGo('/pin', u)),
-    vscode.commands.registerCommand('laiMembrane.calMonthPrev', () => meosCalCmd(1, 'm')), vscode.commands.registerCommand('laiMembrane.calMonthNext', () => meosCalCmd(-1, 'm')),   /* v5.1.1025: 新しい日が上= 前は下へ */   // v5.1.1012: キーは決めない(使う人が付ける)
-    vscode.commands.registerCommand('laiMembrane.calYearPrev', () => meosCalCmd(1, 'y')), vscode.commands.registerCommand('laiMembrane.calYearNext', () => meosCalCmd(-1, 'y')),
+    vscode.commands.registerCommand('laiMembrane.calMonthPrev', () => meosCalCmd('[', 'm')), vscode.commands.registerCommand('laiMembrane.calMonthNext', () => meosCalCmd(']', 'm')),   /* v5.1.1025: 新しい日が上= 前は下へ */   // v5.1.1012: キーは決めない(使う人が付ける)
+    vscode.commands.registerCommand('laiMembrane.calYearPrev', () => meosCalCmd('{', 'y')), vscode.commands.registerCommand('laiMembrane.calYearNext', () => meosCalCmd('}', 'y')),
     vscode.commands.registerCommand('laiMembrane.wysEye', (u) => meosWysTitleBtn(u)),   // v5.1.957: タブ右の 👁️✏️ / #️⃣✏️
     vscode.commands.registerCommand('laiMembrane.wysRaw', (u) => meosWysTitleBtn(u)),
     vscode.commands.registerCommand('laiMembrane.shelfA', () => meosShelfTitleBtn('A')),   // v5.1.954 試作: 棚の出張所をタブ右へ(Sticky Scroll は飾りを描かないので外した)

@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1030 (2026-12-01)
+- The toolbar reads the diary's order from its day entries. In a newest-first diary, next day / month / year sit on the top row and previous on the bottom row; buttons and commands move in the matching direction.
+
 ### v5.1.1029 (2026-12-01)
 - Anywhere toolbar: previous day / month / year are on the top row and next day / month / year on the bottom row, in aligned columns. The version badge stretches so both rows line up.
 - Fixed: the next-month button was missing on short stop lines (e.g. right after a month jump).
