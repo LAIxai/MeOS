@@ -8312,12 +8312,14 @@ async function meosDaySameJump(ed, key, base) { try { const doc = ed.document, r
     const p = (v) => String(v).padStart(2, '0'), ws = r.want.y + '.' + p(r.want.mo) + '.' + p(r.want.d);
     if (!r.exact) { try { vscode.window.setStatusBarMessage('MeOS: ' + ws + ' not in this diary → ' + r.t.y + '.' + p(r.t.mo) + '.' + p(r.t.d), 4000); } catch (_) { } }
     await meosDayEnter(ed, r.t, key + ' ' + ws + (r.exact ? '' : '(無い→近い日)')); } catch (e) { meosDbg('[day] 例外 ' + e); } }
-function meosDayNote(ed) { try { const doc = ed.document; if (doc.languageId !== 'markdown') return; const cur = ed.selection.active.line, L = meosDayHeads(doc); if (!L.length) return; let t = null; for (const x of L) { if (x.line <= cur) t = x; else break; } if (t && cur > t.line && cur <= t.end && !meosShelfIsRule(doc, cur)) _meosDayLast.set(meosDayKey(doc, t), { off: cur - t.line, ch: ed.selection.active.character }); } catch (_) { } }
+function meosDayNote(ed) { try { const doc = ed.document; if (doc.languageId !== 'markdown') return; const cur = ed.selection.active.line, L = meosDayHeads(doc); if (!L.length) return; let t = null; for (const x of L) { if (x.line <= cur) t = x; else break; } if (t && cur > t.line && cur <= t.end && !meosShelfIsRule(doc, cur)) _meosDayLast.set(meosDayKey(doc, t), { off: cur - t.line, ch: ed.selection.active.character, tx: doc.lineAt(cur).text }); } catch (_) { } }
 async function meosDayJump(ed, dir, base) { try { const doc = ed.document, t = meosDayPeek(doc, base >= 0 ? base : ed.selection.active.line, dir); if (!t) { try { vscode.window.setStatusBarMessage('MeOS: ' + (dir > 0 ? 'No earlier day' : 'No later day'), 2500); } catch (_) { } return; }
     await meosDayEnter(ed, t, dir > 0 ? '前日' : '翌日'); } catch (e) { meosDbg('[day] 例外 ' + e); } }
 async function meosDayEnter(ed, t, why) { try { const doc = ed.document;
     try { const pr = collectPairs(doc, { excludeIndex: false }).find(p => p.start === t.line); if (pr) await setPairFoldStateAndMstat(ed, pr, false); } catch (_) { }
-    const lst = _meosDayLast.get(meosDayKey(doc, t)), off = lst ? lst.off : 0; let to = (off > 0 && t.line + off <= t.end) ? t.line + off : Math.min(doc.lineCount - 1, t.line + 1);
+    const lst = _meosDayLast.get(meosDayKey(doc, t)); let off = lst ? lst.off : 0;
+    if (off > 0 && lst.tx && lst.tx.trim() && !(t.line + off <= t.end && doc.lineAt(t.line + off).text === lst.tx)) { let hit = -1; for (let dd = 1; dd <= t.end - t.line && hit < 0; dd++) for (const q of [t.line + off - dd, t.line + off + dd]) if (hit < 0 && q > t.line && q <= t.end && q < doc.lineCount && doc.lineAt(q).text === lst.tx) hit = q; if (hit > 0) off = hit - t.line; }   /* ★v5.1.1035(1034 改良1「棚のできた位置で着地点が変わる」): 真因= 棚を作ると日の中に点線が1行足され、頭からの段差で覚えた行がずれた→ 行の字も覚え、違えばその日の中で近い同じ字の行へ */
+    let to = (off > 0 && t.line + off <= t.end) ? t.line + off : Math.min(doc.lineCount - 1, t.line + 1);
     while (to + 1 < doc.lineCount && meosShelfIsRule(doc, to)) to++;   /* v5.1.1031(1030 改良1): 着地が停止線(棚)なら、その並びの下へ */
     try { await vscode.commands.executeCommand('editor.unfold', { selectionLines: [to], levels: 20, direction: 'up' }); } catch (_) { }   /* 中の入れ子に畳まれていても見える所へ */
     const P = new vscode.Position(to, (off > 0 && to === t.line + off) ? Math.min(lst.ch || 0, doc.lineAt(to).text.length) : 0);   /* v5.1.1033(1032 改良1): 最後に居た文字の位置まで(mGATEのcと同じ) */

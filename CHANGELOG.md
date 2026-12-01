@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1035 (2026-12-01)
+- Shelf day jumps: the remembered last place no longer drifts when a shelf adds a line inside that day. The line's text is remembered too, and the jump goes to the nearest line in that day with the same text.
+
 ### v5.1.1034 (2026-12-01)
 - Shelf: new narrow chips −W/+W, −M/+M, −Y/+Y jump to the same day one week, one month or one year away. From a month's last day they land on the target month's last day (31→30, 11/30→12/31, 2/29↔2/28). If that day is missing, they go to the nearest day within 3 days in the travel direction, or stay put (tip shows —). Tips show the landing date.
 - Shelf rows now start at column 7, so a row can hold 14 buttons.
