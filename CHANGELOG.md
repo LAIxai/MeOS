@@ -4,6 +4,11 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1032 (2026-12-01)
+- Fixed: the previous/next-day buttons did not move the cursor.
+- Day buttons open a folded day entry before entering it, and return to the line you were last on in that day.
+- Day and month/year buttons work from the toolbar's own position, so each toolbar shows (and goes to) the days around it, wherever the cursor is.
+
 ### v5.1.1031 (2026-12-01)
 - Previous/next-day buttons are correct between days (e.g. just below a month boundary): the day below is previous, the day above is next.
 - A day jump that would land on a toolbar's stop lines lands on the line right after them.
