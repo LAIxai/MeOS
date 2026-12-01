@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1027 (2026-12-01)
+- Anywhere toolbar: new previous-day / next-day buttons inside the diary. Each shows a small calendar with the target date, drawn on the fly (left arrow = previous day, right arrow = next day).
+- Month/year labels use a narrow font and stay within the button's width.
+
 ### v5.1.1026 (2026-12-01)
 - Opt+↑/↓ treats each diary band as one wall and stops just outside it (it used to skip the closing band and land inside the opening one).
 - The closing band folds right away after a jump lands next to it.
