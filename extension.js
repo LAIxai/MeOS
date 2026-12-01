@@ -8351,7 +8351,8 @@ function meosShelfLnEnd(repaint) { const e = _meosShelfLnEdit; if (!e) return; i
 function meosShelfLnKey(k) { const e = _meosShelfLnEdit, ed = vscode.window.activeTextEditor; if (!e || !ed || ed.document.uri.toString() !== e.uri) { meosShelfLnEnd(true); return; }
   if (k === 'esc') { meosShelfLnEnd(true); return; }
   if (k === 'enter') { const v = e.buf, head = e.head; meosShelfLnEnd(true); if (v) meosShelfTravel(ed, head, () => jumpMeDockTargetLine(v, false)); return; }
-  const P = e.pos; if (k === 'bs') { if (P > 0) { e.buf = e.buf.slice(0, P - 1) + e.buf.slice(P); e.pos--; } } else if (k === 'del') e.buf = e.buf.slice(0, P) + e.buf.slice(P + 1); else if (k === 'left') e.pos = Math.max(0, P - 1); else if (k === 'right') e.pos = Math.min(e.buf.length, P + 1); else if (k === 'home') e.pos = 0; else if (k === 'end') e.pos = e.buf.length; else if (/^\d$/.test(k) && e.buf.length < 7) { e.buf = e.buf.slice(0, P) + k + e.buf.slice(P); e.pos++; }
+  const P = e.pos; if (k === 'bs') { if (P > 0) { e.buf = e.buf.slice(0, P - 1) + e.buf.slice(P); e.pos--; } } else if (k === 'del') e.buf = e.buf.slice(0, P) + e.buf.slice(P + 1); else if (k === 'left') e.pos = Math.max(0, P - 1); else if (k === 'right') e.pos = Math.min(e.buf.length, P + 1); else if (k === 'home') e.pos = 0; else if (k === 'end') e.pos = e.buf.length;   /* v5.1.1039(俊克「ワンショットタイマーの設定枠の仕組みをそのまま= ↑/↓で頭と末尾」): ↑= Home・↓= End(package.json の割当)・←→は枠の端で止まる(meosDdEditKey と同じ) */
+   else if (/^\d$/.test(k) && e.buf.length < 7) { e.buf = e.buf.slice(0, P) + k + e.buf.slice(P); e.pos++; }
   meosShelfLnArm(); meosShelfPaint(ed); }
 let _meosShelfLnPend = null, _meosShelfCurLn = 0, _meosShelfPressAt = 0, _meosShelfWarping = false;
 // ★v5.1.1006(俊克 pm02:41 改良1「どこでもツールバー以外の従来の mGATE でワープする時に、棚を出す処理を足していないのでは?」/ pm02:53「いつでも= 点線の上の棚は自動追尾方式・2本自分で引くのは固定の目印」):

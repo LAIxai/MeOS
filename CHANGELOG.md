@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1039 (2026-12-01)
+- Shelf Ln edit now uses the one-shot timer box keys. ↑ goes to the head and ↓ to the end, like Home/End.
+
 ### v5.1.1038 (2026-12-01)
 - Shelf Ln edit fix: the field now starts with the current line number and its own cursor. ←/→, Home/End, Backspace and Delete edit inside the chip. The arrow keys no longer move the caret in the text.
 
