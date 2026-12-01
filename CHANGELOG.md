@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1031 (2026-12-01)
+- Previous/next-day buttons are correct between days (e.g. just below a month boundary): the day below is previous, the day above is next.
+- A day jump that would land on a toolbar's stop lines lands on the line right after them.
+
 ### v5.1.1030 (2026-12-01)
 - The toolbar reads the diary's order from its day entries. In a newest-first diary, next day / month / year sit on the top row and previous on the bottom row; buttons and commands move in the matching direction.
 

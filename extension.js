@@ -8285,12 +8285,14 @@ function meosDiaryNewestFirst(doc) { try { const L = meosDayHeads(doc); for (let
 // ★v5.1.1027: 日の膜= 日記の範囲の中で日付を名に持つ膜のうち一番浅い段(入れ子の「去年/一昨年」は数えない)。行の順に並べる
 let _meosDayIdx = { uri: '', ver: -1, list: [] }, _meosDayCtx = null;
 function meosDayHeads(doc) { try { const k = doc.uri.toString(); if (_meosDayIdx.uri === k && _meosDayIdx.ver === doc.version) return _meosDayIdx.list;
-    let list = []; if (meosRule3Heads(doc).size) { const ds = []; for (const p of collectPairs(doc, { excludeIndex: false })) { const m = MEOS_CAL_DATE_RE.exec(String(p.id || '')); if (m && meosCalIn(doc, p.start)) ds.push({ line: p.start, depth: Number(p.depth) || 0, y: +m[3], mo: +m[1], d: +m[2] }); }
+    let list = []; if (meosRule3Heads(doc).size) { const ds = []; for (const p of collectPairs(doc, { excludeIndex: false })) { const m = MEOS_CAL_DATE_RE.exec(String(p.id || '')); if (m && meosCalIn(doc, p.start)) ds.push({ line: p.start, end: Number(p.end) >= p.start ? Number(p.end) : p.start, depth: Number(p.depth) || 0, y: +m[3], mo: +m[1], d: +m[2] }); }
       const dm = ds.reduce((a, b) => Math.min(a, b.depth), Infinity); list = ds.filter(x => x.depth === dm).sort((a, b) => a.line - b.line); }
     _meosDayIdx = { uri: k, ver: doc.version, list }; return list; } catch (_) { return []; } }
-function meosDayPeek(doc, cur, dir) { const L = meosDayHeads(doc); let i = -1; for (let k = 0; k < L.length; k++) { if (L[k].line <= cur) i = k; else break; } return L[i + (dir > 0 ? 1 : -1)] || (i < 0 && dir > 0 ? L[0] : null); }
+function meosDayPeek(doc, cur, dir) { const L = meosDayHeads(doc); let i = -1; for (let k = 0; k < L.length; k++) { if (L[k].line <= cur) i = k; else break; }
+  if (i >= 0 && cur > L[i].end) return dir > 0 ? (L[i + 1] || null) : L[i];   // ★v5.1.1031(1030 バグ1「翌月で着地すると前日/翌日が正しくない」): 日の膜の外(月の境の下など)= 下の日が前・上の日が次(今の日は無い)
+  return L[i + (dir > 0 ? 1 : -1)] || (i < 0 && dir > 0 ? L[0] : null); }
 function meosDayJump(ed, dir) { try { const doc = ed.document, t = meosDayPeek(doc, ed.selection.active.line, dir); if (!t) { try { vscode.window.setStatusBarMessage('MeOS: ' + (dir > 0 ? 'No earlier day' : 'No later day'), 2500); } catch (_) { } return; }
-    const to = Math.min(doc.lineCount - 1, t.line + 1), P = new vscode.Position(to, 0); ed.selection = new vscode.Selection(P, P); ed.revealRange(new vscode.Range(t.line, 0, to, 0), vscode.TextEditorRevealType.InCenter);
+    let to = Math.min(doc.lineCount - 1, t.line + 1); while (to + 1 < doc.lineCount && meosShelfIsRule(doc, to)) to++; const P = new vscode.Position(to, 0);   // ★v5.1.1031(1030 改良1「前日を押すとツールバーの1段目に着地して読み難い・棚の次の行へ」): 日の膜の次が停止線(棚)なら、その並びの下へ ed.selection = new vscode.Selection(P, P); ed.revealRange(new vscode.Range(t.line, 0, to, 0), vscode.TextEditorRevealType.InCenter);
     meosDbg('[day] ' + (dir > 0 ? '前日' : '翌日') + ' → 行' + (t.line + 1) + ' ' + t.y + '.' + t.mo + '.' + t.d); } catch (e) { meosDbg('[day] 例外 ' + e); } }
 function meosDayPic(key) { try { const c = _meosDayCtx, t = c ? meosDayPeek(c.doc, c.cur, meosCalKeyDir(key, c.doc)) : null, prev = key === '(';   // 📅を合成= 赤い帯に月・白地に日・外に矢印(左= 前日/右= 翌日)
     const on = !!t, R = on ? '#e53935' : '#777', W = 34, cx = 0, ar = '';   // ★v5.1.1028(1027 改良1「▶/◀マークは表示しなくて良い・📅だけで意味は分かる・横幅を縮める」)
