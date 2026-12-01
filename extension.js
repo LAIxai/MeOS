@@ -8230,7 +8230,7 @@ function meosShelfPic(key) {   // { img } か { text }
   if (key === 'w') return { tile: meosWysOn() ? '👁️✏️' : '#️⃣✏️' };   // ★v5.1.990(俊克 989 改良1「#️⃣✏️は、メニューバーのように、角丸四角の絵を使えないのか?」): mGATE と同じ白い角丸の板＋灰色の縁
   if (key === 't') return { img: MEOS_SHELF_TABLE_IMG };
   if (key === '<' || key === '>') return { img: key === '<' ? MEOS_SHELF_BACK_IMG : MEOS_SHELF_FWD_IMG };   // v5.1.997: 丸いボタン
-  if (key === 'L') { const le = _meosShelfLnEdit, c = _meosDayCtx; if (le && c && c.doc && le.uri === c.doc.uri.toString() && le.head === c.cur - 2) return { dayImg: meosShelfLnSvg(le), w: 2.97 }; return { chip: String(_meosShelfCurLn || 'Ln'), ln: true }; }   // v5.1.1037: 書き換え中= 打った数字＋縦棒(打つ前は今の行番号を選んだ姿)   // v5.1.995 / ★v5.1.998(俊克 am10:07「Ln をカレント行番号の表示に」): 今の行番号(6桁分の幅で固定= 桁で隣が動かない)
+  if (key === 'L') { const le = _meosShelfLnEdit, c = _meosDayCtx; if (le && c && c.doc && le.uri === c.doc.uri.toString() && le.head === c.cur - 2) return { dayImg: meosShelfLnSvg(le), w: 3.39 }; return { chip: String(_meosShelfCurLn || 'Ln'), ln: true }; }   // v5.1.1037: 書き換え中= 打った数字＋縦棒(打つ前は今の行番号を選んだ姿)   // v5.1.995 / ★v5.1.998(俊克 am10:07「Ln をカレント行番号の表示に」): 今の行番号(6桁分の幅で固定= 桁で隣が動かない)
   if (key === 'J') { const on = meosOptJumpOn(); return { chip: on ? '══' : 'Opt↑↓', on, off: !on }; }   // ★v5.1.997(996 改良4「緑の══を押すと黒地の══で分かり難い・Navigate Me と同じ灰色地の Opt↑↓ に」)
   if (key === 'v') return meosShelfVerPic();
   if (key === '(' || key === ')') return meosDayPic(key);
@@ -8360,11 +8360,11 @@ function meosShelfLnKey(k) { const e = _meosShelfLnEdit, ed = vscode.window.acti
     else if (/^\d$/.test(k)) { if (has) cut(); if (e.buf.length < 7) { e.buf = e.buf.slice(0, e.pos) + k + e.buf.slice(e.pos); e.pos++; } }
     if (e.an === e.pos) e.an = null; }
   meosShelfLnArm(); meosShelfPaint(ed); }
-function meosShelfLnSvg(e) { const W = 99, H = 35, cw = 11, n = e.buf.length, x0 = (W - n * cw) / 2, has = e.an != null && e.an !== e.pos, a = has ? Math.min(e.an, e.pos) : 0, b = has ? Math.max(e.an, e.pos) : 0;   // v5.1.1040: 書き換え中の札= 絵(選択の色・カーソルの棒を字ごとに置く)
+function meosShelfLnSvg(e) { const W = 113, H = 36, cw = 15,   /* ★v5.1.1042(1041 改良1「字の大きさは同じほうがいい」): 1目盛= 0.03em のまま、字 18→25(=0.75em= ふだんの札と同じ)・札の箱もふだんの大きさ(幅 3.39em) */ n = e.buf.length, x0 = (W - n * cw) / 2, has = e.an != null && e.an !== e.pos, a = has ? Math.min(e.an, e.pos) : 0, b = has ? Math.max(e.an, e.pos) : 0;   // v5.1.1040: 書き換え中の札= 絵(選択の色・カーソルの棒を字ごとに置く)
   let t = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '"><rect x="1" y="1" width="' + (W - 2) + '" height="' + (H - 2) + '" rx="8" fill="#252526" stroke="#3b82f6" stroke-width="2"/>';
-  if (has) t += '<rect x="' + (x0 + a * cw) + '" y="6" width="' + ((b - a) * cw) + '" height="' + (H - 12) + '" rx="3" fill="#d0342c"/>';   /* ★v5.1.1041(1040 改良1「選択の色が分かり難い→濃い色か赤」): #264f78→ 赤(打つと置き換わる所)・字は白 */
-  for (let k = 0; k < n; k++) t += '<text x="' + (x0 + k * cw + cw / 2) + '" y="24.5" text-anchor="middle" font-family="Menlo, Monaco, monospace" font-weight="700" font-size="18" fill="' + (has && k >= a && k < b ? '#ffffff' : '#e8e8e8') + '">' + e.buf[k] + '</text>';
-  if (!has) t += '<rect x="' + (x0 + e.pos * cw - 0.75) + '" y="6" width="1.5" height="' + (H - 12) + '" fill="#aeafad"/>';
+  if (has) t += '<rect x="' + (x0 + a * cw) + '" y="5" width="' + ((b - a) * cw) + '" height="' + (H - 10) + '" rx="3" fill="#d0342c"/>';   /* ★v5.1.1041(1040 改良1「選択の色が分かり難い→濃い色か赤」): #264f78→ 赤(打つと置き換わる所)・字は白 */
+  for (let k = 0; k < n; k++) t += '<text x="' + (x0 + k * cw + cw / 2) + '" y="26.8" text-anchor="middle" font-family="Menlo, Monaco, monospace" font-weight="700" font-size="25" fill="' + (has && k >= a && k < b ? '#ffffff' : '#e8e8e8') + '">' + e.buf[k] + '</text>';
+  if (!has) t += '<rect x="' + (x0 + e.pos * cw - 0.75) + '" y="5" width="1.8" height="' + (H - 10) + '" fill="#aeafad"/>';
   return 'data:image/svg+xml;base64,' + Buffer.from(t + '</svg>').toString('base64'); }
 let _meosShelfLnPend = null, _meosShelfCurLn = 0, _meosShelfPressAt = 0, _meosShelfWarping = false;
 // ★v5.1.1006(俊克 pm02:41 改良1「どこでもツールバー以外の従来の mGATE でワープする時に、棚を出す処理を足していないのでは?」/ pm02:53「いつでも= 点線の上の棚は自動追尾方式・2本自分で引くのは固定の目印」):
