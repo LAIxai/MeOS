@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1048 (2026-12-01)
+- Shelf: when a column of the month/year or ±W/M/Y chips is empty on both rows, the visible chips move left to close the gap (a sparse diary no longer shows a lone chip far to the right).
+
 ### v5.1.1047 (2026-12-01)
 - Shelf: ±W/M/Y chips that have nowhere to go are hidden instead of showing —. On today's shelf this frees the right end, so the stop line's right button shows again.
 
