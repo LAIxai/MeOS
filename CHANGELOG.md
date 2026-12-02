@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1059 (2026-12-02)
+- The EOF button now lands in the hippocampus band (`〜〜〜 〜〜〜 -.-` … `-.- 〜〜〜 〜〜〜`, placed just before mMETA), at the last place you were inside it — recent things are the easiest to recall. With no memory yet, it lands at the top of the band (the ⏰ database). The place is kept as an offset from the band start, so it survives the diary growing above. Files without a hippocampus band keep the old EOF behavior.
+
 ### v5.1.1058 (2026-12-02)
 - Organ bands are not toolbars. Two same wave lines with a dash-dot line (start `〜〜〜 〜〜〜 -.-` / end `-.- 〜〜〜 〜〜〜`, and the same with `≈≈≈`) were read as permanent toolbars, so the "keep only one toolbar" tidy-up could not remove them. They are now left alone, like the diary band.
 

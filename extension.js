@@ -8322,6 +8322,21 @@ function meosShelfIsRule(doc, i) { try { if (i < 0 || i >= doc.lineCount) return
 function meosOrganBandHead(doc, h) { try { const K = (i) => meosShelfIsRule(doc, i) ? meosStopKindOf(doc.lineAt(i).text) : -1, a = K(h), b = K(h + 1), c = K(h + 2);
     return ((a === 6 || a === 7) && b === a && c === 2) || (a === 2 && (b === 6 || b === 7) && c === b); } catch (_) { return false; } }
 function meosOrganBandMember(doc, i) { return meosOrganBandHead(doc, i) || meosOrganBandHead(doc, i - 1) || meosOrganBandHead(doc, i - 2); }
+// ★v5.1.1059(俊克 12.02 pm00:04「EOFボタンで、海馬膜に着地するようにすればいいよ・海馬膜の最後に居た場所に着地する・最近のことが思い出しやすいことを再現できる」):
+//   海馬= 開始 〜〜〜 〜〜〜 -.- の下〜終了 -.- 〜〜〜 〜〜〜 の上(終了が無ければ mMETA の手前まで)。末尾から上へ探す(海馬は mMETA の手前に置く決め)
+//   最後に居た場所= 海馬の開始からの行の差＋桁で覚える(上の日記が伸びても差は変わらない)。覚えが無ければ海馬の先頭(⏰DB)へ
+const MEOS_HIPPO_SCAN = 60000;
+let _meosHippoIdx = { uri: '', ver: -1, r: null };
+function meosHippoRange(doc) { try { const k = doc.uri.toString(); if (_meosHippoIdx.uri === k && _meosHippoIdx.ver === doc.version) return _meosHippoIdx.r;
+    const K = (i) => meosShelfIsRule(doc, i) ? meosStopKindOf(doc.lineAt(i).text) : -1, n = doc.lineCount, floor = Math.max(0, n - MEOS_HIPPO_SCAN); let r = null, end = -1;
+    for (let i = n - 3; i >= floor; i--) { if (doc.lineAt(i).text.indexOf('Mew!UFC') < 0) continue; const a = K(i), b = K(i + 1), c = K(i + 2);
+      if (a === 2 && b === 6 && c === 6) end = i; else if (a === 6 && b === 6 && c === 2) { let e = end >= 0 ? end - 1 : n - 1; if (end < 0) for (let j = i + 3; j < n; j++) if (isHtocMetaOpenAt(doc, j)) { e = j - 1; break; } r = { head: i, s: i + 3, e: Math.max(i + 3, e) }; break; } }
+    _meosHippoIdx = { uri: k, ver: doc.version, r }; return r; } catch (_) { return null; } }
+let _meosHippoRecT = null;
+function meosHippoRecordSoon(ed) { try { clearTimeout(_meosHippoRecT); _meosHippoRecT = setTimeout(() => { _meosHippoRecT = null; try { const doc = ed && ed.document; if (!doc || !ed.selection) return; const p = ed.selection.active; if (p.line < doc.lineCount - MEOS_HIPPO_SCAN) return;
+      const r = meosHippoRange(doc); if (!r || p.line < r.s || p.line > r.e) return; const m = extensionContext.globalState.get('meosHippoLast') || {}; m[doc.uri.toString()] = { off: p.line - r.head, ch: p.character }; extensionContext.globalState.update('meosHippoLast', m); } catch (_) { } }, 400); } catch (_) { } }
+function meosHippoTarget(doc) { try { const r = meosHippoRange(doc); if (!r) return null; const m = (extensionContext.globalState.get('meosHippoLast') || {})[doc.uri.toString()];
+    if (m && m.off >= 3) { const ln = Math.min(r.e, r.head + m.off); return { line: ln, ch: Math.min(m.ch || 0, doc.lineAt(ln).text.length) }; } return { line: r.s, ch: 0 }; } catch (_) { return null; } }
 function meosShelfHeadAt(doc, i) { return meosShelfIsRule(doc, i) && meosShelfIsRule(doc, i + 1) && !meosShelfIsRule(doc, i - 1) && !meosOrganBandHead(doc, i); }
 function meosShelfHeads(doc) { try { const k = doc.uri.toString(); if (_meosShelfIdx.uri === k && _meosShelfIdx.ver === doc.version) return _meosShelfIdx.heads;
     const heads = [], n = doc.lineCount; let prev = false;
@@ -31809,6 +31824,8 @@ function jumpMeDockEndOfFile() {
   // ★これは対症療法ではない=「1つの答えを得るために全文を舐める」という**やり方そのもの**を直している。
   //   固まる系の真因はいつもこれ(同期の重処理)[[project_meos_freeze_pattern]]。
   const doc = editor.document;
+  const hip = meosHippoTarget(doc);   // ★v5.1.1059: 海馬があれば、海馬の最後に居た場所へ
+  if (hip) { const ok = jumpMeDockTargetLine(String(hip.line + 1), true); try { if (hip.ch > 0 && editor.selection.active.line === hip.line) { const q = new vscode.Position(hip.line, hip.ch); editor.selection = new vscode.Selection(q, q); } } catch (_) { } return ok; }
   let target = Math.max(1, doc.lineCount); // 既定=最終行(1-based)
   try {
     const floor = Math.max(0, doc.lineCount - 500);
@@ -49116,7 +49133,7 @@ function activate(context) {
   //     済んでいれば即returnするso何度呼ばれても無駄は無い。
   context.subscriptions.push(vscode.window.onDidChangeTextEditorSelection(meosGhostBtnClick));
   // ★v5.1.944: 👁️✏️/#️⃣✏️= カーソル行が替わったら印も移る・書き足している間は隠す
-  context.subscriptions.push(vscode.window.onDidChangeTextEditorSelection(e => { try { const ln = e.selections && e.selections[0] ? e.selections[0].active.line : -1; if (_meosWysHover && (_meosWysHover.line !== ln || _meosWysHover.uri !== e.textEditor.document.uri.toString())) _meosWysHover = null; meosWysPaintSoon(e.textEditor, 60); meosShelfTidySoon(e.textEditor); } catch (_) { } }));   // v5.1.1057: 一時の棚は1つに
+  context.subscriptions.push(vscode.window.onDidChangeTextEditorSelection(e => { try { const ln = e.selections && e.selections[0] ? e.selections[0].active.line : -1; if (_meosWysHover && (_meosWysHover.line !== ln || _meosWysHover.uri !== e.textEditor.document.uri.toString())) _meosWysHover = null; meosWysPaintSoon(e.textEditor, 60); meosShelfTidySoon(e.textEditor); meosHippoRecordSoon(e.textEditor); } catch (_) { } }));   // v5.1.1057: 一時の棚は1つに / v5.1.1059: 海馬の最後に居た場所
   context.subscriptions.push(vscode.window.onDidChangeActiveTextEditor(ed => { _meosWysHover = null; meosWysPaintSoon(ed, 60); }));
   context.subscriptions.push(vscode.window.onDidChangeTextEditorVisibleRanges(e => { try { if (e.textEditor === vscode.window.activeTextEditor) { meosWysPaintSoon(e.textEditor, 200); meosShelfTidySoon(e.textEditor); } } catch (_) { } }));   // v5.1.948: 巻いたら近場の停止線を選び直す
   context.subscriptions.push(vscode.workspace.onDidChangeTextDocument(e => { try { const ae = vscode.window.activeTextEditor; if (!ae || ae.document !== e.document || !e.contentChanges.length) return; _meosWysTypeAt = Date.now(); _meosWysTypeLine = ae.selection.active.line; if (_meosWysShown) meosWysPaint(ae); meosWysPaintSoon(ae, 1550); } catch (_) { } }));
