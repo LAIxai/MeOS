@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1053 (2026-12-02)
+- Me Dock: the writing-mode button (#️⃣✏️ / 👁️✏️ / 🩻✏️) now sits right of ♥ in the title row. Click cycles the same way as the tab-bar button (three modes on the first day, then two); Opt+click goes to 🩻✏️ (from 🩻✏️, back to 👁️✏️). Its tip tells what the next click and Opt+click do.
+
 ### v5.1.1052 (2026-12-02)
 - A third writing mode: **🩻✏️ X-ray**. The marks stay hidden as in 👁️✏️, but the caret counts each hidden character one by one, as before v5.1.1051, so you can feel that MeOS decorates the text as written and never converts it.
 - For the first 24 hours after you first press the switch, it cycles #️⃣✏️ → 👁️✏️ → 🩻✏️. After that it toggles #️⃣✏️ ⇄ 👁️✏️, and Opt+click (the tab-bar button or mGATE) goes to 🩻✏️ (and from 🩻✏️ back to 👁️✏️). Holding Opt shows 🩻✏️ on the tab-bar button; the mGATE tip says so too.
