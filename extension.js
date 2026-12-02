@@ -42417,6 +42417,7 @@ async function meosFormatTableAtCursor(editor) {
   const we = new vscode.WorkspaceEdit();
   we.replace(doc.uri, new vscode.Range(blk.start, 0, blk.end, doc.lineAt(blk.end).text.length), withIndent.join('\n'));
   await vscode.workspace.applyEdit(we);
+  try { editor = await meosFocusBack(editor, editor.selection); } catch (_) { }   // ★v5.1.1081(俊克 12.03 am00:41 1080 改良1「Me Dockの表ボタンを押すとフォーカスが移り、文字カーソルが消える・すぐにエディターへ」): 空の表を作る時(v4.0.174)と同じく、書き換えた直後に焦点をエディターへ(飛ばない)
   try { meosApplyTableCalcDecorations(editor); } catch (_) {} // v3.1.71(俊克 8/1): ★フラッシュ前に計算装飾を再実行。これが無いと整形後の再描画(refresh)より先に緑ハイライトだけ出て、隠し範囲が古いまま値が欠ける(手動モードで合計が"00"等に化ける)バグ。
   // v3.1.61(俊克 7/31): 再計算(=整形)で焼き値が変わった計算セルを一時ハイライト(5秒)=「何が更新されたか」を目で確認(手動計算モードの押し忘れ対策)。装飾のみ。何も変われば[]でクリア。
   try {

@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1081 (2026-12-03)
+- Table button ▦ in Me Dock: the focus goes straight back to the editor after the table is formatted, so the text cursor stays visible (it disappeared while Me Dock kept the focus). The view does not jump.
+
 ### v5.1.1080 (2026-12-03)
 - Table button ▦: the first press and later presses now look the same. The cursor's table stays as source text after ▦ until you move the cursor yourself (click or key) or change the wrap width. Before, a quick focus bounce in Me Dock right after the first press let the wrapped look show while the cursor was still inside the table.
 
