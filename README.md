@@ -57,7 +57,34 @@ file, too, carries two layers in one — the text you read, and the comments tha
 
 <!-- v5.1 の2本柱(🔐暗号の仮想化/🏦貸金庫膜)の節は、この上に書く(2026.10.21 時点で未記入)。 -->
 
-### NEW in v5.1 — tables that wrap inside the cell, stop lines, a ⏰ database, and sticky notes (FUSEN)
+### NEW in v5.1 — Toolbar Anywhere, three writing modes, diary bands, tables that wrap inside the cell, stop lines, a ⏰ database, and sticky notes (FUSEN)
+
+**Toolbar Anywhere — the whole mGATE, right where you write.** Draw two stop lines in a row and they become a toolbar:
+every mGATE button in two rows, with the same pictures, dots and actions as the tab bar, plus ← → and Ln. It fits a wrap
+width of 50 and needs no menu bar, so it feels the same on every OS that runs VSCodium. Draw the second line faint and
+dotted (`<!-- Mew!UFC ... ⚪ -->`) and the toolbar is temporary: when you jump, it takes its dotted lines away and appears
+again next to where you land, so ← and → are always at hand. Two solid lines make a permanent toolbar. In a table it adds
+a green button that aligns the table; in a diary it adds a shelf of day, month and year jumps.
+
+**Four doors, one set of buttons.** The same buttons now open from four places: Toolbar Anywhere, Me Dock, mGATE under
+the menu bar, and the menu bar itself (macOS). The writing-mode button has the same shape and size in all of them.
+
+**Three ways to write — #️⃣✏️ Raw, 👁️✏️ WYSIWYW, 🩻✏️ X-ray.** In 👁️✏️ the marks are hidden, and the caret skips them
+like plain text: ← / → and Backspace pass over `***`, `==`, link parts and FC comments in one press. 🩻✏️ X-ray keeps
+the marks hidden but lets the caret count every hidden character one by one, so you can feel that MeOS only decorates
+the text as written and never converts it. Opt+click the writing-mode button for 🩻✏️. After each store release the
+button walks through all three modes for a day, so everyone meets 🩻✏️ once.
+
+**Diary bands.** Two `===` stop lines and one `-.-` line open the diary; the same lines in reverse order close it. Each
+band folds into one row, and a file with diary bands counts as a diary — no `#Diary` tag needed. Inside the diary,
+Toolbar Anywhere shows a shelf: previous / next day, month and year, and −W/+W, −M/+M, −Y/+Y for the same day a week,
+a month or a year away. Going back to a day lands where you left it. The new **Day** box in Edit Me makes a day at its
+place in date order — for copying in old paper diaries, or for planning ahead (a future day gets a ⏰ at 09:00).
+
+**Organ bands — the cerebral cortex and the hippocampus.** A file with diary bands gets two more bands, once: the
+cerebral cortex (`≈≈≈`) right after the diary, and the hippocampus (`〜〜〜`) near the end of the file. TOP lands on the
+cortex. EOF lands in the hippocampus, at the last place you were there — recent things are the easiest to recall. The
+⏰ database lives at the top of the hippocampus.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/hero/v5.1-table-cell-wrap.png" alt="Cell wrap - a long GFM table falls apart when the lines wrap at 50 columns; after the table button, each long cell wraps inside its own cell at the same width; the Raw view shows the source is still plain GFM" width="80%"><br>

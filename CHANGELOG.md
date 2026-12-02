@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1073 (2026-12-02)
+- Store release of v5.1. README: new paragraphs on Toolbar Anywhere, the four places the buttons open from, the three writing modes (#️⃣✏️ / 👁️✏️ / 🩻✏️), diary bands and the shelf, and the organ bands (cerebral cortex / hippocampus).
+- After this update, the writing-mode button walks through all three modes again until you first meet 🩻✏️, then for 24 hours.
+
 ### v5.1.1072 (2026-12-02)
 - mGATE: the writing-mode button is back to its v5.1.1070 size. It now has its own box with the same height as the MW-GATE logo, so its top lines up with the top of the logo, the border is no longer clipped, and it stays clear of the version label.
 
