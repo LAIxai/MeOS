@@ -66,6 +66,11 @@ dotted (`<!-- Mew!UFC ... ⚪ -->`) and the toolbar is temporary: when you jump,
 again next to where you land, so ← and → are always at hand. Two solid lines make a permanent toolbar. In a table it adds
 a green button that aligns the table; in a diary it adds a shelf of day, month and year jumps.
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/hero/v5.1-toolbar-anywhere.png" alt="Toolbar Anywhere - two stop lines in a row (lines 571 and 572) become a toolbar with every mGATE button; it follows you when you jump (the second line dotted = temporary). Below: the three writing modes #️⃣✏️ → 👁️✏️ → 🩻✏️ (Opt+click for X-ray), and the same buttons in Me Dock, in mGATE under the menu bar and on the menu bar" width="92%"><br>
+  <sub><b>NEW in v5.1 — Toolbar Anywhere.</b> Two stop lines in a row become a toolbar. The same buttons open from four doors: Toolbar Anywhere, Me Dock, mGATE and the menu bar.</sub>
+</p>
+
 **Four doors, one set of buttons.** The same buttons now open from four places: Toolbar Anywhere, Me Dock, mGATE under
 the menu bar, and the menu bar itself (macOS). The writing-mode button has the same shape and size in all of them.
 

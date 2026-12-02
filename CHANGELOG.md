@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1074 (2026-12-02)
+- Store release of v5.1 (replaces 1073, which was not published). README: a new picture for Toolbar Anywhere — two stop lines that become a toolbar, the three writing modes, and the same buttons in Me Dock, mGATE and the menu bar.
+
 ### v5.1.1073 (2026-12-02)
 - Store release of v5.1. README: new paragraphs on Toolbar Anywhere, the four places the buttons open from, the three writing modes (#️⃣✏️ / 👁️✏️ / 🩻✏️), diary bands and the shelf, and the organ bands (cerebral cortex / hippocampus).
 - After this update, the writing-mode button walks through all three modes again until you first meet 🩻✏️, then for 24 hours.
