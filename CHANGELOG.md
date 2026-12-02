@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1079 (2026-12-03)
+- Table button ▦: the table under the cursor no longer flashes the wrapped look for half a second before showing its source again. Until the focus returns to the editor, the cursor's table stays as source text, so the table changes once and stops. (Moving the wrap-width slider in Me Dock still previews the wrapped look.)
+
 ### v5.1.1078 (2026-12-03)
 - Fix: a table packed with ▦ (cells wrapping inside) fell apart again after Cmd+S. With automatic table calculation on, saving re-formatted every table the ordinary way and removed the spaces that make the cells wrap. Packed tables (separator row `|-|-|`) now go through the same packing as ▦ when saved.
 

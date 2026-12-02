@@ -40025,7 +40025,7 @@ function toggleMeDock(editorOverride) {
     if (message && message.type === 'dockHover') { meosModsWant(!!message.on, 'hover'); return; }   // v4.2.738
     if (message && message.type === 'dockDbg') { try { meosDbg('[dock] ' + String(message.text || '')); } catch (_) { }
       // ★v5.1.276: Me Dock に焦点が入った/出た= カーソルの表を見せかけで描くかが変わる→ 描き直す
-      const _wf = /^wvFocus (on|off)$/.exec(String(message.text || '')); if (_wf) { _meosDockFocused = _wf[1] === 'on'; try { const ed = getMeDockTargetEditor() || vscode.window.activeTextEditor; if (ed) meosApplyTableCellWrapDecorations(ed); } catch (_) { } }
+      const _wf = /^wvFocus (on|off)$/.exec(String(message.text || '')); if (_wf) { _meosDockFocused = _wf[1] === 'on'; if (_wf[1] === 'off') _meosTcwBtnQuiet = false; try { const ed = getMeDockTargetEditor() || vscode.window.activeTextEditor; if (ed) meosApplyTableCellWrapDecorations(ed); } catch (_) { } }
       return; }   // ★v4.2.128: Me Dock の座標を実物で測る(俊克「OSボタンのtipが完全に被っている」)
     if (message && message.type === 'clkPanelOpen') {   // v4.2.393: ⏰▾ の設定の窓が開いている間だけ、カーソルの場所を判定して送る
       _meosClkPanelOpen = !!message.on; if (_meosClkPanelOpen) meosPostClkTarget(); return;
@@ -42248,6 +42248,7 @@ function meosTcwCompactLines(lines, W) {
 //   ・↻ は幅と折り返しを続けて書く(設定の知らせが2回)→ 0.3秒まとめてから1回。選択中は動かない(表ボタンは選択を表にする道へ入る)
 //   ・幅を広げて表が収まると表ボタンは揃えた形に戻す(区切りが |---| になる)→ 押した表を見出しの中身で覚えておき(この起動の間)、狭め直した時も入れる
 let _meosDockFocused = false;   // v5.1.276: Me Dock(webview)に焦点があるか(wvFocus on/off)
+let _meosTcwBtnQuiet = false;   // ★v5.1.1079(俊克 12.03 am00:23「表ボタンを押して、少し変化して、そこで止まれば、整形したと判断できる。途中の余計な変形を見せないように」): ▦ を押してから焦点がエディターへ戻るまで(wvFocus off)は、カーソルの表を見せかけで描かない(0.5秒だけ正しい表が見えて本物の字へ戻るのがバグに見えた)
 let _meosTcwWidthTimer = null; const _meosTcwPressed = new Set();
 function meosTcwPressKey(doc, blk) { try { return doc.uri.toString() + '\n' + meosSplitTableRow(doc.lineAt(blk.start).text).map(x => String(x).trim()).join('|'); } catch (_) { return ''; } }
 function meosTcwIsCompactSep(t) { return /^\s*\|(?:\s*:?-:?\s*\|)+\s*$/.test(String(t || '')); }
@@ -42312,7 +42313,7 @@ function meosApplyTableCellWrapDecorations(editor) {
         for (let i = blk.start; i <= blk.end; i++) done.add(i);
         // ★v5.1.276(俊克 pm08:08「ワープで開始膜に着地した時のように、カーソルが表の外にあるように見せかければいい」): Me Dock に焦点がある間(折り返し幅の摘みを動かしている間)は、
         //   カーソルの表も見せかけで描く= 幅を変えるたびに整形し直した表(②)をその場で見られる。エディターへ戻れば本物の表(書く時)
-        if (!_meosDockFocused && cur.some(c => c >= blk.start && c <= blk.end)) continue;   // 書く時= 本物の表
+        if ((!_meosDockFocused || _meosTcwBtnQuiet) && cur.some(c => c >= blk.start && c <= blk.end)) continue;   // 書く時= 本物の表 / v5.1.1079: ▦ の直後も
         try { if (meosModeAtLine(doc, blk.start) === 'raw') continue; } catch (_) { }
         const lines = []; for (let i = blk.start; i <= blk.end; i++) lines.push(doc.lineAt(i).text);
         const L = meosTcwLayout(lines, W, true); if (!L) continue;
@@ -42408,6 +42409,7 @@ async function meosFormatTableAtCursor(editor) {
   let funcMap = null; try { if (MEOS_METEX) funcMap = meosFuncRegistry(doc); } catch (_) {} // v3.1.40: 関数電卓セルを結果幅で整形する為、定義(表の外)を集めたレジストリを渡す
   let formatted = meosFormatTableAt(doc, blk, raw, funcMap);
   if (!formatted) { vscode.window.setStatusBarMessage('MeOS: 区切り行 |---| が見つかりません(GFMテーブルではない)', 2800); return; }
+  _meosTcwBtnQuiet = true; setTimeout(() => { _meosTcwBtnQuiet = false; }, 4000);   // v5.1.1079: 焦点が戻るまで(戻らなければ4秒で)カーソルの表を見せかけで描かない
   try { const _W = meosFenceWrapColumn(doc); const _cl = meosTcwCompactLines(raw.map(l => l.trim()), _W); if (_cl) { formatted = _cl; meosDbg('[tcw] 表ボタン= 詰めた整形 幅=' + _W + ' 行=' + _cl.length); vscode.window.setStatusBarMessage('MeOS: the table is wider than the wrap width ' + _W + ' — cells wrap inside (click outside the table to see it)', 4000); } } catch (_) { }   // v5.1.198: 折り返し幅に収まらない表= セルの中で折り返す形
   const withIndent = formatted.map(l => indent + l);
   try { _meosTcwPressed.add(meosTcwPressKey(doc, blk)); } catch (_) { }   // v5.1.275: 押した表を覚える(見出しは整形で中身が変わらない)
