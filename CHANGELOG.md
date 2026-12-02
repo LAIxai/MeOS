@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1078 (2026-12-03)
+- Fix: a table packed with ▦ (cells wrapping inside) fell apart again after Cmd+S. With automatic table calculation on, saving re-formatted every table the ordinary way and removed the spaces that make the cells wrap. Packed tables (separator row `|-|-|`) now go through the same packing as ▦ when saved.
+
 ### v5.1.1077 (2026-12-02)
 - Toolbar Anywhere no longer appears inside a table. When you land inside a table with no stop line nearby, its two dotted lines go above the table instead of between its rows (which split the table in two and undid the padding of a wrapped table).
 

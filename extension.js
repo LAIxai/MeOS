@@ -42498,7 +42498,9 @@ function meosComputeTableBakeEdits(doc) {
       const blk = meosTableBlockRange(doc, ln); if (!blk) continue;
       const raw = []; for (let i = blk.start; i <= blk.end; i++) raw.push(doc.lineAt(i).text);
       const indent = (raw[0].match(/^\s*/) || [''])[0];
-      const formatted = meosFormatTableAt(doc, blk, raw, funcMap);
+      let formatted = meosFormatTableAt(doc, blk, raw, funcMap);
+      // ★v5.1.1078(俊克 12.03 am00:56 1077 バグ1「また整形がおかしくなった。なぜ?」): ログ= ▦ で詰めた表が Cmd+S の後に詰める前の段へ戻った(R15→R5)。真因= 自動計算の焼き込みが保存のたびに全部の表をふつうの整形で書き直し、セル折り返しの空白を消していた→ 詰めた表(区切りが |-|)は ▦ と同じ詰めた整形を通す
+      try { if (formatted && raw.some(t => meosTcwIsCompactSep(t))) { const cl = meosTcwCompactLines(formatted.map(l => l.trim()), meosFenceWrapColumn(doc)); if (cl) formatted = cl; } } catch (_) { }
       if (formatted) {
         const withIndent = formatted.map(l => indent + l), newText = withIndent.join('\n'), oldText = raw.join('\n');
         if (newText !== oldText) edits.push(vscode.TextEdit.replace(new vscode.Range(blk.start, 0, blk.end, doc.lineAt(blk.end).text.length), newText));
