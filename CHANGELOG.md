@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1077 (2026-12-02)
+- Toolbar Anywhere no longer appears inside a table. When you land inside a table with no stop line nearby, its two dotted lines go above the table instead of between its rows (which split the table in two and undid the padding of a wrapped table).
+
 ### v5.1.1076 (2026-12-02)
 - Diagnostics: when a wrapped table cannot be drawn because a row has too few source rows, the debug log now names each row with its source rows and needed rows.
 

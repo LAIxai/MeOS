@@ -8279,6 +8279,7 @@ async function meosShelfFollow0(edArg) {
   if (host < 0 && shelfSeen) { meosDbg('[shelf] 近い線は無いが棚が見えている→ 足さない'); meosShelfPaint(ed); return; }
   if (host < 0) {   // v5.1.985: 近場に線が無い= カーソル行の上に薄い点線を2本
     if (meosFenceLines(doc).has(ln)) { const fb = (meosFenceBlocks(doc) || []).find(b => ln >= b.open && ln <= b.close); if (!fb) return; meosDbg('[shelf] 着地 行' + (ln + 1) + ' は囲いの中→ 囲いの上(行' + (fb.open + 1) + ')に引く ' + doc.uri.fsPath); ln = fb.open; }   // ★v5.1.1009(俊克 pm03:41 バグ1「↩ で日記でないファイルへ移った時、停止線が1本も無いと棚が作られない」): ログ= 「着地先が囲いの中→ 引かない」で諦めていた→ 囲いの上に引く
+    try { const tb = meosTableBlockRange(doc, ln); if (tb && ln > tb.start) { meosDbg('[shelf] 着地 行' + (ln + 1) + ' は表の中→ 表の上(行' + (tb.start + 1) + ')に引く'); ln = tb.start; } } catch (_) { }   // ★v5.1.1077(俊克 12.02 pm11:45 1076 改良1「表の中に、どこでもツールバーが表示してしまう・表は対象外に」): 表の行の間に点線を差すと表が2つに割れ、▦ で詰めた空白も崩れる→ 囲いと同じく表の上へ
     const ind0 = (doc.lineAt(ln).text.match(/^\s*/) || [''])[0];
     await meosShelfEditNoHist(ed, () => ed.edit(eb => eb.insert(new vscode.Position(ln, 0), ind0 + MEOS_SHELF_ADD_LINE + '\n' + ind0 + MEOS_SHELF_ADD_LINE + '\n')), ln, 2); meosShelfPaint(ed);
     for (const ms of [400, 1200]) setTimeout(() => { try { meosSyncFcFoldForCursor(ed); } catch (_) { } }, ms);   // ★v5.1.1026(1025 バグ1「終了線がおかしな表示・中に入って出ると正しくなる」): ログ= 年↓で終了の印の上に着地→ 点線2本を足して印が2行下へずれた後、畳み直しが走らなかった→ 足した後に畳みを合わせ直す
