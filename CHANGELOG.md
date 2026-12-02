@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1064 (2026-12-02)
+- The hand X-ray picture is redrawn by hand: wider gaps between the bones, so each bone stays separate even at toolbar size. The real joint gaps are too thin to survive shrinking, so the picture exaggerates them on purpose.
+
 ### v5.1.1063 (2026-12-02)
 - New hand X-ray picture for the X-ray writing mode: separate bone-colored bones with a brown outline, no dark plate — crisper when small, and visible on dark backgrounds, light backgrounds and the white toolbar button alike.
 
