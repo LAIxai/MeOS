@@ -8267,7 +8267,7 @@ async function meosShelfFollow0(edArg) {
   const shelfSeen = VR.some(vr => hs.some(h => h >= vr.start.line && h <= vr.end.line && !meosRule3At(doc, h)));   // ★v5.1.1005(俊克 pm02:29 改良1「飛んだ先の直ぐ上に停止線があるのに、かなり下の停止線に棚が出る」): 真因= 画面のどこかに棚が見えていれば足さなかった→ 着地に一番近い線を先に選び、それが棚でなければ足す   // ★v5.1.1000(999 改良1「EOF で飛ぶと棚が出ない」): Me Dock から飛ぶと本文は手前でない(焦点は Me Dock)= 描き直しが走らず、そこにある棚が描かれていなかった→ ここで描く
   let host = -1, best = Infinity;
   for (const vr of VR) for (let i = vr.start.line; i <= vr.end.line && i < doc.lineCount; i++) {
-    const d = i < ln ? (ln - i) * 2 : (i - ln) * 2 + 1; if (d >= best) continue; if (doc.lineAt(i).text.indexOf('Mew!UFC') < 0) continue; if (meosRule3Member(doc, i)) continue;   // v5.1.1013: 6本線は棚の宿にしない
+    const d = i < ln ? (ln - i) * 2 : (i - ln) * 2 + 1; if (d >= best) continue; if (doc.lineAt(i).text.indexOf('Mew!UFC') < 0) continue; if (meosRule3Member(doc, i) || meosOrganBandMember(doc, i)) continue;   // v5.1.1013: 6本線は棚の宿にしない / v5.1.1058: 器官の帯も
     const sp = meosStopBtnSpots(doc, i); if (!sp || !sp.on || !(sp.pad > 0)) continue; host = i; best = d; }   // ★v5.1.1007(俊克 pm03:00 バグ1「実線のすぐ下の行に着地すると点線が2本引かれる・再度やると1本」): ログ= 着地 行178874 の真上の実線を線と見なかった→ 真因= 着地の直後はカーソルの近くの線が Raw に開いて見え(editor を渡すと Raw の線は札なし= null)外していた。選ぶ時は Raw の見え方を問わない(描くのは Raw が閉じてから)
   if (host < 0 && shelfSeen) { meosDbg('[shelf] 近い線は無いが棚が見えている→ 足さない'); meosShelfPaint(ed); return; }
   if (host < 0) {   // v5.1.985: 近場に線が無い= カーソル行の上に薄い点線を2本
@@ -8317,10 +8317,15 @@ function meosShelfPic(key) {   // { img } か { text }
 }
 let _meosShelfDeco = null, _meosShelfIdx = { uri: '', ver: -1, heads: [] };
 function meosShelfIsRule(doc, i) { try { if (i < 0 || i >= doc.lineCount) return false; const t = doc.lineAt(i).text; return t.indexOf('Mew!UFC') >= 0 && MEOS_RULE_LINE_RE.test(t); } catch (_) { return false; } }
-function meosShelfHeadAt(doc, i) { return meosShelfIsRule(doc, i) && meosShelfIsRule(doc, i + 1) && !meosShelfIsRule(doc, i - 1); }
+// ★v5.1.1058(俊克 12.02 am10:34 改良1「どこでもツールバーが1つにならない。このパターンを誤認識しているのかな?」= 器官の帯 海馬 〜〜〜 〜〜〜 -.- / 大脳皮質 ≈≈≈ ≈≈≈ -.-):
+//   器官の帯= 同じ波線(〜 6 / ≈ 7)2本と一点鎖線(2)の3行(開始= 波 波 -.- / 終了= -.- 波 波)。日記の帯(6本線)と同じく棚にしない(2本目が点線でない= 常設の棚と読まれ、片付けも効かなかった)
+function meosOrganBandHead(doc, h) { try { const K = (i) => meosShelfIsRule(doc, i) ? meosStopKindOf(doc.lineAt(i).text) : -1, a = K(h), b = K(h + 1), c = K(h + 2);
+    return ((a === 6 || a === 7) && b === a && c === 2) || (a === 2 && (b === 6 || b === 7) && c === b); } catch (_) { return false; } }
+function meosOrganBandMember(doc, i) { return meosOrganBandHead(doc, i) || meosOrganBandHead(doc, i - 1) || meosOrganBandHead(doc, i - 2); }
+function meosShelfHeadAt(doc, i) { return meosShelfIsRule(doc, i) && meosShelfIsRule(doc, i + 1) && !meosShelfIsRule(doc, i - 1) && !meosOrganBandHead(doc, i); }
 function meosShelfHeads(doc) { try { const k = doc.uri.toString(); if (_meosShelfIdx.uri === k && _meosShelfIdx.ver === doc.version) return _meosShelfIdx.heads;
     const heads = [], n = doc.lineCount; let prev = false;
-    for (let i = 0; i < n; i++) { const t = doc.lineAt(i).text, r = t.indexOf('Mew!UFC') >= 0 && MEOS_RULE_LINE_RE.test(t); if (r && !prev && i + 1 < n && meosShelfIsRule(doc, i + 1)) heads.push(i); prev = r; }
+    for (let i = 0; i < n; i++) { const t = doc.lineAt(i).text, r = t.indexOf('Mew!UFC') >= 0 && MEOS_RULE_LINE_RE.test(t); if (r && !prev && i + 1 < n && meosShelfIsRule(doc, i + 1) && !meosOrganBandHead(doc, i)) heads.push(i); prev = r; }   /* v5.1.1058: 器官の帯は棚にしない */
     _meosShelfIdx = { uri: k, ver: doc.version, heads }; return heads; } catch (_) { return []; } }
 // ★v5.1.995: 棚の ← → Ln ══ 版。← → = Navigate Me! の ← → と同じ履歴 / Ln = 小さな入力欄(Navigate Me! の Line と同じ飛び方= 履歴に積む) / ══ = Opt+↑/↓ の切替(Navigate Me! のボタンと揃える) / 版= 何もしない
 function meosShelfNavKey(key, ed, head) {
