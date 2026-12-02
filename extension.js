@@ -8114,7 +8114,25 @@ function meosGhostLineStaysCooked(doc, ln) { return meosModeAtLine(doc, ln) === 
 //   右の空いた所のクリック(行末の桁)と分かれる。身代わりにできない行(空・記号で終わる)は行末に立て、「もう行末に居て、また行末を押した」時だけ押したと読む。
 //   身代り👻の行= もともと👁️。押すとその行だけ #️⃣(Raw)⇄👁️(v5.1.877 の行末✏️の役)。他の行で押すと全体の書き方が替わる。
 let _meosWys = null;
-function meosWysOn() { try { if (_meosWys === null) _meosWys = !!(extensionContext && extensionContext.globalState.get('meosWriteMode') === 'wys'); } catch (_) { _meosWys = false; } return !!_meosWys; }
+function meosWysOn() { try { if (_meosWys === null) { const m0 = extensionContext ? extensionContext.globalState.get('meosWriteMode') : ''; _meosWys = (m0 === 'wys' || m0 === 'xray'); _meosXray = (m0 === 'xray'); } } catch (_) { _meosWys = false; } return !!_meosWys; }
+// ★★v5.1.1052(俊克 12.02 am08:39〜09:02「記号の間を通過する時に、記号の数だけ矢印キーを打つという体験は、この仕組みを知る道具になる」「🩻✏️モードはどうか?」「最初の1日だけ、3つを巡る…次の日には、あれ?って思うので、その時Optクリックを試せる」):
+//   書き方の3つ目= 🩻✏️(X線)= 👁️と同じく記号を隠す・カーソルは隠れた字を1つずつ数える(v5.1.1050 までの動き= 元の字のまま飾っている事が指で分かる)。
+//   巡り方= 初めて切替を押した時から24時間だけ #️⃣→👁️→🩻→#️⃣。その後は #️⃣⇄👁️ の2つ・Opt+クリック(タブ右の札/mGATE)で 🩻(🩻でOpt= 👁️)
+let _meosXray = false;
+function meosXrayOn() { meosWysOn(); return !!_meosWys && !!_meosXray; }
+function meosWysMode() { return meosWysOn() ? (_meosXray ? 'xray' : 'wys') : 'raw'; }
+function meosWysGlyph(m) { m = m || meosWysMode(); return m === 'xray' ? '🩻✏️' : m === 'wys' ? '👁️✏️' : '#️⃣✏️'; }
+const MEOS_XRAY_DAY_MS = 24 * 3600e3;
+function meosWysThree() { try { const t = Number(extensionContext.globalState.get('meosXrayFirstAt')) || 0; return !t || Date.now() - t < MEOS_XRAY_DAY_MS; } catch (_) { return false; } }   // まだ押していない= 初日扱い
+function meosWysNext(alt) {
+  const m = meosWysMode();
+  try { if (!extensionContext.globalState.get('meosXrayFirstAt')) extensionContext.globalState.update('meosXrayFirstAt', Date.now()); } catch (_) { }
+  if (alt) return m === 'xray' ? 'wys' : 'xray';
+  if (m === 'raw') return 'wys';
+  if (m === 'wys') return meosWysThree() ? 'xray' : 'raw';
+  return 'raw';
+}
+function meosWysSetMode(m) { _meosWys = (m === 'wys' || m === 'xray'); _meosXray = (m === 'xray'); try { extensionContext.globalState.update('meosWriteMode', m); } catch (_) { } try { meosUpdateHidSkipContext(vscode.window.activeTextEditor); } catch (_) { } }
 let _meosWysShown = null;   // { uri, line, col, sur, len, eye }= 今カーソル行に出している印
 let _meosWysHover = null;   // { uri, line }= tip の口が呼ばれた行(カーソル行の時だけ印を出す)
 let _meosWysTypeAt = 0, _meosWysTypeLine = -1, _meosWysTimer = null, _meosWysDeco = null, _meosWysHideDeco = null, _meosWysHide2Deco = null, _meosWysSkinDeco = null;
@@ -8132,7 +8150,7 @@ function meosWysSpot(ed) {
     // ★★v5.1.948(俊克 am10:16「行末は止めて、近場にある停止線あるいは、FC行にボタンを出そうよ。カレント行に出す必要性は無い…要は、押せればいい」):
     //   印の家= 画面に見えている一番近い停止線(上を先・無ければ下)。押す桁= 停止線の隠れたコメントの中の桁(MEOS_WYS_STOP_COL)= ふつうのクリックは落ちない(停止線の札と同じ理屈)。
     //   ふだんの FC 行は畳まれて見えないので家にならない。本文の字は隠さない・書き換えない。見える停止線が無い時は出さない
-    const eye = meosWysOn();   // v5.1.958: 印の絵= 全体の書き方(👻の行も同じ)
+    const eye = meosWysMode();   // v5.1.958: 印の絵= 全体の書き方(👻の行も同じ) / v5.1.1052: 'raw'|'wys'|'xray'
     try { const hs = meosShelfHeads(doc); for (const vr of (ed.visibleRanges || [])) if (hs.some(h => h >= vr.start.line && h <= vr.end.line + 1)) return null; } catch (_) { }   // ★v5.1.983(俊克 982 改良1「どこでもツールバーが出ている画面では出さない」): 棚の 👁️✏️ と重なる
     let host = -1, best = Infinity;
     for (const vr of (ed.visibleRanges || [])) for (let i = vr.start.line; i <= vr.end.line && i < doc.lineCount; i++) {
@@ -8162,7 +8180,7 @@ function meosWysPaint(ed) {
       // ★v5.1.950(俊克 949 改良2「背景の黒(ライトなら白)の四角を線に被せて…線が途切れたように見えて、見やすくなる」): 地= エディタの背景色(明暗とも)・左右に0.4字の余白
       // 絵= 停止線の箱(60字)の右の外。left は行の箱(view-line)から測る= 隠した字・箱の余白に左右されない。押すと桁 MEOS_WYS_STOP_COL に落ちる
       const css = 'none; position: absolute; left: ' + (MEOS_STOP_BOX_CH - 7) + 'ch; top: 50%; transform: translateY(-50%); z-index: 5; white-space: nowrap; line-height: 1.2; padding: 0 0.4ch; background-color: var(--vscode-editor-background); cursor: ' + meosHandCursor() + '; pointer-events: auto;';
-      ed.setDecorations(_meosWysDeco, [{ range: new vscode.Range(sp.line, sp.col, sp.line, sp.col), renderOptions: { before: { contentText: sp.eye ? '👁️✏️' : '#️⃣✏️', textDecoration: css } } }]);
+      ed.setDecorations(_meosWysDeco, [{ range: new vscode.Range(sp.line, sp.col, sp.line, sp.col), renderOptions: { before: { contentText: meosWysGlyph(sp.eye), textDecoration: css } } }]);
     }
     if (!sp || !prev || sp.uri !== prev.uri || sp.line !== prev.line) { try { meosApplyTimerLineDecorations(ed); } catch (_) { } }   // 停止線の隠す範囲を押す桁で割り直す
   } catch (_) { }
@@ -8171,19 +8189,19 @@ function meosWysPaintSoon(ed, ms) { try { if (_meosWysTimer) clearTimeout(_meosW
 // 札(インレイヒント)の口から呼ぶ= 印を出している行だけ
 function meosWysHint(doc, ln) { return null; try { const s = _meosWysShown; if (!s || s.line !== ln || s.uri !== doc.uri.toString()) return null; return { col: s.col, label: '　　', tip: s.eye ? 'Write as you see (👁️) | Click to switch: the cursor line opens as Raw (#️⃣).' : 'Raw on the cursor line (#️⃣) | Click to switch: write as you see (👁️).' }; } catch (_) { return null; } }
 // 押した(選択の知らせ)= 印の桁に落ちたマウスのクリック
-function meosWysToggle(ed, ln) {   // v5.1.957: 見たまま⇄Raw の切替(停止線の印とタブ右の札が同じここを呼ぶ) / ★v5.1.958(俊克 957 改良1「普通、全体の切替の為のボタン」): 全体だけ替える(👻の行は行末の専用ボタン)
-  _meosWys = !meosWysOn(); _meosGhostRawOpen = null;
-  try { extensionContext.globalState.update('meosWriteMode', _meosWys ? 'wys' : 'raw'); } catch (_) { }
-  meosDbg('[wys] 書き方 → ' + (_meosWys ? '👁️ 見たまま' : '#️⃣ Raw'));
+function meosWysToggle(ed, ln, alt) {   // v5.1.957: 見たまま⇄Raw の切替(停止線の印とタブ右の札が同じここを呼ぶ) / ★v5.1.958(俊克 957 改良1「普通、全体の切替の為のボタン」): 全体だけ替える(👻の行は行末の専用ボタン)
+  const _nm = meosWysNext(alt); meosWysSetMode(_nm); _meosGhostRawOpen = null;   // v5.1.1052: 3つ目の 🩻
+  meosDbg('[wys] 書き方 → ' + (_nm === 'xray' ? '🩻 X線(隠れた字も1字ずつ)' : _nm === 'wys' ? '👁️ 見たまま' : '#️⃣ Raw') + (alt ? ' (Opt)' : ''));
   try { meosPuzzleBadgeFile(); } catch (_) { }   // v5.1.958: mGATE の絵も替える
     setTimeout(() => { try { for (const e2 of vscode.window.visibleTextEditors) refresh(e2); } catch (_) { } meosWysPaintSoon(ed, 30); }, 0);
 }
-let _meosWysCtxEye = null;
+let _meosWysCtxEye = null, _meosWysCtxXray = null;
 function meosWysCtx(ed) { try { if (!ed || !ed.document || ed.document.languageId !== 'markdown' || ed !== vscode.window.activeTextEditor) return;
-    const eye = meosWysOn();   // v5.1.958: 全体の書き方
-    if (eye !== _meosWysCtxEye) { _meosWysCtxEye = eye; vscode.commands.executeCommand('setContext', 'laiMembrane.wysEye', eye); } } catch (_) { } }   // v5.1.957: タブ右の札の絵= 今のカーソル行の姿(停止線の印と同じ判定)
-async function meosWysTitleBtn(u) { try { await meosGateFocus(u); const ed = vscode.window.activeTextEditor; if (!ed || !ed.document || ed.document.languageId !== 'markdown') return;
-    meosWysToggle(ed, ed.selection.active.line); setTimeout(() => meosWysCtx(ed), 60); } catch (_) { } }
+    const eye = meosWysOn(), xr = meosXrayOn();   // v5.1.958: 全体の書き方 / v5.1.1052: 🩻
+    if (eye !== _meosWysCtxEye) { _meosWysCtxEye = eye; vscode.commands.executeCommand('setContext', 'laiMembrane.wysEye', eye); }
+    if (xr !== _meosWysCtxXray) { _meosWysCtxXray = xr; vscode.commands.executeCommand('setContext', 'laiMembrane.wysXray', xr); } } catch (_) { } }   // v5.1.957: タブ右の札の絵= 今のカーソル行の姿(停止線の印と同じ判定)
+async function meosWysTitleBtn(u, alt) { try { await meosGateFocus(u); const ed = vscode.window.activeTextEditor; if (!ed || !ed.document || ed.document.languageId !== 'markdown') return;
+    meosWysToggle(ed, ed.selection.active.line, alt); setTimeout(() => meosWysCtx(ed), 60); } catch (_) { } }
 function meosWysClick(e, prevSel) {
   try {
     const s = _meosWysShown; if (!s || !e || e.kind !== vscode.TextEditorSelectionChangeKind.Mouse) return false;
@@ -8277,7 +8295,7 @@ function meosShelfPic(key) {   // { img } か { text }
   if (key === 'logo') { const kd = vscode.window.activeColorTheme ? vscode.window.activeColorTheme.kind : 2; return { img: meosShelfImg('logo/' + (kd === 1 || kd === 4 ? 'mgate-l.png' : 'mgate-d.png')) }; }
   if (key === 'f') return { img: meosShelfImg('gate/' + (st.f ? 'fof_on.svg' : 'fof_off.svg')) };
   if (key === 'p') return { img: meosShelfImg('gate/' + (_meosGatePinG === 'back' ? 'back.svg' : 'pin.svg')) };
-  if (key === 'w') return { tile: meosWysOn() ? '👁️✏️' : '#️⃣✏️' };   // ★v5.1.990(俊克 989 改良1「#️⃣✏️は、メニューバーのように、角丸四角の絵を使えないのか?」): mGATE と同じ白い角丸の板＋灰色の縁
+  if (key === 'w') return { tile: meosWysGlyph() };   // ★v5.1.990(俊克 989 改良1「#️⃣✏️は、メニューバーのように、角丸四角の絵を使えないのか?」): mGATE と同じ白い角丸の板＋灰色の縁
   if (key === 't') return { img: MEOS_SHELF_TABLE_IMG };
   if (key === '<' || key === '>') return { img: key === '<' ? MEOS_SHELF_BACK_IMG : MEOS_SHELF_FWD_IMG };   // v5.1.997: 丸いボタン
   if (key === 'L') { const le = _meosShelfLnEdit, c = _meosDayCtx; if (le && c && c.doc && le.uri === c.doc.uri.toString() && le.head === c.cur - 2) return { dayImg: meosShelfLnSvg(le), w: 3.48 }; return { chip: String(_meosShelfCurLn || 'Ln'), ln: true }; }   // v5.1.1037: 書き換え中= 打った数字＋縦棒(打つ前は今の行番号を選んだ姿)   // v5.1.995 / ★v5.1.998(俊克 am10:07「Ln をカレント行番号の表示に」): 今の行番号(6桁分の幅で固定= 桁で隣が動かない)
@@ -8606,7 +8624,7 @@ function meosHidRuns(doc, ln) {
 }
 let _meosHidSkipCtx = false;
 function meosUpdateHidSkipContext(ed) {
-  let v = false; try { if (ed && ed.document && ed.document.languageId === 'markdown' && ed.selections.length === 1) v = meosHidRuns(ed.document, ed.selection.active.line).length > 0; } catch (_) { }
+  let v = false; try { if (ed && ed.document && ed.document.languageId === 'markdown' && ed.selections.length === 1 && !meosXrayOn()) v = meosHidRuns(ed.document, ed.selection.active.line).length > 0; } catch (_) { }
   if (v !== _meosHidSkipCtx) { _meosHidSkipCtx = v; try { vscode.commands.executeCommand('setContext', 'meos.hidSkip', v); } catch (_) { } }
 }
 let _meosHidSeg = null;
@@ -16017,7 +16035,7 @@ function meosPuzzleBadgeFile() {
     st.f = dots.indexOf('f') >= 0; const k2 = JSON.stringify(st);
     _meosGateSt = st; if (k2 !== _meosGateDots) { _meosGateDots = k2; try { const _ed = vscode.window.activeTextEditor; if (_ed) meosShelfPaint(_ed); } catch (_) { } for (const c of 'MeDockT') vscode.commands.executeCommand('setContext', 'laiMembrane.gd_' + c, st[c]); vscode.commands.executeCommand('setContext', 'laiMembrane.gd_f', st.f); } } catch (_) { }   // ★v5.1.961(960 改良2「タブツールバーに🔴/⚪️」): mGATE と同じ決め方(最後の字=🔴・大きさは段・印の在る字=⚪・Ⓣは日記帳だけ)→ 絵を差し替える
   if (!meosRealHost()) return;
-  try { const gs = extensionContext.globalState, j = JSON.stringify({ ch: String(gs.get('meosPuzzleLast') || ''), lv: Number(gs.get('meosDotLv')) || 1, prev: String(gs.get('meosPuzzlePrev') || ''), ord: meosDockTiles(), dots: meosPuzzleDotLetters, tips: meosPuzzleDotTips, pj: (() => { const q = meosPinJump(meosCurFilePath()); return q ? { g: q.g, tip: q.tip, go: !!q.path } : null; })(), wys: meosWysOn() ? 'eye' : 'raw' });   /* v5.1.958: mGATE の右端の 👁️✏️ / #️⃣✏️ */   /* v5.1.932: pj= mGATE の📌/↩(肩のボタンの写し) */   // v5.1.421: dots= 白い点の字(Me Dock と同じ)。v5.1.407: prev= 1つ前。v5.1.412: ord= Me Dock の並び(wGATE の出張所が同じ順に並べる)
+  try { const gs = extensionContext.globalState, j = JSON.stringify({ ch: String(gs.get('meosPuzzleLast') || ''), lv: Number(gs.get('meosDotLv')) || 1, prev: String(gs.get('meosPuzzlePrev') || ''), ord: meosDockTiles(), dots: meosPuzzleDotLetters, tips: meosPuzzleDotTips, pj: (() => { const q = meosPinJump(meosCurFilePath()); return q ? { g: q.g, tip: q.tip, go: !!q.path } : null; })(), wys: meosXrayOn() ? 'xray' : meosWysOn() ? 'eye' : 'raw', w3: meosWysThree() });   /* v5.1.958: mGATE の右端の 👁️✏️ / #️⃣✏️ */   /* v5.1.932: pj= mGATE の📌/↩(肩のボタンの写し) */   // v5.1.421: dots= 白い点の字(Me Dock と同じ)。v5.1.407: prev= 1つ前。v5.1.412: ord= Me Dock の並び(wGATE の出張所が同じ順に並べる)
     if (j === _meosPuzzleBadgeLast) return; _meosPuzzleBadgeLast = j;
     const fs = require('fs'), path = require('path'); fs.mkdirSync(meosHelperDir(), { recursive: true }); fs.writeFileSync(path.join(meosHelperDir(), 'puzzle-last'), j); } catch (_) { }
 }
@@ -49761,7 +49779,7 @@ function activate(context) {
     context.subscriptions.push(vscode.window.registerUriHandler({ handleUri: _meosUriHandle = async (u) => { if (meosShelfGateHook(u)) return;   // v5.1.958: タブ右の mGATE の札も同じ口を呼ぶ
       try {
         try { require('fs').unlinkSync(require('path').join(meosHelperDir(), 'warp-pending.json')); } catch (_) { }   // v5.1.352: 行き先が届いた
-        if (u && u.path === '/wys') { meosDbg('[helper] wys'); const _ed = vscode.window.activeTextEditor; if (_ed) meosWysToggle(_ed, _ed.selection.active.line); else { _meosWys = !meosWysOn(); try { extensionContext.globalState.update('meosWriteMode', _meosWys ? 'wys' : 'raw'); } catch (_) { } meosPuzzleBadgeFile(); } return; }   // ★v5.1.958: mGATE の右端の 👁️✏️
+        if (u && u.path === '/wys') { meosDbg('[helper] wys'); const _ed = vscode.window.activeTextEditor; const _alt = new URLSearchParams(u.query || '').get('alt') === '1'; if (_ed) meosWysToggle(_ed, _ed.selection.active.line, _alt); else { meosWysSetMode(meosWysNext(_alt)); meosPuzzleBadgeFile(); } return; }   // ★v5.1.958: mGATE の右端の 👁️✏️
         if (u && u.path === '/puzzle') {   // ★v5.1.402(俊克 11.02 am10:27 改良1「メニューバーの[c]をクリックすると、戻れるように」): V-helper の札の右端のピースを押した= 🔴の字へ(Shift長押し＋字と同じ puzzleWarpRed)
           const ch = String(new URLSearchParams(u.query || '').get('ch') || '').slice(0, 1); meosDbg('[helper] puzzle ' + ch);
           if (new URLSearchParams(u.query || '').get('sweep') === '1') { if (!_meosLastLineDone) meosLastLineFinish('一括が先 → 戻さない'); await meosPuzzleSweepGo(ch); return; }   // ★v5.1.546: 🔴は動かさない
@@ -50233,6 +50251,9 @@ vscode.languages.registerInlayHintsProvider(foldingSelector, {
     vscode.commands.registerCommand('laiMembrane.calYearPrev', () => meosCalCmd('{', 'y')), vscode.commands.registerCommand('laiMembrane.calYearNext', () => meosCalCmd('}', 'y')),
     vscode.commands.registerCommand('laiMembrane.wysEye', (u) => meosWysTitleBtn(u)),   // v5.1.957: タブ右の 👁️✏️ / #️⃣✏️
     vscode.commands.registerCommand('laiMembrane.wysRaw', (u) => meosWysTitleBtn(u)),
+    vscode.commands.registerCommand('laiMembrane.wysXray', (u) => meosWysTitleBtn(u)),   // v5.1.1052: 🩻✏️
+    vscode.commands.registerCommand('laiMembrane.wysAltXray', (u) => meosWysTitleBtn(u, true)),   // v5.1.1052: Opt を押している間の札(→🩻)
+    vscode.commands.registerCommand('laiMembrane.wysAltEye', (u) => meosWysTitleBtn(u, true)),   // v5.1.1052: 🩻の時に Opt(→👁️)
     vscode.commands.registerCommand('laiMembrane.shelfA', () => meosShelfTitleBtn('A')),   // v5.1.954 試作: 棚の出張所をタブ右へ(Sticky Scroll は飾りを描かないので外した)
     vscode.commands.registerCommand('laiMembrane.shelfB', () => meosShelfTitleBtn('B')),
     vscode.languages.registerHoverProvider(foldingSelector, {

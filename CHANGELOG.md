@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1052 (2026-12-02)
+- A third writing mode: **🩻✏️ X-ray**. The marks stay hidden as in 👁️✏️, but the caret counts each hidden character one by one, as before v5.1.1051, so you can feel that MeOS decorates the text as written and never converts it.
+- For the first 24 hours after you first press the switch, it cycles #️⃣✏️ → 👁️✏️ → 🩻✏️. After that it toggles #️⃣✏️ ⇄ 👁️✏️, and Opt+click (the tab-bar button or mGATE) goes to 🩻✏️ (and from 🩻✏️ back to 👁️✏️). Holding Opt shows 🩻✏️ on the tab-bar button; the mGATE tip says so too.
+
 ### v5.1.1051 (2026-12-02)
 - Hidden marks are skipped like plain text. On a line that shows the look as you see it (👁️ WYSIWYW, or a 👻 line), ← / → (and Shift+← / → for selecting) jump over hidden marks such as `***`, `==`, `~~`, `##`, backticks, link parts and FC comments in one press: in `ab|***cd***`, → lands at `abc|d`, just as in `ab|cd`. Backspace / Delete also skip them and remove the next visible character, leaving the marks intact. On a Raw line (#️⃣) nothing changes: one character per press.
 
