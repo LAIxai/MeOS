@@ -8341,11 +8341,11 @@ const _meosOrganDone = new Set();
 function meosOrganBlock(name, w) { const ts = name + '_' + meosMembraneStamp(new Date()), U = (k) => '<!-- Mew!UFC ' + k + ' -->'; return ['', U(w + ' // ' + ts), U(w), U('-.-'), '', U('-.-'), U(w), U(w + ' // ' + ts), '']; }
 async function meosOrganAutoInsert(ed) { try { const doc = ed && ed.document; if (!doc || doc.languageId !== 'markdown' || doc.isClosed) return; const k = doc.uri.toString(); if (_meosOrganDone.has(k)) return;
     const S = meosRule3Heads(doc), R = S.role || new Map(), all = Array.from(S).sort((x, y) => x - y), st = all.filter(h => R.get(h) === 9), en = all.filter(h => R.get(h) === 10);
-    if (!st.length || !en.length) return; _meosOrganDone.add(k); const hasC = all.some(h => R.get(h) === 13), hasH = all.some(h => R.get(h) === 11); if (hasC && hasH) return;
+    if (!st.length || !en.length) return; _meosOrganDone.add(k); const hasC = all.some(h => R.get(h) === 13), hasH = all.some(h => R.get(h) === 11); if (hasC && hasH) { await meosTimerDbToHippo(doc, '開いた'); return; }
     const n = doc.lineCount, ins = []; if (!hasC) ins.push({ ln: Math.min(en[en.length - 1] + 3, n), lines: meosOrganBlock('CerebralCortex', '\u2248\u2248\u2248') });
     if (!hasH) { let m = -1; for (let j = n - 1; j >= Math.max(0, n - 500); j--) if (isHtocMetaOpenAt(doc, j)) m = j; ins.push({ ln: m >= 0 ? m : n, lines: meosOrganBlock('Hippocampus', '\u301c\u301c\u301c') }); }
     const we = new vscode.WorkspaceEdit(); for (const it of ins) { if (it.ln >= n) { const last = doc.lineAt(n - 1); we.insert(doc.uri, last.range.end, '\n' + it.lines.join('\n')); } else we.insert(doc.uri, new vscode.Position(it.ln, 0), it.lines.join('\n') + '\n'); }
-    await vscode.workspace.applyEdit(we); } catch (_) { } }
+    await vscode.workspace.applyEdit(we); await meosTimerDbToHippo(doc, '帯を組み込んだ'); } catch (_) { } }   // v5.1.1065: 帯の後に⏰DBを海馬の先頭へ
 let _meosHippoRecT = null;
 function meosHippoRecordSoon(ed) { try { clearTimeout(_meosHippoRecT); _meosHippoRecT = setTimeout(() => { _meosHippoRecT = null; try { const doc = ed && ed.document; if (!doc || !ed.selection) return; const p = ed.selection.active;
       const r = meosHippoRange(doc); if (!r || p.line < r.s || p.line > r.e) return; const m = extensionContext.globalState.get('meosHippoLast') || {}; m[doc.uri.toString()] = { off: p.line - r.head, ch: p.character }; extensionContext.globalState.update('meosHippoLast', m); } catch (_) { } }, 400); } catch (_) { } }
@@ -13709,8 +13709,28 @@ async function meosClockChainToggle(document, hit) {
 //   `9<!-- Mew!FC …` は FC の行と読めない= 塊の終わりがそこで止まり、移す時に下の4行を置き去りにした。
 //   → 塊の終わりは「Mew! の印を含む行」まで(壊れた行も塊の一部として一緒に運ぶ)。
 function meosTimerDbBlockEnd(doc, closeLine) { let e = closeLine + 1; while (e < doc.lineCount && (meosIsSpecLine(doc.lineAt(e).text || '') || /<!--\s*Mew!/.test(doc.lineAt(e).text || ''))) e++; return e; }
+async function meosTimerDbApplyMove(doc, mv, why) {   // v5.1.1065: 移す(メニューと海馬入れの共通)。海馬の時は前後に空行
+  const eol = (doc.eol === 2 ? '\r\n' : '\n'), body = []; for (let i = mv.from; i < mv.blockEnd; i++) body.push(doc.lineAt(i).text);
+  const we = new vscode.WorkspaceEdit();
+  we.insert(doc.uri, new vscode.Position(mv.mmLine, 0), mv.hippo ? eol + body.join(eol) + eol : body.join(eol) + eol + eol);
+  we.delete(doc.uri, new vscode.Range(new vscode.Position(mv.from, 0), (mv.to < doc.lineCount) ? new vscode.Position(mv.to, 0) : doc.lineAt(doc.lineCount - 1).range.end));
+  const ok = await vscode.workspace.applyEdit(we);
+  meosDbg('[timerDb] ' + (mv.hippo ? '海馬の先頭' : 'mMETA の手前') + 'へ移す(' + why + ') ' + (mv.from + 1) + '〜' + mv.blockEnd + ' → 行=' + (mv.mmLine + 1) + ' ok=' + ok);
+  return ok;
+}
+async function meosTimerDbToHippo(doc, why) { try { if (!meosHippoRange(doc)) return; const line = meosTimerDbLineOf(doc); if (line < 0) return; const mv = meosTimerDbMovePlan(doc, line); if (mv && mv.hippo) await meosTimerDbApplyMove(doc, mv, why); } catch (e) { meosDbg('[timerDb] 海馬へ err ' + (e && e.message)); } }
+function meosTimerDbHomeInsert(doc, we, text, eol) {   // v5.1.1065: 新しく作る時の置き場= 海馬の先頭 → 無ければ mMETA の手前 → 無ければ末尾
+  const h = meosHippoRange(doc); if (h) { we.insert(doc.uri, new vscode.Position(h.s, 0), eol + text + eol); return 'hippo行=' + (h.s + 1); }
+  let mmLine = -1; for (let i = doc.lineCount - 1; i >= 0; i--) { if (isHtocMetaOpenAt(doc, i)) { mmLine = i; break; } }
+  if (mmLine >= 0) we.insert(doc.uri, new vscode.Position(mmLine, 0), text + eol + eol);
+  else { const last = doc.lineCount - 1; we.insert(doc.uri, new vscode.Position(last, (doc.lineAt(last).text || '').length), eol + eol + text + eol); }
+  return 'mMETA行=' + (mmLine + 1);
+}
 function meosTimerDbCloseLine(doc, openLine) { for (let i = openLine + 1; i < doc.lineCount && i < openLine + 400; i++) { try { const c = parseCloseLine(doc.lineAt(i).text || ''); if (c && meosIsTimerDbKey(c.id)) return i; } catch (_) { } } return -1; }
+// ★v5.1.1065(俊克 12.02 pm05:20 1064 改良3「⏰データベースを海馬に入れようよ」): 海馬の帯が在れば、データベースの家= 海馬の先頭(開始の帯の下)。
+//   海馬の中に居れば動かさない(中で並べ替えたのは俊克の決め)。海馬が無いファイルは今までどおり mMETA の手前
 function meosTimerDbMovePlan(doc, openLine) {
+  { const h = meosHippoRange(doc); if (h) { if (openLine >= h.s && openLine <= h.e) return null; const close = meosTimerDbCloseLine(doc, openLine); if (close < 0) return null; const blockEnd = meosTimerDbBlockEnd(doc, close); let to = blockEnd; while (to < doc.lineCount && !(doc.lineAt(to).text || '').trim()) to++; if (h.s >= openLine && h.s < to) return null; return { from: openLine, blockEnd, to, mmLine: h.s, hippo: true }; } }
   let mmLine = -1;
   for (let i = doc.lineCount - 1; i >= 0; i--) { if (isHtocMetaOpenAt(doc, i)) { mmLine = i; break; } }
   if (mmLine < 0 || openLine >= mmLine) return null;
@@ -13735,12 +13755,9 @@ function meosTimerDbEnsure(doc, why) {
     const _dl = meosTimerDbLineOf(doc);
     if (_dl >= 0) { if (_ld) { const cl = meosTimerDbCloseLine(doc, _dl); if (cl >= 0) { const eol = _vaultEol(doc.getText()), we = new vscode.WorkspaceEdit(); we.insert(doc.uri, new vscode.Position(cl, 0), meosLaunchDInnerLines().join(eol) + eol); const ok = await vscode.workspace.applyEdit(we); meosDbg('[timerDb] 🌅の見本を足す(' + why + ') 閉じ膜=' + (cl + 1) + ' ok=' + ok); } } return; }
     const t0 = Date.now(), eol = _vaultEol(doc.getText()), db = meosTimerDbText(eol, _ld);
-    let mmLine = -1; for (let i = doc.lineCount - 1; i >= 0; i--) { if (isHtocMetaOpenAt(doc, i)) { mmLine = i; break; } }
-    const we = new vscode.WorkspaceEdit();
-    if (mmLine >= 0) we.insert(doc.uri, new vscode.Position(mmLine, 0), db.text + eol + eol);
-    else { const last = doc.lineCount - 1; we.insert(doc.uri, new vscode.Position(last, (doc.lineAt(last).text || '').length), eol + eol + db.text + eol); }
+    const we = new vscode.WorkspaceEdit(), where = meosTimerDbHomeInsert(doc, we, db.text, eol);   // v5.1.1065: 海馬が在れば海馬の先頭
     const ok = await vscode.workspace.applyEdit(we);
-    meosDbg('[timerDb] 作った(' + why + ') ' + db.id + ' mMETA行=' + (mmLine + 1) + ' ok=' + ok + ' ' + (Date.now() - t0) + 'ms');
+    meosDbg('[timerDb] 作った(' + why + ') ' + db.id + ' ' + where + ' ok=' + ok + ' ' + (Date.now() - t0) + 'ms');
   } catch (e) { meosDbg('[timerDb] 作る err ' + (e && e.message)); } finally { _meosTimerDbMaking.delete(k); } })();
   _meosTimerDbMaking.set(k, job); return job;
 }
@@ -13787,13 +13804,7 @@ async function meosOpenTimerDb() {
       try {
         const mv = meosTimerDbMovePlan(doc, line);
         if (mv) {
-          const eol = _eolD;
-          const body = []; for (let i = mv.from; i < mv.blockEnd; i++) body.push(doc.lineAt(i).text);
-          const we = new vscode.WorkspaceEdit();
-          we.insert(doc.uri, new vscode.Position(mv.mmLine, 0), body.join(eol) + eol + eol);
-          we.delete(doc.uri, new vscode.Range(new vscode.Position(mv.from, 0), (mv.to < doc.lineCount) ? new vscode.Position(mv.to, 0) : doc.lineAt(doc.lineCount - 1).range.end));
-          const okMv = await vscode.workspace.applyEdit(we);
-          meosDbg('[timerDb] mMETA の手前へ移す ' + (mv.from + 1) + '〜' + mv.blockEnd + ' → mMETA行=' + (mv.mmLine + 1) + ' ok=' + okMv);
+          await meosTimerDbApplyMove(doc, mv, 'メニュー');   // v5.1.1065: 海馬が在れば海馬の先頭へ
           line = _dbLine();
         }
       } catch (e) { meosDbg('[timerDb] 移す err ' + (e && e.message)); }
@@ -20342,12 +20353,10 @@ async function meosNewMdAddTimerDb(editor) {
     const doc = editor.document, all = doc.getText();
     if (all.indexOf(MEOS_TIMER_DB_PREFIX) >= 0) return;
     const eol = _vaultEol(all), db = meosTimerDbText(eol, meosLaunchDWanted()), sel = editor.selection;
-    let mmLine = -1;
-    for (let i = doc.lineCount - 1; i >= 0; i--) { if (isHtocMetaOpenAt(doc, i)) { mmLine = i; break; } }
-    if (mmLine >= 0) await editor.edit(eb => eb.insert(new vscode.Position(mmLine, 0), db.text + eol + eol));
-    else { const last = doc.lineCount - 1, t = doc.lineAt(last).text || ''; await editor.edit(eb => eb.insert(new vscode.Position(last, t.length), (t.trim() ? eol + eol : eol) + db.text + eol)); }
+    const we = new vscode.WorkspaceEdit(), where = meosTimerDbHomeInsert(doc, we, db.text, eol);   // v5.1.1065: 海馬が在れば海馬の先頭
+    await vscode.workspace.applyEdit(we);
     editor.selection = sel;
-    meosDbg('[newMd] ⏰DB ' + db.id + ' mMETA行=' + (mmLine + 1));
+    meosDbg('[newMd] ⏰DB ' + db.id + ' ' + where);
   } catch (e) { meosDbg('[newMd] ⏰DB err ' + (e && e.message)); }
 }
 async function meosNewMdDiarySample(editor, lv) {
