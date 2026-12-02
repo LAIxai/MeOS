@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1080 (2026-12-03)
+- Table button ▦: the first press and later presses now look the same. The cursor's table stays as source text after ▦ until you move the cursor yourself (click or key) or change the wrap width. Before, a quick focus bounce in Me Dock right after the first press let the wrapped look show while the cursor was still inside the table.
+
 ### v5.1.1079 (2026-12-03)
 - Table button ▦: the table under the cursor no longer flashes the wrapped look for half a second before showing its source again. Until the focus returns to the editor, the cursor's table stays as source text, so the table changes once and stops. (Moving the wrap-width slider in Me Dock still previews the wrapped look.)
 

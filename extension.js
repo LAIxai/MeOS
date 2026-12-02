@@ -40025,7 +40025,7 @@ function toggleMeDock(editorOverride) {
     if (message && message.type === 'dockHover') { meosModsWant(!!message.on, 'hover'); return; }   // v4.2.738
     if (message && message.type === 'dockDbg') { try { meosDbg('[dock] ' + String(message.text || '')); } catch (_) { }
       // ★v5.1.276: Me Dock に焦点が入った/出た= カーソルの表を見せかけで描くかが変わる→ 描き直す
-      const _wf = /^wvFocus (on|off)$/.exec(String(message.text || '')); if (_wf) { _meosDockFocused = _wf[1] === 'on'; if (_wf[1] === 'off') _meosTcwBtnQuiet = false; try { const ed = getMeDockTargetEditor() || vscode.window.activeTextEditor; if (ed) meosApplyTableCellWrapDecorations(ed); } catch (_) { } }
+      const _wf = /^wvFocus (on|off)$/.exec(String(message.text || '')); if (_wf) { _meosDockFocused = _wf[1] === 'on'; try { const ed = getMeDockTargetEditor() || vscode.window.activeTextEditor; if (ed) meosApplyTableCellWrapDecorations(ed); } catch (_) { } }
       return; }   // ★v4.2.128: Me Dock の座標を実物で測る(俊克「OSボタンのtipが完全に被っている」)
     if (message && message.type === 'clkPanelOpen') {   // v4.2.393: ⏰▾ の設定の窓が開いている間だけ、カーソルの場所を判定して送る
       _meosClkPanelOpen = !!message.on; if (_meosClkPanelOpen) meosPostClkTarget(); return;
@@ -42252,7 +42252,8 @@ let _meosTcwBtnQuiet = false;   // ★v5.1.1079(俊克 12.03 am00:23「表ボタ
 let _meosTcwWidthTimer = null; const _meosTcwPressed = new Set();
 function meosTcwPressKey(doc, blk) { try { return doc.uri.toString() + '\n' + meosSplitTableRow(doc.lineAt(blk.start).text).map(x => String(x).trim()).join('|'); } catch (_) { return ''; } }
 function meosTcwIsCompactSep(t) { return /^\s*\|(?:\s*:?-:?\s*\|)+\s*$/.test(String(t || '')); }
-function meosTcwReformatOnWidth() {
+function meosTcwReformatOnWidth() { _meosTcwBtnQuiet = false;   // v5.1.1080: 折り返し幅を変えたら見せかけで先に見せる(v5.1.276)
+
   if (_meosTcwWidthTimer) clearTimeout(_meosTcwWidthTimer);
   _meosTcwWidthTimer = setTimeout(async () => {
     _meosTcwWidthTimer = null;
@@ -42409,7 +42410,7 @@ async function meosFormatTableAtCursor(editor) {
   let funcMap = null; try { if (MEOS_METEX) funcMap = meosFuncRegistry(doc); } catch (_) {} // v3.1.40: 関数電卓セルを結果幅で整形する為、定義(表の外)を集めたレジストリを渡す
   let formatted = meosFormatTableAt(doc, blk, raw, funcMap);
   if (!formatted) { vscode.window.setStatusBarMessage('MeOS: 区切り行 |---| が見つかりません(GFMテーブルではない)', 2800); return; }
-  _meosTcwBtnQuiet = true; setTimeout(() => { _meosTcwBtnQuiet = false; }, 4000);   // v5.1.1079: 焦点が戻るまで(戻らなければ4秒で)カーソルの表を見せかけで描かない
+  _meosTcwBtnQuiet = true;   // v5.1.1079 / ★v5.1.1080(俊克 am00:26 1079 改良1「1回目と2回目の見せ方が違う」): ログ= 1回目は焦点が off→on と跳ね(0.002秒)、off で印を外した直後の on で見せかけを描き、18秒そのまま→ 印は焦点でなく、人がカーソルを動かした時(クリック/キー)と折り返し幅を変えた時に外す
   try { const _W = meosFenceWrapColumn(doc); const _cl = meosTcwCompactLines(raw.map(l => l.trim()), _W); if (_cl) { formatted = _cl; meosDbg('[tcw] 表ボタン= 詰めた整形 幅=' + _W + ' 行=' + _cl.length); vscode.window.setStatusBarMessage('MeOS: the table is wider than the wrap width ' + _W + ' — cells wrap inside (click outside the table to see it)', 4000); } } catch (_) { }   // v5.1.198: 折り返し幅に収まらない表= セルの中で折り返す形
   const withIndent = formatted.map(l => indent + l);
   try { _meosTcwPressed.add(meosTcwPressKey(doc, blk)); } catch (_) { }   // v5.1.275: 押した表を覚える(見出しは整形で中身が変わらない)
@@ -49179,6 +49180,7 @@ function activate(context) {
   //     代わりに**クリック(=カーソルが動いた時)にも初回の自動折り畳みを試す**= 俊克が実際にやった操作をそのまま合図にする。
   //     済んでいれば即returnするso何度呼ばれても無駄は無い。
   context.subscriptions.push(vscode.window.onDidChangeTextEditorSelection(meosGhostBtnClick));
+  context.subscriptions.push(vscode.window.onDidChangeTextEditorSelection(e => { try { if (_meosTcwBtnQuiet && e && (e.kind === vscode.TextEditorSelectionChangeKind.Mouse || e.kind === vscode.TextEditorSelectionChangeKind.Keyboard)) _meosTcwBtnQuiet = false; } catch (_) { } }));   // v5.1.1080: ▦ の印は人がカーソルを動かした時に外す
   // ★v5.1.944: 👁️✏️/#️⃣✏️= カーソル行が替わったら印も移る・書き足している間は隠す
   context.subscriptions.push(vscode.window.onDidChangeTextEditorSelection(e => { try { const ln = e.selections && e.selections[0] ? e.selections[0].active.line : -1; if (_meosWysHover && (_meosWysHover.line !== ln || _meosWysHover.uri !== e.textEditor.document.uri.toString())) _meosWysHover = null; meosWysPaintSoon(e.textEditor, 60); meosShelfTidySoon(e.textEditor); meosHippoRecordSoon(e.textEditor); } catch (_) { } }));   // v5.1.1057: 一時の棚は1つに / v5.1.1059: 海馬の最後に居た場所
   context.subscriptions.push(vscode.window.onDidChangeActiveTextEditor(ed => { _meosWysHover = null; meosWysPaintSoon(ed, 60); if (ed) setTimeout(() => meosOrganAutoInsert(ed), 1500); }));   // v5.1.1061: 器官の帯を自動で組み込む
