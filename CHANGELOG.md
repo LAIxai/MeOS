@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1075 (2026-12-02)
+- README: the four doors are Toolbar Anywhere, Me Dock, the tab bar and mGATE (the menu bar was listed by mistake instead of the tab bar).
+
 ### v5.1.1074 (2026-12-02)
 - Store release of v5.1 (replaces 1073, which was not published). README: a new picture for Toolbar Anywhere — two stop lines that become a toolbar, the three writing modes, and the same buttons in Me Dock, mGATE and the menu bar.
 
