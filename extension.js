@@ -8267,19 +8267,25 @@ async function meosShelfFollow(edArg) { await meosShelfFollow0(edArg); const ed 
   for (const ms of [250, 900]) { await new Promise(r => setTimeout(r, ms)); try { const ln = ed.selection.active.line; if ((ed.visibleRanges || []).some(v => ln >= v.start.line && ln <= v.end.line)) return;
       meosDbg('[shelf] 着地 行' + (ln + 1) + ' が画面の外(見えている ' + (ed.visibleRanges || []).map(v => (v.start.line + 1) + '〜' + (v.end.line + 1)).join(',') + ')→ 見せ直す');
       ed.revealRange(new vscode.Range(ln, 0, ln, 0), vscode.TextEditorRevealType.InCenter); } catch (_) { return; } } }
+// ★v5.1.1082(俊克 12.03 am02:23「ある日の日記の中にいる時に、その日の中に『どこでもツールバー』を1つ表示することを大原則にしよう…前日と翌日の📅を押す時に、その日の所にツールバーがなければならない」):
+//   今まで= 画面に棚が見えていれば足さない・宿は一番近い線(日の境を見ない)→ 境の近くで隣の日に棚があると、カーソルの日に出なかった。
+//   → 日記の日の中では、棚の有無も宿もその日の中(日の膜の頭と終わりの間)だけで数える。片付けで残すのもその日の棚を先に
+function meosShelfDayAt(doc, ln) { try { for (const x of meosDayHeads(doc)) { if (x.line > ln) break; if (ln <= x.end) return x; } } catch (_) { } return null; }
 async function meosShelfFollow0(edArg) {
   const ed = edArg || vscode.window.activeTextEditor; if (!ed || !ed.document || ed.document.languageId !== 'markdown') return;
   const doc = ed.document, hs = meosShelfHeads(doc); let ln = ed.selection.active.line;
   let VR = (ed.visibleRanges || []).filter(v => v.end.line < doc.lineCount + 1); if (!VR.some(v => ln >= v.start.line && ln <= v.end.line)) { meosDbg('[shelf] 見えている範囲がまだ古い(着地 行' + (ln + 1) + ' を含まない)→ 着地の前後25行で探す'); VR = [{ start: { line: Math.max(0, ln - 25) }, end: { line: Math.min(doc.lineCount - 1, ln + 25) } }]; }   // ★v5.1.1010(俊克 pm03:48 バグ1「また実線の下に点線2本」): ログ= 別のファイルへ移った直後、見えている範囲が前の文書(行178852〜)のまま= 1本も探せず「近くに停止線が無い」→ 着地を含まない範囲は使わない
-  const shelfSeen = VR.some(vr => hs.some(h => h >= vr.start.line && h <= vr.end.line && !meosRule3At(doc, h)));   // ★v5.1.1005(俊克 pm02:29 改良1「飛んだ先の直ぐ上に停止線があるのに、かなり下の停止線に棚が出る」): 真因= 画面のどこかに棚が見えていれば足さなかった→ 着地に一番近い線を先に選び、それが棚でなければ足す   // ★v5.1.1000(999 改良1「EOF で飛ぶと棚が出ない」): Me Dock から飛ぶと本文は手前でない(焦点は Me Dock)= 描き直しが走らず、そこにある棚が描かれていなかった→ ここで描く
+  const day = meosShelfDayAt(doc, ln), inDay = (i) => !day || (i > day.line && i < day.end);   // v5.1.1082: 日の中だけ
+  const shelfSeen = VR.some(vr => hs.some(h => h >= vr.start.line && h <= vr.end.line && !meosRule3At(doc, h) && inDay(h)));   // ★v5.1.1005(俊克 pm02:29 改良1「飛んだ先の直ぐ上に停止線があるのに、かなり下の停止線に棚が出る」): 真因= 画面のどこかに棚が見えていれば足さなかった→ 着地に一番近い線を先に選び、それが棚でなければ足す   // ★v5.1.1000(999 改良1「EOF で飛ぶと棚が出ない」): Me Dock から飛ぶと本文は手前でない(焦点は Me Dock)= 描き直しが走らず、そこにある棚が描かれていなかった→ ここで描く
   let host = -1, best = Infinity;
   for (const vr of VR) for (let i = vr.start.line; i <= vr.end.line && i < doc.lineCount; i++) {
-    const d = i < ln ? (ln - i) * 2 : (i - ln) * 2 + 1; if (d >= best) continue; if (doc.lineAt(i).text.indexOf('Mew!UFC') < 0) continue; if (meosRule3Member(doc, i) || meosOrganBandMember(doc, i)) continue;   // v5.1.1013: 6本線は棚の宿にしない / v5.1.1058: 器官の帯も
+    const d = i < ln ? (ln - i) * 2 : (i - ln) * 2 + 1; if (d >= best) continue; if (!inDay(i)) continue; if (doc.lineAt(i).text.indexOf('Mew!UFC') < 0) continue; if (meosRule3Member(doc, i) || meosOrganBandMember(doc, i)) continue;   // v5.1.1013: 6本線は棚の宿にしない / v5.1.1058: 器官の帯も
     const sp = meosStopBtnSpots(doc, i); if (!sp || !sp.on || !(sp.pad > 0)) continue; host = i; best = d; }   // ★v5.1.1007(俊克 pm03:00 バグ1「実線のすぐ下の行に着地すると点線が2本引かれる・再度やると1本」): ログ= 着地 行178874 の真上の実線を線と見なかった→ 真因= 着地の直後はカーソルの近くの線が Raw に開いて見え(editor を渡すと Raw の線は札なし= null)外していた。選ぶ時は Raw の見え方を問わない(描くのは Raw が閉じてから)
   if (host < 0 && shelfSeen) { meosDbg('[shelf] 近い線は無いが棚が見えている→ 足さない'); meosShelfPaint(ed); return; }
   if (host < 0) {   // v5.1.985: 近場に線が無い= カーソル行の上に薄い点線を2本
     if (meosFenceLines(doc).has(ln)) { const fb = (meosFenceBlocks(doc) || []).find(b => ln >= b.open && ln <= b.close); if (!fb) return; meosDbg('[shelf] 着地 行' + (ln + 1) + ' は囲いの中→ 囲いの上(行' + (fb.open + 1) + ')に引く ' + doc.uri.fsPath); ln = fb.open; }   // ★v5.1.1009(俊克 pm03:41 バグ1「↩ で日記でないファイルへ移った時、停止線が1本も無いと棚が作られない」): ログ= 「着地先が囲いの中→ 引かない」で諦めていた→ 囲いの上に引く
     try { const tb = meosTableBlockRange(doc, ln); if (tb && ln > tb.start) { meosDbg('[shelf] 着地 行' + (ln + 1) + ' は表の中→ 表の上(行' + (tb.start + 1) + ')に引く'); ln = tb.start; } } catch (_) { }   // ★v5.1.1077(俊克 12.02 pm11:45 1076 改良1「表の中に、どこでもツールバーが表示してしまう・表は対象外に」): 表の行の間に点線を差すと表が2つに割れ、▦ で詰めた空白も崩れる→ 囲いと同じく表の上へ
+    if (day && ln <= day.line) { meosDbg('[shelf] 着地 行' + (ln + 1) + ' は日の膜の頭→ 日の中(行' + (day.line + 2) + ')に引く'); ln = day.line + 1; }   // v5.1.1082
     const ind0 = (doc.lineAt(ln).text.match(/^\s*/) || [''])[0];
     await meosShelfEditNoHist(ed, () => ed.edit(eb => eb.insert(new vscode.Position(ln, 0), ind0 + MEOS_SHELF_ADD_LINE + '\n' + ind0 + MEOS_SHELF_ADD_LINE + '\n')), ln, 2); meosShelfPaint(ed);
     for (const ms of [400, 1200]) setTimeout(() => { try { meosSyncFcFoldForCursor(ed); } catch (_) { } }, ms);   // ★v5.1.1026(1025 バグ1「終了線がおかしな表示・中に入って出ると正しくなる」): ログ= 年↓で終了の印の上に着地→ 点線2本を足して印が2行下へずれた後、畳み直しが走らなかった→ 足した後に畳みを合わせ直す
@@ -8526,7 +8532,8 @@ async function meosShelfTidy(ed) {
   const doc = ed.document, ln = ed.selection.active.line, vis = ed.visibleRanges || [];
   const tmp = meosShelfHeads(doc).filter(h => vis.some(v => h >= v.start.line && h <= v.end.line) && meosShelfIsFaintDot(doc, h + 1));
   if (tmp.length < 2) return;
-  let keep = -1, bd = Infinity; for (const h of tmp) { const d = h <= ln ? (ln - h) * 2 : (h - ln) * 2 + 1; if (d < bd) { bd = d; keep = h; } }
+  const day = meosShelfDayAt(doc, ln), pool = day && tmp.some(h => h > day.line && h < day.end) ? tmp.filter(h => h > day.line && h < day.end) : tmp;   // v5.1.1082: カーソルの日の棚を先に残す
+  let keep = -1, bd = Infinity; for (const h of pool) { const d = h <= ln ? (ln - h) * 2 : (h - ln) * 2 + 1; if (d < bd) { bd = d; keep = h; } }
   const dels = tmp.filter(h => h !== keep).sort((a, b) => b - a);   // 下から消す= 上の行番号がずれない
   for (const h of dels) { if (ed.document !== doc) break; if (!meosShelfIsFaintDot(doc, h + 1)) continue;
     const from = meosShelfIsFaintDot(doc, h) ? h : h + 1, to = h + 2; const cl = ed.selection.active.line; if (cl >= from && cl < to) continue;

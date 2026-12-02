@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1082 (2026-12-03)
+- Toolbar Anywhere in a diary: one toolbar inside the day you are in. When you land in a day, a toolbar in the day above or below no longer counts, and the toolbar is placed on a stop line of this day (or two dotted lines inside this day). When two temporary toolbars are on screen, the one in your day is kept. So the previous/next-day 📅 buttons are always at hand in the day itself.
+
 ### v5.1.1081 (2026-12-03)
 - Table button ▦ in Me Dock: the focus goes straight back to the editor after the table is formatted, so the text cursor stays visible (it disappeared while Me Dock kept the focus). The view does not jump.
 
