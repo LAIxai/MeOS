@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1062 (2026-12-02)
+- X-ray writing mode now shows a hand X-ray picture instead of the 🩻 glyph (which renders as a chest X-ray on macOS and is hard to read when small) on the stop-line marker, the anywhere-toolbar button and the Me Dock button. mGATE and the tab-bar button keep the 🩻 glyph.
+
 ### v5.1.1061 (2026-12-02)
 - Organ bands now carry a title with a timestamp, like membranes: `// Hippocampus_TS` / `// CerebralCortex_TS` on the outer wave line of both the start band and the end band — searchable, and only titled lines count as a band (untitled sample lines in your text no longer misfire).
 - Like the diary band, each organ band folds its three lines into one row: two waves (single for the hippocampus, double for the cortex) plus a dash-dot line. Clicking it opens all three lines as Raw; Opt jumps treat it as one wall.
