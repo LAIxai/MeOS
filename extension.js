@@ -8121,7 +8121,7 @@ function meosWysOn() { try { if (_meosWys === null) { const m0 = extensionContex
 let _meosXray = false;
 function meosXrayOn() { meosWysOn(); return !!_meosWys && !!_meosXray; }
 function meosWysMode() { return meosWysOn() ? (_meosXray ? 'xray' : 'wys') : 'raw'; }
-// ★v5.1.1064(俊克 12.02 pm02:14「手の骨ver1・こんなんできました」= 俊克がAffinityで作った5枚目・関節の隙間を大げさに= 小さくても骨が分かれて見える・外の白だけ透明にして64pxへ) / ★v5.1.1063(俊克 pm01:55「手の部分の骨だけ離した」= 4枚目・肌色の骨と茶の縁= 明暗どちらでも消えない) / ★v5.1.1062(俊克 12.02 pm01:29「GPTに作ってもらった・3箇所だけこれにして、残りはあばら骨のままでいい」): 🩻 の代わりに手のレントゲンの絵(俊克の絵・大きさだけ揃えた)= 停止線の札・どこでもツールバー・Me Dock。mGATE とタブバーは字の🩻のまま
+// ★v5.1.1066(俊克 pm05:42 1065 改良2「青色の手の骨」= 俊克が描いた手の骨ver3(青・太い縁・背景透明)を64pxへ縮めただけ) / // ★v5.1.1064(俊克 12.02 pm02:14「手の骨ver1・こんなんできました」= 俊克がAffinityで作った5枚目・関節の隙間を大げさに= 小さくても骨が分かれて見える・外の白だけ透明にして64pxへ) / ★v5.1.1063(俊克 pm01:55「手の部分の骨だけ離した」= 4枚目・肌色の骨と茶の縁= 明暗どちらでも消えない) / ★v5.1.1062(俊克 12.02 pm01:29「GPTに作ってもらった・3箇所だけこれにして、残りはあばら骨のままでいい」): 🩻 の代わりに手のレントゲンの絵(俊克の絵・大きさだけ揃えた)= 停止線の札・どこでもツールバー・Me Dock。mGATE とタブバーは字の🩻のまま
 let _meosXrayHandUrl = null;
 function meosXrayHandUrl() { if (_meosXrayHandUrl == null) { try { _meosXrayHandUrl = 'data:image/png;base64,' + require('fs').readFileSync(require('path').join(__dirname, 'media', 'xray', 'xray-hand-64.png')).toString('base64'); } catch (_) { _meosXrayHandUrl = ''; } } return _meosXrayHandUrl; }
 function meosWysHandOn(m) { return (m || meosWysMode()) === 'xray' && !!meosXrayHandUrl(); }

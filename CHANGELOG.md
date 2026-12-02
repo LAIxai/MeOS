@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1066 (2026-12-02)
+- The hand X-ray picture is now blue with a thick black outline — the beige version faded into the white toolbar button.
+- mGATE: the ✏️ of the X-ray writing button is larger too, tucked right up against the 🩻.
+
 ### v5.1.1065 (2026-12-02)
 - The timer database (⏰) now lives in the hippocampus: at the top of the hippocampus band, right under its start lines. A database outside the hippocampus is moved there once when the file is opened (one undoable edit). Inside the hippocampus it is left where you put it. Files without a hippocampus band keep it just before mMETA, as before.
 - mGATE: the 🩻 of the X-ray writing button is drawn larger (and ✏️ a little smaller), so the chest X-ray is readable at menu-bar size.
