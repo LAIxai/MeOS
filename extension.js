@@ -8332,6 +8332,13 @@ function meosHippoRange(doc) { try { const k = doc.uri.toString(); if (_meosHipp
     for (let i = n - 3; i >= floor; i--) { if (doc.lineAt(i).text.indexOf('Mew!UFC') < 0) continue; const a = K(i), b = K(i + 1), c = K(i + 2);
       if (a === 2 && b === 6 && c === 6) end = i; else if (a === 6 && b === 6 && c === 2) { let e = end >= 0 ? end - 1 : n - 1; if (end < 0) for (let j = i + 3; j < n; j++) if (isHtocMetaOpenAt(doc, j)) { e = j - 1; break; } r = { head: i, s: i + 3, e: Math.max(i + 3, e) }; break; } }
     _meosHippoIdx = { uri: k, ver: doc.version, r }; return r; } catch (_) { return null; } }
+// ★v5.1.1060(俊克 12.02 pm00:11「TOPボタンで、大脳皮質に着地しよう・日記はⓉボタンやOptジャンプで飛べる・日記が無いファイルでは大脳皮質がファイルの先頭になる」):
+//   大脳皮質の開始= ≈≈≈ ≈≈≈ -.- の3行。その下の1行目へ。押した時だけ全文を見る(線の行は indexOf で弾く)・版ごとに控える。帯が無ければ従来どおりファイルの先頭
+let _meosCortexIdx = { uri: '', ver: -1, r: null };
+function meosCortexRange(doc) { try { const k = doc.uri.toString(); if (_meosCortexIdx.uri === k && _meosCortexIdx.ver === doc.version) return _meosCortexIdx.r;
+    const K = (i) => meosShelfIsRule(doc, i) ? meosStopKindOf(doc.lineAt(i).text) : -1; let r = null;
+    for (let i = 0, n = doc.lineCount; i + 2 < n; i++) { if (doc.lineAt(i).text.indexOf('Mew!UFC') < 0) continue; if (K(i) === 7 && K(i + 1) === 7 && K(i + 2) === 2) { r = { head: i, s: Math.min(i + 3, n - 1) }; break; } }
+    _meosCortexIdx = { uri: k, ver: doc.version, r }; return r; } catch (_) { return null; } }
 let _meosHippoRecT = null;
 function meosHippoRecordSoon(ed) { try { clearTimeout(_meosHippoRecT); _meosHippoRecT = setTimeout(() => { _meosHippoRecT = null; try { const doc = ed && ed.document; if (!doc || !ed.selection) return; const p = ed.selection.active; if (p.line < doc.lineCount - MEOS_HIPPO_SCAN) return;
       const r = meosHippoRange(doc); if (!r || p.line < r.s || p.line > r.e) return; const m = extensionContext.globalState.get('meosHippoLast') || {}; m[doc.uri.toString()] = { off: p.line - r.head, ch: p.character }; extensionContext.globalState.update('meosHippoLast', m); } catch (_) { } }, 400); } catch (_) { } }
@@ -31840,7 +31847,8 @@ function jumpMeDockEndOfFile() {
 function jumpMeDockTocOrTop() {
   const editor = getMeDockTargetEditor ? getMeDockTargetEditor() : vscode.window.activeTextEditor;
   if (!editor || !editor.document) return false;
-  const region = findWorkingTocRegion(editor.document);
+  const cx = meosCortexRange(editor.document);   // ★v5.1.1060: 大脳皮質があれば、その先頭へ
+  if (cx) return jumpMeDockTargetLine(String(cx.s + 1), true);
   return jumpMeDockTopOfFile();
 }
 

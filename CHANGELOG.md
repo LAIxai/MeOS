@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1060 (2026-12-02)
+- The TOP button now lands at the top of the cerebral cortex band (`≈≈≈ ≈≈≈ -.-`). The diary has its own ways in (Ⓣ, Opt jumps); in a file without a diary, the cortex is the top of the file anyway. Files without a cortex band keep jumping to line 1.
+
 ### v5.1.1059 (2026-12-02)
 - The EOF button now lands in the hippocampus band (`〜〜〜 〜〜〜 -.-` … `-.- 〜〜〜 〜〜〜`, placed just before mMETA), at the last place you were inside it — recent things are the easiest to recall. With no memory yet, it lands at the top of the band (the ⏰ database). The place is kept as an offset from the band start, so it survives the diary growing above. Files without a hippocampus band keep the old EOF behavior.
 
