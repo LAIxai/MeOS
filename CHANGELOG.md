@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1056 (2026-12-02)
+- The 24 hours of the three-mode cycle now start when you first switch to 🩻✏️ (after install or after a store update), not at the first press. Until then the switch keeps cycling through all three, so everyone meets 🩻✏️ once.
+
 ### v5.1.1055 (2026-12-02)
 - The three-mode cycle (#️⃣✏️ → 👁️✏️ → 🩻✏️) comes back for 24 hours after each store release, counted from the first press of the switch after updating. Between releases it stays #️⃣✏️ ⇄ 👁️✏️ (Opt+click for 🩻✏️).
 

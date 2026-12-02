@@ -8131,7 +8131,6 @@ function meosXrayRelSync() { try { const gs = extensionContext.globalState; if (
 function meosWysThree() { meosXrayRelSync(); try { const t = Number(extensionContext.globalState.get('meosXrayFirstAt')) || 0; return !t || Date.now() - t < MEOS_XRAY_DAY_MS; } catch (_) { return false; } }   // まだ押していない= 初日扱い
 function meosWysNext(alt) {
   meosXrayRelSync(); const m = meosWysMode();
-  try { if (!extensionContext.globalState.get('meosXrayFirstAt')) extensionContext.globalState.update('meosXrayFirstAt', Date.now()); } catch (_) { }
   if (alt) return m === 'xray' ? 'wys' : 'xray';
   if (m === 'raw') return 'wys';
   if (m === 'wys') return meosWysThree() ? 'xray' : 'raw';
@@ -8142,7 +8141,7 @@ function meosWysTip() { const m = meosWysMode(), o = 'Opt+click: ' + (m === 'xra
   if (m === 'wys') return 'WYSIWYW (👁️✏️) | What You See Is What You Write. Click: ' + (meosWysThree() ? 'X-ray (🩻✏️)' : 'Raw (#️⃣✏️)') + ' · ' + o;
   return 'Raw (#️⃣✏️) | The marks as written. Click: WYSIWYW (👁️✏️) · ' + o; }
 function meosWysDockGlyph() { try { if (meDockPanel) meDockPanel.webview.postMessage({ type: 'wysGlyph', g: meosWysGlyph(), tip: meosWysTip() }); } catch (_) { } }   // v5.1.1053
-function meosWysSetMode(m) { _meosWys = (m === 'wys' || m === 'xray'); _meosXray = (m === 'xray'); try { extensionContext.globalState.update('meosWriteMode', m); } catch (_) { } try { meosUpdateHidSkipContext(vscode.window.activeTextEditor); } catch (_) { } }
+function meosWysSetMode(m) { _meosWys = (m === 'wys' || m === 'xray'); _meosXray = (m === 'xray'); if (m === 'xray') { try { if (!extensionContext.globalState.get('meosXrayFirstAt')) extensionContext.globalState.update('meosXrayFirstAt', Date.now()); } catch (_) { } }   /* ★v5.1.1056(俊克 am09:48「正確に言えば、🩻✏️モードに初めて切り替えた時から24時間」): 数え始め= 初めて🩻に入った時(それまでは何日でも3つ巡る= 必ず🩻に会う) */ try { extensionContext.globalState.update('meosWriteMode', m); } catch (_) { } try { meosUpdateHidSkipContext(vscode.window.activeTextEditor); } catch (_) { } }
 let _meosWysShown = null;   // { uri, line, col, sur, len, eye }= 今カーソル行に出している印
 let _meosWysHover = null;   // { uri, line }= tip の口が呼ばれた行(カーソル行の時だけ印を出す)
 let _meosWysTypeAt = 0, _meosWysTypeLine = -1, _meosWysTimer = null, _meosWysDeco = null, _meosWysHideDeco = null, _meosWysHide2Deco = null, _meosWysSkinDeco = null;
