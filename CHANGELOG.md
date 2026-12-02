@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1054 (2026-12-02)
+- mGATE: the writing-mode button now comes right after ♥, and 📌 / ↩ (file switch) moves to the right end, in the same order as Me Dock.
+
 ### v5.1.1053 (2026-12-02)
 - Me Dock: the writing-mode button (#️⃣✏️ / 👁️✏️ / 🩻✏️) now sits right of ♥ in the title row. Click cycles the same way as the tab-bar button (three modes on the first day, then two); Opt+click goes to 🩻✏️ (from 🩻✏️, back to 👁️✏️). Its tip tells what the next click and Opt+click do.
 
