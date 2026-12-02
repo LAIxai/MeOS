@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1076 (2026-12-02)
+- Diagnostics: when a wrapped table cannot be drawn because a row has too few source rows, the debug log now names each row with its source rows and needed rows.
+
 ### v5.1.1075 (2026-12-02)
 - README: the four doors are Toolbar Anywhere, Me Dock, the tab bar and mGATE (the menu bar was listed by mistake instead of the tab bar).
 

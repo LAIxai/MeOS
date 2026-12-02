@@ -42317,7 +42317,7 @@ function meosApplyTableCellWrapDecorations(editor) {
         const L = meosTcwLayout(lines, W, true); if (!L) continue;
         // ★v5.1.553(同じバグ1の整形前): ソースの段(Monaco が折る数)は増やせない= 要る段に足りない行があると、見せかけが次の行へ重なる(貼っただけの詰めていない表)。
         //   足りる時だけ見せかけで描く(見出しの最後の段は区切りの行に乗るので1段少なくて良い)。足りない表は▦で詰めるまで本物の表のまま= 重ねない
-        if (L.rows.some((r, i) => !r.sep && r.h > meosTcwRowsOf(lines[i], W) + (i === L.sep - 1 ? 1 : 0))) { try { const m0 = uri + '#' + blk.start, s0 = 'short#' + W; if (_meosTcwSig.get(m0) !== s0) { _meosTcwSig.set(m0, s0); meosDbg('[tcw] 表 ' + (blk.start + 1) + '〜' + (blk.end + 1) + ' 段が足りない= 見せかけで描かない'); } } catch (_) { } continue; }
+        if (L.rows.some((r, i) => !r.sep && r.h > meosTcwRowsOf(lines[i], W) + (i === L.sep - 1 ? 1 : 0))) { try { const m0 = uri + '#' + blk.start, s0 = 'short#' + W; if (_meosTcwSig.get(m0) !== s0) { _meosTcwSig.set(m0, s0); meosDbg('[tcw] 表 ' + (blk.start + 1) + '〜' + (blk.end + 1) + ' 段が足りない= 見せかけで描かない 幅=' + W + ' 全角=' + _meosTableCjkW + ' 列=' + L.c.join(',') + ' 行(ソースの段/要る段)= ' + L.rows.map((r, i) => (blk.start + 1 + i) + ':' + (r.sep ? 'sep' : 'R' + meosTcwRowsOf(lines[i], W) + '/h' + r.h + (r.h > meosTcwRowsOf(lines[i], W) + (i === L.sep - 1 ? 1 : 0) ? '★' : ''))).join(' ') + ' 長さ=' + lines.map(t => t.length).join(',')); }   /* v5.1.1076(俊克 12.02 pm11:31「今あなたが書いた表を整形すると、破綻している」): どの行が足りないかを書く */ } catch (_) { } continue; }
         // ★v5.1.199(俊克 10.26 am00:13 改良1「セル折り返しをしたケースで、細い横罫線が引かれていない」): 行の罫線の装飾(手を引かせた)と同じ線を自分で引く=
         //   各行が取っている段(ソースの段 R)の下端に細い線(panel.border 2px)・区切りの行は --- を描かず下に太い線(foreground 3px)・表の上端に細い線
         const tw = L.c.reduce((p, q) => p + q, 0) + 3 * L.nc + 1, em = (x) => Math.round(x * lhEm * 1000) / 1000;
