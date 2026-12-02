@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1067 (2026-12-02)
+- Anywhere toolbar: the hand X-ray picture on the writing-mode button is larger (fills the button's height).
+- mGATE: ✏️ now sits right against the 🩻, the same way it touches 👁️ and #️⃣ (the two are drawn separately instead of relying on letter spacing).
+
 ### v5.1.1066 (2026-12-02)
 - The hand X-ray picture is now blue with a thick black outline — the beige version faded into the white toolbar button.
 - mGATE: the ✏️ of the X-ray writing button is larger too, tucked right up against the 🩻.
