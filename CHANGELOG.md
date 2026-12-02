@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1055 (2026-12-02)
+- The three-mode cycle (#️⃣✏️ → 👁️✏️ → 🩻✏️) comes back for 24 hours after each store release, counted from the first press of the switch after updating. Between releases it stays #️⃣✏️ ⇄ 👁️✏️ (Opt+click for 🩻✏️).
+
 ### v5.1.1054 (2026-12-02)
 - mGATE: the writing-mode button now comes right after ♥, and 📌 / ↩ (file switch) moves to the right end, in the same order as Me Dock.
 

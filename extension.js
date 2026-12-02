@@ -8123,9 +8123,14 @@ function meosXrayOn() { meosWysOn(); return !!_meosWys && !!_meosXray; }
 function meosWysMode() { return meosWysOn() ? (_meosXray ? 'xray' : 'wys') : 'raw'; }
 function meosWysGlyph(m) { m = m || meosWysMode(); return m === 'xray' ? '🩻✏️' : m === 'wys' ? '👁️✏️' : '#️⃣✏️'; }
 const MEOS_XRAY_DAY_MS = 24 * 3600e3;
-function meosWysThree() { try { const t = Number(extensionContext.globalState.get('meosXrayFirstAt')) || 0; return !t || Date.now() - t < MEOS_XRAY_DAY_MS; } catch (_) { return false; } }   // まだ押していない= 初日扱い
+// ★v5.1.1055(俊克 12.02 am09:46「ストアに公開した版ごとに、上げた後の24時間だけ3つのモードを巡るようにしよう」):
+//   ★★ストアへ公開する版では、この定数をその版番号に書き換える(公開の手順の1つ)。違う版を初めて見たら初日の印を消す= 次に押した時から24時間また3つ巡る。
+//   拡張は「ストアから来た版か」を自分では知れないので、公開の時に人が決める。ふだんの版上げ(1日に何版も)では巡り直さない
+const MEOS_XRAY_STORE_VER = '5.1.1055';
+function meosXrayRelSync() { try { const gs = extensionContext.globalState; if (gs.get('meosXrayStoreVer') !== MEOS_XRAY_STORE_VER) { gs.update('meosXrayFirstAt', undefined); gs.update('meosXrayStoreVer', MEOS_XRAY_STORE_VER); meosDbg('[wys] ストアの版 ' + MEOS_XRAY_STORE_VER + ' → 押してから24時間は #️⃣→👁️→🩻 を巡る'); } } catch (_) { } }
+function meosWysThree() { meosXrayRelSync(); try { const t = Number(extensionContext.globalState.get('meosXrayFirstAt')) || 0; return !t || Date.now() - t < MEOS_XRAY_DAY_MS; } catch (_) { return false; } }   // まだ押していない= 初日扱い
 function meosWysNext(alt) {
-  const m = meosWysMode();
+  meosXrayRelSync(); const m = meosWysMode();
   try { if (!extensionContext.globalState.get('meosXrayFirstAt')) extensionContext.globalState.update('meosXrayFirstAt', Date.now()); } catch (_) { }
   if (alt) return m === 'xray' ? 'wys' : 'xray';
   if (m === 'raw') return 'wys';
