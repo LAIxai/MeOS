@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1071 (2026-12-02)
+- mGATE: the writing-mode button is now the same size as the one on the anywhere toolbar (it was a size larger and covered the version label). Its bottom lines up with the letter tiles.
+
 ### v5.1.1070 (2026-12-02)
 - mGATE: the writing-mode button and the 📌/↩ button now form their own group, separate from the M–♥ tiles. The writing-mode button is drawn like the one on the anywhere toolbar and in Me Dock — wider and taller than the letter tiles, with ✏️ in the same place for every mode. All tile positions now come from one layout function, so a wider button no longer throws off clicks, tips or the version label.
 
