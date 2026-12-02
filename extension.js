@@ -8121,7 +8121,7 @@ function meosWysOn() { try { if (_meosWys === null) { const m0 = extensionContex
 let _meosXray = false;
 function meosXrayOn() { meosWysOn(); return !!_meosWys && !!_meosXray; }
 function meosWysMode() { return meosWysOn() ? (_meosXray ? 'xray' : 'wys') : 'raw'; }
-// ★v5.1.1062(俊克 12.02 pm01:29「GPTに作ってもらった・3箇所だけこれにして、残りはあばら骨のままでいい」): 🩻 の代わりに手のレントゲンの絵(俊克の絵・大きさだけ揃えた)= 停止線の札・どこでもツールバー・Me Dock。mGATE とタブバーは字の🩻のまま
+// ★v5.1.1063(俊克 pm01:55「手の部分の骨だけ離した」= 4枚目・肌色の骨と茶の縁= 明暗どちらでも消えない) / ★v5.1.1062(俊克 12.02 pm01:29「GPTに作ってもらった・3箇所だけこれにして、残りはあばら骨のままでいい」): 🩻 の代わりに手のレントゲンの絵(俊克の絵・大きさだけ揃えた)= 停止線の札・どこでもツールバー・Me Dock。mGATE とタブバーは字の🩻のまま
 let _meosXrayHandUrl = null;
 function meosXrayHandUrl() { if (_meosXrayHandUrl == null) { try { _meosXrayHandUrl = 'data:image/png;base64,' + require('fs').readFileSync(require('path').join(__dirname, 'media', 'xray', 'xray-hand-64.png')).toString('base64'); } catch (_) { _meosXrayHandUrl = ''; } } return _meosXrayHandUrl; }
 function meosWysHandOn(m) { return (m || meosWysMode()) === 'xray' && !!meosXrayHandUrl(); }

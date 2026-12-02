@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1063 (2026-12-02)
+- New hand X-ray picture for the X-ray writing mode: separate bone-colored bones with a brown outline, no dark plate — crisper when small, and visible on dark backgrounds, light backgrounds and the white toolbar button alike.
+
 ### v5.1.1062 (2026-12-02)
 - X-ray writing mode now shows a hand X-ray picture instead of the 🩻 glyph (which renders as a chest X-ray on macOS and is hard to read when small) on the stop-line marker, the anywhere-toolbar button and the Me Dock button. mGATE and the tab-bar button keep the 🩻 glyph.
 
