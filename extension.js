@@ -8469,6 +8469,26 @@ function meosShelfHistFreeze(ed) { try { const h = meDockHistoryForEditor(ed); i
     meDockSuppressHistory = true; return () => { try { h.stack = snap.stack; h.index = snap.index; h.insertions = snap.insertions; h.activeInsertionRun = snap.run; } catch (_) { } meDockSuppressHistory = false; }; } catch (_) { meDockSuppressHistory = false; return () => { }; } }
 // ★v5.1.1002(俊克 1001 バグ1「EOF で飛んだ時は、まだ棚の戻るで戻れない・TOP は戻れる」): ログ= 戻るを押すたびに 397533⇄397534 を1行ずつ往復。棚が2本目を足す→ カーソルが1行下がる→ その動きが履歴に1点積まれ、その後でずらしたので2点が並んでいた。
 //   棚が自分で行を足す/消す間は履歴を凍らせ、済んでから(知らせが落ち着く40ms後)控えへ戻して、ずらす
+// ★★v5.1.1057(俊克 12.02 am09:54 改良1「常設の一番上のどこでもツールバーを除いて、3つもあるのは流石にうざい。カレント行に最も近いものを残して、それ以外の点線を自動削除しよう」):
+//   一時の棚(2本目が点線)が画面に2つ以上見えていたら、カーソルに一番近い物(同じ近さなら上)だけ残し、他は点線を消す(2本とも点線なら2本とも= 旅立つ時の片付けと同じ決まり v5.1.985/993)。
+//   常設の棚(2本目が点線でない)は数えない・消さない。Sticky Scroll で上端に貼られた棚は画面の範囲の外= 数えない。
+//   カーソルが落ち着いてから(0.9秒)・書いている間(打ってから1.5秒)・棚の旅の最中は触らない。カーソルの居る行は消さない
+let _meosShelfTidyT = null;
+function meosShelfTidySoon(ed) { try { clearTimeout(_meosShelfTidyT); _meosShelfTidyT = setTimeout(() => { _meosShelfTidyT = null; meosShelfTidy(ed).catch(() => { }); }, 900); } catch (_) { } }
+async function meosShelfTidy(ed) {
+  ed = ed || vscode.window.activeTextEditor; if (!ed || ed !== vscode.window.activeTextEditor || !ed.document || ed.document.languageId !== 'markdown' || ed.selections.length !== 1) return;
+  if (_meosShelfWarping || Date.now() - _meosWysTypeAt < 1500) { meosShelfTidySoon(ed); return; }
+  const doc = ed.document, ln = ed.selection.active.line, vis = ed.visibleRanges || [];
+  const tmp = meosShelfHeads(doc).filter(h => vis.some(v => h >= v.start.line && h <= v.end.line) && meosShelfIsFaintDot(doc, h + 1));
+  if (tmp.length < 2) return;
+  let keep = -1, bd = Infinity; for (const h of tmp) { const d = h <= ln ? (ln - h) * 2 : (h - ln) * 2 + 1; if (d < bd) { bd = d; keep = h; } }
+  const dels = tmp.filter(h => h !== keep).sort((a, b) => b - a);   // 下から消す= 上の行番号がずれない
+  for (const h of dels) { if (ed.document !== doc) break; if (!meosShelfIsFaintDot(doc, h + 1)) continue;
+    const from = meosShelfIsFaintDot(doc, h) ? h : h + 1, to = h + 2; const cl = ed.selection.active.line; if (cl >= from && cl < to) continue;
+    const we = new vscode.WorkspaceEdit(); we.delete(doc.uri, new vscode.Range(from, 0, to, 0));
+    await meosShelfEditNoHist(ed, () => vscode.workspace.applyEdit(we), from, -(to - from));
+    meosDbg('[shelf] 一時の棚が' + tmp.length + 'つ見えている→ 行' + (h + 1) + 'の点線を消した(残す= 行' + (keep + 1) + ')'); }
+}
 async function meosShelfEditNoHist(ed, fn, at, delta) { const thaw = meosShelfHistFreeze(ed); try { await fn(); } catch (_) { } await new Promise(r => setTimeout(r, 40)); thaw(); meosShelfHistShift(ed, at, delta); }
 function meosShelfHistShift(ed, at, delta) { try { const h = meDockHistoryForEditor(ed); if (!h || !Array.isArray(h.stack) || !delta) return;
     h.stack = h.stack.map(v => { if (typeof v !== 'number') return v; if (delta > 0) return v >= at ? v + delta : v; const n = -delta; return v >= at + n ? v - n : (v >= at ? at : v); }); } catch (_) { } }
@@ -49091,9 +49111,9 @@ function activate(context) {
   //     済んでいれば即returnするso何度呼ばれても無駄は無い。
   context.subscriptions.push(vscode.window.onDidChangeTextEditorSelection(meosGhostBtnClick));
   // ★v5.1.944: 👁️✏️/#️⃣✏️= カーソル行が替わったら印も移る・書き足している間は隠す
-  context.subscriptions.push(vscode.window.onDidChangeTextEditorSelection(e => { try { const ln = e.selections && e.selections[0] ? e.selections[0].active.line : -1; if (_meosWysHover && (_meosWysHover.line !== ln || _meosWysHover.uri !== e.textEditor.document.uri.toString())) _meosWysHover = null; meosWysPaintSoon(e.textEditor, 60); } catch (_) { } }));
+  context.subscriptions.push(vscode.window.onDidChangeTextEditorSelection(e => { try { const ln = e.selections && e.selections[0] ? e.selections[0].active.line : -1; if (_meosWysHover && (_meosWysHover.line !== ln || _meosWysHover.uri !== e.textEditor.document.uri.toString())) _meosWysHover = null; meosWysPaintSoon(e.textEditor, 60); meosShelfTidySoon(e.textEditor); } catch (_) { } }));   // v5.1.1057: 一時の棚は1つに
   context.subscriptions.push(vscode.window.onDidChangeActiveTextEditor(ed => { _meosWysHover = null; meosWysPaintSoon(ed, 60); }));
-  context.subscriptions.push(vscode.window.onDidChangeTextEditorVisibleRanges(e => { try { if (e.textEditor === vscode.window.activeTextEditor) meosWysPaintSoon(e.textEditor, 200); } catch (_) { } }));   // v5.1.948: 巻いたら近場の停止線を選び直す
+  context.subscriptions.push(vscode.window.onDidChangeTextEditorVisibleRanges(e => { try { if (e.textEditor === vscode.window.activeTextEditor) { meosWysPaintSoon(e.textEditor, 200); meosShelfTidySoon(e.textEditor); } } catch (_) { } }));   // v5.1.948: 巻いたら近場の停止線を選び直す
   context.subscriptions.push(vscode.workspace.onDidChangeTextDocument(e => { try { const ae = vscode.window.activeTextEditor; if (!ae || ae.document !== e.document || !e.contentChanges.length) return; _meosWysTypeAt = Date.now(); _meosWysTypeLine = ae.selection.active.line; if (_meosWysShown) meosWysPaint(ae); meosWysPaintSoon(ae, 1550); } catch (_) { } }));
   // v5.1.899: 「色」ボタンはやめた(本物を塗る= meosFcColorPreview)
   context.subscriptions.push(vscode.window.onDidChangeTextEditorSelection(meosLinkGhostClick));   // v5.1.901: リンクの👻

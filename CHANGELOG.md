@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1057 (2026-12-02)
+- Toolbar Anywhere: when two or more temporary toolbars (second line dotted, `<!-- Mew!UFC ... ⚪ -->`) are on screen, only the one nearest the caret stays; the dotted lines of the others are removed after the caret settles (both lines when both are dotted). Permanent toolbars (second line not dotted) are never touched, nor is the toolbar pinned at the top by Sticky Scroll.
+
 ### v5.1.1056 (2026-12-02)
 - The 24 hours of the three-mode cycle now start when you first switch to 🩻✏️ (after install or after a store update), not at the first press. Until then the switch keeps cycling through all three, so everyone meets 🩻✏️ once.
 
