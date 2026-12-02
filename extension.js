@@ -8325,22 +8325,23 @@ function meosOrganBandMember(doc, i) { return meosOrganBandHead(doc, i) || meosO
 // ★v5.1.1059(俊克 12.02 pm00:04「EOFボタンで、海馬膜に着地するようにすればいいよ・海馬膜の最後に居た場所に着地する・最近のことが思い出しやすいことを再現できる」):
 //   海馬= 開始 〜〜〜 〜〜〜 -.- の下〜終了 -.- 〜〜〜 〜〜〜 の上(終了が無ければ mMETA の手前まで)。末尾から上へ探す(海馬は mMETA の手前に置く決め)
 //   最後に居た場所= 海馬の開始からの行の差＋桁で覚える(上の日記が伸びても差は変わらない)。覚えが無ければ海馬の先頭(⏰DB)へ
-const MEOS_HIPPO_SCAN = 60000;
-let _meosHippoIdx = { uri: '', ver: -1, r: null };
-function meosHippoRange(doc) { try { const k = doc.uri.toString(); if (_meosHippoIdx.uri === k && _meosHippoIdx.ver === doc.version) return _meosHippoIdx.r;
-    const K = (i) => meosShelfIsRule(doc, i) ? meosStopKindOf(doc.lineAt(i).text) : -1, n = doc.lineCount, floor = Math.max(0, n - MEOS_HIPPO_SCAN); let r = null, end = -1;
-    for (let i = n - 3; i >= floor; i--) { if (doc.lineAt(i).text.indexOf('Mew!UFC') < 0) continue; const a = K(i), b = K(i + 1), c = K(i + 2);
-      if (a === 2 && b === 6 && c === 6) end = i; else if (a === 6 && b === 6 && c === 2) { let e = end >= 0 ? end - 1 : n - 1; if (end < 0) for (let j = i + 3; j < n; j++) if (isHtocMetaOpenAt(doc, j)) { e = j - 1; break; } r = { head: i, s: i + 3, e: Math.max(i + 3, e) }; break; } }
-    _meosHippoIdx = { uri: k, ver: doc.version, r }; return r; } catch (_) { return null; } }
-// ★v5.1.1060(俊克 12.02 pm00:11「TOPボタンで、大脳皮質に着地しよう・日記はⓉボタンやOptジャンプで飛べる・日記が無いファイルでは大脳皮質がファイルの先頭になる」):
-//   大脳皮質の開始= ≈≈≈ ≈≈≈ -.- の3行。その下の1行目へ。押した時だけ全文を見る(線の行は indexOf で弾く)・版ごとに控える。帯が無ければ従来どおりファイルの先頭
-let _meosCortexIdx = { uri: '', ver: -1, r: null };
-function meosCortexRange(doc) { try { const k = doc.uri.toString(); if (_meosCortexIdx.uri === k && _meosCortexIdx.ver === doc.version) return _meosCortexIdx.r;
-    const K = (i) => meosShelfIsRule(doc, i) ? meosStopKindOf(doc.lineAt(i).text) : -1; let r = null;
-    for (let i = 0, n = doc.lineCount; i + 2 < n; i++) { if (doc.lineAt(i).text.indexOf('Mew!UFC') < 0) continue; if (K(i) === 7 && K(i + 1) === 7 && K(i + 2) === 2) { r = { head: i, s: Math.min(i + 3, n - 1) }; break; } }
-    _meosCortexIdx = { uri: k, ver: doc.version, r }; return r; } catch (_) { return null; } }
+function meosHippoRange(doc) { try { const hs = meosOrganHeads(doc, 11); if (!hs.length) return null; const h = hs[hs.length - 1], n = doc.lineCount, es = meosOrganHeads(doc, 12).filter(x => x > h);   // ★v5.1.1061: 題のある帯だけ(役 11/12)
+    let e = es.length ? es[0] - 1 : n - 1; if (!es.length) for (let j = n - 1; j >= Math.max(h + 3, n - 500); j--) if (isHtocMetaOpenAt(doc, j)) { e = j - 1; }
+    return { head: h, s: Math.min(h + 3, n - 1), e: Math.max(Math.min(h + 3, n - 1), e) }; } catch (_) { return null; } }
+// v5.1.1060: TOPボタン= 大脳皮質の先頭 / v5.1.1061: 題のある帯だけ(役 13)
+function meosCortexRange(doc) { try { const hs = meosOrganHeads(doc, 13); if (!hs.length) return null; return { head: hs[0], s: Math.min(hs[0] + 3, doc.lineCount - 1) }; } catch (_) { return null; } }
+// ★v5.1.1061: 自動で組み込む= 日記の帯(開始と終了)があるのに器官の帯が無いファイルへ1回だけ。大脳皮質= 日記の終了の帯の下 / 海馬= mMETA の手前(無ければ末尾)
+const _meosOrganDone = new Set();
+function meosOrganBlock(name, w) { const ts = name + '_' + meosMembraneStamp(new Date()), U = (k) => '<!-- Mew!UFC ' + k + ' -->'; return ['', U(w + ' // ' + ts), U(w), U('-.-'), '', U('-.-'), U(w), U(w + ' // ' + ts), '']; }
+async function meosOrganAutoInsert(ed) { try { const doc = ed && ed.document; if (!doc || doc.languageId !== 'markdown' || doc.isClosed) return; const k = doc.uri.toString(); if (_meosOrganDone.has(k)) return;
+    const S = meosRule3Heads(doc), R = S.role || new Map(), all = Array.from(S).sort((x, y) => x - y), st = all.filter(h => R.get(h) === 9), en = all.filter(h => R.get(h) === 10);
+    if (!st.length || !en.length) return; _meosOrganDone.add(k); const hasC = all.some(h => R.get(h) === 13), hasH = all.some(h => R.get(h) === 11); if (hasC && hasH) return;
+    const n = doc.lineCount, ins = []; if (!hasC) ins.push({ ln: Math.min(en[en.length - 1] + 3, n), lines: meosOrganBlock('CerebralCortex', '\u2248\u2248\u2248') });
+    if (!hasH) { let m = -1; for (let j = n - 1; j >= Math.max(0, n - 500); j--) if (isHtocMetaOpenAt(doc, j)) m = j; ins.push({ ln: m >= 0 ? m : n, lines: meosOrganBlock('Hippocampus', '\u301c\u301c\u301c') }); }
+    const we = new vscode.WorkspaceEdit(); for (const it of ins) { if (it.ln >= n) { const last = doc.lineAt(n - 1); we.insert(doc.uri, last.range.end, '\n' + it.lines.join('\n')); } else we.insert(doc.uri, new vscode.Position(it.ln, 0), it.lines.join('\n') + '\n'); }
+    await vscode.workspace.applyEdit(we); } catch (_) { } }
 let _meosHippoRecT = null;
-function meosHippoRecordSoon(ed) { try { clearTimeout(_meosHippoRecT); _meosHippoRecT = setTimeout(() => { _meosHippoRecT = null; try { const doc = ed && ed.document; if (!doc || !ed.selection) return; const p = ed.selection.active; if (p.line < doc.lineCount - MEOS_HIPPO_SCAN) return;
+function meosHippoRecordSoon(ed) { try { clearTimeout(_meosHippoRecT); _meosHippoRecT = setTimeout(() => { _meosHippoRecT = null; try { const doc = ed && ed.document; if (!doc || !ed.selection) return; const p = ed.selection.active;
       const r = meosHippoRange(doc); if (!r || p.line < r.s || p.line > r.e) return; const m = extensionContext.globalState.get('meosHippoLast') || {}; m[doc.uri.toString()] = { off: p.line - r.head, ch: p.character }; extensionContext.globalState.update('meosHippoLast', m); } catch (_) { } }, 400); } catch (_) { } }
 function meosHippoTarget(doc) { try { const r = meosHippoRange(doc); if (!r) return null; const m = (extensionContext.globalState.get('meosHippoLast') || {})[doc.uri.toString()];
     if (m && m.off >= 3) { const ln = Math.min(r.e, r.head + m.off); return { line: ln, ch: Math.min(m.ch || 0, doc.lineAt(ln).text.length) }; } return { line: r.s, ch: 0 }; } catch (_) { return null; } }
@@ -8371,11 +8372,20 @@ function meosRule3Heads(doc) { try { const k = doc.uri.toString(); if (_meosRule
     const set = new Set(), role = new Map(), K = (i) => meosShelfIsRule(doc, i) ? meosStopKindOf(doc.lineAt(i).text) : -1;   // ★v5.1.1024(俊克 1023 バグ1「二重線2本の次に1本の一点鎖線で、これを畳んで5本線にするはず」): 本文は 開始= ══ ══ -.- / 終了= -.- ══ ══ の3行。並びで役を決める(上から数えない)
     for (const h0 of meosShelfHeads(doc)) for (let h = h0; meosShelfIsRule(doc, h + 2); ) { const a = K(h), b = K(h + 1), c = K(h + 2);   // ★v5.1.1025(1024 バグ1「終了の印が畳まれない」= 本文は -.- の下に === が4本続く→ 続きの行があっても見る): 線の並びの中を順に見る
       const r = (a === 1 && b === 1 && c === 2) ? 9 : (a === 2 && b === 1 && c === 1) ? 10 : (h === h0 && a === 1 && b === 1 && c === 1 && !meosShelfIsRule(doc, h + 3)) ? 8 : 0; if (r) { set.add(h); role.set(h, r); h += 3; } else h++; }
+    try { for (let i = 0, n = doc.lineCount; i < n; i++) { const t = doc.lineAt(i).text; if (t.indexOf('Mew!UFC') < 0 || t.indexOf('//') < 0) continue; const o = meosOrganTitleOf(t); if (!o) continue;   // ★v5.1.1061: 器官の帯= 題のある線だけ(題の無い線は帯にしない= 説明に書いても誤動作しない)
+        const a = K(i), b = K(i + 1), c = K(i + 2), p = K(i - 1), q = K(i - 2);
+        if ((a === 6 || a === 7) && b === a && c === 2 && !set.has(i)) { set.add(i); role.set(i, o === 'h' ? 11 : 13); }
+        else if ((a === 6 || a === 7) && p === a && q === 2 && !set.has(i - 2)) { set.add(i - 2); role.set(i - 2, o === 'h' ? 12 : 14); } } } catch (_) { }
     set.role = role; _meosRule3Idx = { uri: k, ver: doc.version, set }; return set; } catch (_) { return new Set(); } }
+// ★v5.1.1061(俊克 12.02 pm00:37〜00:42「海馬線も大脳皮質線も日記線と同様に折り畳んで1つの線に・開始線にコメントで英語のタイトル・終了線にも同じタイトル・膜と同様にタイムスタンプ(検索でも飛べる)・自動で組み込もう」):
+//   題= 開始の1本目と終了の3本目(外側の波線)の // Hippocampus_TS / // CerebralCortex_TS。役= 11/12 海馬の開始/終了・13/14 大脳皮質の開始/終了(日記の 9/10 と同じ口= 畳み・Raw・Opt の壁・棚にしない)
+const MEOS_ORGAN_TITLE_RE = /\/\/\s*(Hippocampus|CerebralCortex)(?:_[0-9A-Za-z]+)?\b/;
+function meosOrganTitleOf(t) { const m = MEOS_ORGAN_TITLE_RE.exec(String(t || '')); return m ? (m[1] === 'Hippocampus' ? 'h' : 'c') : ''; }
+function meosOrganHeads(doc, r) { const S = meosRule3Heads(doc), R = S.role || new Map(); return Array.from(S).filter(h => R.get(h) === r).sort((x, y) => x - y); }
 function meosRule3At(doc, i) { return meosRule3Heads(doc).has(i); }
 // ★v5.1.1020(俊克 1019 改良1「6重線の開始と終了が分からない→開始は3本目が一点鎖線・終了は1本目が一点鎖線」): 6本線をファイルの上から順に 開始/終了/開始… と数える= 9(開始= 下の組が一点鎖線)/10(終了= 上の組が一点鎖線)。中の日記の側が一点鎖線になる
 function meosRule3Kind(doc, i) { const S = meosRule3Heads(doc); return (S.role && S.role.get(i)) || 0; }
-function meosCalIn(doc, i) { const S = meosRule3Heads(doc), a = Array.from(S).sort((x, y) => x - y), R = S.role || new Map(); let st = -1; for (const h of a) { const r = R.get(h); if (h > i) { return st >= 0 && r === 10; } if (r === 9) st = h + 2 < i ? h : -1; else if (r === 10) st = -1; } return st >= 0; }   /* v5.1.1024: 開始(9)の下〜次の終了(10)の上。終了が無ければファイルの終りまで */   // v5.1.1020(1019 改良1「1ファイルに1つの日記・この範囲の外では🌔☀️を出さない」) / ★v5.1.1022(俊克 pm11:24「6本線が無いファイルで🌔☀️の札を出す意味がない」): 6本線が無ければ出さない
+function meosCalIn(doc, i) { const S = meosRule3Heads(doc), a = Array.from(S).sort((x, y) => x - y), R = S.role || new Map(); let st = -1; for (const h of a) { const r = R.get(h); if (r > 10) continue; if (h > i) { return st >= 0 && r === 10; } if (r === 9) st = h + 2 < i ? h : -1; else if (r === 10) st = -1; } return st >= 0; }   /* v5.1.1024: 開始(9)の下〜次の終了(10)の上。終了が無ければファイルの終りまで */   // v5.1.1020(1019 改良1「1ファイルに1つの日記・この範囲の外では🌔☀️を出さない」) / ★v5.1.1022(俊克 pm11:24「6本線が無いファイルで🌔☀️の札を出す意味がない」): 6本線が無ければ出さない
 function meosRule3Member(doc, i) { const S = meosRule3Heads(doc); return S.has(i) || S.has(i - 1) || S.has(i - 2); }
 function meosRule3HeadOf(doc, i) { const S = meosRule3Heads(doc); return S.has(i) ? i : S.has(i - 1) ? i - 1 : S.has(i - 2) ? i - 2 : -1; }
 function meosCalKind(doc, h) { try { const a = meosStopKindOf(doc.lineAt(h).text), b = meosStopKindOf(doc.lineAt(h + 1).text); return a === b ? (a === 2 ? 'y' : a === 3 ? 'm' : '') : ''; } catch (_) { return ''; } }
@@ -16785,7 +16795,7 @@ function meosClockLineHints(editor, doc, i) {
   } catch (_) { }
   return out;
 }
-const MEOS_RULE_LINE_RE = /^\s*<!--\s*Mew!UFC\s+(?:-{3,}|={3,}|-\.-(?:\.-)*\.?|-\.\.-(?:\.\.-)*|-(?: -)+|\.{3,}|[\u301c\uff5e]{3,}|\u2248{3,})(?:\s*\u26aa)?\s*-->\s*$/;   // v5.1.753: 後ろの ⚪= 薄い線(止まる) / v5.1.112: 罫線の行(`<!-- Mew!UFC --- -->`) / v5.1.597: === 二重線・-.- 一点鎖線も   // v5.1.639: - - 破線・... 点線・〜〜〜 波線・≈≈≈ 二重波線も
+const MEOS_RULE_LINE_RE = /^\s*<!--\s*Mew!UFC\s+(?:-{3,}|={3,}|-\.-(?:\.-)*\.?|-\.\.-(?:\.\.-)*|-(?: -)+|\.{3,}|[\u301c\uff5e]{3,}(?:\s+\/\/[^<>]*?)?|\u2248{3,}(?:\s+\/\/[^<>]*?)?)(?:\s*\u26aa)?\s*-->\s*$/;   // ★v5.1.1061: 波線は後ろに // 題(器官の帯の名前+TS)を持てる   // v5.1.753: 後ろの ⚪= 薄い線(止まる) / v5.1.112: 罫線の行(`<!-- Mew!UFC --- -->`) / v5.1.597: === 二重線・-.- 一点鎖線も   // v5.1.639: - - 破線・... 点線・〜〜〜 波線・≈≈≈ 二重波線も
 // ★v5.1.645(俊克 11.10 pm09:22〜09:34「停止線の🛑ボタンでオンオフをできるようにしよう。膜の停止線は、左側の🛑で自分自身のオンオフ、右側の🛑で膜内部の線を一括オンオフ」
 //   「線は消して、左端の🛑のSTOP表示をOFFに変える」「開始膜の線はOFFにしたときに🛑🛑と2つ並べて、左はOFF、右は一括OFFならOFF・オンならSTOP」「閉じ膜の線は内部の線と同様。右側はボタンにしない」):
 //   オフ= 本文に `<!-- Mew!UFC --- 🚫 -->`(Format Me の取消🚫と同じ印・コピペしてもオフのまま)。オフの線は止まらない(Cmd+↓/↑・長押し・膜の関所の判定は MEOS_RULE_LINE_RE= オンだけ)。
@@ -16889,10 +16899,18 @@ const _meosWaveUrl = new Map();
 function meosStopWaveUrl(c, two) { const key = c + (two ? '2' : '1'); let u = _meosWaveUrl.get(key); if (u) return u; const h = two ? 10 : 6, path = (y) => '<path d="M0 ' + y + ' Q3 ' + (y - 2.5) + ' 6 ' + y + ' T12 ' + y + '" fill="none" stroke="' + c + '" stroke-width="1.2"/>';
   const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="' + h + '"><defs><pattern id="w" width="12" height="' + h + '" patternUnits="userSpaceOnUse">' + path(3) + (two ? path(7) : '') + '</pattern></defs><rect width="100%" height="' + h + '" fill="url(#w)"/></svg>';
   u = 'data:image/svg+xml;base64,' + Buffer.from(svg).toString('base64'); _meosWaveUrl.set(key, u); return u; }
+const _meosOrganUrl = new Map();
+function meosOrganBandUrl(c, kind) { const key = c + kind; let u = _meosOrganUrl.get(key); if (u) return u; const two = kind >= 13, start = kind === 11 || kind === 13;
+  const P = (y) => '<path d="M0 ' + y + ' Q3 ' + (y - 2.5) + ' 6 ' + y + ' T12 ' + y + '" fill="none" stroke="' + c + '" stroke-width="1.2"/>';
+  const ys = two ? (start ? [2.5, 6.5, 10, 14] : [5, 9, 12.5, 16.5]) : (start ? [4, 8.5] : [8.5, 13]), dy = start ? 16 : 1.5;
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="17"><defs><pattern id="w" width="12" height="17" patternUnits="userSpaceOnUse">' + ys.map(P).join('') + '</pattern></defs><rect width="100%" height="17" fill="url(#w)"/>'
+    + '<line x1="0" y1="' + dy + '" x2="100%" y2="' + dy + '" stroke="' + c + '" stroke-width="1" stroke-dasharray="12 4 2 4"/></svg>';
+  u = 'data:image/svg+xml;base64,' + Buffer.from(svg).toString('base64'); _meosOrganUrl.set(key, u); return u; }
 function meosStopLineCss(kind, x, edge, xl, al, grey, wEm) { const _a = al > 0 ? al : 0.98, c = grey ? meosStopOffGrey() : edge === 1 ? 'rgba(22, 163, 74, ' + _a + ')' : edge === -1 ? 'rgba(37, 99, 235, ' + _a + ')' : (al > 0 ? 'rgba(224, 128, 58, ' + al + ')' : '#e0803a'),   /* v5.1.753: al= 濃さ(薄い線/オフ= MEOS_STOP_FAINT) */ w = typeof wEm === 'string' ? wEm : wEm > 0 ? wEm + 'em' : 'calc(100% - ' + (x + (xl > 0 ? xl : x)) + 'em)';   /* v5.1.760: wEm= 線の長さを決め打ち(オフ= 左の標識の幅) */   // v5.1.739: xl= 左の余白(↺の後ろから線)
   if (xl > 0) { const css = meosStopLineCss(kind, x, edge, 0, al, grey).split(x + 'em ').join(xl + 'em '); return css.split('calc(100% - ' + (2 * x) + 'em)').join(w); }
   if (kind === 1) return 'linear-gradient(' + c + ', ' + c + ') ' + x + 'em calc(50% - 2px) / ' + w + ' 1px no-repeat, linear-gradient(' + c + ', ' + c + ') ' + x + 'em calc(50% + 2px) / ' + w + ' 1px no-repeat';
   if (kind >= 8 && kind <= 10) return (kind === 9 ? [-6, -4, -1, 1, 5.5] : kind === 10 ? [-5.5, -1, 1, 4, 6] : [-6, -4, -1, 1, 4, 6]).map(d => (Math.abs(d) === 5.5 ? 'repeating-linear-gradient(90deg, ' + c + ' 0 12px, transparent 12px 16px, ' + c + ' 16px 18px, transparent 18px 22px) ' : 'linear-gradient(' + c + ', ' + c + ') ') + x + 'em calc(50% ' + (d < 0 ? '- ' : '+ ') + Math.abs(d) + 'px) / ' + w + ' 1px no-repeat').join(', ');   /* v5.1.1020: 9= 開始(下の組が一点鎖線)/10= 終了(上の組が一点鎖線) / ★v5.1.1023(俊克 pm11:26「一点鎖線にしたから、5本線だね」): 一点鎖線は組でなく1本= 5本線 */   // v5.1.1013: 二重実線3本を畳んだ頭= 6本線
+  if (kind >= 11 && kind <= 14) return 'url(' + meosOrganBandUrl(c, kind) + ') ' + x + 'em center / ' + w + ' 17px no-repeat';   // ★v5.1.1061: 器官の帯を畳んだ頭= 波線2本(海馬=1本ずつ/大脳皮質=二重ずつ)＋一点鎖線
   if (kind === 2) return 'repeating-linear-gradient(90deg, ' + c + ' 0 12px, transparent 12px 16px, ' + c + ' 16px 18px, transparent 18px 22px) ' + x + 'em center / ' + w + ' 1px no-repeat';
   if (kind === 3) return 'repeating-linear-gradient(90deg, ' + c + ' 0 12px, transparent 12px 16px, ' + c + ' 16px 18px, transparent 18px 22px, ' + c + ' 22px 24px, transparent 24px 28px) ' + x + 'em center / ' + w + ' 1px no-repeat';
   if (kind === 4) return 'repeating-linear-gradient(90deg, ' + c + ' 0 8px, transparent 8px 13px) ' + x + 'em center / ' + w + ' 1px no-repeat';
@@ -49142,7 +49160,8 @@ function activate(context) {
   context.subscriptions.push(vscode.window.onDidChangeTextEditorSelection(meosGhostBtnClick));
   // ★v5.1.944: 👁️✏️/#️⃣✏️= カーソル行が替わったら印も移る・書き足している間は隠す
   context.subscriptions.push(vscode.window.onDidChangeTextEditorSelection(e => { try { const ln = e.selections && e.selections[0] ? e.selections[0].active.line : -1; if (_meosWysHover && (_meosWysHover.line !== ln || _meosWysHover.uri !== e.textEditor.document.uri.toString())) _meosWysHover = null; meosWysPaintSoon(e.textEditor, 60); meosShelfTidySoon(e.textEditor); meosHippoRecordSoon(e.textEditor); } catch (_) { } }));   // v5.1.1057: 一時の棚は1つに / v5.1.1059: 海馬の最後に居た場所
-  context.subscriptions.push(vscode.window.onDidChangeActiveTextEditor(ed => { _meosWysHover = null; meosWysPaintSoon(ed, 60); }));
+  context.subscriptions.push(vscode.window.onDidChangeActiveTextEditor(ed => { _meosWysHover = null; meosWysPaintSoon(ed, 60); if (ed) setTimeout(() => meosOrganAutoInsert(ed), 1500); }));   // v5.1.1061: 器官の帯を自動で組み込む
+  try { const _ae61 = vscode.window.activeTextEditor; if (_ae61) setTimeout(() => meosOrganAutoInsert(_ae61), 2500); } catch (_) { }
   context.subscriptions.push(vscode.window.onDidChangeTextEditorVisibleRanges(e => { try { if (e.textEditor === vscode.window.activeTextEditor) { meosWysPaintSoon(e.textEditor, 200); meosShelfTidySoon(e.textEditor); } } catch (_) { } }));   // v5.1.948: 巻いたら近場の停止線を選び直す
   context.subscriptions.push(vscode.workspace.onDidChangeTextDocument(e => { try { const ae = vscode.window.activeTextEditor; if (!ae || ae.document !== e.document || !e.contentChanges.length) return; _meosWysTypeAt = Date.now(); _meosWysTypeLine = ae.selection.active.line; if (_meosWysShown) meosWysPaint(ae); meosWysPaintSoon(ae, 1550); } catch (_) { } }));
   // v5.1.899: 「色」ボタンはやめた(本物を塗る= meosFcColorPreview)
