@@ -8579,7 +8579,11 @@ async function meosTblBtnSync(ed, kind) {
     if (!tb && dels.length) return;
     const ln2 = ed.selection.active.line; if (!tb || ln2 !== ln) { if (dels.length) try { tb = meosTableBlockRange(doc, ln2); } catch (_) { tb = null; } if (!tb) return; }
     const tail = meosTblTail(doc, tb.end); if (meosTblBtnAt(doc, tb.start - 1) || meosTblBtnAt(doc, tail + 1)) return;
-    const below = prev > tb.end, at = below ? tail + 1 : tb.start, ind = (doc.lineAt(tb.start).text.match(/^\s*/) || [''])[0], last = at >= doc.lineCount;
+    // ★v5.1.1102(1101 改良1「縦に長い表をマウスで押すと常に下側に出る・上端だけ見えている時も」): 出す側は見えている端だけ。マウスは押した行に近い見えている端・矢印は入った向き(見えなければもう一方)。上端も下端も見えなければ出さない(Me Dock の▦を使う)
+    const vis = (k) => (ed.visibleRanges || []).some(v => k >= v.start.line && k <= v.end.line), vTop = vis(tb.start), vBot = vis(Math.min(tail + 1, doc.lineCount - 1));
+    if (!vTop && !vBot) { meosDbg('[tblBtn] 表の上端も下端も見えない→ ▦の線は出さない'); return; }
+    let below = vTop && vBot ? (kind === vscode.TextEditorSelectionChangeKind.Mouse || prev < 0 ? (ln2 - tb.start > tail - ln2) : prev > tb.end) : vBot;
+    const at = below ? tail + 1 : tb.start, ind = (doc.lineAt(tb.start).text.match(/^\s*/) || [''])[0], last = at >= doc.lineCount;
     await meosShelfEditNoHist(ed, () => ed.edit(eb => { if (last) eb.insert(doc.lineAt(doc.lineCount - 1).range.end, '\n' + ind + MEOS_TBL_BTN_LINE); else eb.insert(new vscode.Position(at, 0), ind + MEOS_TBL_BTN_LINE + '\n'); }), at, 1);
     meosShelfPaint(ed); meosDbg('[tblBtn] 表に' + (below ? '下' : '上') + 'から入った→ 行' + (at + 1) + ' に表の札の線(▦)');
   } catch (e) { meosDbg('[tblBtn] err ' + (e && e.message)); } finally { try { _meosTblPrev = { uri, ln: ed.selection.active.line }; } catch (_) { } _meosTblBusy = false; } }   // ★v5.1.1101(1100 バグ1「上から入った時は出ても駄目」= 上に線を足すとカーソルが1行下へずれ、その知らせは作業中で捨てられ前の行の控えが古いまま→↑で線に乗っても「動いていない」に見えた): 終わりに今の行を控え直す
