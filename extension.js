@@ -8532,6 +8532,26 @@ function meosShelfHistFreeze(ed) { try { const h = meDockHistoryForEditor(ed); i
 //   一時の棚(2本目が点線)が画面に2つ以上見えていたら、カーソルに一番近い物(同じ近さなら上)だけ残し、他は点線を消す(2本とも点線なら2本とも= 旅立つ時の片付けと同じ決まり v5.1.985/993)。
 //   常設の棚(2本目が点線でない)は数えない・消さない。Sticky Scroll で上端に貼られた棚は画面の範囲の外= 数えない。
 //   カーソルが落ち着いてから(0.9秒)・書いている間(打ってから1.5秒)・棚の旅の最中は触らない。カーソルの居る行は消さない
+// ★v5.1.1089(俊克 12.03 pm01:23「スクロールした時、ツールバーが全く出ないことがある→ 1つの停止線をクリックして Raw にすると、その画面にツールバーが無い時はそこに出す・2つ残っていても残したい方の停止線を押せば他は消す」):
+//   1本だけの停止線(上下が線でない・オンの線)をマウスで押した(線の札 🛑↻⚫ の桁は除く)→ 0.35秒後もカーソルがその行なら、その日(日記の外なら画面)に棚が見えていなければ、線の下に点線を1本足して棚にする。
+//   2つ以上の一時の棚の片付けは v5.1.1057 の決まり(カーソルに一番近い物を残す)= 押した線の棚が残る
+let _meosShelfRuleClickT = null;
+function meosShelfOnRuleClick(e) { try {
+    const ed = e && e.textEditor; if (!ed || !ed.document || ed.document.languageId !== 'markdown' || e.kind !== vscode.TextEditorSelectionChangeKind.Mouse || e.selections.length !== 1 || !e.selections[0].isEmpty) return;
+    const doc = ed.document, i = e.selections[0].active.line, c = e.selections[0].active.character;
+    if (!meosShelfIsRule(doc, i)) return; if (meosShelfIsRule(doc, i - 1) || meosShelfIsRule(doc, i + 1)) { meosShelfTidySoon(ed); return; }   // 棚の線を押した= 片付け(押した棚が一番近い)
+    if (meosRule3Member(doc, i) || meosOrganBandMember(doc, i)) return;
+    const sp = meosStopBtnSpots(doc, i); if (!sp || !sp.on || !(sp.pad > 0)) return; if ([sp.self, sp.rot, sp.dot, sp.bulk].indexOf(c) >= 0) return;   // 線の札を押した
+    clearTimeout(_meosShelfRuleClickT); _meosShelfRuleClickT = setTimeout(async () => { try {
+      if (ed.document !== doc || ed.selection.active.line !== i || !ed.selection.isEmpty || !meosShelfIsRule(doc, i) || meosShelfIsRule(doc, i + 1) || meosShelfIsRule(doc, i - 1)) return;
+      const day = meosShelfDayAt(doc, i), inDay = (h) => !day || (h > day.line && h < day.end), vis = ed.visibleRanges || [];
+      const seen = meosShelfHeads(doc).some(h => vis.some(v => h >= v.start.line && h <= v.end.line) && !meosRule3At(doc, h) && inDay(h));
+      if (seen) { meosDbg('[shelf] 停止線 行' + (i + 1) + ' を押した→ ' + (day ? 'この日' : '画面') + 'に棚が見えている→ 足さない'); return; }
+      const ind = (doc.lineAt(i).text.match(/^\s*/) || [''])[0], last = i + 1 >= doc.lineCount;
+      await meosShelfEditNoHist(ed, () => ed.edit(eb => { if (last) eb.insert(doc.lineAt(i).range.end, '\n' + ind + MEOS_SHELF_ADD_LINE); else eb.insert(new vscode.Position(i + 1, 0), ind + MEOS_SHELF_ADD_LINE + '\n'); }), i + 1, last ? 0 : 1); meosShelfPaint(ed);
+      meosDbg('[shelf] 停止線 行' + (i + 1) + ' を押した→ 棚が見えていない→ 2本目を足した'); meosShelfTidySoon(ed);
+    } catch (_) { } }, 350);
+  } catch (_) { } }
 let _meosShelfTidyT = null;
 function meosShelfTidySoon(ed) { try { clearTimeout(_meosShelfTidyT); _meosShelfTidyT = setTimeout(() => { _meosShelfTidyT = null; meosShelfTidy(ed).catch(() => { }); }, 900); } catch (_) { } }
 async function meosShelfTidy(ed) {
@@ -49202,6 +49222,7 @@ function activate(context) {
   context.subscriptions.push(vscode.window.onDidChangeTextEditorSelection(e => { try { const ln = e.selections && e.selections[0] ? e.selections[0].active.line : -1; if (_meosWysHover && (_meosWysHover.line !== ln || _meosWysHover.uri !== e.textEditor.document.uri.toString())) _meosWysHover = null; meosWysPaintSoon(e.textEditor, 60); meosShelfTidySoon(e.textEditor); meosHippoRecordSoon(e.textEditor); } catch (_) { } }));   // v5.1.1057: 一時の棚は1つに / v5.1.1059: 海馬の最後に居た場所
   context.subscriptions.push(vscode.window.onDidChangeActiveTextEditor(ed => { _meosWysHover = null; meosWysPaintSoon(ed, 60); if (ed) setTimeout(() => meosOrganAutoInsert(ed), 1500); }));   // v5.1.1061: 器官の帯を自動で組み込む
   try { const _ae61 = vscode.window.activeTextEditor; if (_ae61) setTimeout(() => meosOrganAutoInsert(_ae61), 2500); } catch (_) { }
+  context.subscriptions.push(vscode.window.onDidChangeTextEditorSelection(e => { meosShelfOnRuleClick(e); }));   // v5.1.1089: 1本の停止線を押す→ 棚
   context.subscriptions.push(vscode.window.onDidChangeTextEditorVisibleRanges(e => { try { if (e.textEditor === vscode.window.activeTextEditor) { meosWysPaintSoon(e.textEditor, 200); meosShelfTidySoon(e.textEditor); } } catch (_) { } }));   // v5.1.948: 巻いたら近場の停止線を選び直す
   context.subscriptions.push(vscode.workspace.onDidChangeTextDocument(e => { try { const ae = vscode.window.activeTextEditor; if (!ae || ae.document !== e.document || !e.contentChanges.length) return; _meosWysTypeAt = Date.now(); _meosWysTypeLine = ae.selection.active.line; if (_meosWysShown) meosWysPaint(ae); meosWysPaintSoon(ae, 1550); } catch (_) { } }));
   // v5.1.899: 「色」ボタンはやめた(本物を塗る= meosFcColorPreview)

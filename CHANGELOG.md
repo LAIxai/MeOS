@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1089 (2026-12-03)
+- Toolbar Anywhere: click a single stop line (not its buttons) and, if no toolbar is in sight (in this diary day, or on the screen outside a diary), a toolbar appears on that line. If two temporary toolbars are left, clicking a line of the one you want keeps it and the others go
+
 ### v5.1.1088 (2026-12-03)
 - Toolbar Anywhere: when Edit Me makes a diary day for a given date and moves you there, a toolbar now appears in that day (so T takes you back to today)
 
