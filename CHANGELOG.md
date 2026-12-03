@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1084 (2026-12-03)
+- Toolbar: the letter buttons (M D c T / e o k ♥) sit closer together, and the room is given to +W +M +Y (and −W −M −Y) so they no longer cover each other
+
 ### v5.1.1083 (2026-12-03)
 - Toolbar: the 14th button of the first row (+Y) now shows on a normal stop line too. It was dropped because the button sat exactly at the end of the 20-character line (the dotted temporary line is 22 characters, so it showed there)
 
