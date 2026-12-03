@@ -38608,15 +38608,7 @@ function scheduleLineJump(){clearTimeout(lineJumpTimer);lineJumpTimer=setTimeout
 line:lineInput.value})},180)}
 /* v5.1.1093(俊克 1092 改良1「Navigate Me の行番号の入力枠も、Ln ボタンのように改行で跳ぶ・今は数字を打つ度にワープして使い難い」): 打つ度の跳び(scheduleLineJump)を外した= Enter で跳ぶ・↑↓は1行ずつ・Esc で戻す */
 lineInput.addEventListener('keydown',ev=>{
-  if(ev.key==='ArrowUp'||ev.key==='ArrowDown'){
-    ev.preventDefault();
-    clearTimeout(lineJumpTimer);
-    /* v5.1.1095(俊克「↓/↑で1行ずつは使わない・頭と尻に移動する方がいい」→ 替える): ↑= 先頭(1行目)・↓= 末尾(行数で丸まる) */
-    lineInput.value=ev.key==='ArrowUp'?'1':'999999999';
-    vscode.postMessage({type:'jumpLine',line:lineInput.value,commit:1});
-    try{lineInput.select();}catch(_){}
-    return;
-  }
+  /* v5.1.1096(俊克 1095 改良1「入力枠の先頭と末尾という意味・どこでもツールバーの Ln とまったく同じ仕様に」): ↑↓ の処理を外した= 入力欄のふつうの動き(↑= 字の先頭・↓= 字の末尾)。1095 の「ファイルの先頭/末尾へ跳ぶ」は私の取り違え */
   if(ev.key==='Enter'){ev.preventDefault();clearTimeout(lineJumpTimer);vscode.postMessage({type:'jumpLine',line:lineInput.value,commit:1});
 return;}
   if(ev.key==='Escape'){lineInput.value=currentLine||'';lineInput.blur();return;}

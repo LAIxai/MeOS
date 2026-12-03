@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1096 (2026-12-03)
+- Navigate Me: the line number box works like the Ln button of the toolbar — ↑ and ↓ move the caret to the start and the end of the number (1095 made them jump to the top and the end of the file by mistake)
+
 ### v5.1.1095 (2026-12-03)
 - Navigate Me: in the line number box, ↑ goes to the top of the file and ↓ to the end (it moved one line before)
 
