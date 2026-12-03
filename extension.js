@@ -42396,6 +42396,7 @@ function meosApplyTableCellWrapDecorations(editor) {
         if (done.has(ln)) continue;
         const blk = meosTableBlockRange(doc, ln); if (!blk) { done.add(ln); continue; }
         for (let i = blk.start; i <= blk.end; i++) done.add(i);
+        if (meosFenceLines(doc).has(blk.start)) continue; /* ★v5.1.1104(俊克 12.03 pm07:29「Claudeアプリの見せ方が正しい・コードブロックの中まで整形しているのは間違い」): 囲いの中は全部文字= 表として描かない */
         // ★v5.1.276(俊克 pm08:08「ワープで開始膜に着地した時のように、カーソルが表の外にあるように見せかければいい」): Me Dock に焦点がある間(折り返し幅の摘みを動かしている間)は、
         //   カーソルの表も見せかけで描く= 幅を変えるたびに整形し直した表(②)をその場で見られる。エディターへ戻れば本物の表(書く時)
         if ((!_meosDockFocused || _meosTcwBtnQuiet) && cur.some(c => c >= blk.start && c <= blk.end)) continue;   // 書く時= 本物の表 / v5.1.1079: ▦ の直後も
@@ -42584,6 +42585,7 @@ function meosComputeTableBakeEdits(doc) {
     for (let ln = 0; ln < doc.lineCount; ln++) {
       if (!meosIsTableLine(doc.lineAt(ln).text)) continue;
       const blk = meosTableBlockRange(doc, ln); if (!blk) continue;
+      if (meosFenceLines(doc).has(blk.start)) { ln = blk.end; continue; }   // ★v5.1.1104: 保存の焼き込みも囲いの中の表は書き直さない(囲いの中は全部文字)
       const raw = []; for (let i = blk.start; i <= blk.end; i++) raw.push(doc.lineAt(i).text);
       const indent = (raw[0].match(/^\s*/) || [''])[0];
       let formatted = meosFormatTableAt(doc, blk, raw, funcMap);
@@ -43177,6 +43179,7 @@ function meosApplyTableFitDecorations(editor) {
         if (done.has(ln)) continue;
         const info = meosTableInfo(doc, ln); if (!info) { done.add(ln); continue; }
         for (let i = info.blk.start; i <= info.blk.end; i++) done.add(i);
+        if (meosFenceLines(doc).has(info.blk.start)) continue; /* ★v5.1.1104(俊克 12.03 pm07:29「Claudeアプリの見せ方が正しい・コードブロックの中まで整形しているのは間違い」): 囲いの中は全部文字= 表として描かない */
         // 列幅=各列の「見えている幅」の最大値。行によって列数が違う表は触らない(壊すより何もしない)。
         const rows = [];
         let ncols = -1, ok = true;
@@ -43225,7 +43228,7 @@ function meosApplyTableMergeDecorations(editor) {
         if (cursorLines.has(ln)) continue; // カーソル行は生表示(編集可・罠回避)
         const text = doc.lineAt(ln).text;
         if (text.indexOf('🤝') < 0) continue;
-        if (!meosInTable(doc, ln)) continue;
+        if (!meosInTable(doc, ln) || meosFenceLines(doc).has(ln)) continue; /* ★v5.1.1104(俊克 12.03 pm07:29「Claudeアプリの見せ方が正しい・コードブロックの中まで整形しているのは間違い」): 囲いの中は全部文字= 表として描かない */
         const pipes = meosRowPipePositions(text); if (pipes.length < 2) continue;
         const cells = meosSplitTableRow(text); // v3.1.15: 膜(→…←)の相方を同じ行内で探すため
         for (let k = 0; k < pipes.length - 1; k++) {
@@ -43280,7 +43283,7 @@ function meosApplyTableCalcDecorations(editor) {
         if (cursorLines.has(ln)) continue; // カーソル行=生表示(編集可)
         const text = doc.lineAt(ln).text;
         if (text.indexOf('<!--') < 0 || !MEOS_CALC_RE.test(text)) continue;
-        if (!meosInTable(doc, ln)) continue;
+        if (!meosInTable(doc, ln) || meosFenceLines(doc).has(ln)) continue; /* ★v5.1.1104(俊克 12.03 pm07:29「Claudeアプリの見せ方が正しい・コードブロックの中まで整形しているのは間違い」): 囲いの中は全部文字= 表として描かない */
         const pipes = meosRowPipePositions(text); if (pipes.length < 2) continue;
         const blk = auto ? blockFor(ln) : null; if (auto && (!blk || blk.sepIdx < 0)) continue;
         const rowIdx = auto ? (ln - blk.start) : -1;
@@ -43354,7 +43357,7 @@ function meosApplyTableRowLineDecorations(editor) {
     const cursorLines = meosRawLines(editor);   // v4.0.347: 自前で数えず、同じ1つの判定に訊く
     const blockCache = new Map();
     function blockFor(ln) {
-      const blk = meosTableBlockRange(doc, ln); if (!blk) return null; if (meosTcwIsVirtual(doc, blk.start)) return null;   /* v5.1.198: セルの中で折り返して描いている表には罫線を引かない */
+      const blk = meosTableBlockRange(doc, ln); if (!blk) return null; if (meosFenceLines(doc).has(blk.start)) return null; if (meosTcwIsVirtual(doc, blk.start)) return null;   /* v5.1.198: セルの中で折り返して描いている表には罫線を引かない */
       if (blockCache.has(blk.start)) return blockCache.get(blk.start);
       const lines = []; for (let i = blk.start; i <= blk.end; i++) lines.push(doc.lineAt(i).text);
       const rows = lines.map(meosSplitTableRow); let sepIdx = -1;

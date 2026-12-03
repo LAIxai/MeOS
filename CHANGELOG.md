@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1104 (2026-12-03)
+- Tables: a table inside a code block is shown as plain text — it is no longer drawn as a grid, and saving no longer reformats it (everything inside a code block is text)
+
 ### v5.1.1103 (2026-12-03)
 - Tables: the ▦ line is removed even when it has scrolled off screen (it was looked for only on screen); clicking a long table again moves an off-screen ▦ line to the edge that is on screen
 
