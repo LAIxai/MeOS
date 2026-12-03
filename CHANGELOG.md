@@ -4,6 +4,11 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1087 (2026-12-03)
+- Toolbar: the version button has no thick dark edge any more (it covered the highlight below)
+- Toolbar: the | in the month and year labels is coloured (red for months, blue for years)
+- Toolbar: the month and year labels also find the day above the border when that day is long (over 400 lines)
+
 ### v5.1.1086 (2026-12-03)
 - Toolbar: the month and year buttons now name both sides of the border they jump to: 10|11, 12|01 for months and 2026|27 for years (before, only the month below the border, which read oddly)
 
