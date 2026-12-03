@@ -8557,7 +8557,7 @@ const MEOS_TBL_BTN_LINE = '<!-- Mew!UFC ... 🚫 -->';
 function meosTblTail(doc, end) { let e = end; while (e + 1 < doc.lineCount && /^\s*<!--\s*Mew!FC\b/.test(doc.lineAt(e + 1).text)) e++; return e; }
 function meosTblBtnAt(doc, i) { try { if (i < 0 || i >= doc.lineCount || doc.lineAt(i).text.trim() !== MEOS_TBL_BTN_LINE) return false; const T = (k) => k >= 0 && k < doc.lineCount && meosIsTableLine(doc.lineAt(k).text); if (T(i + 1) || T(i - 1)) return true;
     let k = i - 1; while (k >= 0 && /^\s*<!--\s*Mew!FC\b/.test(doc.lineAt(k).text)) k--; return k < i - 1 && T(k); } catch (_) { return false; } }
-let _meosTblPrev = { uri: '', ln: -1 }, _meosTblBusy = false;
+let _meosTblPrev = { uri: '', ln: -1 }, _meosTblBusy = false, _meosTblLast = { uri: '', ln: -1 };
 async function meosTblBtnSync(ed, kind) {
   if (_meosTblBusy || !ed || !ed.document || ed.document.languageId !== 'markdown' || ed.selections.length !== 1) return;
   const doc = ed.document, uri = doc.uri.toString(), ln = ed.selection.active.line, prev = _meosTblPrev.uri === uri ? _meosTblPrev.ln : -1; _meosTblPrev = { uri, ln };
@@ -8573,19 +8573,23 @@ async function meosTblBtnSync(ed, kind) {
       meosDbg('[tblBtn] 矢印で表を出た→ 行' + (ln + 1) + ' の表の札の線を消して 行' + (t + 1) + ' へ'); return;
     }
     let tb = null; try { tb = meosTableBlockRange(doc, ln); } catch (_) { } if (tb && meosFenceLines(doc).has(ln)) tb = null;
-    const mine = (h) => tb && (h === tb.start - 1 || h === meosTblTail(doc, tb.end) + 1);
-    const dels = []; for (const v of (ed.visibleRanges || [])) for (let h = Math.max(0, v.start.line - 2); h <= v.end.line + 2 && h < doc.lineCount; h++) if (h !== ln && !mine(h) && doc.lineAt(h).text.trim() === MEOS_TBL_BTN_LINE && !dels.includes(h)) dels.push(h);
+    // ★v5.1.1103(1102 バグ1「上に▦が出た後スクロールして下側の外を押しても上の▦が消えない→表に戻っても下に出ない」= 消す線を画面に見えている所だけで探していた): 最後に足した線の近くも探す。今の表の線でも、その端が見えずもう一方の端が見えていれば消して見えている端へ出し直す
+    const vis = (k) => (ed.visibleRanges || []).some(v => k >= v.start.line && k <= v.end.line), tT = tb ? meosTblTail(doc, tb.end) : -1;
+    const mine = (h) => tb && (h === tb.start - 1 ? (vis(h) || !vis(Math.min(tT + 1, doc.lineCount - 1))) : h === tT + 1 ? (vis(h) || !vis(tb.start)) : false);
+    const dels = [], seen = (h) => { if (h >= 0 && h < doc.lineCount && h !== ln && !mine(h) && !dels.includes(h) && doc.lineAt(h).text.trim() === MEOS_TBL_BTN_LINE) dels.push(h); };
+    for (const v of (ed.visibleRanges || [])) for (let h = Math.max(0, v.start.line - 2); h <= v.end.line + 2 && h < doc.lineCount; h++) seen(h);
+    if (_meosTblLast.uri === uri) for (let h = _meosTblLast.ln - 80; h <= _meosTblLast.ln + 80; h++) seen(h);
     for (const h of dels.sort((a, b) => b - a)) { const we = new vscode.WorkspaceEdit(); we.delete(doc.uri, new vscode.Range(h, 0, h + 1, 0)); await meosShelfEditNoHist(ed, () => vscode.workspace.applyEdit(we), h, -1); meosDbg('[tblBtn] 表を出た→ 行' + (h + 1) + ' の表の札の線を消した'); }
     if (!tb && dels.length) return;
     const ln2 = ed.selection.active.line; if (!tb || ln2 !== ln) { if (dels.length) try { tb = meosTableBlockRange(doc, ln2); } catch (_) { tb = null; } if (!tb) return; }
     const tail = meosTblTail(doc, tb.end); if (meosTblBtnAt(doc, tb.start - 1) || meosTblBtnAt(doc, tail + 1)) return;
     // ★v5.1.1102(1101 改良1「縦に長い表をマウスで押すと常に下側に出る・上端だけ見えている時も」): 出す側は見えている端だけ。マウスは押した行に近い見えている端・矢印は入った向き(見えなければもう一方)。上端も下端も見えなければ出さない(Me Dock の▦を使う)
-    const vis = (k) => (ed.visibleRanges || []).some(v => k >= v.start.line && k <= v.end.line), vTop = vis(tb.start), vBot = vis(Math.min(tail + 1, doc.lineCount - 1));
+    const vTop = vis(tb.start), vBot = vis(Math.min(tail + 1, doc.lineCount - 1));
     if (!vTop && !vBot) { meosDbg('[tblBtn] 表の上端も下端も見えない→ ▦の線は出さない'); return; }
     let below = vTop && vBot ? (kind === vscode.TextEditorSelectionChangeKind.Mouse || prev < 0 ? (ln2 - tb.start > tail - ln2) : prev > tb.end) : vBot;
     const at = below ? tail + 1 : tb.start, ind = (doc.lineAt(tb.start).text.match(/^\s*/) || [''])[0], last = at >= doc.lineCount;
     await meosShelfEditNoHist(ed, () => ed.edit(eb => { if (last) eb.insert(doc.lineAt(doc.lineCount - 1).range.end, '\n' + ind + MEOS_TBL_BTN_LINE); else eb.insert(new vscode.Position(at, 0), ind + MEOS_TBL_BTN_LINE + '\n'); }), at, 1);
-    meosShelfPaint(ed); meosDbg('[tblBtn] 表に' + (below ? '下' : '上') + 'から入った→ 行' + (at + 1) + ' に表の札の線(▦)');
+    _meosTblLast = { uri, ln: at }; meosShelfPaint(ed); meosDbg('[tblBtn] 表に' + (below ? '下' : '上') + 'から入った→ 行' + (at + 1) + ' に表の札の線(▦)');
   } catch (e) { meosDbg('[tblBtn] err ' + (e && e.message)); } finally { try { _meosTblPrev = { uri, ln: ed.selection.active.line }; } catch (_) { } _meosTblBusy = false; } }   // ★v5.1.1101(1100 バグ1「上から入った時は出ても駄目」= 上に線を足すとカーソルが1行下へずれ、その知らせは作業中で捨てられ前の行の控えが古いまま→↑で線に乗っても「動いていない」に見えた): 終わりに今の行を控え直す
 let _meosShelfRuleClickT = null;
 function meosShelfOnRuleClick(e) { try {

@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1103 (2026-12-03)
+- Tables: the ▦ line is removed even when it has scrolled off screen (it was looked for only on screen); clicking a long table again moves an off-screen ▦ line to the edge that is on screen
+
 ### v5.1.1102 (2026-12-03)
 - Tables: the ▦ line goes only to an edge of the table that is on screen — a click goes to the nearer visible edge, an arrow key to the edge it came from (or the other one if that is off screen); with neither edge on screen no line is added (use ▦ in Me Dock)
 
