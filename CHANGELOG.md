@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1105 (2026-12-03)
+- MeTeX: inside a code block, function calls are no longer replaced by their results, and ↑/↓ are no longer drawn as superscript/subscript — the code block shows its text as it is
+
 ### v5.1.1104 (2026-12-03)
 - Tables: a table inside a code block is shown as plain text — it is no longer drawn as a grid, and saving no longer reformats it (everything inside a code block is text)
 

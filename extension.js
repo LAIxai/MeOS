@@ -46654,6 +46654,7 @@ function meosApplyMeTexDecorations(editor) {
       const from = vr[0], to = vr[1];
       for (let ln = from; ln <= to; ln++) {
         if (cursorLines.has(ln)) continue; // カーソル行=生表示(編集可)
+        if (meosFenceLines(doc).has(ln)) continue;   // ★v5.1.1105: 囲いの中の上付/下付も字のまま(コードブロックはあるがまま)
         const text = doc.lineAt(ln).text;
         const toks = meosMeTexTokens(text, MEOS_SPEC_LINE ? meosSpecLineFor(_slLines, ln) : null); // v4.0.142: 指定行で名乗った変わり種の基準文字も通す
         // {* ▼mCN=hat_color_removed // v4.0.272: **帽子だけを塗る道を撤去**(俊克 8/19 改良1「👒指定で、色指定は削除しよう」)。 *}
@@ -49018,6 +49019,7 @@ function meosApplyFuncDecorations(editor) {
         if (cursorLines.has(ln)) continue;
         const text = doc.lineAt(ln).text;
         if (text.indexOf(')_') < 0) continue; // 速い足切り
+        if (meosFenceLines(doc).has(ln)) continue;   // ★v5.1.1105(俊克 12.03「コードブロックは、あるがままに見せるのが大原則」): 囲いの中の関数の呼び出しは結果に置き換えず字のまま
         const spans = meosMeTexCommentSpans(text); const inComment = (idx) => spans.some(([s, e]) => idx >= s && idx < e);
         let blk = null, rowIdx = -1, pipes = null;
         if (meosInTable(doc, ln)) { blk = blockFor(ln); if (blk && blk.sepIdx >= 0) { rowIdx = ln - blk.start; pipes = meosRowPipePositions(text); } }
