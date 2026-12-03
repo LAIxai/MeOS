@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1100 (2026-12-03)
+- Tables: leaving a table with an arrow key removes the ▦ line at once and moves past it — one key press leaves the table (the cursor used to stop on the raw ▦ line)
+
 ### v5.1.1099 (2026-12-03)
 - Tables: the ▦ line below a table goes after the table’s FC lines (it was put between the table and its FC lines, which changed how the table looked)
 - Tables: while the cursor is in a table, the usual Toolbar Anywhere is not drawn — only the ▦ line

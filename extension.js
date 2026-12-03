@@ -8558,12 +8558,20 @@ function meosTblTail(doc, end) { let e = end; while (e + 1 < doc.lineCount && /^
 function meosTblBtnAt(doc, i) { try { if (i < 0 || i >= doc.lineCount || doc.lineAt(i).text.trim() !== MEOS_TBL_BTN_LINE) return false; const T = (k) => k >= 0 && k < doc.lineCount && meosIsTableLine(doc.lineAt(k).text); if (T(i + 1) || T(i - 1)) return true;
     let k = i - 1; while (k >= 0 && /^\s*<!--\s*Mew!FC\b/.test(doc.lineAt(k).text)) k--; return k < i - 1 && T(k); } catch (_) { return false; } }
 let _meosTblPrev = { uri: '', ln: -1 }, _meosTblBusy = false;
-async function meosTblBtnSync(ed) {
+async function meosTblBtnSync(ed, kind) {
   if (_meosTblBusy || !ed || !ed.document || ed.document.languageId !== 'markdown' || ed.selections.length !== 1) return;
   const doc = ed.document, uri = doc.uri.toString(), ln = ed.selection.active.line, prev = _meosTblPrev.uri === uri ? _meosTblPrev.ln : -1; _meosTblPrev = { uri, ln };
   if (MEOS_RELEASE_PHASE < 3 || _meosShelfWarping) return;
   _meosTblBusy = true;
   try {
+    // ★v5.1.1100(1099 改良1「表を出るとRawの線に▦が残る・出るのに矢印2回」): 矢印(マウス以外)で表から札の線に乗ったら= 出た→ 線ごと消し、同じ向きの次の行へ(1回で出る)。マウスで線を押すのは▦(meosShelfClick)
+    if (kind !== vscode.TextEditorSelectionChangeKind.Mouse && prev >= 0 && prev !== ln && meosTblBtnAt(doc, ln)) {
+      const up = prev > ln, col = ed.selection.active.character, we = new vscode.WorkspaceEdit(); we.delete(doc.uri, new vscode.Range(ln, 0, ln + 1, 0));
+      await meosShelfEditNoHist(ed, () => vscode.workspace.applyEdit(we), ln, -1);
+      const t = Math.max(0, Math.min(ed.document.lineCount - 1, up ? ln - 1 : ln)), p = new vscode.Position(t, Math.min(col, ed.document.lineAt(t).text.length));
+      _meosTblPrev = { uri, ln: t }; ed.selection = new vscode.Selection(p, p); ed.revealRange(new vscode.Range(p, p));
+      meosDbg('[tblBtn] 矢印で表を出た→ 行' + (ln + 1) + ' の表の札の線を消して 行' + (t + 1) + ' へ'); return;
+    }
     let tb = null; try { tb = meosTableBlockRange(doc, ln); } catch (_) { } if (tb && meosFenceLines(doc).has(ln)) tb = null;
     const mine = (h) => tb && (h === tb.start - 1 || h === meosTblTail(doc, tb.end) + 1);
     const dels = []; for (const v of (ed.visibleRanges || [])) for (let h = Math.max(0, v.start.line - 2); h <= v.end.line + 2 && h < doc.lineCount; h++) if (h !== ln && !mine(h) && doc.lineAt(h).text.trim() === MEOS_TBL_BTN_LINE && !dels.includes(h)) dels.push(h);
@@ -49256,7 +49264,7 @@ function activate(context) {
   context.subscriptions.push(vscode.window.onDidChangeTextEditorSelection(e => { try { const ln = e.selections && e.selections[0] ? e.selections[0].active.line : -1; if (_meosWysHover && (_meosWysHover.line !== ln || _meosWysHover.uri !== e.textEditor.document.uri.toString())) _meosWysHover = null; meosWysPaintSoon(e.textEditor, 60); meosShelfTidySoon(e.textEditor); meosHippoRecordSoon(e.textEditor); } catch (_) { } }));   // v5.1.1057: 一時の棚は1つに / v5.1.1059: 海馬の最後に居た場所
   context.subscriptions.push(vscode.window.onDidChangeActiveTextEditor(ed => { _meosWysHover = null; meosWysPaintSoon(ed, 60); if (ed) setTimeout(() => meosOrganAutoInsert(ed), 1500); }));   // v5.1.1061: 器官の帯を自動で組み込む
   try { const _ae61 = vscode.window.activeTextEditor; if (_ae61) setTimeout(() => meosOrganAutoInsert(_ae61), 2500); } catch (_) { }
-  context.subscriptions.push(vscode.window.onDidChangeTextEditorSelection(e => { meosShelfOnRuleClick(e); try { const te = e && e.textEditor; setTimeout(() => { meosTblBtnSync(te).catch(() => { }); }, 0); } catch (_) { } }));   // v5.1.1097: 表の札の線   // v5.1.1089: 1本の停止線を押す→ 棚
+  context.subscriptions.push(vscode.window.onDidChangeTextEditorSelection(e => { meosShelfOnRuleClick(e); try { const te = e && e.textEditor; const kd = e && e.kind; setTimeout(() => { meosTblBtnSync(te, kd).catch(() => { }); }, 0); } catch (_) { } }));   // v5.1.1097: 表の札の線   // v5.1.1089: 1本の停止線を押す→ 棚
   context.subscriptions.push(vscode.window.onDidChangeTextEditorVisibleRanges(e => { try { if (e.textEditor === vscode.window.activeTextEditor) { meosWysPaintSoon(e.textEditor, 200); meosShelfTidySoon(e.textEditor); } } catch (_) { } }));   // v5.1.948: 巻いたら近場の停止線を選び直す
   context.subscriptions.push(vscode.workspace.onDidChangeTextDocument(e => { try { const ae = vscode.window.activeTextEditor; if (!ae || ae.document !== e.document || !e.contentChanges.length) return; _meosWysTypeAt = Date.now(); _meosWysTypeLine = ae.selection.active.line; if (_meosWysShown) meosWysPaint(ae); meosWysPaintSoon(ae, 1550); } catch (_) { } }));
   // v5.1.899: 「色」ボタンはやめた(本物を塗る= meosFcColorPreview)
