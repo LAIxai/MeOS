@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1095 (2026-12-03)
+- Navigate Me: in the line number box, ↑ goes to the top of the file and ↓ to the end (it moved one line before)
+
 ### v5.1.1094 (2026-12-03)
 - Start-up: a diary file now opens at its top with a Toolbar Anywhere there, instead of moving to today’s diary (that move went back and forth several times). Press T on the toolbar to go to today
 

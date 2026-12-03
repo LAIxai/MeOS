@@ -38611,12 +38611,9 @@ lineInput.addEventListener('keydown',ev=>{
   if(ev.key==='ArrowUp'||ev.key==='ArrowDown'){
     ev.preventDefault();
     clearTimeout(lineJumpTimer);
-    let n=parseInt(String(lineInput.value||'1').trim(),10);
-    if(!Number.isFinite(n)||Number.isNaN(n))n=1;
-    n+=ev.key==='ArrowUp'?-1:1;
-    if(n<1)n=1;
-    lineInput.value=String(n);
-    vscode.postMessage({type:'jumpLine',line:lineInput.value});
+    /* v5.1.1095(俊克「↓/↑で1行ずつは使わない・頭と尻に移動する方がいい」→ 替える): ↑= 先頭(1行目)・↓= 末尾(行数で丸まる) */
+    lineInput.value=ev.key==='ArrowUp'?'1':'999999999';
+    vscode.postMessage({type:'jumpLine',line:lineInput.value,commit:1});
     try{lineInput.select();}catch(_){}
     return;
   }
