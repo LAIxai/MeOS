@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1088 (2026-12-03)
+- Toolbar Anywhere: when Edit Me makes a diary day for a given date and moves you there, a toolbar now appears in that day (so T takes you back to today)
+
 ### v5.1.1087 (2026-12-03)
 - Toolbar: the version button has no thick dark edge any more (it covered the highlight below)
 - Toolbar: the | in the month and year labels is coloured (red for months, blue for years)

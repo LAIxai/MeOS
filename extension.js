@@ -7305,6 +7305,7 @@ async function meosDiaryCreateAtDate(nameIn, color, dayStr) {
     const e3 = await meosFocusBack(e2, sel);
     e3.revealRange(new vscode.Range(ln, 0, c, 0), vscode.TextEditorRevealType.InCenter);
     if (meDockPanel) meDockPanel.webview.postMessage({ type: 'setLineValue', value: String(c + 1) });
+    setTimeout(() => { meosShelfFollow(e3).catch(() => { }); }, 150);   // ★v5.1.1088(俊克 pm01:04「12/1 の中で今年の 1/1 を足すとそこへ飛ぶ→ ツールバーが出ないと Ⓣ で今日へ戻れない」): 札の旅と同じく、着地した日の中に棚
     meosDbg('[diaryAtDate] ' + name + ' 行=' + (ln + 1) + (at != null ? '(日付の順)' : '(カーソル)') + (future ? ' ⏰09:00' : ''));
   } catch (e) { meosDbg('[diaryAtDate] err ' + (e && e.message)); }
 }
