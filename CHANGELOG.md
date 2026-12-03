@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1086 (2026-12-03)
+- Toolbar: the month and year buttons now name both sides of the border they jump to: 10|11, 12|01 for months and 2026|27 for years (before, only the month below the border, which read oddly)
+
 ### v5.1.1085 (2026-12-03)
 - Toolbar: +Y no longer covers the left edge of the STOP sign at the right end of the stop line (narrower gap and a thinner edge around +W +M +Y)
 
