@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1090 (2026-12-03)
+- Toolbar: the year buttons count a year line (-.-) as a year border only when the days above and below are in different years. A year line between two days of the same year works as a month border
+- Edit Me: making a diary day for a given date draws a year border (two -.- lines) between it and a neighbouring day of another year, when there is none
+
 ### v5.1.1089 (2026-12-03)
 - Toolbar Anywhere: click a single stop line (not its buttons) and, if no toolbar is in sight (in this diary day, or on the screen outside a diary), a toolbar appears on that line. If two temporary toolbars are left, clicking a line of the one you want keeps it and the others go
 

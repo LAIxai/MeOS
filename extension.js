@@ -7284,6 +7284,16 @@ function meosDiarySlotFor(doc, dt) {
 }
 // 予定= 名前の日付より前に書かれた日の膜(名前の TS の日 < 名前の日付)。その日が来たら、Ⓣ は予定の隣に今日の日記を作る(追いつく)
 function meosDiaryIsPlan(id) { try { const dt = parseDiaryDateFromName(id), m = /_(\d{8})[SMTWtFs]\d{6}JST/.exec(String(id || '')); return !!(dt && m && +m[1] < dt.y * 10000 + dt.mo * 100 + dt.d); } catch (_) { return false; } }
+// ★v5.1.1090(俊克 1089「離れた未来や過去の膜を生成した時に、年の境界を自動で生成しよう」): 日付の日を作った後、上下の隣の日と年が違い、その間に年の境(-.- の2本・日記の開始/終了)が無ければ、間に -.- を2本引く。
+//   引く所= 上の日の終わりと下の日の頭の間(上の日の終わりの次の行)。下から先に足す= 上の行番号がずれない。返り値= 新しい日の頭より上に足した行数
+async function meosDiaryYearBorders(ed, head) {
+  const doc = ed.document, L = meosDayHeads(doc), k = L.findIndex(x => x.line === head); if (k < 0) return 0;
+  const me = L[k], Y = '<!-- Mew!UFC -.- -->', ind = (doc.lineAt(head).text.match(/^\s*/) || [''])[0];
+  const R3 = meosRule3Heads(doc), RR = R3.role || new Map(), walls = meosCalPairs(doc).filter(p => p.c === 'y').map(p => p.h).concat(Array.from(R3).filter(h => RR.get(h) === 9 || RR.get(h) === 10));
+  const need = (a, b) => a && b && a.y !== b.y && !walls.some(h => h > a.end && h < b.line);
+  const ins = []; if (need(me, L[k + 1])) ins.push(me.end + 1); if (need(L[k - 1], me)) ins.push(L[k - 1].end + 1);   // 下(新しい日の後ろ)を先に
+  let above = 0; for (const at of ins) { await ed.edit(eb => eb.insert(new vscode.Position(at, 0), ind + Y + '\n' + ind + Y + '\n')); if (at <= head) above += 2; meosDbg('[diaryAtDate] 年の境(-.-)を 行' + (at + 1) + ' に引いた'); }
+  return above; }
 async function meosDiaryCreateAtDate(nameIn, color, dayStr) {
   const dt = meosDiaryParseDay(dayStr);
   if (!dt) { vscode.window.showWarningMessage('Edit Me: Day must be YYYYMMDD, e.g. 20301201 (one-digit month/day is OK if it reads only one way). Empty = none.'); return; }
@@ -7300,7 +7310,8 @@ async function meosDiaryCreateAtDate(nameIn, color, dayStr) {
     const p = collectPairs(d2, { excludeIndex: false }).find(q => q.start === ln);
     const n = new Date(), future = dt.y * 10000 + dt.mo * 100 + dt.d > n.getFullYear() * 10000 + (n.getMonth() + 1) * 100 + n.getDate();
     if (p && future) { await meosClockFcSet(d2, String(p.id || ''), { when: meosClockFcStamp(new Date(dt.y, dt.mo - 1, dt.d, 9, 0)), cycle: [], title: '' }); try { meosArmClockFcFor(d2); } catch (_) { } }
-    let c = ln + 1; if (c < d2.lineCount && MEOS_RULE_LINE_RE.test(d2.lineAt(c).text)) c++;
+    let yb = 0; try { yb = await meosDiaryYearBorders(e2, ln); } catch (_) { }   // v5.1.1090: 年の境を自動で
+    let c = ln + yb + 1; if (c < d2.lineCount && MEOS_RULE_LINE_RE.test(d2.lineAt(c).text)) c++;
     const sel = new vscode.Selection(c, d2.lineAt(c).text.length, c, d2.lineAt(c).text.length);
     const e3 = await meosFocusBack(e2, sel);
     e3.revealRange(new vscode.Range(ln, 0, c, 0), vscode.TextEditorRevealType.InCenter);
@@ -8457,7 +8468,10 @@ function meosDayPic(key) { try { const c = _meosDayCtx, t = c ? meosDayPeek(c.do
       + '<text x="' + (cx + 17) + '" y="22.5" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="13.5" font-weight="800" fill="#222">' + (on ? t.d : '–') + '</text></svg>';
     return { dayImg: 'data:image/svg+xml;base64,' + Buffer.from(svg).toString('base64'), w: (1.4 * W / 26).toFixed(2) }; } catch (_) { return { text: key }; } }
 function meosCalHas(doc) { return meosCalPairs(doc).length > 0; }
-function meosCalPeek(doc, cur, dir, unit) { try { const ok = (p) => unit === 'm' ? true : p.c === 'y', R3 = meosRule3Heads(doc), RR = R3.role || new Map();   // 月= 月の組と年の組 / 年= 年の組だけ
+// ★v5.1.1090(俊克 1089 バグ1「8/31|9/1 の棚で ⬅️☀️ → 7/31|8/1 へ飛んだ・月の境に飛ぶのは間違い」= 日記の 8|9 と 7|8 の境が年の線(-.-)で書かれていた): 年の組は、上下の日の年が違う時だけ年の境と数える(同じ年= 月の境として扱う)・日が片側に無ければ線の形のまま
+function meosCalYearSides(doc, h) { try { let up = null, dn = null; for (const x of meosDayHeads(doc)) { if (x.line < h) up = x; else { dn = x; break; } } return { up, dn }; } catch (_) { return { up: null, dn: null }; } }
+function meosCalRealYear(doc, h) { const { up, dn } = meosCalYearSides(doc, h); return !(up && dn && up.y === dn.y); }
+function meosCalPeek(doc, cur, dir, unit) { try { const ok = (p) => unit === 'm' ? true : (p.c === 'y' && meosCalRealYear(doc, p.h)), R3 = meosRule3Heads(doc), RR = R3.role || new Map();   // 月= 月の組と年の組 / 年= 年の組だけ
     const L = meosCalPairs(doc).filter(ok).map(p => ({ h: p.h, c: p.c, to: p.h + 2 })).concat(Array.from(R3).filter(h => RR.get(h) === 9 || RR.get(h) === 10).map(h => ({ h, c: RR.get(h) === 9 ? 'start' : 'end', to: RR.get(h) === 9 ? h + 3 : Math.max(0, h - 1) }))).sort((a, b) => a.to - b.to); let hit = null;   // ★v5.1.1025(1024 バグ3「11月と12月の境界で押しても日記の開始へ飛ばない」): 日記の開始(下の行)/終了(上の行)も止まり場
     if (dir > 0) hit = L.find(p => p.to > cur); else { for (let i = L.length - 1; i >= 0; i--) if (L[i].to < cur) { hit = L[i]; break; } }   // 上へ= 今いる組(2本目・すぐ下の行= 着地)は数えない   ★v5.1.1014(1013 バグ1「月↑が反応しない」): 着地は組の2行下= h+1 では今の組を拾っていた
     return hit; } catch (_) { return null; } }   // v5.1.1026: 押した時の行先(札の tip も同じ答えを読む)
