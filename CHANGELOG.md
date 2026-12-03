@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1085 (2026-12-03)
+- Toolbar: +Y no longer covers the left edge of the STOP sign at the right end of the stop line (narrower gap and a thinner edge around +W +M +Y)
+
 ### v5.1.1084 (2026-12-03)
 - Toolbar: the letter buttons (M D c T / e o k ♥) sit closer together, and the room is given to +W +M +Y (and −W −M −Y) so they no longer cover each other
 
