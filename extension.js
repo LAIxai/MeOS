@@ -38606,7 +38606,7 @@ let lineJumpTimer=0;
 // {* ▼mCN=dock_js_message // 行ジャンプ・nodeからのメッセージ受信・画像ビューア *}
 function scheduleLineJump(){clearTimeout(lineJumpTimer);lineJumpTimer=setTimeout(()=>{vscode.postMessage({type:'jumpLine',
 line:lineInput.value})},180)}
-lineInput.addEventListener('input',()=>scheduleLineJump());
+/* v5.1.1093(俊克 1092 改良1「Navigate Me の行番号の入力枠も、Ln ボタンのように改行で跳ぶ・今は数字を打つ度にワープして使い難い」): 打つ度の跳び(scheduleLineJump)を外した= Enter で跳ぶ・↑↓は1行ずつ・Esc で戻す */
 lineInput.addEventListener('keydown',ev=>{
   if(ev.key==='ArrowUp'||ev.key==='ArrowDown'){
     ev.preventDefault();

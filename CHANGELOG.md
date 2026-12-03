@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1093 (2026-12-03)
+- Navigate Me: the line number box jumps when you press Enter, like the Ln button of the toolbar (it no longer jumps on every digit you type)
+
 ### v5.1.1092 (2026-12-03)
 - Toolbar: fine placement in the middle — ↩ is centred over #✏️, the green ══ is centred under Ln, and ← sits closer to →
 
