@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1101 (2026-12-03)
+- Tables: leaving a table upward with an arrow key now also removes the ▦ line at once (adding the line above the table shifted the cursor, and that move was missed)
+
 ### v5.1.1100 (2026-12-03)
 - Tables: leaving a table with an arrow key removes the ▦ line at once and moves past it — one key press leaves the table (the cursor used to stop on the raw ▦ line)
 

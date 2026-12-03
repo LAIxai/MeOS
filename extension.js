@@ -8582,7 +8582,7 @@ async function meosTblBtnSync(ed, kind) {
     const below = prev > tb.end, at = below ? tail + 1 : tb.start, ind = (doc.lineAt(tb.start).text.match(/^\s*/) || [''])[0], last = at >= doc.lineCount;
     await meosShelfEditNoHist(ed, () => ed.edit(eb => { if (last) eb.insert(doc.lineAt(doc.lineCount - 1).range.end, '\n' + ind + MEOS_TBL_BTN_LINE); else eb.insert(new vscode.Position(at, 0), ind + MEOS_TBL_BTN_LINE + '\n'); }), at, 1);
     meosShelfPaint(ed); meosDbg('[tblBtn] 表に' + (below ? '下' : '上') + 'から入った→ 行' + (at + 1) + ' に表の札の線(▦)');
-  } catch (e) { meosDbg('[tblBtn] err ' + (e && e.message)); } finally { _meosTblBusy = false; } }
+  } catch (e) { meosDbg('[tblBtn] err ' + (e && e.message)); } finally { try { _meosTblPrev = { uri, ln: ed.selection.active.line }; } catch (_) { } _meosTblBusy = false; } }   // ★v5.1.1101(1100 バグ1「上から入った時は出ても駄目」= 上に線を足すとカーソルが1行下へずれ、その知らせは作業中で捨てられ前の行の控えが古いまま→↑で線に乗っても「動いていない」に見えた): 終わりに今の行を控え直す
 let _meosShelfRuleClickT = null;
 function meosShelfOnRuleClick(e) { try {
     const ed = e && e.textEditor; if (!ed || !ed.document || ed.document.languageId !== 'markdown' || e.kind !== vscode.TextEditorSelectionChangeKind.Mouse || e.selections.length !== 1 || !e.selections[0].isEmpty) return;
