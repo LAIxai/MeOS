@@ -49092,7 +49092,9 @@ function meosRestoreLastLineOnStart(attempt, wait) {
       }
       if (_hit) {
         setMeDockTargetEditor(ed);
-        meosShelfTravel(ed, -1, () => jumpToWorkingTocItem(_hit.id));   // ★v5.1.1008(俊克 pm03:09 改良1「VSCm が再起動して今日の日記に着地しても、すぐ上の停止線に棚が出ない」): 起動時の着地も棚の旅
+        { const p0 = new vscode.Position(0, 0); meosShelfTravel(ed, -1, () => { ed.selection = new vscode.Selection(p0, p0); ed.revealRange(new vscode.Range(0, 0, 0, 0), vscode.TextEditorRevealType.AtTop); }); }   // ★v5.1.1094(俊克 1093 改良1「全体として唯一の欠点= 再起動時、今日の日記に着地するまでに何度も行ったり来たりする・いっそファイル先頭を表示するだけにして、そこにどこでもツールバー・あとはそれで今日の日記でもどこでも行けばいい」): 日記のファイルは今日へ飛ばず、先頭を見せて棚を出す(棚の旅= 着地の近くに棚)
+        meosLastLineFinish('日記→ 先頭に棚(今日へは Ⓣ で) ' + doc.uri.fsPath); return;
+        /* 以前(〜v5.1.1093): meosShelfTravel(ed, -1, () => jumpToWorkingTocItem(_hit.id));   // ★v5.1.1008(俊克 pm03:09 改良1「VSCm が再起動して今日の日記に着地しても、すぐ上の停止線に棚が出ない」): 起動時の着地も棚の旅 */
         meosLastLineFinish('Ⓣの飛び先へ ' + _hit.id + ' ' + doc.uri.fsPath);
         return;
       }
