@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1098 (2026-12-03)
+- Tables: pressing ▦ on the table button line keeps the cursor in the table (the click landed at the end of the line and was not taken as a press)
+
 ### v5.1.1097 (2026-12-03)
 - Tables: when the cursor enters a table, a short OFF dotted line with only the table button (▦) appears above it (entered from above or by click) or below it (entered from below). It goes away when you leave the table
 
