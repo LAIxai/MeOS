@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1097 (2026-12-03)
+- Tables: when the cursor enters a table, a short OFF dotted line with only the table button (▦) appears above it (entered from above or by click) or below it (entered from below). It goes away when you leave the table
+
 ### v5.1.1096 (2026-12-03)
 - Navigate Me: the line number box works like the Ln button of the toolbar — ↑ and ↓ move the caret to the start and the end of the number (1095 made them jump to the top and the end of the file by mistake)
 
