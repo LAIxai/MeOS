@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1091 (2026-12-03)
+- Toolbar: a toolbar on a month or year border shows no ±W ±M ±Y buttons (a border is not inside a day)
+
 ### v5.1.1090 (2026-12-03)
 - Toolbar: the year buttons count a year line (-.-) as a year border only when the days above and below are in different years. A year line between two days of the same year works as a month border
 - Edit Me: making a diary day for a given date draws a year border (two -.- lines) between it and a neighbouring day of another year, when there is none
