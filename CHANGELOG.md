@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1116 (2026-12-04)
+- Diary: the ▶ / ▼ button of an organ band is shown at the right end of the line too, like the stop sign of a stop line
+- Diary: Opt jump that jumps over an organ band stops just outside its far side (the line after the end band going down, the line before the start band going up) instead of going on to the next double line — at the end of a file it did not move at all
+
 ### v5.1.1115 (2026-12-04)
 - Diary: Opt jump from outside also jumps over an open organ band — it stops just outside first, then jumps over on the next press. Inside a band it still stops at the band's inner edges and at any double lines written inside, like an ordinary membrane
 
