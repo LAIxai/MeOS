@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1113 (2026-12-04)
+- Diary: the organ band button is a plain ▶ / ▼ without a rounded box (the box made it look like a play button)
+- Fixed: the ▶ / ▼ button also replaced one of the buttons of the toolbar on ordinary stop lines
+
 ### v5.1.1112 (2026-12-04)
 - Diary: organ bands (Cerebral Cortex / Hippocampus) get an open/close button. The folded head of the start band is drawn short, like an OFF line, with ▶ (closed) / ▼ (open) where the table button sits. Closed folds everything from the start band to the end band into one row; open shows the data area with each band folded on its own. Bands start closed when a file is opened. The text of the file is not changed
 
