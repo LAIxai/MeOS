@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1122 (2026-12-04)
+- Diary: the ▶ / ▼ button over the ⋯ keeps a gap from the end of the line again, sitting right over the ⋯
+
 ### v5.1.1121 (2026-12-04)
 - Diary: the dark ground of the ▶ / ▼ button over the ⋯ is half as wide — just the mark and the ⋯ under it
 
