@@ -8351,7 +8351,7 @@ function meosShelfIsRule(doc, i) { try { if (i < 0 || i >= doc.lineCount) return
 function meosOrganWaveAt(doc, i) { try { if (!meosShelfIsRule(doc, i)) return false; const t = doc.lineAt(i).text, k = meosStopKindOf(t); return (k === 6 || k === 7) && !!meosOrganTitleOf(t); } catch (_) { return false; } }
 function meosOrganBandHead(doc, h) { try { const K = (i) => meosShelfIsRule(doc, i) ? meosStopKindOf(doc.lineAt(i).text) : -1;
     const W = (i) => { const k = K(i); return k === 6 || k === 7; }, T = (i) => i >= 0 && i < doc.lineCount && !!meosOrganTitleOf(doc.lineAt(i).text);   // v5.1.1110: 開始の題は3本目(-.-)・旧い並びは1本目
-    return (W(h) && K(h + 1) === 2 && K(h + 2) === 2 && (T(h) || T(h + 2))) || (K(h) === 2 && K(h + 1) === 2 && meosOrganWaveAt(doc, h + 2)); } catch (_) { return false; } }
+    return (W(h) && K(h + 1) === 2 && K(h + 2) === 2 && (T(h) || T(h + 2))) || (K(h) === 2 && K(h + 1) === 2 && W(h + 2) && (T(h + 1) || T(h + 2))); } catch (_) { return false; } }   // v5.1.1111: 閉じの題は2本目・旧い並びは3本目
 function meosOrganBandMember(doc, i) { return meosOrganBandHead(doc, i) || meosOrganBandHead(doc, i - 1) || meosOrganBandHead(doc, i - 2); }
 // ★v5.1.1059(俊克 12.02 pm00:04「EOFボタンで、海馬膜に着地するようにすればいいよ・海馬膜の最後に居た場所に着地する・最近のことが思い出しやすいことを再現できる」):
 //   海馬= 開始 〜〜〜 〜〜〜 -.- の下〜終了 -.- 〜〜〜 〜〜〜 の上(終了が無ければ mMETA の手前まで)。末尾から上へ探す(海馬は mMETA の手前に置く決め)
@@ -8363,22 +8363,22 @@ function meosHippoRange(doc) { try { const hs = meosOrganHeads(doc, 11); if (!hs
 function meosCortexRange(doc) { try { const hs = meosOrganHeads(doc, 13); if (!hs.length) return null; return { head: hs[0], s: Math.min(hs[0] + 3, doc.lineCount - 1) }; } catch (_) { return null; } }
 // ★v5.1.1061: 自動で組み込む= 日記の帯(開始と終了)があるのに器官の帯が無いファイルへ1回だけ。大脳皮質= 日記の終了の帯の下 / 海馬= mMETA の手前(無ければ末尾)
 const _meosOrganDone = new Set(), _meosOrganFresh = new Map();   // v5.1.1106: 組み込んだばかりの帯の頭(畳む道が画面の外でも畳む)
-function meosOrganBlock(name, w) { const ts = name + '_' + meosMembraneStamp(new Date()), U = (k) => '<!-- Mew!UFC ' + k + ' -->'; return ['', U(w), U('-.-'), U('-.- // ' + ts), '', U('-.-'), U('-.-'), U(w + ' // ' + ts), '']; }   // v5.1.1110: 開始の題は3本目(畳むと隠れる= 頭が短く1段)   // v5.1.1107: 波1本+鎖線2本(鎖線が内側)
+function meosOrganBlock(name, w) { const ts = name + '_' + meosMembraneStamp(new Date()), U = (k) => '<!-- Mew!UFC ' + k + ' -->'; return ['', U(w), U('-.-'), U('-.- // ' + ts), '', U('-.-'), U('-.- // ' + ts), U(w), '']; }   // v5.1.1110: 開始の題は3本目 / v5.1.1111: 閉じの題は2本目= どちらも畳むと隠れる線のうち一番内側   // v5.1.1107: 波1本+鎖線2本(鎖線が内側)
 // v5.1.1107: 旧い並び(開始= 波(題) 波 -.- / 終了= -.- 波 波(題))を新しい並びへ= 内側の波線を -.- に替えるだけ(行の数は変わらない)
 const _meosOrganMig = new Set();
 async function meosOrganMigrate(ed) { try { const doc = ed && ed.document; if (!doc || doc.languageId !== 'markdown' || doc.isClosed) return; const k = doc.uri.toString() + '@' + doc.version; if (_meosOrganMig.has(k)) return; _meosOrganMig.add(k);
     // ★v5.1.1110(俊克 12.04「3本目へ移す」= 開始の帯の頭が題で長く折り返す): 開始の帯の題は3本目(内側の -.-)へ= 畳むと隠れる。旧い並び(1061 波 波 -.- / 1107 波(題) -.- -.- / 1108 日記 ===(題) === -.-)を移す
     const K = (i) => meosShelfIsRule(doc, i) ? meosStopKindOf(doc.lineAt(i).text) : -1, L = (j) => doc.lineAt(j).text, ed2 = new Map(), heads = new Set();
-    const TT = (t) => { const m = /\/\/\s*([^<>]*?)\s*(?:\u26aa\s*)?-->/.exec(t); return m ? m[1] : ''; }, cut = (t) => t.replace(/\s+\/\/[^<>]*?(\s*(?:\u26aa\s*)?-->)/, '$1'), put = (t, ti) => t.replace(/(Mew!UFC\s+)\S+(?:\s+\/\/[^<>]*?)?(?=\s*(?:\u26aa\s*)?-->)/, '$1-.- // ' + ti);
+    const TT = (t) => { const m = /\/\/\s*([^<>]*?)\s*(?:\u26aa\s*)?-->/.exec(t); return m ? m[1] : ''; }, cut = (t) => t.replace(/\s+\/\/[^<>]*?(\s*(?:\u26aa\s*)?-->)/, '$1'), add = (t, ti) => cut(t).replace(/(\s*(?:\u26aa\s*)?-->)\s*$/, ' // ' + ti + '$1'), put = (t, ti) => t.replace(/(Mew!UFC\s+)\S+(?:\s+\/\/[^<>]*?)?(?=\s*(?:\u26aa\s*)?-->)/, '$1-.- // ' + ti);
     const G = (j) => ed2.has(j) ? ed2.get(j) : L(j);
     for (let i = 0, n = doc.lineCount; i < n; i++) { const t = L(i); if (t.indexOf('Mew!UFC') < 0 || t.indexOf('//') < 0 || !meosOrganTitleOf(t)) continue; const a = K(i); if (a !== 6 && a !== 7) continue;
       if (i + 2 < n && (K(i + 1) === a || K(i + 1) === 2) && K(i + 2) === 2) { const ti = TT(t); ed2.set(i, cut(t)); if (K(i + 1) === a) ed2.set(i + 1, L(i + 1).replace(/(Mew!UFC\s+)\S+/, '$1-.-')); ed2.set(i + 2, put(L(i + 2), ti)); heads.add(i); }   // 開始: 題を3本目へ(1061 は2本目も -.- へ)
-      else if (K(i - 1) === a && K(i - 2) === 2) { ed2.set(i - 1, L(i - 1).replace(/(Mew!UFC\s+)\S+/, '$1-.-')); heads.add(i - 2); } }   // 1061 の終了: 2本目を -.- へ
-    // v5.1.1108: 日記の帯にも // Diary_TS → v5.1.1110: 開始は3本目(-.-)・終了は3本目(===)のまま
+      else if ((K(i - 1) === a || K(i - 1) === 2) && K(i - 2) === 2) { const ti = TT(t); ed2.set(i, cut(t)); ed2.set(i - 1, put(L(i - 1), ti)); heads.add(i - 2); } }   // v5.1.1111: 終了: 題を2本目(-.-)へ(1061 は2本目も -.- へ)
+    // v5.1.1108: 日記の帯にも // Diary_TS → v5.1.1110: 開始は3本目(-.-) / v5.1.1111: 終了は2本目(===)
     const S0 = meosRule3Heads(doc), R0 = S0.role || new Map(), dts = 'Diary_' + meosMembraneStamp(new Date());
     for (const h of S0) { const r = R0.get(h); if ((r !== 9 && r !== 10) || h + 2 >= doc.lineCount) continue; const t0 = L(h), t2 = L(h + 2);
       if (r === 9) { if (t2.indexOf('//') >= 0) continue; const ti = t0.indexOf('//') >= 0 ? TT(t0) : dts; if (t0.indexOf('//') >= 0) ed2.set(h, cut(t0)); ed2.set(h + 2, put(t2, ti)); heads.add(h); }
-      else if (t2.indexOf('//') < 0 && meosStopKindOf(t2) === 1) { ed2.set(h + 2, t2.replace(/(Mew!UFC\s+={3,})/, '$1 // ' + dts)); heads.add(h); } }
+      else { const t1 = L(h + 1); if (t1.indexOf('//') >= 0) continue; ed2.set(h + 1, add(t1, t2.indexOf('//') >= 0 ? TT(t2) : dts)); if (t2.indexOf('//') >= 0) ed2.set(h + 2, cut(t2)); heads.add(h); } }   // v5.1.1111: 終了は2本目(===)
     const ch = Array.from(ed2.keys()).filter(j => ed2.get(j) !== L(j)).sort((x, y) => x - y); if (!ch.length) return; const we = new vscode.WorkspaceEdit();
     for (const j of ch) we.replace(doc.uri, new vscode.Range(j, 0, j, L(j).length), ed2.get(j));
     await vscode.workspace.applyEdit(we); meosDbg('[organ] 帯の題を3本目へ・旧い並びを新しい並びへ 行=' + ch.map(j => j + 1).join(','));
@@ -8431,6 +8431,7 @@ function meosRule3Heads(doc) { try { const k = doc.uri.toString(); if (_meosRule
     try { for (let i = 0, n = doc.lineCount; i < n; i++) { const t = doc.lineAt(i).text; if (t.indexOf('Mew!UFC') < 0 || t.indexOf('//') < 0) continue; const o = meosOrganTitleOf(t); if (!o) continue;   // ★v5.1.1061: 器官の帯= 題のある線だけ(題の無い線は帯にしない= 説明に書いても誤動作しない)
         const a = K(i), b = K(i + 1), c = K(i + 2), p = K(i - 1), q = K(i - 2);
         if (a === 2 && p === 2 && (q === 6 || q === 7) && !set.has(i - 2)) { set.add(i - 2); role.set(i - 2, o === 'h' ? 11 : 13); }   // ★v5.1.1110(俊克 12.04「3本目へ移す」): 開始= 波 -.- -.-(題)= 題は畳むと隠れる3本目
+        else if (a === 2 && p === 2 && (b === 6 || b === 7) && !set.has(i - 1)) { set.add(i - 1); role.set(i - 1, o === 'h' ? 12 : 14); }   // ★v5.1.1111(俊克「2本目へ」): 終了= -.- -.-(題) 波
         else if ((a === 6 || a === 7) && b === 2 && c === 2 && !set.has(i)) { set.add(i); role.set(i, o === 'h' ? 11 : 13); }   // v5.1.1107: 旧い開始= 波(題) -.- -.-(移すまでの間)
         else if ((a === 6 || a === 7) && p === 2 && q === 2 && !set.has(i - 2)) { set.add(i - 2); role.set(i - 2, o === 'h' ? 12 : 14); } } } catch (_) { }   // 終了= -.- -.- 波(題)
     set.role = role; _meosRule3Idx = { uri: k, ver: doc.version, set }; return set; } catch (_) { return new Set(); } }
