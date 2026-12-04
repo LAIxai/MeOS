@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1114 (2026-12-04)
+- Diary: the head of an organ band keeps its full length whether it is open or closed; the ▶ / ▼ button sits on the line with space on both sides
+- Diary: Opt jump (Jump to ══) jumps over a closed organ band instead of opening it and landing inside; an open band still stops inside as before
+
 ### v5.1.1113 (2026-12-04)
 - Diary: the organ band button is a plain ▶ / ▼ without a rounded box (the box made it look like a play button)
 - Fixed: the ▶ / ▼ button also replaced one of the buttons of the toolbar on ordinary stop lines
