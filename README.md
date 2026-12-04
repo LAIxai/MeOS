@@ -90,6 +90,14 @@ place in date order — for copying in old paper diaries, or for planning ahead 
 cerebral cortex (`≈≈≈`) right after the diary, and the hippocampus (`〜〜〜`) near the end of the file. TOP lands on the
 cortex. EOF lands in the hippocampus, at the last place you were there — recent things are the easiest to recall. The
 ⏰ database lives at the top of the hippocampus.
+Each band opens and closes with the ▶/▼ laid over the fold mark at its right end; Opt+↑/↓ jumps over a band from
+outside. On Toolbar Anywhere, 🧠 and the seahorse take you back to where you last were in the cortex and the
+hippocampus, and while you are inside one of them the Me Dock date button shows its mark instead of the day.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/gate/hippo_source.png" alt="The hippocampus mark - a golden seahorse" width="240"><br>
+  <sub><b>The hippocampus.</b> The seahorse that marks it — on Toolbar Anywhere, at the left end of its band and in the Me Dock date button.</sub>
+</p>
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/hero/v5.1-table-cell-wrap.png" alt="Cell wrap - a long GFM table falls apart when the lines wrap at 50 columns; after the table button, each long cell wraps inside its own cell at the same width; the Raw view shows the source is still plain GFM" width="80%"><br>
