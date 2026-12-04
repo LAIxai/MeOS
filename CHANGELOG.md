@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1127 (2026-12-04)
+- Anywhere toolbar: 🧠 sits to the right of ↩/📌 and the seahorse to the right of #️⃣✏️, one above the other
+- Me Dock date button: inside the Hippocampus or Cerebral Cortex it shows only that mark (no day, weekday or guardian); the seahorse lies on its side, as large as the button allows
+
 ### v5.1.1126 (2026-12-04)
 - Me Dock date chip: a seahorse (Hippocampus) or 🧠 (Cerebral Cortex) mark appears next to the guardian picture while the cursor is inside that band
 
