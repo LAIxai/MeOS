@@ -2,6 +2,9 @@
 
 _Detailed per-version development notes. Moved here from README to keep the README compact._
 
+## 5.1.1126
+- Me Dock date chip: a seahorse (Hippocampus) or 🧠 (Cerebral Cortex) mark appears next to the guardian picture while the cursor is inside that band.
+
 ## v5.1 era (2026-11 →)
 
 ### v5.1.1125 (2026-12-04)
