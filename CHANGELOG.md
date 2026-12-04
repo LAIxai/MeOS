@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1108 (2026-12-04)
+- Diary: the diary bands get a name and a timestamp like the organ bands — `// Diary_<timestamp>` on the outer double line of the start and end bands (added when the file is opened)
+- Diary: organ bands changed to the new shape on opening are folded at once, even off screen (they stayed unfolded until you clicked)
+
 ### v5.1.1107 (2026-12-04)
 - Diary: new shape for the organ bands — one wave line plus two dash-dot lines, with the dash-dot lines on the inside (Cerebral Cortex: double wave; Hippocampus: single wave). Folded, the two bands no longer look alike or cramped
 - Diary: bands in the old shape (two wave lines plus one dash-dot line) are changed to the new shape when the file is opened

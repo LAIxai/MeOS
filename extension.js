@@ -8369,9 +8369,16 @@ async function meosOrganMigrate(ed) { try { const doc = ed && ed.document; if (!
     const K = (i) => meosShelfIsRule(doc, i) ? meosStopKindOf(doc.lineAt(i).text) : -1, fix = [];
     for (let i = 0, n = doc.lineCount; i < n; i++) { const t = doc.lineAt(i).text; if (t.indexOf('Mew!UFC') < 0 || t.indexOf('//') < 0 || !meosOrganTitleOf(t)) continue; const a = K(i); if (a !== 6 && a !== 7) continue;
       if (K(i + 1) === a && K(i + 2) === 2) fix.push(i + 1); else if (K(i - 1) === a && K(i - 2) === 2) fix.push(i - 1); }
-    if (!fix.length) return; const we = new vscode.WorkspaceEdit();
+    // ★v5.1.1108(俊克 12.04 am10:16 改良2/am10:30「日記線にも、線名とタイムスタンプを書こう」): 日記の帯の外側の二重線(開始=1本目/終了=3本目)に // Diary_TS
+    const S0 = meosRule3Heads(doc), R0 = S0.role || new Map(), dts = 'Diary_' + meosMembraneStamp(new Date()), titles = [];
+    for (const h of S0) { const r = R0.get(h), j = r === 9 ? h : r === 10 ? h + 2 : -1; if (j < 0 || j >= doc.lineCount) continue; const t = doc.lineAt(j).text; if (t.indexOf('//') < 0 && meosStopKindOf(t) === 1) titles.push(j); }
+    if (!fix.length && !titles.length) return; const we = new vscode.WorkspaceEdit();
     for (const j of fix) { const t = doc.lineAt(j).text, nt = t.replace(/(Mew!UFC\s+)\S+/, '$1-.-'); if (nt !== t) we.replace(doc.uri, new vscode.Range(j, 0, j, t.length), nt); }
-    await vscode.workspace.applyEdit(we); meosDbg('[organ] 旧い並びの帯を新しい並びへ 行=' + fix.map(j => j + 1).join(',')); } catch (_) { } }
+    for (const j of titles) { const t = doc.lineAt(j).text, nt = t.replace(/(Mew!UFC\s+={3,})/, '$1 // ' + dts); if (nt !== t) we.replace(doc.uri, new vscode.Range(j, 0, j, t.length), nt); }
+    await vscode.workspace.applyEdit(we); if (fix.length) meosDbg('[organ] 旧い並びの帯を新しい並びへ 行=' + fix.map(j => j + 1).join(',')); if (titles.length) meosDbg('[organ] 日記線に題 ' + dts + ' 行=' + titles.map(j => j + 1).join(','));
+    // ★v5.1.1108(1107 改良1「開き直すと境界線が崩れて見える・クリックすると直る」= ログ: 並びを移すと帯の形が変わり VS Code が畳み状態を捨てる→ ホイールで見に行くとカーソル(行5)が画面の外で畳まない): 移した帯も組み込んだばかりと同じ= 画面の外でも畳む
+    if (fix.length) { const S2 = meosRule3Heads(doc), R2 = S2.role || new Map(), fr = new Set(Array.from(S2).filter(h => R2.get(h) >= 11 && R2.get(h) <= 14)); if (fr.size) { _meosOrganFresh.set(doc.uri.toString(), fr); setTimeout(() => { try { if (vscode.window.activeTextEditor === ed) meosAutoFoldSpecLines(ed, false); } catch (_) { } }, 400); } }
+  } catch (_) { } }
 async function meosOrganAutoInsert(ed) { try { await meosOrganMigrate(ed); const doc = ed && ed.document; if (!doc || doc.languageId !== 'markdown' || doc.isClosed) return; const k = doc.uri.toString(); if (_meosOrganDone.has(k)) return;
     const S = meosRule3Heads(doc), R = S.role || new Map(), all = Array.from(S).sort((x, y) => x - y), st = all.filter(h => R.get(h) === 9), en = all.filter(h => R.get(h) === 10);
     if (!st.length || !en.length) return; _meosOrganDone.add(k); const hasC = all.some(h => R.get(h) === 13), hasH = all.some(h => R.get(h) === 11); if (hasC && hasH) { await meosTimerDbToHippo(doc, '開いた'); return; }
@@ -16925,7 +16932,7 @@ function meosClockLineHints(editor, doc, i) {
   } catch (_) { }
   return out;
 }
-const MEOS_RULE_LINE_RE = /^\s*<!--\s*Mew!UFC\s+(?:-{3,}|={3,}|-\.-(?:\.-)*\.?|-\.\.-(?:\.\.-)*|-(?: -)+|\.{3,}|[\u301c\uff5e]{3,}(?:\s+\/\/[^<>]*?)?|\u2248{3,}(?:\s+\/\/[^<>]*?)?)(?:\s*\u26aa)?\s*-->\s*$/;   // ★v5.1.1061: 波線は後ろに // 題(器官の帯の名前+TS)を持てる   // v5.1.753: 後ろの ⚪= 薄い線(止まる) / v5.1.112: 罫線の行(`<!-- Mew!UFC --- -->`) / v5.1.597: === 二重線・-.- 一点鎖線も   // v5.1.639: - - 破線・... 点線・〜〜〜 波線・≈≈≈ 二重波線も
+const MEOS_RULE_LINE_RE = /^\s*<!--\s*Mew!UFC\s+(?:-{3,}|={3,}(?:\s+\/\/[^<>]*?)?|-\.-(?:\.-)*\.?|-\.\.-(?:\.\.-)*|-(?: -)+|\.{3,}|[\u301c\uff5e]{3,}(?:\s+\/\/[^<>]*?)?|\u2248{3,}(?:\s+\/\/[^<>]*?)?)(?:\s*\u26aa)?\s*-->\s*$/;   // ★v5.1.1061: 波線は後ろに // 題(器官の帯の名前+TS)を持てる   // v5.1.753: 後ろの ⚪= 薄い線(止まる) / v5.1.112: 罫線の行(`<!-- Mew!UFC --- -->`) / v5.1.597: === 二重線・-.- 一点鎖線も   // v5.1.639: - - 破線・... 点線・〜〜〜 波線・≈≈≈ 二重波線も
 // ★v5.1.645(俊克 11.10 pm09:22〜09:34「停止線の🛑ボタンでオンオフをできるようにしよう。膜の停止線は、左側の🛑で自分自身のオンオフ、右側の🛑で膜内部の線を一括オンオフ」
 //   「線は消して、左端の🛑のSTOP表示をOFFに変える」「開始膜の線はOFFにしたときに🛑🛑と2つ並べて、左はOFF、右は一括OFFならOFF・オンならSTOP」「閉じ膜の線は内部の線と同様。右側はボタンにしない」):
 //   オフ= 本文に `<!-- Mew!UFC --- 🚫 -->`(Format Me の取消🚫と同じ印・コピペしてもオフのまま)。オフの線は止まらない(Cmd+↓/↑・長押し・膜の関所の判定は MEOS_RULE_LINE_RE= オンだけ)。
