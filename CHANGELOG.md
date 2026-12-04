@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1124 (2026-12-04)
+- Anywhere toolbar: two new buttons in files with organ bands — 🧠 goes to the top of the Cerebral Cortex, the seahorse goes to where you last were in the Hippocampus. A closed band is opened first
+- Back / Forward history: a move within the same screen is no longer recorded as a new step (the current step is moved instead)
+
 ### v5.1.1123 (2026-12-04)
 - Diary: the dark ground of the ▶ / ▼ button has the same space on both sides of the mark
 
