@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1109 (2026-12-04)
+- Diary: a diary or organ band that is open (for example with the cursor on it) draws each line on its own; the folded look (all lines drawn on the first one) is used only while the band is really folded
+
 ### v5.1.1108 (2026-12-04)
 - Diary: the diary bands get a name and a timestamp like the organ bands — `// Diary_<timestamp>` on the outer double line of the start and end bands (added when the file is opened)
 - Diary: organ bands changed to the new shape on opening are folded at once, even off screen (they stayed unfolded until you clicked)

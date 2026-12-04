@@ -8434,6 +8434,8 @@ function meosOrganTitleOf(t) { const m = MEOS_ORGAN_TITLE_RE.exec(String(t || ''
 function meosOrganHeads(doc, r) { const S = meosRule3Heads(doc), R = S.role || new Map(); return Array.from(S).filter(h => R.get(h) === r).sort((x, y) => x - y); }
 function meosRule3At(doc, i) { return meosRule3Heads(doc).has(i); }
 // ★v5.1.1020(俊克 1019 改良1「6重線の開始と終了が分からない→開始は3本目が一点鎖線・終了は1本目が一点鎖線」): 6本線をファイルの上から順に 開始/終了/開始… と数える= 9(開始= 下の組が一点鎖線)/10(終了= 上の組が一点鎖線)。中の日記の側が一点鎖線になる
+// ★v5.1.1109(俊克 12.04 am10:37 改良1「まだ不完全」= カーソルが帯の上で開いているのに、頭だけ畳んだ姿(3本をまとめた絵)で描き、下の2本も見えて崩れていた): 畳んだ姿は本当に畳まれている時だけ(頭の次の行が見えていれば開いている= 1本ずつ描く)
+function meosRule3KindShut(editor, doc, i) { const k = meosRule3Kind(doc, i); if (!k) return 0; try { if (editor && i + 1 < doc.lineCount && lineVisible(editor, i + 1)) return 0; } catch (_) { } return k; }
 function meosRule3Kind(doc, i) { const S = meosRule3Heads(doc); return (S.role && S.role.get(i)) || 0; }
 function meosCalIn(doc, i) { const S = meosRule3Heads(doc), a = Array.from(S).sort((x, y) => x - y), R = S.role || new Map(); let st = -1; for (const h of a) { const r = R.get(h); if (r > 10) continue; if (h > i) { return st >= 0 && r === 10; } if (r === 9) st = h + 2 < i ? h : -1; else if (r === 10) st = -1; } return st >= 0; }   /* v5.1.1024: 開始(9)の下〜次の終了(10)の上。終了が無ければファイルの終りまで */   // v5.1.1020(1019 改良1「1ファイルに1つの日記・この範囲の外では🌔☀️を出さない」) / ★v5.1.1022(俊克 pm11:24「6本線が無いファイルで🌔☀️の札を出す意味がない」): 6本線が無ければ出さない
 function meosRule3Member(doc, i) { const S = meosRule3Heads(doc); return S.has(i) || S.has(i - 1) || S.has(i - 2); }
@@ -17251,12 +17253,12 @@ function meosApplyTimerLineDecorations(editor, fromHints) {
               // ★v5.1.751(俊克 am01:54「1つ穴があった。OFFにすると、10秒経っても、ステルスモードにならない」): オフの線もステルス= 普段は同じ線種の線を薄く(30%→v5.1.752 で15%)=「線はあるが今は止まらない」。押すと10秒 青OFF と信号
               const _al53 = (!_off45 && meosStopIsFaint(txt)) ? MEOS_STOP_FAINT : 0;   // ★v5.1.756: オフは薄くせず灰色(MEOS_STOP_OFF_GREY)   // ★v5.1.753: 薄い線(⚪)とオフは同じ薄さ(1つの値)
               const _dot53 = (_sb45 && _sb45.dot > 0) ? ', url(' + meosStopDotUrl(meosStopEdgeColor(meosStopEdgeOf(doc, i)), !!_al53) + ') ' + (MEOS_STOP_BTN_CH * 2 + MEOS_STOP_HIT_DOT) + 'ch center / ' + (_S * 0.6) + 'em ' + (_S * 0.6) + 'em no-repeat' : '';
-              const _bg45 = !_lit48 ? meosStopLineCss((meosRule3Kind(doc, i) || meosStopKindOf(txt)), 0, meosStopEdgeOf(doc, i), 0, _al53, _off45, _off45 ? 'calc(' + (MEOS_STOP_BTN_CH * 2) + 'ch + ' + (_S * 0.6 + 1.1) + 'em)' : 0) :   /* ★v5.1.761(俊克「3つの幅にしよう」): STOP・↻・⚫ の3つ分(⚫の右端まで) / ★v5.1.762(俊克「二点鎖線の二点がもう一個出るくらい」): +1.1em */   // ★v5.1.760(俊克 pm04:12 改良1「OFFの灰色の線の長さを左のボタンの幅に」): 素通りするのも、そこに線が在るのも分かる
+              const _bg45 = !_lit48 ? meosStopLineCss((meosRule3KindShut(editor, doc, i) || meosStopKindOf(txt)), 0, meosStopEdgeOf(doc, i), 0, _al53, _off45, _off45 ? 'calc(' + (MEOS_STOP_BTN_CH * 2) + 'ch + ' + (_S * 0.6 + 1.1) + 'em)' : 0) :   /* ★v5.1.761(俊克「3つの幅にしよう」): STOP・↻・⚫ の3つ分(⚫の右端まで) / ★v5.1.762(俊克「二点鎖線の二点がもう一個出るくらい」): +1.1em */   // ★v5.1.760(俊克 pm04:12 改良1「OFFの灰色の線の長さを左のボタンの幅に」): 素通りするのも、そこに線が在るのも分かる
                 _off45
                 ? _sign(MEOS_STOP_OFF_URL, 'left') + ', ' + _sign(_nextU, (MEOS_STOP_BTN_CH + 0.5) + 'ch')   // オフ= 線は消して左端に青OFF・隣に次の信号
                 : (_sb45 && _sb45.rot > 0)   // v5.1.739: 左の標識の右の真横に↺(札は桁2)・線は↺の後ろから
-                  ? _sign(MEOS_STOP_SIGN_URL, 'left') + ', ' + 'url(' + meosStopRotUrl(meosStopEdgeColor(meosStopEdgeOf(doc, i)), meosStopKindOf(txt)) + ') ' + (MEOS_STOP_BTN_CH + MEOS_STOP_HIT_ROT) + 'ch center / ' + (_S * 0.85) + 'em ' + (_S * 0.85) + 'em no-repeat' + _dot53 + ', ' + _sign(_nextU, 'right') + ', ' + meosStopLineCss((meosRule3Kind(doc, i) || meosStopKindOf(txt)), _S + 0.3, meosStopEdgeOf(doc, i), _S * 0.85 + 1.5 + (_dot53 ? 1.25 + 0.5 : 0), _al53)
-                  : _sign(MEOS_STOP_SIGN_URL, 'left') + ', ' + _sign(_nextU, 'right') + ', ' + meosStopLineCss((meosRule3Kind(doc, i) || meosStopKindOf(txt)), _S + 0.3, meosStopEdgeOf(doc, i));
+                  ? _sign(MEOS_STOP_SIGN_URL, 'left') + ', ' + 'url(' + meosStopRotUrl(meosStopEdgeColor(meosStopEdgeOf(doc, i)), meosStopKindOf(txt)) + ') ' + (MEOS_STOP_BTN_CH + MEOS_STOP_HIT_ROT) + 'ch center / ' + (_S * 0.85) + 'em ' + (_S * 0.85) + 'em no-repeat' + _dot53 + ', ' + _sign(_nextU, 'right') + ', ' + meosStopLineCss((meosRule3KindShut(editor, doc, i) || meosStopKindOf(txt)), _S + 0.3, meosStopEdgeOf(doc, i), _S * 0.85 + 1.5 + (_dot53 ? 1.25 + 0.5 : 0), _al53)
+                  : _sign(MEOS_STOP_SIGN_URL, 'left') + ', ' + _sign(_nextU, 'right') + ', ' + meosStopLineCss((meosRule3KindShut(editor, doc, i) || meosStopKindOf(txt)), _S + 0.3, meosStopEdgeOf(doc, i));
               // ★v5.1.646(俊克 pm09:48 バグ1「開始膜の線がオンのときに、右の🛑上で選択指に変わらない。オフにすれば押せる」): 645 は右端の札の位置を詰め物の札(空白56個)の幅で見積もった= 札の字の幅と箱の ch がずれ、札が標識の下に来ていなかった。
               //   → 開始膜の線のオンは、箱そのものを札と札の間(桁2)に置き、左右に負の余白(札1つ分)= 箱は行頭から60ch に広がり、右の札は箱の右端(標識の所)から始まる。見積もりの詰め物は要らない
               const _mid46 = !!(_sb45 && _sb45.pad > 0);
