@@ -7356,7 +7356,7 @@ function meosPostCaretDay(now) {
       if (!ed) return;   // Me Dock に焦点がある間は前の日付のまま
       const d = meosDiaryDayAtCaret(ed);
       // ★v5.1.1126(俊克 12.04「日付と曜日を出している所(白虎などの絵の所)にマークを出す= 記憶の途中でどっちの中にいるか分かる」): 海馬= タツノオトシゴ・大脳皮質= 🧠
-      // ★v5.1.1127(1126 改良2「神獣や曜日は表示しなくていい・データ領域は日記の日付と関係ない・タツノオトシゴは横長のボタンに90°回して枠ギリギリまで大きく」): 帯の中では日付ボタンが印だけになる(絵= 元の絵を時計回り90°・余白を切った hippo_h.png)
+      // ★v5.1.1127(1126 改良2「神獣や曜日は表示しなくていい・データ領域は日記の日付と関係ない・タツノオトシゴは横長のボタンに90°回して枠ギリギリまで大きく」): 帯の中では日付ボタンが印だけになる(絵= 元の絵の余白を切り、反時計回り90°= 口が下向き(1128 俊克「それは-90°回転だよ」)の hippo_h.png)
       let org = '';
       try { if (ed.document.languageId === 'markdown') { const cl = ed.selection.active.line, hr = meosHippoRange(ed.document), cr = meosCortexRange(ed.document); if (hr && cl >= hr.head && cl <= hr.e) org = 'h'; else if (cr && cl >= cr.head && cl <= cr.e) org = 'c'; } } catch (_) { }
       const key = (d ? (d.y * 10000 + d.mo * 100 + d.d) : 0) + org;
