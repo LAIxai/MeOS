@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1117 (2026-12-04)
+- Diary: Opt jump from outside also jumps over the diary bands (from the start band to the end band), stopping just outside first and on the far side next
+- Diary: the organ band shows a single ▶ / ▼ at the right end (it was shown at both ends)
+
 ### v5.1.1116 (2026-12-04)
 - Diary: the ▶ / ▼ button of an organ band is shown at the right end of the line too, like the stop sign of a stop line
 - Diary: Opt jump that jumps over an organ band stops just outside its far side (the line after the end band going down, the line before the start band going up) instead of going on to the next double line — at the end of a file it did not move at all

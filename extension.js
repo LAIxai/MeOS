@@ -8323,7 +8323,7 @@ function meosShelfVerPic() { try { if (_meosShelfVer) return _meosShelfVer; cons
     return (_meosShelfVer = { verImg: 'data:image/svg+xml;base64,' + Buffer.from(svg).toString('base64'), w: (1.2 * w / 20).toFixed(2) }); } catch (_) { return { ver: '' }; } }
 function meosShelfImg(rel) { try { if (_meosShelfImgs[rel]) return _meosShelfImgs[rel]; const fp = require('path').join(extensionContext.extensionPath, 'media', rel), b = require('fs').readFileSync(fp);
     return (_meosShelfImgs[rel] = 'data:' + (rel.endsWith('.png') ? 'image/png' : 'image/svg+xml') + ';base64,' + b.toString('base64')); } catch (_) { return ''; } }
-function meosShelfBtns(doc, i) { try { if (meosTblBtnAt(doc, i)) return [{ col: MEOS_SHELF_COL0, key: 't' }]; if (meosOrganStartRole(doc, i) && doc.lineAt(i).text.length > MEOS_SHELF_COL0 + 1) return [{ col: MEOS_SHELF_COL0, key: 'organ' }, { col: MEOS_SHELF_COL0, key: 'organR' }];   // ★v5.1.1116(1115 バグ1「▶/▼ボタンが右端に表示されない」): 停止線の🛑と同じく右端にも   // v5.1.1113: 'o' は棚の既存の札(gate_o)と重なっていた→ 'organ' / v5.1.1112: 器官の帯の頭= ▶/▼ だけ   // v5.1.1097: 表の札の線= ▦ だけ
+function meosShelfBtns(doc, i) { try { if (meosTblBtnAt(doc, i)) return [{ col: MEOS_SHELF_COL0, key: 't' }]; if (meosOrganStartRole(doc, i) && doc.lineAt(i).text.length > MEOS_SHELF_COL0 + 1) return [{ col: MEOS_SHELF_COL0, key: 'organR' }];   // v5.1.1116(1115 バグ1「▶/▼ボタンが右端に表示されない」): 右端にも → ★v5.1.1117(1116 バグ2「左と右に二重に出ている」): 右端の1つだけ   // v5.1.1113: 'o' は棚の既存の札(gate_o)と重なっていた→ 'organ' / v5.1.1112: 器官の帯の頭= ▶/▼ だけ   // v5.1.1097: 表の札の線= ▦ だけ
     const r = meosShelfHeadAt(doc, i) ? 0 : (meosShelfHeadAt(doc, i - 1) ? 1 : -1); if (r < 0) return []; if (meosRule3Member(doc, i)) return [];   // v5.1.1013: 6本線(3本)に棚は出さない
     const keys = MEOS_SHELF_ROWS[r].filter(k => (k !== 'T' || _meosGateTOn) && (k !== 'p' || !!_meosGatePinG) && (k !== 't' || _meosShelfTbl) && ('[]{}'.indexOf(k) < 0 || (meosCalHas(doc) && meosCalIn(doc, i))) && ('()qrsQRS'.indexOf(k) < 0 || (meosCalIn(doc, i) && meosDayHeads(doc).length > 0))); const sw = meosDiaryNewestFirst(doc) ? { '(': ')', ')': '(', '[': ']', ']': '[', '{': '}', '}': '{', q: 'Q', Q: 'q', r: 'R', R: 'r', s: 'S', S: 's' } : null; const hd = r === 0 ? i : i - 1; return keys.map(key => (sw && sw[key]) || key).filter(k => 'qrsQRS'.indexOf(k) < 0 || (!meosCalKind(doc, hd) && !!meosDaySameTarget(doc, hd + 2, k)))   /* ★v5.1.1091(1090 改良1「境界線に W/M があるのは意味が通じない・日の中ではない・境界線は年と月のみ」): 月/年の境の棚には ±W/M/Y を出さない */.map((key, n) => ({ col: MEOS_SHELF_COL0 + n, key }));   /* ★v5.1.1047(俊克「押せない +W +M +Y を出さなければ、停止線の右端のボタンも見える」): 行き先の無い ±W/M/Y は出さない(位置は列の番号で決まるので他は動かない) */   /* ★v5.1.1030(1029 改良1「過去が下の日記では翌日を1段目・前日を2段目に」): 新しい日が上の日記= 次(翌日/翌月/翌年)を上段へ */ } catch (_) { return []; } }
 function meosShelfPic(key) {   // { img } か { text }
@@ -8369,8 +8369,10 @@ function meosOrganToggle(ed, h) { try { const doc = ed.document, k = meosOrganKe
 // ★v5.1.1114: Opt ジャンプが閉じた器官の帯を飛び越える= ↓は開始の頭から閉じの3本目へ・↑は閉じの頭から開始の頭へ
 // ★v5.1.1115(俊克 pm01:35「開いている場合も、外からジャンプする時は、外に止まった後、次で飛び越えた方がいい・内部にいる時は内部に二重線を書いてそこで止めることもできる=通常の膜と同じ」): 開いていても外からは飛び越える(中に居る時は中の二重線と帯の内側で止まる)
 function meosOrganSkipPast(doc, r3, down) { try { const S = meosRule3Heads(doc), R = S.role || new Map(), r = R.get(r3);
-    if (down && (r === 11 || r === 13)) { const e = meosOrganEndOf(doc, r3); if (e > r3) return e + 2; }
-    if (!down && (r === 12 || r === 14)) { let h = -1; for (const x of S) if (x < r3 && R.get(x) === r - 1 && x > h) h = x; if (h >= 0 && meosOrganEndOf(doc, h) === r3) return h; }
+    // ★v5.1.1117(1116 バグ1「日記線も外部から飛ぶと、中に跳んでしまう・これも飛び越えるようにしよう」): 日記の帯(開始9/終了10)も同じ
+    const endOf = (h, rr) => { let e = -1; for (const x of S) if (x > h && R.get(x) === rr + 1 && (e < 0 || x < e)) e = x; return e; };
+    if (down && (r === 9 || r === 11 || r === 13)) { const e = endOf(r3, r); if (e > r3) return e + 2; }
+    if (!down && (r === 10 || r === 12 || r === 14)) { let h = -1; for (const x of S) if (x < r3 && R.get(x) === r - 1 && x > h) h = x; if (h >= 0 && endOf(h, r - 1) === r3) return h; }
   } catch (_) { } return -1; }
 function meosOrganBandMember(doc, i) { return meosOrganBandHead(doc, i) || meosOrganBandHead(doc, i - 1) || meosOrganBandHead(doc, i - 2); }
 // ★v5.1.1059(俊克 12.02 pm00:04「EOFボタンで、海馬膜に着地するようにすればいいよ・海馬膜の最後に居た場所に着地する・最近のことが思い出しやすいことを再現できる」):
@@ -8738,11 +8740,11 @@ function meosShelfClick(e, prevSel) {
     const top = (ed.visibleRanges && ed.visibleRanges[0]) ? ed.visibleRanges[0].start.line : -1;
     meosDbg('[shelf] 着地 行' + (ln + 1) + ' 桁' + sel.active.character + ' 種類=' + kn + ' 画面の上端=' + (top + 1) + ' 前=' + (prevSel ? (prevSel.active.line + 1) + ':' + prevSel.active.character : '-'));
     if (e.kind === K.Keyboard) return false;
-    const b = bs.find(x => x.col === sel.active.character) || ((meosTblBtnAt(doc, ln) || (bs[0].key === 'organ' && sel.active.character >= MEOS_SHELF_COL0)) ? bs[0] : null); if (!b) return false;   // v5.1.1112: 器官の帯の頭= 短い線の右(▶/▼)を押せば開閉(字は隠れているので着地は行の終わりに落ちる= 表の ▦ と同じ)   // ★v5.1.1098(1097 改良1「表ボタンを押すとカーソルがボタンの行に移って Raw になる」= ログ: 着地 桁23(行の終わり)≠ ▦ の桁7 → 押したと数えなかった): 表の札の線は ▦ だけ= 線のどこを押しても ▦
+    const b = bs.find(x => x.col === sel.active.character) || ((meosTblBtnAt(doc, ln) || (bs[0].key === 'organR' && sel.active.character >= MEOS_SHELF_COL0)) ? bs[0] : null); if (!b) return false;   // v5.1.1112: 器官の帯の頭= 短い線の右(▶/▼)を押せば開閉(字は隠れているので着地は行の終わりに落ちる= 表の ▦ と同じ)   // ★v5.1.1098(1097 改良1「表ボタンを押すとカーソルがボタンの行に移って Raw になる」= ログ: 着地 桁23(行の終わり)≠ ▦ の桁7 → 押したと数えなかった): 表の札の線は ▦ だけ= 線のどこを押しても ▦
     _meosShelfPressAt = Date.now(); const thaw = meosShelfHistFreeze(ed); try { if (prevSel) ed.selection = prevSel; } catch (_) { }
     meosDbg('[shelf] 押した ' + b.key + ' → ' + MEOS_SHELF_CMD[b.key]);
     const head = meosShelfHeadAt(doc, ln) ? ln : ln - 1;
-    setTimeout(() => { try { thaw(); if (b.key === 'organ') { meosOrganToggle(ed, ln); return; } if (meosShelfNavKey(b.key, ed, head)) return; if (b.key === 't') meosFormatTableAtCursor(ed); else if (MEOS_SHELF_WARP.indexOf(b.key) >= 0) meosShelfWarp(ed, head, b.key); else vscode.commands.executeCommand(MEOS_SHELF_CMD[b.key]); } catch (_) { } }, 40);   // v5.1.1001: 0→40ms= 元へ戻した知らせが済んでから   // v5.1.982: タブ右の札と同じコマンド
+    setTimeout(() => { try { thaw(); if (b.key === 'organ' || b.key === 'organR') { meosOrganToggle(ed, ln); return; } if (meosShelfNavKey(b.key, ed, head)) return; if (b.key === 't') meosFormatTableAtCursor(ed); else if (MEOS_SHELF_WARP.indexOf(b.key) >= 0) meosShelfWarp(ed, head, b.key); else vscode.commands.executeCommand(MEOS_SHELF_CMD[b.key]); } catch (_) { } }, 40);   // v5.1.1001: 0→40ms= 元へ戻した知らせが済んでから   // v5.1.982: タブ右の札と同じコマンド
     return true;
   } catch (_) { return false; }
 }
