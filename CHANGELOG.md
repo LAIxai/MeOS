@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1110 (2026-12-04)
+- Diary: the name of a start band (diary and organ) moves to its 3rd line, the inner dash-dot line, which is hidden when the band is folded — the folded head stays short and no longer wraps. End bands keep the name on their outer line. Files in the older layouts are changed on opening
+- A dash-dot line can carry a `// name` after it, and a name never changes the kind of a line
+
 ### v5.1.1109 (2026-12-04)
 - Diary: a diary or organ band that is open (for example with the cursor on it) draws each line on its own; the folded look (all lines drawn on the first one) is used only while the band is really folded
 
