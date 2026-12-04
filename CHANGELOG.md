@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1115 (2026-12-04)
+- Diary: Opt jump from outside also jumps over an open organ band — it stops just outside first, then jumps over on the next press. Inside a band it still stops at the band's inner edges and at any double lines written inside, like an ordinary membrane
+
 ### v5.1.1114 (2026-12-04)
 - Diary: the head of an organ band keeps its full length whether it is open or closed; the ▶ / ▼ button sits on the line with space on both sides
 - Diary: Opt jump (Jump to ══) jumps over a closed organ band instead of opening it and landing inside; an open band still stops inside as before

@@ -8366,10 +8366,11 @@ function meosOrganToggle(ed, h) { try { const doc = ed.document, k = meosOrganKe
     setTimeout(() => { try { if (vscode.window.activeTextEditor !== ed) return; const vis = (ln) => (ed.visibleRanges || []).some(r => ln >= r.start.line && ln <= r.end.line);
       if (!op && (vis(h + 1) || vis(h + 3))) vscode.commands.executeCommand('editor.fold', { selectionLines: [h], levels: 1 });   // 閉じる: 中が見えていれば畳む(畳まれていれば打たない= 外側の膜を畳む事故を起こさない)
       setTimeout(() => { try { refresh(ed); meosAutoFoldSpecLines(ed, false); } catch (_) { } }, 250); } catch (_) { } }, 200); } catch (_) { } }
-// ★v5.1.1114: Opt ジャンプが閉じた器官の帯を飛び越える= ↓は開始の頭から閉じの3本目へ・↑は閉じの頭から開始の頭へ(開いている帯は今まで通り中で止まる)
+// ★v5.1.1114: Opt ジャンプが閉じた器官の帯を飛び越える= ↓は開始の頭から閉じの3本目へ・↑は閉じの頭から開始の頭へ
+// ★v5.1.1115(俊克 pm01:35「開いている場合も、外からジャンプする時は、外に止まった後、次で飛び越えた方がいい・内部にいる時は内部に二重線を書いてそこで止めることもできる=通常の膜と同じ」): 開いていても外からは飛び越える(中に居る時は中の二重線と帯の内側で止まる)
 function meosOrganSkipPast(doc, r3, down) { try { const S = meosRule3Heads(doc), R = S.role || new Map(), r = R.get(r3);
-    if (down && (r === 11 || r === 13) && !meosOrganIsOpen(doc, r3)) { const e = meosOrganEndOf(doc, r3); if (e > r3) return e + 2; }
-    if (!down && (r === 12 || r === 14)) { let h = -1; for (const x of S) if (x < r3 && R.get(x) === r - 1 && x > h) h = x; if (h >= 0 && meosOrganEndOf(doc, h) === r3 && !meosOrganIsOpen(doc, h)) return h; }
+    if (down && (r === 11 || r === 13)) { const e = meosOrganEndOf(doc, r3); if (e > r3) return e + 2; }
+    if (!down && (r === 12 || r === 14)) { let h = -1; for (const x of S) if (x < r3 && R.get(x) === r - 1 && x > h) h = x; if (h >= 0 && meosOrganEndOf(doc, h) === r3) return h; }
   } catch (_) { } return -1; }
 function meosOrganBandMember(doc, i) { return meosOrganBandHead(doc, i) || meosOrganBandHead(doc, i - 1) || meosOrganBandHead(doc, i - 2); }
 // ★v5.1.1059(俊克 12.02 pm00:04「EOFボタンで、海馬膜に着地するようにすればいいよ・海馬膜の最後に居た場所に着地する・最近のことが思い出しやすいことを再現できる」):
