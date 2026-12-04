@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1129 (2026-12-04)
+- Me Dock date button: the seahorse is tilted so its head sits a little higher
+
 ### v5.1.1128 (2026-12-04)
 - Me Dock date button: the seahorse is turned the other way (mouth pointing down)
 
