@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1133 (2026-12-05)
+- Tables: strikethrough (`~~text~~` / `~~{text(color)}~~`) now shows inside cells of tables drawn with cell wrap / merged cells (🤝). Line, text and background colors come from the FC comment below the table, the same as in a paragraph
+
 ### v5.1.1132 (2026-12-04)
 - Debug log: records where the last place in the Hippocampus / Cerebral Cortex is stored and where the seahorse / 🧠 jumps (to track down the seahorse not returning to the last place)
 
