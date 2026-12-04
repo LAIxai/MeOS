@@ -4,6 +4,11 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1107 (2026-12-04)
+- Diary: new shape for the organ bands — one wave line plus two dash-dot lines, with the dash-dot lines on the inside (Cerebral Cortex: double wave; Hippocampus: single wave). Folded, the two bands no longer look alike or cramped
+- Diary: bands in the old shape (two wave lines plus one dash-dot line) are changed to the new shape when the file is opened
+- Diary: the two dash-dot lines inside an organ band are not taken as a year border
+
 ### v5.1.1106 (2026-12-04)
 - Diary: the Hippocampus and Cerebral Cortex bands added on opening a file are folded at once, even off screen (they stayed unfolded when you scrolled to them with the mouse wheel, because folding waits while the cursor is off screen)
 - Diary: adding the bands no longer doubles the blank lines next to them

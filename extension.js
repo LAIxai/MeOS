@@ -8346,8 +8346,11 @@ let _meosShelfDeco = null, _meosShelfIdx = { uri: '', ver: -1, heads: [] };
 function meosShelfIsRule(doc, i) { try { if (i < 0 || i >= doc.lineCount) return false; const t = doc.lineAt(i).text; return t.indexOf('Mew!UFC') >= 0 && MEOS_RULE_LINE_RE.test(t); } catch (_) { return false; } }
 // ★v5.1.1058(俊克 12.02 am10:34 改良1「どこでもツールバーが1つにならない。このパターンを誤認識しているのかな?」= 器官の帯 海馬 〜〜〜 〜〜〜 -.- / 大脳皮質 ≈≈≈ ≈≈≈ -.-):
 //   器官の帯= 同じ波線(〜 6 / ≈ 7)2本と一点鎖線(2)の3行(開始= 波 波 -.- / 終了= -.- 波 波)。日記の帯(6本線)と同じく棚にしない(2本目が点線でない= 常設の棚と読まれ、片付けも効かなかった)
-function meosOrganBandHead(doc, h) { try { const K = (i) => meosShelfIsRule(doc, i) ? meosStopKindOf(doc.lineAt(i).text) : -1, a = K(h), b = K(h + 1), c = K(h + 2);
-    return ((a === 6 || a === 7) && b === a && c === 2) || (a === 2 && (b === 6 || b === 7) && c === b); } catch (_) { return false; } }
+// ★v5.1.1107(俊克 12.04 am09:38「海馬は波線2本+一点鎖線だと一体化すると二重波線と同じ・二重波線2本+一点鎖線は窮屈→ 大脳皮質= 二重波線+一点鎖線2本/海馬= 波線+一点鎖線2本・鎖線側が内側」):
+//   開始= 波(題) -.- -.- / 終了= -.- -.- 波(題)。-.- が2本並ぶ= 年の境と同じ形→ 題のある波線と組の時だけ器官の帯(年の境・棚に数えない)
+function meosOrganWaveAt(doc, i) { try { if (!meosShelfIsRule(doc, i)) return false; const t = doc.lineAt(i).text, k = meosStopKindOf(t); return (k === 6 || k === 7) && !!meosOrganTitleOf(t); } catch (_) { return false; } }
+function meosOrganBandHead(doc, h) { try { const K = (i) => meosShelfIsRule(doc, i) ? meosStopKindOf(doc.lineAt(i).text) : -1;
+    return (meosOrganWaveAt(doc, h) && K(h + 1) === 2 && K(h + 2) === 2) || (K(h) === 2 && K(h + 1) === 2 && meosOrganWaveAt(doc, h + 2)); } catch (_) { return false; } }
 function meosOrganBandMember(doc, i) { return meosOrganBandHead(doc, i) || meosOrganBandHead(doc, i - 1) || meosOrganBandHead(doc, i - 2); }
 // ★v5.1.1059(俊克 12.02 pm00:04「EOFボタンで、海馬膜に着地するようにすればいいよ・海馬膜の最後に居た場所に着地する・最近のことが思い出しやすいことを再現できる」):
 //   海馬= 開始 〜〜〜 〜〜〜 -.- の下〜終了 -.- 〜〜〜 〜〜〜 の上(終了が無ければ mMETA の手前まで)。末尾から上へ探す(海馬は mMETA の手前に置く決め)
@@ -8359,8 +8362,17 @@ function meosHippoRange(doc) { try { const hs = meosOrganHeads(doc, 11); if (!hs
 function meosCortexRange(doc) { try { const hs = meosOrganHeads(doc, 13); if (!hs.length) return null; return { head: hs[0], s: Math.min(hs[0] + 3, doc.lineCount - 1) }; } catch (_) { return null; } }
 // ★v5.1.1061: 自動で組み込む= 日記の帯(開始と終了)があるのに器官の帯が無いファイルへ1回だけ。大脳皮質= 日記の終了の帯の下 / 海馬= mMETA の手前(無ければ末尾)
 const _meosOrganDone = new Set(), _meosOrganFresh = new Map();   // v5.1.1106: 組み込んだばかりの帯の頭(畳む道が画面の外でも畳む)
-function meosOrganBlock(name, w) { const ts = name + '_' + meosMembraneStamp(new Date()), U = (k) => '<!-- Mew!UFC ' + k + ' -->'; return ['', U(w + ' // ' + ts), U(w), U('-.-'), '', U('-.-'), U(w), U(w + ' // ' + ts), '']; }
-async function meosOrganAutoInsert(ed) { try { const doc = ed && ed.document; if (!doc || doc.languageId !== 'markdown' || doc.isClosed) return; const k = doc.uri.toString(); if (_meosOrganDone.has(k)) return;
+function meosOrganBlock(name, w) { const ts = name + '_' + meosMembraneStamp(new Date()), U = (k) => '<!-- Mew!UFC ' + k + ' -->'; return ['', U(w + ' // ' + ts), U('-.-'), U('-.-'), '', U('-.-'), U('-.-'), U(w + ' // ' + ts), '']; }   // v5.1.1107: 波1本+鎖線2本(鎖線が内側)
+// v5.1.1107: 旧い並び(開始= 波(題) 波 -.- / 終了= -.- 波 波(題))を新しい並びへ= 内側の波線を -.- に替えるだけ(行の数は変わらない)
+const _meosOrganMig = new Set();
+async function meosOrganMigrate(ed) { try { const doc = ed && ed.document; if (!doc || doc.languageId !== 'markdown' || doc.isClosed) return; const k = doc.uri.toString() + '@' + doc.version; if (_meosOrganMig.has(k)) return; _meosOrganMig.add(k);
+    const K = (i) => meosShelfIsRule(doc, i) ? meosStopKindOf(doc.lineAt(i).text) : -1, fix = [];
+    for (let i = 0, n = doc.lineCount; i < n; i++) { const t = doc.lineAt(i).text; if (t.indexOf('Mew!UFC') < 0 || t.indexOf('//') < 0 || !meosOrganTitleOf(t)) continue; const a = K(i); if (a !== 6 && a !== 7) continue;
+      if (K(i + 1) === a && K(i + 2) === 2) fix.push(i + 1); else if (K(i - 1) === a && K(i - 2) === 2) fix.push(i - 1); }
+    if (!fix.length) return; const we = new vscode.WorkspaceEdit();
+    for (const j of fix) { const t = doc.lineAt(j).text, nt = t.replace(/(Mew!UFC\s+)\S+/, '$1-.-'); if (nt !== t) we.replace(doc.uri, new vscode.Range(j, 0, j, t.length), nt); }
+    await vscode.workspace.applyEdit(we); meosDbg('[organ] 旧い並びの帯を新しい並びへ 行=' + fix.map(j => j + 1).join(',')); } catch (_) { } }
+async function meosOrganAutoInsert(ed) { try { await meosOrganMigrate(ed); const doc = ed && ed.document; if (!doc || doc.languageId !== 'markdown' || doc.isClosed) return; const k = doc.uri.toString(); if (_meosOrganDone.has(k)) return;
     const S = meosRule3Heads(doc), R = S.role || new Map(), all = Array.from(S).sort((x, y) => x - y), st = all.filter(h => R.get(h) === 9), en = all.filter(h => R.get(h) === 10);
     if (!st.length || !en.length) return; _meosOrganDone.add(k); const hasC = all.some(h => R.get(h) === 13), hasH = all.some(h => R.get(h) === 11); if (hasC && hasH) { await meosTimerDbToHippo(doc, '開いた'); return; }
     const n = doc.lineCount, ins = []; if (!hasC) ins.push({ ln: Math.min(en[en.length - 1] + 3, n), lines: meosOrganBlock('CerebralCortex', '\u2248\u2248\u2248') });
@@ -8405,8 +8417,8 @@ function meosRule3Heads(doc) { try { const k = doc.uri.toString(); if (_meosRule
       const r = (a === 1 && b === 1 && c === 2) ? 9 : (a === 2 && b === 1 && c === 1) ? 10 : (h === h0 && a === 1 && b === 1 && c === 1 && !meosShelfIsRule(doc, h + 3)) ? 8 : 0; if (r) { set.add(h); role.set(h, r); h += 3; } else h++; }
     try { for (let i = 0, n = doc.lineCount; i < n; i++) { const t = doc.lineAt(i).text; if (t.indexOf('Mew!UFC') < 0 || t.indexOf('//') < 0) continue; const o = meosOrganTitleOf(t); if (!o) continue;   // ★v5.1.1061: 器官の帯= 題のある線だけ(題の無い線は帯にしない= 説明に書いても誤動作しない)
         const a = K(i), b = K(i + 1), c = K(i + 2), p = K(i - 1), q = K(i - 2);
-        if ((a === 6 || a === 7) && b === a && c === 2 && !set.has(i)) { set.add(i); role.set(i, o === 'h' ? 11 : 13); }
-        else if ((a === 6 || a === 7) && p === a && q === 2 && !set.has(i - 2)) { set.add(i - 2); role.set(i - 2, o === 'h' ? 12 : 14); } } } catch (_) { }
+        if ((a === 6 || a === 7) && b === 2 && c === 2 && !set.has(i)) { set.add(i); role.set(i, o === 'h' ? 11 : 13); }   // v5.1.1107: 開始= 波(題) -.- -.-
+        else if ((a === 6 || a === 7) && p === 2 && q === 2 && !set.has(i - 2)) { set.add(i - 2); role.set(i - 2, o === 'h' ? 12 : 14); } } } catch (_) { }   // 終了= -.- -.- 波(題)
     set.role = role; _meosRule3Idx = { uri: k, ver: doc.version, set }; return set; } catch (_) { return new Set(); } }
 // ★v5.1.1061(俊克 12.02 pm00:37〜00:42「海馬線も大脳皮質線も日記線と同様に折り畳んで1つの線に・開始線にコメントで英語のタイトル・終了線にも同じタイトル・膜と同様にタイムスタンプ(検索でも飛べる)・自動で組み込もう」):
 //   題= 開始の1本目と終了の3本目(外側の波線)の // Hippocampus_TS / // CerebralCortex_TS。役= 11/12 海馬の開始/終了・13/14 大脳皮質の開始/終了(日記の 9/10 と同じ口= 畳み・Raw・Opt の壁・棚にしない)
@@ -17020,9 +17032,9 @@ function meosStopWaveUrl(c, two) { const key = c + (two ? '2' : '1'); let u = _m
 const _meosOrganUrl = new Map();
 function meosOrganBandUrl(c, kind) { const key = c + kind; let u = _meosOrganUrl.get(key); if (u) return u; const two = kind >= 13, start = kind === 11 || kind === 13;
   const P = (y) => '<path d="M0 ' + y + ' Q3 ' + (y - 2.5) + ' 6 ' + y + ' T12 ' + y + '" fill="none" stroke="' + c + '" stroke-width="1.2"/>';
-  const ys = two ? (start ? [2.5, 6.5, 10, 14] : [5, 9, 12.5, 16.5]) : (start ? [4, 8.5] : [8.5, 13]), dy = start ? 16 : 1.5;
+  const ys = two ? (start ? [3, 7] : [10.5, 14.5]) : (start ? [4.5] : [12.5]), dys = start ? [11.5, 15.5] : [1.5, 5.5];   // ★v5.1.1107: 波1本(大脳皮質=二重)+一点鎖線2本・鎖線が内側(開始=下/終了=上)
   const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="17"><defs><pattern id="w" width="12" height="17" patternUnits="userSpaceOnUse">' + ys.map(P).join('') + '</pattern></defs><rect width="100%" height="17" fill="url(#w)"/>'
-    + '<line x1="0" y1="' + dy + '" x2="100%" y2="' + dy + '" stroke="' + c + '" stroke-width="1" stroke-dasharray="12 4 2 4"/></svg>';
+    + dys.map(dy => '<line x1="0" y1="' + dy + '" x2="100%" y2="' + dy + '" stroke="' + c + '" stroke-width="1" stroke-dasharray="12 4 2 4"/>').join('') + '</svg>';
   u = 'data:image/svg+xml;base64,' + Buffer.from(svg).toString('base64'); _meosOrganUrl.set(key, u); return u; }
 function meosStopLineCss(kind, x, edge, xl, al, grey, wEm) { const _a = al > 0 ? al : 0.98, c = grey ? meosStopOffGrey() : edge === 1 ? 'rgba(22, 163, 74, ' + _a + ')' : edge === -1 ? 'rgba(37, 99, 235, ' + _a + ')' : (al > 0 ? 'rgba(224, 128, 58, ' + al + ')' : '#e0803a'),   /* v5.1.753: al= 濃さ(薄い線/オフ= MEOS_STOP_FAINT) */ w = typeof wEm === 'string' ? wEm : wEm > 0 ? wEm + 'em' : 'calc(100% - ' + (x + (xl > 0 ? xl : x)) + 'em)';   /* v5.1.760: wEm= 線の長さを決め打ち(オフ= 左の標識の幅) */   // v5.1.739: xl= 左の余白(↺の後ろから線)
   if (xl > 0) { const css = meosStopLineCss(kind, x, edge, 0, al, grey).split(x + 'em ').join(xl + 'em '); return css.split('calc(100% - ' + (2 * x) + 'em)').join(w); }
