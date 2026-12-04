@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1120 (2026-12-04)
+- Diary: the ▶ / ▼ button over the ⋯ moves a little to the right and its dark ground is only as wide as the ⋯ (it reached far to the right)
+
 ### v5.1.1119 (2026-12-04)
 - Diary: the ▶ / ▼ button of an organ band now covers the ⋯ of VS Code at the end of the folded line (like the ⛔ on a folded membrane), so there is one button there instead of two
 
