@@ -8379,7 +8379,7 @@ function meosOrganSkipPast(doc, r3, down) { try { const S = meosRule3Heads(doc),
 // ★v5.1.1124: 海馬(最後に居た場所)/大脳皮質(先頭)へ行く= 閉じていれば開いてから飛ぶ(閉じた帯の中は畳まれていて見えない)
 async function meosOrganGo(ed, which) { try { const doc = ed.document; let h = -1, line = -1, ch = 0;
     if (which === 'hip') { const r = meosHippoRange(doc); if (!r) return; h = r.head; const t = meosHippoTarget(doc); line = t ? t.line : r.s; ch = t ? (t.ch || 0) : 0; }
-    else { const r = meosCortexRange(doc); if (!r) return; h = r.head; line = r.s; }
+    else { const r = meosCortexRange(doc); if (!r) return; h = r.head; const t = meosCortexTarget(doc); line = t ? t.line : r.s; ch = t ? (t.ch || 0) : 0; }   // v5.1.1125: 大脳皮質も最後に居た場所へ
     const k = meosOrganKey(doc, h); if (k && !_meosOrganOpen.has(k)) { _meosOrganOpen.add(k); try { if (membraneFoldingProviderInstance) membraneFoldingProviderInstance.notifyRangesChanged(); } catch (_) { } await new Promise(r => setTimeout(r, 200)); }
     meosDbg('[organ] ' + (which === 'hip' ? '海馬' : '大脳皮質') + 'へ 行=' + (line + 1)); jumpMeDockTargetLine(String(line + 1), true);
     if (ch > 0 && ed.selection.active.line === line) { const q = new vscode.Position(line, ch); ed.selection = new vscode.Selection(q, q); } } catch (_) { } }
@@ -8391,7 +8391,7 @@ function meosHippoRange(doc) { try { const hs = meosOrganHeads(doc, 11); if (!hs
     let e = es.length ? es[0] - 1 : n - 1; if (!es.length) for (let j = n - 1; j >= Math.max(h + 3, n - 500); j--) if (isHtocMetaOpenAt(doc, j)) { e = j - 1; }
     return { head: h, s: Math.min(h + 3, n - 1), e: Math.max(Math.min(h + 3, n - 1), e) }; } catch (_) { return null; } }
 // v5.1.1060: TOPボタン= 大脳皮質の先頭 / v5.1.1061: 題のある帯だけ(役 13)
-function meosCortexRange(doc) { try { const hs = meosOrganHeads(doc, 13); if (!hs.length) return null; return { head: hs[0], s: Math.min(hs[0] + 3, doc.lineCount - 1) }; } catch (_) { return null; } }
+function meosCortexRange(doc) { try { const hs = meosOrganHeads(doc, 13); if (!hs.length) return null; const h = hs[0], es = meosOrganHeads(doc, 14).filter(x => x > h), s0 = Math.min(h + 3, doc.lineCount - 1); return { head: h, s: s0, e: Math.max(s0, es.length ? es[0] - 1 : doc.lineCount - 1) }; } catch (_) { return null; } }   // v5.1.1125: e= 閉じの帯の上(最後に居た場所を覚える範囲)
 // ★v5.1.1061: 自動で組み込む= 日記の帯(開始と終了)があるのに器官の帯が無いファイルへ1回だけ。大脳皮質= 日記の終了の帯の下 / 海馬= mMETA の手前(無ければ末尾)
 const _meosOrganDone = new Set(), _meosOrganFresh = new Map();   // v5.1.1106: 組み込んだばかりの帯の頭(畳む道が画面の外でも畳む)
 function meosOrganBlock(name, w) { const ts = name + '_' + meosMembraneStamp(new Date()), U = (k) => '<!-- Mew!UFC ' + k + ' -->'; return ['', U(w), U('-.-'), U('-.- // ' + ts), '', U('-.-'), U('-.- // ' + ts), U(w), '']; }   // v5.1.1110: 開始の題は3本目 / v5.1.1111: 閉じの題は2本目= どちらも畳むと隠れる線のうち一番内側   // v5.1.1107: 波1本+鎖線2本(鎖線が内側)
@@ -8429,7 +8429,9 @@ async function meosOrganAutoInsert(ed) { try { await meosOrganMigrate(ed); const
   } catch (_) { } }   // v5.1.1065: 帯の後に⏰DBを海馬の先頭へ
 let _meosHippoRecT = null;
 function meosHippoRecordSoon(ed) { try { clearTimeout(_meosHippoRecT); _meosHippoRecT = setTimeout(() => { _meosHippoRecT = null; try { const doc = ed && ed.document; if (!doc || !ed.selection) return; const p = ed.selection.active;
-      const r = meosHippoRange(doc); if (!r || p.line < r.s || p.line > r.e) return; const m = extensionContext.globalState.get('meosHippoLast') || {}; m[doc.uri.toString()] = { off: p.line - r.head, ch: p.character }; extensionContext.globalState.update('meosHippoLast', m); } catch (_) { } }, 400); } catch (_) { } }
+      for (const [r, key] of [[meosHippoRange(doc), 'meosHippoLast'], [meosCortexRange(doc), 'meosCortexLast']]) { if (!r || p.line < r.s || p.line > r.e) continue; const m = extensionContext.globalState.get(key) || {}; m[doc.uri.toString()] = { off: p.line - r.head, ch: p.character }; extensionContext.globalState.update(key, m); } } catch (_) { } }, 400); } catch (_) { } }   // ★v5.1.1125(俊克 pm05:50「先頭ではなく、最後に居た場所だよ」): 大脳皮質も覚える
+function meosCortexTarget(doc) { try { const r = meosCortexRange(doc); if (!r) return null; const m = (extensionContext.globalState.get('meosCortexLast') || {})[doc.uri.toString()];
+    if (m && m.off >= 3) { const ln = Math.min(r.e, r.head + m.off); return { line: ln, ch: Math.min(m.ch || 0, doc.lineAt(ln).text.length) }; } return { line: r.s, ch: 0 }; } catch (_) { return null; } }
 function meosHippoTarget(doc) { try { const r = meosHippoRange(doc); if (!r) return null; const m = (extensionContext.globalState.get('meosHippoLast') || {})[doc.uri.toString()];
     if (m && m.off >= 3) { const ln = Math.min(r.e, r.head + m.off); return { line: ln, ch: Math.min(m.ch || 0, doc.lineAt(ln).text.length) }; } return { line: r.s, ch: 0 }; } catch (_) { return null; } }
 function meosShelfHeadAt(doc, i) { return meosShelfIsRule(doc, i) && meosShelfIsRule(doc, i + 1) && !meosShelfIsRule(doc, i - 1) && !meosOrganBandHead(doc, i); }
@@ -17293,7 +17295,8 @@ function meosApplyTimerLineDecorations(editor, fromHints) {
               const _al53 = (!_off45 && meosStopIsFaint(txt)) ? MEOS_STOP_FAINT : 0;   // ★v5.1.756: オフは薄くせず灰色(MEOS_STOP_OFF_GREY)   // ★v5.1.753: 薄い線(⚪)とオフは同じ薄さ(1つの値)
               const _dot53 = (_sb45 && _sb45.dot > 0) ? ', url(' + meosStopDotUrl(meosStopEdgeColor(meosStopEdgeOf(doc, i)), !!_al53) + ') ' + (MEOS_STOP_BTN_CH * 2 + MEOS_STOP_HIT_DOT) + 'ch center / ' + (_S * 0.6) + 'em ' + (_S * 0.6) + 'em no-repeat' : '';
               // v5.1.1112: 器官の開始の帯の畳んだ頭を OFF の線の長さに → ★v5.1.1114(俊克 1113 改良3「短くするのは止めよう・短いまま開いているとOptジャンプを素通りしそうに見える」): 線は今まで通り端から端・▶/▼ は線の上に重ね、左右を空ける
-              const _bg45 = !_lit48 ? meosStopLineCss((meosRule3KindShut(editor, doc, i) || meosStopKindOf(txt)), 0, meosStopEdgeOf(doc, i), 0, _al53, _off45, (_off45) ? 'calc(' + (MEOS_STOP_BTN_CH * 2) + 'ch + ' + (_S * 0.6 + 1.1) + 'em)' : 0) :   /* ★v5.1.761(俊克「3つの幅にしよう」): STOP・↻・⚫ の3つ分(⚫の右端まで) / ★v5.1.762(俊克「二点鎖線の二点がもう一個出るくらい」): +1.1em */   // ★v5.1.760(俊克 pm04:12 改良1「OFFの灰色の線の長さを左のボタンの幅に」): 素通りするのも、そこに線が在るのも分かる
+              let _mk125 = ''; try { const _r125 = (meosRule3Heads(doc).role || new Map()).get(i); if (_r125 >= 11 && _r125 <= 14 && !_off45) _mk125 = _r125 <= 12 ? 'h' : 'c'; } catch (_) { }   // ★v5.1.1125(俊克 pm05:50「膜線の左端に、見かけ上で、２つのマークを表示しよう」): 器官の帯の頭の左端に 海馬=タツノオトシゴ / 大脳皮質=🧠(線はその右から)
+              const _bg45 = !_lit48 ? meosStopLineCss((meosRule3KindShut(editor, doc, i) || meosStopKindOf(txt)), _mk125 ? 1.6 : 0, meosStopEdgeOf(doc, i), 0, _al53, _off45, _mk125 ? 'calc(100% - 1.6em)' : (_off45) ? 'calc(' + (MEOS_STOP_BTN_CH * 2) + 'ch + ' + (_S * 0.6 + 1.1) + 'em)' : 0) :   /* ★v5.1.761(俊克「3つの幅にしよう」): STOP・↻・⚫ の3つ分(⚫の右端まで) / ★v5.1.762(俊克「二点鎖線の二点がもう一個出るくらい」): +1.1em */   // ★v5.1.760(俊克 pm04:12 改良1「OFFの灰色の線の長さを左のボタンの幅に」): 素通りするのも、そこに線が在るのも分かる
                 _off45
                 ? _sign(MEOS_STOP_OFF_URL, 'left') + ', ' + _sign(_nextU, (MEOS_STOP_BTN_CH + 0.5) + 'ch')   // オフ= 線は消して左端に青OFF・隣に次の信号
                 : (_sb45 && _sb45.rot > 0)   // v5.1.739: 左の標識の右の真横に↺(札は桁2)・線は↺の後ろから
@@ -17302,6 +17305,7 @@ function meosApplyTimerLineDecorations(editor, fromHints) {
               // ★v5.1.646(俊克 pm09:48 バグ1「開始膜の線がオンのときに、右の🛑上で選択指に変わらない。オフにすれば押せる」): 645 は右端の札の位置を詰め物の札(空白56個)の幅で見積もった= 札の字の幅と箱の ch がずれ、札が標識の下に来ていなかった。
               //   → 開始膜の線のオンは、箱そのものを札と札の間(桁2)に置き、左右に負の余白(札1つ分)= 箱は行頭から60ch に広がり、右の札は箱の右端(標識の所)から始まる。見積もりの詰め物は要らない
               const _mid46 = !!(_sb45 && _sb45.pad > 0);
+              if (_mk125 && !_lit48) items.push({ range: new vscode.Range(i, 0, i, 0), renderOptions: { before: { contentText: _mk125 === 'c' ? '\u{1F9E0}' : '\u00a0', textDecoration: 'none; position: absolute; left: 0; top: 50%; transform: translateY(-50%); z-index: 3; pointer-events: none; line-height: 1;' + (_mk125 === 'h' ? ' display: inline-block; width: 1.1em; height: 1.3em; background: url(' + meosShelfImg('gate/hippo.png') + ') center / contain no-repeat;' : ' font-size: 0.95em;') } } });   // v5.1.1125: 器官の帯の印(見かけだけ・本文は変えない)
               items.push({ range: new vscode.Range(i, _mid46 ? _sb45.pad : 0, i, _mid46 ? _sb45.pad : 0), renderOptions: { before: { contentText: '\u200b',
                 textDecoration: 'none; ' + (_mid46 ? 'position: relative; margin-left: -' + (MEOS_STOP_BTN_CH * (_sb45.dot > 0 ? 3 : _sb45.rot > 0 ? 2 : 1) + (_sb45.gap > 0 ? MEOS_STOP_GAP_CH : 1)) + 'ch; margin-right: -' + (MEOS_STOP_BTN_CH + MEOS_STOP_HIT_BULK) + 'ch; vertical-align: middle; ' : 'position: absolute; top: 50%; transform: translateY(-50%); ') + 'display: inline-block; width: ' + (MEOS_STOP_BOX_CH + (_mid46 ? MEOS_STOP_HIT_BULK : 0)) + 'ch; height: ' + _S + 'em; background: ' + _bg45 + '; pointer-events: none;' } } });   // v5.1.593: 一時停止線= 標識＋線 / ★v5.1.594(俊克 am11:43 改良1「左右のスクロールをしたときに見えなくなるので、右端にも標識を」): 右端にも
               // ★v5.1.672(俊克 11.12 pm01:33 バグ1「停止線の線のところをクリックすると、OFFになってしまう。ここはRawにするべき」): 桁は隣り合う桁の位置の中点で分かれる(v5.1.571)= 線の右半分を押すと桁3(右の札)に落ちて信号が回っていた。
