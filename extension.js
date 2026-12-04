@@ -8388,7 +8388,7 @@ async function meosOrganGo(ed, which) { try { const doc = ed.document; let h = -
     if (which === 'hip') { const r = meosHippoRange(doc); if (!r) return; h = r.head; const t = meosHippoTarget(doc); line = t ? t.line : r.s; ch = t ? (t.ch || 0) : 0; }
     else { const r = meosCortexRange(doc); if (!r) return; h = r.head; const t = meosCortexTarget(doc); line = t ? t.line : r.s; ch = t ? (t.ch || 0) : 0; }   // v5.1.1125: 大脳皮質も最後に居た場所へ
     const k = meosOrganKey(doc, h); if (k && !_meosOrganOpen.has(k)) { _meosOrganOpen.add(k); try { if (membraneFoldingProviderInstance) membraneFoldingProviderInstance.notifyRangesChanged(); } catch (_) { } await new Promise(r => setTimeout(r, 200)); }
-    meosDbg('[organ] ' + (which === 'hip' ? '海馬' : '大脳皮質') + 'へ 行=' + (line + 1)); jumpMeDockTargetLine(String(line + 1), true);
+    meosDbg('[organ] ' + (which === 'hip' ? '海馬' : '大脳皮質') + 'へ 行=' + (line + 1) + ' 覚え=' + JSON.stringify((extensionContext.globalState.get(which === 'hip' ? 'meosHippoLast' : 'meosCortexLast') || {})[doc.uri.toString()] || null)); jumpMeDockTargetLine(String(line + 1), true);
     if (ch > 0 && ed.selection.active.line === line) { const q = new vscode.Position(line, ch); ed.selection = new vscode.Selection(q, q); } } catch (_) { } }
 function meosOrganBandMember(doc, i) { return meosOrganBandHead(doc, i) || meosOrganBandHead(doc, i - 1) || meosOrganBandHead(doc, i - 2); }
 // ★v5.1.1059(俊克 12.02 pm00:04「EOFボタンで、海馬膜に着地するようにすればいいよ・海馬膜の最後に居た場所に着地する・最近のことが思い出しやすいことを再現できる」):
@@ -8436,7 +8436,8 @@ async function meosOrganAutoInsert(ed) { try { await meosOrganMigrate(ed); const
   } catch (_) { } }   // v5.1.1065: 帯の後に⏰DBを海馬の先頭へ
 let _meosHippoRecT = null;
 function meosHippoRecordSoon(ed) { try { clearTimeout(_meosHippoRecT); _meosHippoRecT = setTimeout(() => { _meosHippoRecT = null; try { const doc = ed && ed.document; if (!doc || !ed.selection) return; const p = ed.selection.active;
-      for (const [r, key] of [[meosHippoRange(doc), 'meosHippoLast'], [meosCortexRange(doc), 'meosCortexLast']]) { if (!r || p.line < r.s || p.line > r.e) continue; const m = extensionContext.globalState.get(key) || {}; m[doc.uri.toString()] = { off: p.line - r.head, ch: p.character }; extensionContext.globalState.update(key, m); } } catch (_) { } }, 400); } catch (_) { } }   // ★v5.1.1125(俊克 pm05:50「先頭ではなく、最後に居た場所だよ」): 大脳皮質も覚える
+      for (const [r, key] of [[meosHippoRange(doc), 'meosHippoLast'], [meosCortexRange(doc), 'meosCortexLast']]) { if (r && p.line >= r.head) meosDbg('[organ] 覚え ' + key + ' 行=' + (p.line + 1) + ' 頭=' + (r.head + 1) + ' 範囲=' + (r.s + 1) + '〜' + (r.e + 1) + ' 行数=' + doc.lineCount + ((p.line < r.s || p.line > r.e) ? ' → 範囲外(覚えない)' : ' → 覚えた off=' + (p.line - r.head)));   // ★v5.1.1132(1131 バグ1「タツノオトシゴは最後にいた場所に飛ばない」): 測る口
+        if (!r || p.line < r.s || p.line > r.e) continue; const m = extensionContext.globalState.get(key) || {}; m[doc.uri.toString()] = { off: p.line - r.head, ch: p.character }; extensionContext.globalState.update(key, m); } } catch (_) { } }, 400); } catch (_) { } }   // ★v5.1.1125(俊克 pm05:50「先頭ではなく、最後に居た場所だよ」): 大脳皮質も覚える
 function meosCortexTarget(doc) { try { const r = meosCortexRange(doc); if (!r) return null; const m = (extensionContext.globalState.get('meosCortexLast') || {})[doc.uri.toString()];
     if (m && m.off >= 3) { const ln = Math.min(r.e, r.head + m.off); return { line: ln, ch: Math.min(m.ch || 0, doc.lineAt(ln).text.length) }; } return { line: r.s, ch: 0 }; } catch (_) { return null; } }
 function meosHippoTarget(doc) { try { const r = meosHippoRange(doc); if (!r) return null; const m = (extensionContext.globalState.get('meosHippoLast') || {})[doc.uri.toString()];

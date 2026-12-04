@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1132 (2026-12-04)
+- Debug log: records where the last place in the Hippocampus / Cerebral Cortex is stored and where the seahorse / 🧠 jumps (to track down the seahorse not returning to the last place)
+
 ### v5.1.1131 (2026-12-04)
 - Me Dock date button: the seahorse lifts its head more and is drawn larger, its tail reaching the bottom edge
 
