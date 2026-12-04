@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1121 (2026-12-04)
+- Diary: the dark ground of the ▶ / ▼ button over the ⋯ is half as wide — just the mark and the ⋯ under it
+
 ### v5.1.1120 (2026-12-04)
 - Diary: the ▶ / ▼ button over the ⋯ moves a little to the right and its dark ground is only as wide as the ⋯ (it reached far to the right)
 
