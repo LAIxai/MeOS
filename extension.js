@@ -8358,15 +8358,19 @@ function meosHippoRange(doc) { try { const hs = meosOrganHeads(doc, 11); if (!hs
 // v5.1.1060: TOPボタン= 大脳皮質の先頭 / v5.1.1061: 題のある帯だけ(役 13)
 function meosCortexRange(doc) { try { const hs = meosOrganHeads(doc, 13); if (!hs.length) return null; return { head: hs[0], s: Math.min(hs[0] + 3, doc.lineCount - 1) }; } catch (_) { return null; } }
 // ★v5.1.1061: 自動で組み込む= 日記の帯(開始と終了)があるのに器官の帯が無いファイルへ1回だけ。大脳皮質= 日記の終了の帯の下 / 海馬= mMETA の手前(無ければ末尾)
-const _meosOrganDone = new Set();
+const _meosOrganDone = new Set(), _meosOrganFresh = new Map();   // v5.1.1106: 組み込んだばかりの帯の頭(畳む道が画面の外でも畳む)
 function meosOrganBlock(name, w) { const ts = name + '_' + meosMembraneStamp(new Date()), U = (k) => '<!-- Mew!UFC ' + k + ' -->'; return ['', U(w + ' // ' + ts), U(w), U('-.-'), '', U('-.-'), U(w), U(w + ' // ' + ts), '']; }
 async function meosOrganAutoInsert(ed) { try { const doc = ed && ed.document; if (!doc || doc.languageId !== 'markdown' || doc.isClosed) return; const k = doc.uri.toString(); if (_meosOrganDone.has(k)) return;
     const S = meosRule3Heads(doc), R = S.role || new Map(), all = Array.from(S).sort((x, y) => x - y), st = all.filter(h => R.get(h) === 9), en = all.filter(h => R.get(h) === 10);
     if (!st.length || !en.length) return; _meosOrganDone.add(k); const hasC = all.some(h => R.get(h) === 13), hasH = all.some(h => R.get(h) === 11); if (hasC && hasH) { await meosTimerDbToHippo(doc, '開いた'); return; }
     const n = doc.lineCount, ins = []; if (!hasC) ins.push({ ln: Math.min(en[en.length - 1] + 3, n), lines: meosOrganBlock('CerebralCortex', '\u2248\u2248\u2248') });
     if (!hasH) { let m = -1; for (let j = n - 1; j >= Math.max(0, n - 500); j--) if (isHtocMetaOpenAt(doc, j)) m = j; ins.push({ ln: m >= 0 ? m : n, lines: meosOrganBlock('Hippocampus', '\u301c\u301c\u301c') }); }
+    const blank = (j) => j >= 0 && j < n && doc.lineAt(j).text.trim() === '';   // ★v5.1.1106(俊克「間延び」): 帯の前後の空行は、隣が既に空行なら足さない(Kt_test では空行が4行続いた)
+    for (const it of ins) { const at = Math.min(it.ln, n); if (it.lines[0] === '' && blank(at - 1)) it.lines = it.lines.slice(1); if (it.lines[it.lines.length - 1] === '' && at < n && blank(at)) it.lines = it.lines.slice(0, -1); }
     const we = new vscode.WorkspaceEdit(); for (const it of ins) { if (it.ln >= n) { const last = doc.lineAt(n - 1); we.insert(doc.uri, last.range.end, '\n' + it.lines.join('\n')); } else we.insert(doc.uri, new vscode.Position(it.ln, 0), it.lines.join('\n') + '\n'); }
-    await vscode.workspace.applyEdit(we); await meosTimerDbToHippo(doc, '帯を組み込んだ'); } catch (_) { } }   // v5.1.1065: 帯の後に⏰DBを海馬の先頭へ
+    await vscode.workspace.applyEdit(we); await meosTimerDbToHippo(doc, '帯を組み込んだ');
+    try { const S2 = meosRule3Heads(doc), R2 = S2.role || new Map(), fr = new Set(Array.from(S2).filter(h => R2.get(h) >= 11 && R2.get(h) <= 14)); if (fr.size) { _meosOrganFresh.set(k, fr); meosDbg('[organ] 組み込んだ帯を畳む 頭=' + Array.from(fr).map(h => h + 1).join(',')); setTimeout(() => { try { if (vscode.window.activeTextEditor === ed) meosAutoFoldSpecLines(ed, false); } catch (_) { } }, 400); } } catch (_) { }
+  } catch (_) { } }   // v5.1.1065: 帯の後に⏰DBを海馬の先頭へ
 let _meosHippoRecT = null;
 function meosHippoRecordSoon(ed) { try { clearTimeout(_meosHippoRecT); _meosHippoRecT = setTimeout(() => { _meosHippoRecT = null; try { const doc = ed && ed.document; if (!doc || !ed.selection) return; const p = ed.selection.active;
       const r = meosHippoRange(doc); if (!r || p.line < r.s || p.line > r.e) return; const m = extensionContext.globalState.get('meosHippoLast') || {}; m[doc.uri.toString()] = { off: p.line - r.head, ch: p.character }; extensionContext.globalState.update('meosHippoLast', m); } catch (_) { } }, 400); } catch (_) { } }
@@ -45505,7 +45509,7 @@ async function meosAutoFoldSpecLines(editor, force) {
   //   「可視範囲が変わった」の合図が鳴る → 320ms後に一括の道が走る → **今開いたばかりの群を畳む**。
   //   ★★規則は1行＝ **カーソルの居る群は、一括の道は触らない**。開けているのは偶然ではなく、約束だから。
   //   ★教訓＝ **合図を足す時は、その合図を鳴らすのが誰かを数える**。ここでは鳴らしていたのが自分だった。
-  let heads = [];
+  let heads = []; const _fresh106 = new Set();   // v5.1.1106: 組み込んだばかりの器官の帯(画面の外でも畳む)
   try {
     // ★★★v4.2.41(俊克 2026.09.10 pm01:37「さらに悪化したよ。生涯日記で、これを書いている部分を
     //   クリックする度に、別の場所に飛んでしまい、使える代物じゃなくなった」): ★★★**先読みを戻す**。
@@ -45575,6 +45579,8 @@ async function meosAutoFoldSpecLines(editor, force) {
     heads = _shape46
       .filter(it => !it.open && _vis(it.head) && _vis(it.end) && !meosFcRecentlyFolded(it.head))     // 畳むべきなのに開いている
       .map(it => { _headEnd43.set(it.head, it.end); return it.head; });
+    // ★v5.1.1106(俊克 12.04 am09:26「海馬線と大脳皮質線が間延びしている」= ログ: 開いた時に組み込んだ帯は画面の外→ ホイールで見に行くとカーソル(行19)が画面の外で畳む道が帰っていた): 組み込んだばかりの帯は開いていると分かっている= 画面の外でも畳む(カーソルは画面の中なので飛ばない)
+    try { const fr = _meosOrganFresh.get(key); if (fr && fr.size) { for (const it of _shape46) if (fr.has(it.head) && it.b.rule3 && !it.open && !heads.includes(it.head)) { heads.push(it.head); _fresh106.add(it.head); _headEnd43.set(it.head, it.end); } _meosOrganFresh.delete(key); } } catch (_) { }
   } catch (e) { try { meosDbg('[fcFold] blocks failed: ' + (e && e.message)); } catch (_) { } return; }
   if (!heads.length && !_open46.length) {
     // ★v4.2.39: 塊は在るのに畳まないなら、**落とした条件thatが答え**so、その数を並べて言う。
@@ -45658,7 +45664,7 @@ async function meosAutoFoldSpecLines(editor, force) {
       //   ①畳む直前に、今の画面で見えている物だけに絞る(切替直後の古い姿で選んだ画面外の 19行目などは畳まない= 一番外の膜を畳む入口を断つ)
       //   ②それでもカーソルが動かされたら(VS Code が隠れたカーソルを外の膜の頭へ送った)、間違えて畳んだ外の膜を開き、覚えた行と画面の上端へ戻す
       try { const _vrNow = editor.visibleRanges || []; const _before = heads.length;
-        heads = heads.filter(h => _vrNow.some(r => h >= r.start.line - 1 && h <= r.end.line + 1));
+        heads = heads.filter(h => _fresh106.has(h) || _vrNow.some(r => h >= r.start.line - 1 && h <= r.end.line + 1));
         if (heads.length !== _before) meosFoldWhy('畳む直前に画面外を外した ' + _before + '→' + heads.length); } catch (_) { }
       const _selB218 = editor.selection, _topB218 = (editor.visibleRanges && editor.visibleRanges.length) ? editor.visibleRanges[0].start.line : -1;
       if (heads.length) await vscode.commands.executeCommand('editor.fold', { selectionLines: heads });

@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1106 (2026-12-04)
+- Diary: the Hippocampus and Cerebral Cortex bands added on opening a file are folded at once, even off screen (they stayed unfolded when you scrolled to them with the mouse wheel, because folding waits while the cursor is off screen)
+- Diary: adding the bands no longer doubles the blank lines next to them
+
 ### v5.1.1105 (2026-12-03)
 - MeTeX: inside a code block, function calls are no longer replaced by their results, and ↑/↓ are no longer drawn as superscript/subscript — the code block shows its text as it is
 
