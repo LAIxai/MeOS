@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1152 (2026-12-05)
+- Me Dock: an open-diary button next to TOP/E. Its left third (A) warps to the first line of the diary, the middle third (M, the bookmark) to where you were last in the diary, and the right third (Z) to just before the diary's closing line. A closed diary band is opened first.
+
 ### v5.1.1151 (2026-12-05)
 - When the head of a folded membrane is shown raw (caret on it), its hidden name/badge line is shown faintly after the line: the badge FC line for ordinary membranes, and the name line with ⊖ for closed band membranes. The text and the fold are not changed.
 - Reverted the 1150 attempt to show three lines when clicking a closed band head (the fold was not rebuilt on caret moves).
