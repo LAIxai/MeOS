@@ -4,6 +4,12 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1143 (2026-12-05)
+- Diary band: when the band is closed, the centre picture switches to the closed book.
+- Diary button: today's entry (where Ⓣ goes) no longer overwrites the remembered place, so the button returns to the day you were reading (yesterday, last year, ...).
+- TOP goes to the very top of the file again; EOF lands just above the mMETA membrane (the brain and seahorse buttons now go to the cortex and the hippocampus).
+- Closing the hippocampus or cortex band while the caret is inside it now hides its contents (e.g. the ⏰ database); the caret moves to the band head.
+
 ### v5.1.1142 (2026-12-05)
 - Anywhere toolbar: the diary button now shows the open book (open any page to read).
 - The ⛔ cover at the end of a protected line is narrower and centred, with an even gap on both sides.
