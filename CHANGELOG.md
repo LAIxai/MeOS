@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1153 (2026-12-05)
+- Me Dock open-diary button: no A/M/Z letters. Hovering a third switches the picture instead: left page red (A), bookmark red (M), right page red (Z).
+
 ### v5.1.1152 (2026-12-05)
 - Me Dock: an open-diary button next to TOP/E. Its left third (A) warps to the first line of the diary, the middle third (M, the bookmark) to where you were last in the diary, and the right third (Z) to just before the diary's closing line. A closed diary band is opened first.
 
