@@ -8354,7 +8354,7 @@ function meosShelfPic(key) {   // { img } か { text }
   if (key === 't') return { img: MEOS_SHELF_TABLE_IMG };
   if (key === 'hip') return { img: meosShelfImg('gate/hippo.png') };   // ★v5.1.1124(俊克 改良2「海馬膜、大脳皮質膜に行く為のボタン・海馬は GPT に作成してもらった・大脳皮質は🧠」): 渡された絵は大きさだけ揃える
   if (key === 'ctx') return { img: meosShelfImg('gate/brain.png') };
-  if (key === 'dia') return { img: meosShelfImg('gate/diary_open.png'), wide: true };   // ★v5.1.1142(俊克 1141 改良1「閉じた絵より開いた絵に= 任意の頁を開いて見る」)   // ★v5.1.1141(俊克 1140 改良3「日記ボタンもどこでもツールバーに・Ⓣは今日の日記、日記ボタンは昨日とか去年を見ていた時にそこへワープ・横に広げた日記の下にⓉと♥」): 日記の最後に居た場所へ   // ★v5.1.1137(俊克「替えて」): 🧠の絵文字→ GPT の淡いサーモンピンクの脳(帯の絵と同じ brain.png)
+  if (key === 'dia') return { img: meosShelfImg(_meosDiaPick === 'A' ? 'gate/diary_left.png' : _meosDiaPick === 'Z' ? 'gate/diary_right.png' : 'gate/diary_open.png'), wide: true };   // ★v5.1.1157: Shift+クリックで 栞赤→左赤→右赤   // ★v5.1.1142(俊克 1141 改良1「閉じた絵より開いた絵に= 任意の頁を開いて見る」)   // ★v5.1.1141(俊克 1140 改良3「日記ボタンもどこでもツールバーに・Ⓣは今日の日記、日記ボタンは昨日とか去年を見ていた時にそこへワープ・横に広げた日記の下にⓉと♥」): 日記の最後に居た場所へ   // ★v5.1.1137(俊克「替えて」): 🧠の絵文字→ GPT の淡いサーモンピンクの脳(帯の絵と同じ brain.png)
   if (key === 'organU') return { text: '\u25b2', organ: true };   // v5.1.1145: ▲= 開いて閉じ線へ
   if (key === 'organ' || key === 'organR') { const c = _meosOrganPicAt; return { text: (c && c.end) ? '\u25b2' : '\u25bc', organ: true }; }   // v5.1.1145: ▶ をやめて通常の膜と同じ ▼/▲(閉じた頭は ▼▲)   // v5.1.1112: 器官の帯の開閉 / ★v5.1.1113(俊克 1112 改良「角丸四角で囲むと再生ボタン▶️のように見える・▶/▼のままで」): 囲まない字
   if (key === '<' || key === '>') return { img: key === '<' ? MEOS_SHELF_BACK_IMG : MEOS_SHELF_FWD_IMG };   // v5.1.997: 丸いボタン
@@ -8824,6 +8824,8 @@ function meosShelfPaint(ed) {
     ed.setDecorations(_meosShelfDeco, out);
   } catch (_) { }
 }
+// ★v5.1.1157(俊克 12.05 pm10:57「ホバーは認識できないので、シフトクリックで 栞赤→左赤→右赤と切り替えよう」): 棚の見開きの絵= 今どこへ飛ぶか(M 最後に居た場所 / A 日記開始線の次 / Z 閉じ線の手前)。飛んだら栞赤へ戻す(着地の棚は初めから)
+let _meosDiaPick = 'M';
 function meosShelfClick(e, prevSel) {
   try { const ed0 = e && e.textEditor;
     if (ed0 && e.selections && e.selections.length === 2 && e.kind === vscode.TextEditorSelectionChangeKind.Mouse) {   // v5.1.987: Opt+クリック= カーソルが足された
@@ -8833,6 +8835,11 @@ function meosShelfClick(e, prevSel) {
         _meosShelfPressAt = Date.now(); const thaw0 = meosShelfHistFreeze(ed0); const alt = MEOS_SHELF_ALT[b.key]; meosDbg('[shelf] Opt+押した ' + b.key + ' → ' + (alt || MEOS_SHELF_CMD[b.key]));
         setTimeout(() => { try { thaw0(); if (meosShelfNavKey(b.key, ed0, head)) return; if (b.key === 't') meosFormatTableAtCursor(ed0); else if (MEOS_SHELF_WARP.indexOf(b.key) >= 0) meosShelfWarp(ed0, head, b.key, alt); else vscode.commands.executeCommand(alt || MEOS_SHELF_CMD[b.key]); } catch (_) { } }, 40);
         return true; } }
+  } catch (_) { }
+  try { const ed1 = e && e.textEditor, s1 = e && e.selections && e.selections[0];   // v5.1.1157: Shift+クリック= 選択が伸びて、動いた端(active)が見開きの札の桁
+    if (ed1 && s1 && !s1.isEmpty && e.selections.length === 1 && e.kind === vscode.TextEditorSelectionChangeKind.Mouse && s1.active.line !== s1.anchor.line && meosShelfBtns(ed1.document, s1.active.line).some(b => b.key === 'dia' && b.col === s1.active.character)) {
+      try { ed1.selection = new vscode.Selection(s1.anchor, s1.anchor); } catch (_) { }
+      _meosDiaPick = _meosDiaPick === 'M' ? 'A' : _meosDiaPick === 'A' ? 'Z' : 'M'; meosDbg('[shelf] Shift+押した 見開き → ' + _meosDiaPick); try { meosShelfPaint(ed1); } catch (_) { } return true; }
   } catch (_) { }
   try { const ed = e && e.textEditor, sel = e && e.selections && e.selections[0]; if (!ed || !sel || !sel.isEmpty || e.selections.length > 1) return false;
     const doc = ed.document, ln = sel.active.line; const bs = meosShelfBtns(doc, ln); if (!bs.length) return false;
@@ -8844,7 +8851,7 @@ function meosShelfClick(e, prevSel) {
     _meosShelfPressAt = Date.now(); const thaw = meosShelfHistFreeze(ed); try { if (prevSel) ed.selection = prevSel; } catch (_) { }
     meosDbg('[shelf] 押した ' + b.key + ' → ' + MEOS_SHELF_CMD[b.key]);
     const head = meosShelfHeadAt(doc, ln) ? ln : ln - 1;
-    setTimeout(() => { try { thaw(); if (b.key === 'organ' || b.key === 'organR') { meosOrganToggle(ed, ln); return; } if (b.key === 'organU') { meosOrganOpenToEnd(ed, ln); return; } if (b.key === 'hip' || b.key === 'ctx' || b.key === 'dia') { meosShelfWarp(ed, head, b.key, () => meosOrganGo(ed, b.key)); return; } if (meosShelfNavKey(b.key, ed, head)) return; if (b.key === 't') meosFormatTableAtCursor(ed); else if (MEOS_SHELF_WARP.indexOf(b.key) >= 0) meosShelfWarp(ed, head, b.key); else vscode.commands.executeCommand(MEOS_SHELF_CMD[b.key]); } catch (_) { } }, 40);   // v5.1.1001: 0→40ms= 元へ戻した知らせが済んでから   // v5.1.982: タブ右の札と同じコマンド
+    setTimeout(() => { try { thaw(); if (b.key === 'organ' || b.key === 'organR') { meosOrganToggle(ed, ln); return; } if (b.key === 'organU') { meosOrganOpenToEnd(ed, ln); return; } if (b.key === 'hip' || b.key === 'ctx' || b.key === 'dia') { const _pk = b.key === 'dia' ? _meosDiaPick : undefined; if (b.key === 'dia') _meosDiaPick = 'M'; meosShelfWarp(ed, head, b.key, () => meosOrganGo(ed, b.key, _pk)); return; } if (meosShelfNavKey(b.key, ed, head)) return; if (b.key === 't') meosFormatTableAtCursor(ed); else if (MEOS_SHELF_WARP.indexOf(b.key) >= 0) meosShelfWarp(ed, head, b.key); else vscode.commands.executeCommand(MEOS_SHELF_CMD[b.key]); } catch (_) { } }, 40);   // v5.1.1001: 0→40ms= 元へ戻した知らせが済んでから   // v5.1.982: タブ右の札と同じコマンド
     return true;
   } catch (_) { return false; }
 }

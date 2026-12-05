@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1157 (2026-12-05)
+- Anywhere toolbar diary button: Shift+click cycles the picture bookmark red → left page red → right page red. A plain click warps to the place the picture shows (last place / first line of the diary / just before the closing line), then the button returns to bookmark red.
+
 ### v5.1.1156 (2026-12-05)
 - Fixed: warping to the last place (diary bookmark, 🧠, hippocampus) could drift one line down each time. A temporary toolbar dotted line added above the place shifted the remembered line count. The text of the remembered line (and the line above) is now kept too, and the landing is corrected within ±3 lines when it no longer matches.
 
