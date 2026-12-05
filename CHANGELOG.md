@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1135 (2026-12-05)
+- Hippocampus band: the head line now also shows a large sideways seahorse face (mouth level, eye clearly visible) in the middle, and the whole original seahorse at the right end, so you can tell where you are even after scrolling sideways
+
 ### v5.1.1134 (2026-12-05)
 - Hippocampus band: the seahorse mark at the head of the band is now a close-up of its face, so it stands out
 - Me Dock date button: on the 1st and 3rd Thursday of the month, the guardian is the seahorse instead of the dragon 🐉
