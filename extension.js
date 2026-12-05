@@ -5466,6 +5466,11 @@ async function restoreMstatsForEditor(editor) {
     } catch (_) { _focusBack(); }
     mstatsRestoreFinished.add(key);
   }, 180);
+  // ★v5.1.1138(俊克 1137 改良1「起動した時、日記膜は▼だけ・本当なら畳まれて▼▲」): 測る口= 起動3秒後の外側の膜と器官の帯の姿(名前は先頭16字だけ・中身は書かない)
+  setTimeout(() => { try { if (editor.document.isClosed) return; const _ps = collectPairs(editor.document, { excludeIndex: false }), _cr = meosCortexRange(editor.document), _hr = meosHippoRange(editor.document);
+    const _show = _ps.filter(p => (p.depth || 0) === 0 || (_cr && p.start <= _cr.head && p.end >= _cr.head)).slice(0, 12).map(p => { const b = (meosPairBadgeAt(editor.document, p) || {}).badge; return String(p.id || '').slice(0, 16) + ' ' + (p.start + 1) + '〜' + (p.end + 1) + ' 深' + (p.depth || 0) + ' バッジ' + (b ? b.symbol : '-') + ' 控え' + foldStateByPairKey.get(pairStateKey(editor, p)) + ' 画面' + meosViewportFoldFactAt(editor, p.start); });
+    meosDbg('[startFold] ' + _show.join(' / ') + ' | 皮質=' + (_cr ? (_cr.head + 1) + ' 開' + meosOrganIsOpen(editor.document, _cr.head) : '-') + ' 海馬=' + (_hr ? (_hr.head + 1) + ' 開' + meosOrganIsOpen(editor.document, _hr.head) : '-') + ' 見える=' + (editor.visibleRanges || []).map(r => (r.start.line + 1) + '〜' + (r.end.line + 1)).join(','));
+  } catch (e) { try { meosDbg('[startFold] err ' + (e && e.message)); } catch (_) { } } }, 3000);
 }
 
 // {* ▲mCN=0300_MSTATS // end [cGJF=h] *}
@@ -6109,6 +6114,7 @@ function warningHoverMessage(warnings) {
   return md;
 }
 
+let _meosWarnDbgSig = '';   // v5.1.1138
 let meosWarnCache = { key: '', list: [] };   // v4.0.425: 直近に描いた警告(ホバーが引く)
 // ★★v4.0.426(俊克 8/26 pm11:31「太い赤い縦線がガターの左端に描かれている。でも、貴方が言うような表示は無い。
 //   そこで、**Edit Meの右に警告ボタン⚠️を付けよう**。それが押せる状態であれば、どこかで膜が壊れている。
@@ -6467,6 +6473,12 @@ function computeGutterLaneDecorations(document, editor) {
   // ★v4.0.426: **描いた物と、ボタンが言う物を同じ1つから引く**。v4.0.425では控えを片方(旧レンダラ)にしか
   //   置いていなかったので、今使っているガターの道では**空のまま**だった＝ ホバーが何も出なかった真因。
   try { meosWarnCache = { key: document.uri.toString() + '@' + document.version, list: warnings }; } catch (_) { }
+  // ★v5.1.1138(俊克 1137 依頼1「⚠️が前から出ている・何が原因か調べて」): 測る口= 壊れた膜の種類・名前・行と、同じ名前の開始/閉じの行(中身は書かない)。同じ答えは1回だけ
+  try { const _sg0 = document.uri.toString() + ' ' + warnings.map(w => w.warningKind + ' ' + w.id + ' 行' + ((w.sourceLine || 0) + 1)).join(' / ');
+    if (warnings.length && _sg0 !== _meosWarnDbgSig) { _meosWarnDbgSig = _sg0; const _ids = new Set(warnings.map(w => w.id)), _oc = [];
+      for (let _l = 0; _l < document.lineCount; _l++) { const _t = document.lineAt(_l).text || ''; if (_t.indexOf('\u25bc') < 0 && _t.indexOf('\u25b2') < 0) continue; const _o = parseOpenLine(_t), _c = _o ? null : parseCloseLine(_t);
+        if (_o && _ids.has(_o.id)) _oc.push('▼' + (_l + 1)); else if (_c && _ids.has(_c.id)) _oc.push('▲' + (_l + 1)); }
+      meosDbg('[warn] ' + (_sg0 + ' 開閉=' + _oc.join(',')).slice(0, 600)); } } catch (_) { }
   // v0.9.819: bookmark lines keep their 🔖/🚩 gutter icon — the lane skips that one line
   // (the bookmark "pierces" the lane) instead of both icons overlapping (俊克 pm08:49).
   let bmLines = null;

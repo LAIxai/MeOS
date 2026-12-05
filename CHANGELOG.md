@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1138 (2026-12-05)
+- Debug log: records broken-membrane warnings (kind, name, line and the matching open/close lines) and the fold state of the outer membranes and organ bands 3 seconds after startup (to find the cause of the ⚠️ at the mMETA end and the diary membrane showing ▼ instead of ▼▲)
+
 ### v5.1.1137 (2026-12-05)
 - The 🧠 button on Toolbar Anywhere and the Cerebral Cortex mark on the Me Dock date button now use the new brain picture too
 
