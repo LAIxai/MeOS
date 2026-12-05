@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1158 (2026-12-05)
+- Menu bar (V-helper, macOS): the hanging mGATE panel under the menu bar is hidden. The mGATE button on the menu bar itself does the same job. The panel's code is kept for possible future use.
+
 ### v5.1.1157 (2026-12-05)
 - Anywhere toolbar diary button: Shift+click cycles the picture bookmark red → left page red → right page red. A plain click warps to the place the picture shows (last place / first line of the diary / just before the closing line), then the button returns to bookmark red.
 
