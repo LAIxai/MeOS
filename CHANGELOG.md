@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1159 (2026-12-06)
+- Anywhere toolbar: half the calendar buttons. Only the past ones stay (previous month ⬅️🌔, previous year ⬅️☀️, −W, −M, −Y). Both day buttons stay because they are used most. Top row: 📅 previous day, ⬅️🌔, −W, −M, −Y. Bottom row: 📅 next day, ⬅️☀️.
+
 ### v5.1.1158 (2026-12-05)
 - Menu bar (V-helper, macOS): the hanging mGATE panel under the menu bar is hidden. The mGATE button on the menu bar itself does the same job. The panel's code is kept for possible future use.
 
