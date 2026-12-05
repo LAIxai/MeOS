@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1160 (2026-12-06)
+- Fixed (1159): in a diary with the newest day at the top, the toolbar showed the future month/year buttons far to the right instead of the past ones, and −W −M −Y were missing. Only the two day buttons are swapped by diary order now.
+
 ### v5.1.1159 (2026-12-06)
 - Anywhere toolbar: half the calendar buttons. Only the past ones stay (previous month ⬅️🌔, previous year ⬅️☀️, −W, −M, −Y). Both day buttons stay because they are used most. Top row: 📅 previous day, ⬅️🌔, −W, −M, −Y. Bottom row: 📅 next day, ⬅️☀️.
 
