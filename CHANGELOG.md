@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1155 (2026-12-05)
+- Me Dock open-diary button: after warping with the left (A) or right (Z) page, the landing place and about one screen around it are not remembered as the diary's last place, so the bookmark (M) still returns to where you were before. Moving beyond that area lifts the guard.
+
 ### v5.1.1154 (2026-12-05)
 - Me Dock open-diary button: after the warp, focus moves to the editor so the text cursor is visible.
 
