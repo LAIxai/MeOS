@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1154 (2026-12-05)
+- Me Dock open-diary button: after the warp, focus moves to the editor so the text cursor is visible.
+
 ### v5.1.1153 (2026-12-05)
 - Me Dock open-diary button: no A/M/Z letters. Hovering a third switches the picture instead: left page red (A), bookmark red (M), right page red (Z).
 

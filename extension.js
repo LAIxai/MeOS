@@ -40779,7 +40779,7 @@ function toggleMeDock(editorOverride) {
     }
     if (message && message.type === 'navDiaryGo') {   // ★v5.1.1152: Me Dock の見開き日記(左/中/右の3分の1ずつ)
       const _pt = ['A', 'M', 'Z'].indexOf(message.part) >= 0 ? message.part : 'M';
-      meosShelfTravelFromDock(() => { try { const ed = (getMeDockTargetEditor ? getMeDockTargetEditor() : null) || vscode.window.activeTextEditor; if (!ed || !ed.document) return; if (!meosDiaryRange(ed.document)) { meosDbg('[organ] Me Dock 見開き日記 ' + _pt + ' = 日記の帯が無い'); return; } meosDbg('[organ] Me Dock 見開き日記 ' + _pt); meosOrganGo(ed, 'dia', _pt); } catch (_) { } });
+      meosShelfTravelFromDock(() => { try { const ed = (getMeDockTargetEditor ? getMeDockTargetEditor() : null) || vscode.window.activeTextEditor; if (!ed || !ed.document) return; if (!meosDiaryRange(ed.document)) { meosDbg('[organ] Me Dock 見開き日記 ' + _pt + ' = 日記の帯が無い'); return; } meosDbg('[organ] Me Dock 見開き日記 ' + _pt); Promise.resolve(meosOrganGo(ed, 'dia', _pt)).then(async () => { try { if (vscode.window.activeTextEditor !== ed) await vscode.window.showTextDocument(ed.document, { viewColumn: ed.viewColumn, preserveFocus: false }); else await vscode.commands.executeCommand('workbench.action.focusActiveEditorGroup'); } catch (_) { } }); } catch (_) { } });   // ★v5.1.1154(俊克 1153 改良1「クリックしたら焦点をエディターへ= 文字カーソルの位置が分からない」)
       return;
     }
     if (message && message.type === 'navCenterEof') {
