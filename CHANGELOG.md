@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1139 (2026-12-05)
+- mMETA: when a line sat between the metadata line and the mMETA end, MeOS added a second end line, leaving the old one unmatched (⚠️ in the gutter). It now sees the existing end a few lines below and only rewrites the metadata line
+
 ### v5.1.1138 (2026-12-05)
 - Debug log: records broken-membrane warnings (kind, name, line and the matching open/close lines) and the fold state of the outer membranes and organ bands 3 seconds after startup (to find the cause of the ⚠️ at the mMETA end and the diary membrane showing ▼ instead of ▼▲)
 

@@ -11471,7 +11471,10 @@ async function writeHyperTocToSource(document, data) {
   const _wrapOpenId = wrapped ? ((parseOpenLine(document.lineAt(existing - 1).text || '') || {}).id || '') : '';
   // v0.9.958: 既にmMETA名で包まれ hex も同一 → 何もしない。旧名(HTOC1_META)はアップグレードのため通す。
   const _metaCloseBelow = wrapped && existing + 1 < document.lineCount && isMetaMembraneId(((parseCloseLine(document.lineAt(existing + 1).text || '') || {}).id) || '');
-  if (wrapped && _wrapOpenId === HTOC_META_ID && _metaCloseBelow && (document.lineAt(existing).text || '') === hexLine) return true; // v4.2.304: 閉じ膜が無ければ素通りせず直す
+  // ★v5.1.1139(俊克 1137 依頼1「⚠️が前から出ている」= ログ: ▼mMETA N / ▲ N+2 / ▲ N+4): hex の直下が閉じでなくても、少し下(8行以内・次の開始より前)に閉じが在れば「閉じは在る」。
+  //   直下だけを見て閉じを足していた(v4.2.304)= hex と閉じの間に1行入ると、閉じが2つになり、後ろの閉じが孤立して⚠️
+  let _metaCloseLater = -1; if (wrapped && !_metaCloseBelow) { for (let _q = existing + 1; _q < document.lineCount && _q <= existing + 8; _q++) { const _qt = document.lineAt(_q).text || ''; if (parseOpenLine(_qt)) break; const _qc = parseCloseLine(_qt); if (_qc && isMetaMembraneId(_qc.id)) { _metaCloseLater = _q; break; } } }
+  if (wrapped && _wrapOpenId === HTOC_META_ID && (_metaCloseBelow || _metaCloseLater >= 0) && (document.lineAt(existing).text || '') === hexLine) return true; // v4.2.304: 閉じ膜が無ければ素通りせず直す
   deferRefreshCount++;
   let ok = true;
   try {
@@ -11483,7 +11486,7 @@ async function writeHyperTocToSource(document, data) {
         const _closeOk = _closeLn < document.lineCount && isMetaMembraneId(((parseCloseLine(document.lineAt(_closeLn).text || '') || {}).id) || '');
         if (_wrapOpenId !== HTOC_META_ID && _closeOk) {
           eb.replace(new vscode.Range(existing - 1, 0, _closeLn, (document.lineAt(_closeLn).text || '').length), metaOpen + '\n' + hexLine + '\n' + metaClose);
-        } else if (_closeOk) {
+        } else if (_closeOk || _metaCloseLater >= 0) {   // v5.1.1139: 少し下に閉じが在れば hex だけ書き換える(閉じを足さない)
           eb.replace(new vscode.Range(existing, 0, existing, (document.lineAt(existing).text || '').length), hexLine);
         } else {
           // v4.2.304: 閉じ膜が無い(hex行が切れて ▲ ごと失われていた)→ hex行の直後に閉じ膜を書き戻す。
