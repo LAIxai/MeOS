@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1156 (2026-12-05)
+- Fixed: warping to the last place (diary bookmark, 🧠, hippocampus) could drift one line down each time. A temporary toolbar dotted line added above the place shifted the remembered line count. The text of the remembered line (and the line above) is now kept too, and the landing is corrected within ±3 lines when it no longer matches.
+
 ### v5.1.1155 (2026-12-05)
 - Me Dock open-diary button: after warping with the left (A) or right (Z) page, the landing place and about one screen around it are not remembered as the diary's last place, so the bookmark (M) still returns to where you were before. Moving beyond that area lifts the guard.
 
