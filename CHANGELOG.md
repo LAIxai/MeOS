@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1148 (2026-12-05)
+- Band membranes: the ▲ on the closing band folds the band even when the opening band is far off screen (the visible closing band now counts as proof that the band is open); the view then moves to the opening band.
+
 ### v5.1.1147 (2026-12-05)
 - Band membranes: the ▲ on the closing band now really closes the band; it scrolls to the opening band first, so the fold is applied even when the opening band was off screen.
 
