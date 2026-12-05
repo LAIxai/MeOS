@@ -8383,11 +8383,23 @@ function meosOrganKey(doc, h) { try { const t = (j) => j >= 0 && j < doc.lineCou
 function meosOrganStartRole(doc, h) { try { const S = meosRule3Heads(doc), r = (S.role || new Map()).get(h); return (r === 11 || r === 13 || r === 9) ? r : 0; } catch (_) { return 0; } }   // ★v5.1.1141(俊克 1140 改良1「これだけ折り畳めないのも変」): 日記の帯(開始 9)も ▼/▶ で開閉= 最初は開いている(器官は最初は閉じている)
 const _meosDiaryShut = new Set();
 function meosOrganIsDiary(doc, h) { try { return (meosRule3Heads(doc).role || new Map()).get(h) === 9; } catch (_) { return false; } }
-function meosOrganToggleState(doc, h) { const k = meosOrganKey(doc, h); if (!k) return false; if (meosOrganIsDiary(doc, h)) { if (_meosDiaryShut.has(k)) { _meosDiaryShut.delete(k); return true; } _meosDiaryShut.add(k); return false; } if (_meosOrganOpen.has(k)) { _meosOrganOpen.delete(k); return false; } _meosOrganOpen.add(k); return true; }
+// ★v5.1.1149(俊克 pm06:46「閉じ線のコメントの膜名の後ろに ⊕/⊖ だけを書いて、それを見て判断すればいい・FCバッジでは線だけのシンプルさを失う」):
+//   帯の開閉= 閉じの帯の題(// 名前_TS)の後ろの ⊕(開)/⊖(閉)が正。無ければ今まで(器官=閉・日記=開・覚え)。押した直後は本文が書き換わるまで「望む姿」を先に使う
+const _meosBandWant = new Map();
+function meosBandBadgeLine(doc, h) { try { const e = meosOrganEndOf(doc, h); if (e <= h) return -1; for (const j of [e + 1, e + 2, e]) if (j < doc.lineCount) { const t = doc.lineAt(j).text; if (t.indexOf('Mew!UFC') >= 0 && /\/\/\s*\S/.test(t)) return j; } } catch (_) { } return -1; }
+function meosBandBadge(doc, h) { try { const j = meosBandBadgeLine(doc, h); if (j < 0) return null; const m = /\/\/[^<>]*?([\u2295\u2296])\s*(?:\u26aa\s*)?-->/.exec(doc.lineAt(j).text); return m ? m[1] === '\u2295' : null; } catch (_) { return null; } }
+async function meosBandBadgeWrite(doc, h, open) { try { const j = meosBandBadgeLine(doc, h); if (j < 0) return; const t = doc.lineAt(j).text, mk = open ? '\u2295' : '\u2296';
+    const nt = t.replace(/\s*[\u2295\u2296](?=\s*(?:\u26aa\s*)?-->)/, '').replace(/(\s*(?:\u26aa\s*)?-->\s*)$/, ' ' + mk + '$1'); if (nt === t) return;
+    const ed = (vscode.window.visibleTextEditors || []).find(x => x.document === doc), we = new vscode.WorkspaceEdit(); we.replace(doc.uri, new vscode.Range(j, 0, j, t.length), nt);
+    if (ed) await meosShelfEditNoHist(ed, () => vscode.workspace.applyEdit(we), j, 0); else await vscode.workspace.applyEdit(we);
+    meosDbg('[organ] 閉じ線に ' + mk + ' を書いた 行=' + (j + 1)); } catch (_) { } }
+function meosOrganToggleState(doc, h) { const k = meosOrganKey(doc, h); if (!k) return false; const nx = !meosOrganIsOpen(doc, h);
+  if (meosOrganIsDiary(doc, h)) { if (nx) _meosDiaryShut.delete(k); else _meosDiaryShut.add(k); } else { if (nx) _meosOrganOpen.add(k); else _meosOrganOpen.delete(k); }
+  _meosBandWant.set(k, nx); meosBandBadgeWrite(doc, h, nx); return nx; }
 function meosDiaryRange(doc) { try { const hs = meosOrganHeads(doc, 9); if (!hs.length) return null; const h = hs[0], es = meosOrganHeads(doc, 10).filter(x => x > h); if (!es.length) return null; const s0 = Math.min(h + 3, doc.lineCount - 1); return { head: h, s: s0, e: Math.max(s0, es[0] - 1) }; } catch (_) { return null; } }   // v5.1.1141: 日記= 最初の開始の帯の下〜次の終了の帯の上
 function meosDiaryTarget(doc) { try { const r = meosDiaryRange(doc); if (!r) return null; const m = (extensionContext.globalState.get('meosDiaryLast') || {})[doc.uri.toString()]; if (m && m.off >= 3) { const ln = Math.min(r.e, r.head + m.off); return { line: ln, ch: Math.min(m.ch || 0, doc.lineAt(ln).text.length) }; } return { line: r.s, ch: 0 }; } catch (_) { return null; } }
 function meosOrganEndOf(doc, h) { try { const S = meosRule3Heads(doc), R = S.role || new Map(), r = R.get(h); if (r !== 11 && r !== 13 && r !== 9) return -1; let e = -1; for (const x of S) if (x > h && R.get(x) === r + 1 && (e < 0 || x < e)) e = x; return e; } catch (_) { return -1; } }
-function meosOrganIsOpen(doc, h) { const k = meosOrganKey(doc, h); return meosOrganIsDiary(doc, h) ? !_meosDiaryShut.has(k) : _meosOrganOpen.has(k); }
+function meosOrganIsOpen(doc, h) { const k = meosOrganKey(doc, h), b = meosBandBadge(doc, h); if (_meosBandWant.has(k)) { const w = _meosBandWant.get(k); if (b === w) _meosBandWant.delete(k); return w; } if (b !== null) return b; return meosOrganIsDiary(doc, h) ? !_meosDiaryShut.has(k) : _meosOrganOpen.has(k); }   // v5.1.1149: 望む姿 → 閉じ線の ⊕/⊖ → 覚え
 // ★v5.1.1146: 帯の頭(開始 9/11/13・閉じ 10/12/14)の左端のボタン= 閉じた開始は ▼▲・開いた開始は ▼・閉じの帯は ▲
 function meosBandBtnAt(doc, i) { try { if (meosOrganStartRole(doc, i)) return { h: i, end: false, open: meosOrganIsOpen(doc, i) }; const h = meosOrganStartOfEnd(doc, i); return h >= 0 ? { h, end: true, open: true } : null; } catch (_) { return null; } }
 function meosBandBtnPress(ed, ln, up) { try { const doc = ed.document, b = meosBandBtnAt(doc, ln); if (!b) return false; setRefNoRaw(doc, ln);
@@ -8423,7 +8435,7 @@ async function meosOrganGo(ed, which) { try { const doc = ed.document; let h = -
     else if (which === 'dia') { const r = meosDiaryRange(doc); if (!r) return; h = r.head; const t = meosDiaryTarget(doc); line = t ? t.line : r.s; ch = t ? (t.ch || 0) : 0; }   // v5.1.1141: 日記の最後に居た場所
     else { const r = meosCortexRange(doc); if (!r) return; h = r.head; const t = meosCortexTarget(doc); line = t ? t.line : r.s; ch = t ? (t.ch || 0) : 0; }   // v5.1.1125: 大脳皮質も最後に居た場所へ
     if (which === 'dia') { if (!meosOrganIsOpen(doc, h)) { meosOrganToggleState(doc, h); try { if (membraneFoldingProviderInstance) membraneFoldingProviderInstance.notifyRangesChanged(); } catch (_) { } await new Promise(r => setTimeout(r, 200)); } }
-    else { const k = meosOrganKey(doc, h); if (k && !_meosOrganOpen.has(k)) { _meosOrganOpen.add(k); try { if (membraneFoldingProviderInstance) membraneFoldingProviderInstance.notifyRangesChanged(); } catch (_) { } await new Promise(r => setTimeout(r, 200)); } }
+    else { const k = meosOrganKey(doc, h); if (k && !meosOrganIsOpen(doc, h)) { meosOrganToggleState(doc, h); try { if (membraneFoldingProviderInstance) membraneFoldingProviderInstance.notifyRangesChanged(); } catch (_) { } await new Promise(r => setTimeout(r, 200)); } }
     const _lk = which === 'hip' ? 'meosHippoLast' : which === 'dia' ? 'meosDiaryLast' : 'meosCortexLast';
     meosDbg('[organ] ' + (which === 'hip' ? '海馬' : which === 'dia' ? '日記' : '大脳皮質') + 'へ 行=' + (line + 1) + ' 覚え=' + JSON.stringify((extensionContext.globalState.get(_lk) || {})[doc.uri.toString()] || null)); jumpMeDockTargetLine(String(line + 1), true);
     if (ch > 0 && ed.selection.active.line === line) { const q = new vscode.Position(line, ch); ed.selection = new vscode.Selection(q, q); } } catch (_) { } }
