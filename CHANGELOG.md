@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1140 (2026-12-05)
+- Diary band: the head line of the diary (the folded 6-line rule) now shows a diary book — closed at the left end, wide open and enlarged in the middle, slightly open and small at the right end — the same layout as the Hippocampus and Cerebral Cortex bands
+
 ### v5.1.1139 (2026-12-05)
 - mMETA: when a line sat between the metadata line and the mMETA end, MeOS added a second end line, leaving the old one unmatched (⚠️ in the gutter). It now sees the existing end a few lines below and only rewrites the metadata line
 
