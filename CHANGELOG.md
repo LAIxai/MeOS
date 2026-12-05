@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1146 (2026-12-05)
+- Band membranes: the ▼▲ open/close buttons moved to the left end of the line, like ordinary membranes (▼ in the line colour, ▲ in its complement). ▼ opens downward (caret to the first line inside), ▲ opens upward (caret just above the closing band). The band picture moved to the right of the buttons.
+
 ### v5.1.1145 (2026-12-05)
 - Band membranes (diary, cortex, hippocampus) now use the same ▼▲ buttons as ordinary membranes: a closed band shows ▼▲ (▼ opens in place, ▲ opens and jumps to just above the closing band); an open band shows ▼ on its opening band and ▲ on its closing band.
 
