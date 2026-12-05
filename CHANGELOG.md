@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1150 (2026-12-05)
+- Band membranes: a closed band writes ⊖ after the name on its opening band (3rd line); an open band writes ⊕ after the name on its closing band. Only one of the two carries a mark.
+- Clicking the head of a closed band shows the three lines of the opening band (with the name and ⊖) and keeps the rest folded.
+
 ### v5.1.1149 (2026-12-05)
 - Band membranes remember open/closed in the text: ⊕ (open) or ⊖ (closed) is written after the name on the closing band (e.g. `-.- // Hippocampus_... ⊖`). MeOS reads it to decide the state, so the bands keep their state across restarts. No FC badge line is added.
 

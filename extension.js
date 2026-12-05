@@ -8387,12 +8387,19 @@ function meosOrganIsDiary(doc, h) { try { return (meosRule3Heads(doc).role || ne
 //   帯の開閉= 閉じの帯の題(// 名前_TS)の後ろの ⊕(開)/⊖(閉)が正。無ければ今まで(器官=閉・日記=開・覚え)。押した直後は本文が書き換わるまで「望む姿」を先に使う
 const _meosBandWant = new Map();
 function meosBandBadgeLine(doc, h) { try { const e = meosOrganEndOf(doc, h); if (e <= h) return -1; for (const j of [e + 1, e + 2, e]) if (j < doc.lineCount) { const t = doc.lineAt(j).text; if (t.indexOf('Mew!UFC') >= 0 && /\/\/\s*\S/.test(t)) return j; } } catch (_) { } return -1; }
-function meosBandBadge(doc, h) { try { const j = meosBandBadgeLine(doc, h); if (j < 0) return null; const m = /\/\/[^<>]*?([\u2295\u2296])\s*(?:\u26aa\s*)?-->/.exec(doc.lineAt(j).text); return m ? m[1] === '\u2295' : null; } catch (_) { return null; } }
-async function meosBandBadgeWrite(doc, h, open) { try { const j = meosBandBadgeLine(doc, h); if (j < 0) return; const t = doc.lineAt(j).text, mk = open ? '\u2295' : '\u2296';
-    const nt = t.replace(/\s*[\u2295\u2296](?=\s*(?:\u26aa\s*)?-->)/, '').replace(/(\s*(?:\u26aa\s*)?-->\s*)$/, ' ' + mk + '$1'); if (nt === t) return;
-    const ed = (vscode.window.visibleTextEditors || []).find(x => x.document === doc), we = new vscode.WorkspaceEdit(); we.replace(doc.uri, new vscode.Range(j, 0, j, t.length), nt);
-    if (ed) await meosShelfEditNoHist(ed, () => vscode.workspace.applyEdit(we), j, 0); else await vscode.workspace.applyEdit(we);
-    meosDbg('[organ] 閉じ線に ' + mk + ' を書いた 行=' + (j + 1)); } catch (_) { } }
+// ★v5.1.1150(俊克 pm07:10「4行目をクリックした時に3行のFC行を表示して、その中の名前の書いてあるFCに ⊖ を書き込んでおく」):
+//   閉= 開始の帯の名前の行(3本目)に ⊖ / 開= 閉じの帯の名前の行(2本目)に ⊕。どちらか一方だけ(書く時は1度に両方の行を直す)
+function meosBandStartTitleLine(doc, h) { try { for (const j of [h + 2, h]) if (j < doc.lineCount && /\/\/\s*\S/.test(doc.lineAt(j).text)) return j; } catch (_) { } return -1; }
+const MEOS_BAND_MARK_RE = /\/\/[^<>]*?([\u2295\u2296])\s*(?:\u26aa\s*)?-->/;
+function meosBandBadge(doc, h) { try { const s0 = meosBandStartTitleLine(doc, h); if (s0 >= 0) { const m = MEOS_BAND_MARK_RE.exec(doc.lineAt(s0).text); if (m && m[1] === '\u2296') return false; }
+    const j = meosBandBadgeLine(doc, h); if (j < 0) return null; const m2 = MEOS_BAND_MARK_RE.exec(doc.lineAt(j).text); return m2 ? m2[1] === '\u2295' : null; } catch (_) { return null; } }
+async function meosBandBadgeWrite(doc, h, open) { try { const strip = (t) => t.replace(/\s*[\u2295\u2296](?=\s*(?:\u26aa\s*)?-->)/, ''), add = (t, mk) => strip(t).replace(/(\s*(?:\u26aa\s*)?-->\s*)$/, ' ' + mk + '$1');
+    const we = new vscode.WorkspaceEdit(); let n = 0; const put = (j, nt) => { if (j < 0) return; const t = doc.lineAt(j).text; if (nt(t) !== t) { we.replace(doc.uri, new vscode.Range(j, 0, j, t.length), nt(t)); n++; } };
+    const s0 = meosBandStartTitleLine(doc, h), e0 = meosBandBadgeLine(doc, h);
+    put(s0, (t) => open ? strip(t) : add(t, '\u2296')); put(e0, (t) => open ? add(t, '\u2295') : strip(t)); if (!n) return;
+    const ed = (vscode.window.visibleTextEditors || []).find(x => x.document === doc);
+    if (ed) await meosShelfEditNoHist(ed, () => vscode.workspace.applyEdit(we), Math.max(0, s0), 0); else await vscode.workspace.applyEdit(we);
+    meosDbg('[organ] ' + (open ? '閉じ線の名前に ⊕' : '開始線の名前に ⊖') + ' を書いた 開始=' + (s0 + 1) + ' 閉じ=' + (e0 + 1)); } catch (_) { } }
 function meosOrganToggleState(doc, h) { const k = meosOrganKey(doc, h); if (!k) return false; const nx = !meosOrganIsOpen(doc, h);
   if (meosOrganIsDiary(doc, h)) { if (nx) _meosDiaryShut.delete(k); else _meosDiaryShut.add(k); } else { if (nx) _meosOrganOpen.add(k); else _meosOrganOpen.delete(k); }
   _meosBandWant.set(k, nx); meosBandBadgeWrite(doc, h, nx); return nx; }
@@ -45174,7 +45181,7 @@ function meosFcFoldShape(document, caretLine) {
       out.push({ b, head, end, shift, open, hasRange: (end > head) && !_keepOpen51 && !_onOpen126, keepOpen: _keepOpen51 });
     }
     try { if (document.languageId === 'markdown') { const _heads = new Set(out.filter(it => it.hasRange).map(it => it.head)), _big = new Map(), _skip = new Set(); try { for (const h of meosRule3Heads(document)) if (meosOrganStartRole(document, h) && !meosOrganIsOpen(document, h)) { const e = meosOrganEndOf(document, h); if (e > h + 2) { _big.set(h, e + 2); _skip.add(e); } } } catch (_) { }   // ★v5.1.1112: 閉じた器官の帯= 開始の頭から閉じの3本目までを1つに
-      for (const h of meosRule3Heads(document)) { if (_heads.has(h) || _skip.has(h)) continue; if (_big.has(h)) { const E = _big.get(h), _opB = meosModeAtLine(document, h) === 'raw' || (caretLine > h && caretLine <= E);   /* v5.1.1143: 頭の行(▶の行)に居ても閉じたまま */ out.push({ b: { start: h + 1, end: E, top: h + 1, fc: true, open: null, rule3: true, organBig: true }, head: h, end: E, shift: false, open: _opB, hasRange: true, keepOpen: false }); continue; }   // v5.1.1013: 6本線= 2本目と3本目を頭の下へ畳む(カーソルが2本目/3本目に居る時・Raw の時は開く)
+      for (const h of meosRule3Heads(document)) { if (_heads.has(h) || _skip.has(h)) continue; if (_big.has(h)) { const E = _big.get(h), _hd50 = (caretLine >= h && caretLine <= h + 2) ? h + 2 : h, _opB = meosModeAtLine(document, h) === 'raw' || (caretLine > h + 2 && caretLine <= E);   /* ★v5.1.1150: 閉じた帯の頭(3行)に居る= 開始の帯の3行(名前と ⊖)を見せ、その下を畳む */   /* v5.1.1143: 頭の行(▶の行)に居ても閉じたまま */ out.push({ b: { start: _hd50 + 1, end: E, top: _hd50 + 1, fc: true, open: null, rule3: true, organBig: true }, head: _hd50, end: E, shift: false, open: _opB, hasRange: true, keepOpen: false }); continue; }   // v5.1.1013: 6本線= 2本目と3本目を頭の下へ畳む(カーソルが2本目/3本目に居る時・Raw の時は開く)
           const _op = meosModeAtLine(document, h) === 'raw' || (caretLine >= h && caretLine <= h + 2);   // ★v5.1.1014(1013 改良4「6本線をクリックしても1発で3本の Raw が出ない・⋯を5、6回押してやっと」): 頭の行に居る時も開く(畳まれた2本目/3本目にはカーソルを置けない= MeOS が畳み直して ⋯ と喧嘩していた)
           out.push({ b: { start: h + 1, end: h + 2, top: h + 1, fc: true, open: null, rule3: true }, head: h, end: h + 2, shift: false, open: _op, hasRange: true, keepOpen: false }); } } } catch (_) { }
     try { _meosGhostHeadCache.set(String(document.uri), { ver: document.version, heads: out.filter(it => (it.b.ghostHead != null || it.b.ghostPart) && it.hasRange).map(it => it.head) }); } catch (_) { }   // v5.1.864: ⋯の右の👻を描く所が読む(v5.1.866: 一部👻の行も)
