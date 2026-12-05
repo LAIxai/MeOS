@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1145 (2026-12-05)
+- Band membranes (diary, cortex, hippocampus) now use the same ▼▲ buttons as ordinary membranes: a closed band shows ▼▲ (▼ opens in place, ▲ opens and jumps to just above the closing band); an open band shows ▼ on its opening band and ▲ on its closing band.
+
 ### v5.1.1144 (2026-12-05)
 - Cortex and hippocampus bands: the closing band also gets the ▶/▼ open/close button.
 - Closing a band with ▼ no longer turns its head line into the raw comment (the caret now moves above the band, not onto its head).
