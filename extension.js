@@ -8354,7 +8354,7 @@ function meosShelfPic(key) {   // { img } か { text }
   if (key === 't') return { img: MEOS_SHELF_TABLE_IMG };
   if (key === 'hip') return { img: meosShelfImg('gate/hippo.png') };   // ★v5.1.1124(俊克 改良2「海馬膜、大脳皮質膜に行く為のボタン・海馬は GPT に作成してもらった・大脳皮質は🧠」): 渡された絵は大きさだけ揃える
   if (key === 'ctx') return { img: meosShelfImg('gate/brain.png') };
-  if (key === 'dia') return { img: meosShelfImg('gate/diary_closed.png'), wide: true };   // ★v5.1.1141(俊克 1140 改良3「日記ボタンもどこでもツールバーに・Ⓣは今日の日記、日記ボタンは昨日とか去年を見ていた時にそこへワープ・横に広げた日記の下にⓉと♥」): 日記の最後に居た場所へ   // ★v5.1.1137(俊克「替えて」): 🧠の絵文字→ GPT の淡いサーモンピンクの脳(帯の絵と同じ brain.png)
+  if (key === 'dia') return { img: meosShelfImg('gate/diary_open.png'), wide: true };   // ★v5.1.1142(俊克 1141 改良1「閉じた絵より開いた絵に= 任意の頁を開いて見る」)   // ★v5.1.1141(俊克 1140 改良3「日記ボタンもどこでもツールバーに・Ⓣは今日の日記、日記ボタンは昨日とか去年を見ていた時にそこへワープ・横に広げた日記の下にⓉと♥」): 日記の最後に居た場所へ   // ★v5.1.1137(俊克「替えて」): 🧠の絵文字→ GPT の淡いサーモンピンクの脳(帯の絵と同じ brain.png)
   if (key === 'organ' || key === 'organR') { const c = _meosOrganPicAt; return { text: (c && c.doc && meosOrganIsOpen(c.doc, c.h)) ? '\u25bc' : '\u25b6', organ: true }; }   // v5.1.1112: 器官の帯の開閉 / ★v5.1.1113(俊克 1112 改良「角丸四角で囲むと再生ボタン▶️のように見える・▶/▼のままで」): 囲まない字
   if (key === '<' || key === '>') return { img: key === '<' ? MEOS_SHELF_BACK_IMG : MEOS_SHELF_FWD_IMG };   // v5.1.997: 丸いボタン
   if (key === 'L') { const le = _meosShelfLnEdit, c = _meosDayCtx; if (le && c && c.doc && le.uri === c.doc.uri.toString() && le.head === c.cur - 2) return { dayImg: meosShelfLnSvg(le), w: 3.48 }; return { chip: String(_meosShelfCurLn || 'Ln'), ln: true }; }   // v5.1.1037: 書き換え中= 打った数字＋縦棒(打つ前は今の行番号を選んだ姿)   // v5.1.995 / ★v5.1.998(俊克 am10:07「Ln をカレント行番号の表示に」): 今の行番号(6桁分の幅で固定= 桁で隣が動かない)
@@ -49514,7 +49514,8 @@ function activate(context) {
     //   v5.1.9 の近道で⋯が約1.2字右へ押される分は、蓋を右へ1.5em広げて(padding-right)覆う。行は⋯で終わるので右に覆って困る物は無い。
     // ★v5.1.793(俊克 792テスト バグ1「↖になっているが文字カーソルにするべき。クリックすると他と同様にRaw表示になる」): ⛔は押せばその行が生になる字の一部= cursor:text(↖は押せない物の印で嘘だった)
     // ★v5.1.1141(俊克 1140 改良2「⛔の背景の黒い四角を、昨日の▼/▶の時のように幅を狭く」): 右の覆い 1.5em→0.4em(⋯が押される分の大半は⛔の絵が覆う)
-    const _noEntry = vscode.window.createTextEditorDecorationType({ after: { contentText: '⛔', textDecoration: 'none; position: absolute; z-index: 20; width: 1.5em; padding-right: 0.4em; text-align: left; cursor: text; pointer-events: auto', backgroundColor: new vscode.ThemeColor('editor.background') } });
+    // ★v5.1.1142(俊克 1141 改良3「⛔の黒い四角がまだ広い・左右にボタン幅の10〜20%の隙間で均等に」): 1.5em+右0.4em/左寄せ → 1.25em 中央寄せ(スクショ実測: ⛔の字≈0.9em→左右≈0.17em≒19%・⋯の押し出し1.2chも覆う)
+    const _noEntry = vscode.window.createTextEditorDecorationType({ after: { contentText: '⛔', textDecoration: 'none; position: absolute; z-index: 20; width: 1.25em; text-align: center; cursor: text; pointer-events: auto', backgroundColor: new vscode.ThemeColor('editor.background') } });
     context.subscriptions.push(_noEntry);
     // v5.0.0-33(俊克 改良1「その行だけRawにすると⋯の位置が変わるので、そこにも⛔でフタを」): 生の行では尻尾 ` * } -->` が見えている= ⋯は本当の行末の後ろ。
     //   ⛔は最後の字(>)の手前に差し、1字分だけ右へずらして⋯の上に置く(押しても行末の1字手前= VS Code は開かない)

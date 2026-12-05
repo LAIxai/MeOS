@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1142 (2026-12-05)
+- Anywhere toolbar: the diary button now shows the open book (open any page to read).
+- The ⛔ cover at the end of a protected line is narrower and centred, with an even gap on both sides.
+
 ### v5.1.1141 (2026-12-05)
 - Diary band: the start line now has the ▼/▶ open/close button like the organ bands (open by default)
 - Toolbar Anywhere: new wide diary button (above Ⓣ and ♥) — jumps to the last place you were in the diary, e.g. yesterday or last year (Ⓣ still goes to today)
