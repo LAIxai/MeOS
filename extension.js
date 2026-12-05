@@ -8491,6 +8491,18 @@ async function meosOrganAutoInsert(ed) { try { await meosOrganMigrate(ed); const
     try { const S2 = meosRule3Heads(doc), R2 = S2.role || new Map(), fr = new Set(Array.from(S2).filter(h => R2.get(h) >= 11 && R2.get(h) <= 14)); if (fr.size) { _meosOrganFresh.set(k, fr); meosDbg('[organ] 組み込んだ帯を畳む 頭=' + Array.from(fr).map(h => h + 1).join(',')); setTimeout(() => { try { if (vscode.window.activeTextEditor === ed) meosAutoFoldSpecLines(ed, false); } catch (_) { } }, 400); } } catch (_) { }
   } catch (_) { } }   // v5.1.1065: 帯の後に⏰DBを海馬の先頭へ
 let _meosHippoRecT = null;
+// ★v5.1.1151(俊克 1150 バグ1「畳んだ線膜の4行目をクリックしても『膜名 ⊖』が見えない」/ 改良1「通常の膜でも、畳んだ膜をクリックするとバッジが表示されない・Raw 表示としてはバッジも表示」):
+//   畳んだ膜(通常の膜・線膜)の頭が Raw で見えている時、畳みの中の「名前とバッジの行」をその行の後ろに薄く添える(本文も畳みの形も変えない= 形を変えると VS Code が別の畳みと見なして開く v5.0.0-26)
+//   通常の膜= ▲の次のバッジのFC行 / 線膜= 開始の帯の名前の行(3本目・閉じていれば ⊖)
+let _meosRawBadgeDeco = null, _meosRawBadgeT = null;
+function meosRawBadgePaintSoon(ed) { clearTimeout(_meosRawBadgeT); _meosRawBadgeT = setTimeout(() => { _meosRawBadgeT = null; meosRawBadgePaint(ed); }, 260); }
+function meosRawBadgePaint(ed) { try { if (!ed || !ed.document || ed.document.languageId !== 'markdown') return; if (!_meosRawBadgeDeco) _meosRawBadgeDeco = vscode.window.createTextEditorDecorationType({});
+    const doc = ed.document, L = ed.selection ? ed.selection.active.line : -1, out = []; let tx = '';
+    if (L >= 0 && meosShowsRawLineStable(ed, L)) {
+      const bb = meosBandBtnAt(doc, L); if (bb && !bb.end && !bb.open) { const j = meosBandStartTitleLine(doc, L); if (j > L) tx = doc.lineAt(j).text.trim(); }
+      else if (!bb) { const pr = collectPairs(doc, { excludeIndex: false }).find(p => p.start === L); if (pr && isPairFolded(ed, pr)) { const b = meosPairBadgeAt(doc, pr); if (b && b.line !== L) tx = String(b.text || '').trim(); } } }
+    if (tx) out.push({ range: new vscode.Range(L, doc.lineAt(L).text.length, L, doc.lineAt(L).text.length), renderOptions: { after: { contentText: '\u2003' + tx, color: new vscode.ThemeColor('editorCodeLens.foreground'), fontStyle: 'italic' } } });
+    ed.setDecorations(_meosRawBadgeDeco, out); } catch (_) { } }
 // ★v5.1.1143(俊克 1142 改良2「開いた日記帳ボタンを押しても日記の最後に居た場所に飛ばない・例えば一昨日の日記の10行目のオフセット10」):
 //   実測= 日記は 7〜405910 行の全部= ボタンを押す今の場所も日記の中→ 覚えが押す直前の場所で上書きされ、その場に着地していた。
 //   → 今日の日の膜(Ⓣの行き先= 今日以前で一番新しい日)の中では覚えない。日の表は作り直さず、在る物を使う(打鍵のたびに全文を舐めない)
@@ -45181,7 +45193,7 @@ function meosFcFoldShape(document, caretLine) {
       out.push({ b, head, end, shift, open, hasRange: (end > head) && !_keepOpen51 && !_onOpen126, keepOpen: _keepOpen51 });
     }
     try { if (document.languageId === 'markdown') { const _heads = new Set(out.filter(it => it.hasRange).map(it => it.head)), _big = new Map(), _skip = new Set(); try { for (const h of meosRule3Heads(document)) if (meosOrganStartRole(document, h) && !meosOrganIsOpen(document, h)) { const e = meosOrganEndOf(document, h); if (e > h + 2) { _big.set(h, e + 2); _skip.add(e); } } } catch (_) { }   // ★v5.1.1112: 閉じた器官の帯= 開始の頭から閉じの3本目までを1つに
-      for (const h of meosRule3Heads(document)) { if (_heads.has(h) || _skip.has(h)) continue; if (_big.has(h)) { const E = _big.get(h), _hd50 = (caretLine >= h && caretLine <= h + 2) ? h + 2 : h, _opB = meosModeAtLine(document, h) === 'raw' || (caretLine > h + 2 && caretLine <= E);   /* ★v5.1.1150: 閉じた帯の頭(3行)に居る= 開始の帯の3行(名前と ⊖)を見せ、その下を畳む */   /* v5.1.1143: 頭の行(▶の行)に居ても閉じたまま */ out.push({ b: { start: _hd50 + 1, end: E, top: _hd50 + 1, fc: true, open: null, rule3: true, organBig: true }, head: _hd50, end: E, shift: false, open: _opB, hasRange: true, keepOpen: false }); continue; }   // v5.1.1013: 6本線= 2本目と3本目を頭の下へ畳む(カーソルが2本目/3本目に居る時・Raw の時は開く)
+      for (const h of meosRule3Heads(document)) { if (_heads.has(h) || _skip.has(h)) continue; if (_big.has(h)) { const E = _big.get(h), _hd50 = h, _opB = meosModeAtLine(document, h) === 'raw' || (caretLine > h && caretLine <= E);   /* v5.1.1151: 1150 の「頭を3本目へ」は戻した(ログ: カーソルを置いても畳みの形が作り直されず、開けたい=0 のまま)→ 名前と ⊖ は Raw の行の後ろに薄く見せる(meosRawBadgePaint) */   /* v5.1.1143: 頭の行(▶の行)に居ても閉じたまま */ out.push({ b: { start: _hd50 + 1, end: E, top: _hd50 + 1, fc: true, open: null, rule3: true, organBig: true }, head: _hd50, end: E, shift: false, open: _opB, hasRange: true, keepOpen: false }); continue; }   // v5.1.1013: 6本線= 2本目と3本目を頭の下へ畳む(カーソルが2本目/3本目に居る時・Raw の時は開く)
           const _op = meosModeAtLine(document, h) === 'raw' || (caretLine >= h && caretLine <= h + 2);   // ★v5.1.1014(1013 改良4「6本線をクリックしても1発で3本の Raw が出ない・⋯を5、6回押してやっと」): 頭の行に居る時も開く(畳まれた2本目/3本目にはカーソルを置けない= MeOS が畳み直して ⋯ と喧嘩していた)
           out.push({ b: { start: h + 1, end: h + 2, top: h + 1, fc: true, open: null, rule3: true }, head: h, end: h + 2, shift: false, open: _op, hasRange: true, keepOpen: false }); } } } catch (_) { }
     try { _meosGhostHeadCache.set(String(document.uri), { ver: document.version, heads: out.filter(it => (it.b.ghostHead != null || it.b.ghostPart) && it.hasRange).map(it => it.head) }); } catch (_) { }   // v5.1.864: ⋯の右の👻を描く所が読む(v5.1.866: 一部👻の行も)
@@ -49451,7 +49463,7 @@ function activate(context) {
   context.subscriptions.push(vscode.window.onDidChangeTextEditorSelection(meosGhostBtnClick));
   context.subscriptions.push(vscode.window.onDidChangeTextEditorSelection(e => { try { if (_meosTcwBtnQuiet && e && (e.kind === vscode.TextEditorSelectionChangeKind.Mouse || e.kind === vscode.TextEditorSelectionChangeKind.Keyboard)) _meosTcwBtnQuiet = false; } catch (_) { } }));   // v5.1.1080: ▦ の印は人がカーソルを動かした時に外す
   // ★v5.1.944: 👁️✏️/#️⃣✏️= カーソル行が替わったら印も移る・書き足している間は隠す
-  context.subscriptions.push(vscode.window.onDidChangeTextEditorSelection(e => { try { const ln = e.selections && e.selections[0] ? e.selections[0].active.line : -1; if (_meosWysHover && (_meosWysHover.line !== ln || _meosWysHover.uri !== e.textEditor.document.uri.toString())) _meosWysHover = null; meosWysPaintSoon(e.textEditor, 60); meosShelfTidySoon(e.textEditor); meosHippoRecordSoon(e.textEditor); } catch (_) { } }));   // v5.1.1057: 一時の棚は1つに / v5.1.1059: 海馬の最後に居た場所
+  context.subscriptions.push(vscode.window.onDidChangeTextEditorSelection(e => { try { const ln = e.selections && e.selections[0] ? e.selections[0].active.line : -1; if (_meosWysHover && (_meosWysHover.line !== ln || _meosWysHover.uri !== e.textEditor.document.uri.toString())) _meosWysHover = null; meosWysPaintSoon(e.textEditor, 60); meosShelfTidySoon(e.textEditor); meosHippoRecordSoon(e.textEditor); meosRawBadgePaintSoon(e.textEditor); } catch (_) { } }));   // v5.1.1057: 一時の棚は1つに / v5.1.1059: 海馬の最後に居た場所
   context.subscriptions.push(vscode.window.onDidChangeActiveTextEditor(ed => { _meosWysHover = null; meosWysPaintSoon(ed, 60); if (ed) setTimeout(() => meosOrganAutoInsert(ed), 1500); }));   // v5.1.1061: 器官の帯を自動で組み込む
   try { const _ae61 = vscode.window.activeTextEditor; if (_ae61) setTimeout(() => meosOrganAutoInsert(_ae61), 2500); } catch (_) { }
   context.subscriptions.push(vscode.window.onDidChangeTextEditorSelection(e => { meosShelfOnRuleClick(e); try { const te = e && e.textEditor; const kd = e && e.kind; setTimeout(() => { meosTblBtnSync(te, kd).catch(() => { }); }, 0); } catch (_) { } }));   // v5.1.1097: 表の札の線   // v5.1.1089: 1本の停止線を押す→ 棚

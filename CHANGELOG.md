@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1151 (2026-12-05)
+- When the head of a folded membrane is shown raw (caret on it), its hidden name/badge line is shown faintly after the line: the badge FC line for ordinary membranes, and the name line with ⊖ for closed band membranes. The text and the fold are not changed.
+- Reverted the 1150 attempt to show three lines when clicking a closed band head (the fold was not rebuilt on caret moves).
+
 ### v5.1.1150 (2026-12-05)
 - Band membranes: a closed band writes ⊖ after the name on its opening band (3rd line); an open band writes ⊕ after the name on its closing band. Only one of the two carries a mark.
 - Clicking the head of a closed band shows the three lines of the opening band (with the name and ⊖) and keeps the rest folded.
