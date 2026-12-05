@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1137 (2026-12-05)
+- The 🧠 button on Toolbar Anywhere and the Cerebral Cortex mark on the Me Dock date button now use the new brain picture too
+
 ### v5.1.1136 (2026-12-05)
 - Cerebral Cortex band: the head line now shows a new simple brain picture (soft salmon pink) — slightly large at the left end, enlarged in the middle and small at the right end, the same layout as the Hippocampus band
 
