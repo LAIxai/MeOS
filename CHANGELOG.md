@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1162 (2026-12-06)
+- Anywhere toolbar calendar buttons laid out by distance, left to right (day, week, month, year). Top row: 📅 −W ⬅️🌔 ⬅️☀️. Bottom row: 📅, then −M under ⬅️🌔 and −Y under ⬅️☀️.
+
 ### v5.1.1161 (2026-12-06)
 - Anywhere toolbar calendar buttons: Shift+click flips ⬅️🌔 ⬅️☀️ −W −M −Y to the future (🌖➡️ ☀️➡️ +W +M +Y) and back, like the diary button. A plain click jumps, then the buttons return to the past. A future −W/−M/−Y with no target is not offered.
 
