@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1163 (2026-12-06)
+- Anywhere toolbar calendar buttons in the requested order. Top row: 📅 −W ⬅️☀️ −Y. Bottom row: 📅 −M ⬅️🌔 (−M under −W, ⬅️🌔 under ⬅️☀️).
+
 ### v5.1.1162 (2026-12-06)
 - Anywhere toolbar calendar buttons laid out by distance, left to right (day, week, month, year). Top row: 📅 −W ⬅️🌔 ⬅️☀️. Bottom row: 📅, then −M under ⬅️🌔 and −Y under ⬅️☀️.
 
