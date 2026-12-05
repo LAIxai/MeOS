@@ -4,6 +4,11 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1141 (2026-12-05)
+- Diary band: the start line now has the ▼/▶ open/close button like the organ bands (open by default)
+- Toolbar Anywhere: new wide diary button (above Ⓣ and ♥) — jumps to the last place you were in the diary, e.g. yesterday or last year (Ⓣ still goes to today)
+- The ⛔ cover on a folded membrane is narrower
+
 ### v5.1.1140 (2026-12-05)
 - Diary band: the head line of the diary (the folded 6-line rule) now shows a diary book — closed at the left end, wide open and enlarged in the middle, slightly open and small at the right end — the same layout as the Hippocampus and Cerebral Cortex bands
 
