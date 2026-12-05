@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1147 (2026-12-05)
+- Band membranes: the ▲ on the closing band now really closes the band; it scrolls to the opening band first, so the fold is applied even when the opening band was off screen.
+
 ### v5.1.1146 (2026-12-05)
 - Band membranes: the ▼▲ open/close buttons moved to the left end of the line, like ordinary membranes (▼ in the line colour, ▲ in its complement). ▼ opens downward (caret to the first line inside), ▲ opens upward (caret just above the closing band). The band picture moved to the right of the buttons.
 
