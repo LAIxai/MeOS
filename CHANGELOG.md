@@ -4,6 +4,11 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1144 (2026-12-05)
+- Cortex and hippocampus bands: the closing band also gets the ▶/▼ open/close button.
+- Closing a band with ▼ no longer turns its head line into the raw comment (the caret now moves above the band, not onto its head).
+- Warping with the brain or seahorse button shows the Anywhere toolbar at the destination again (a stop line right under a band was mistaken for an existing toolbar).
+
 ### v5.1.1143 (2026-12-05)
 - Diary band: when the band is closed, the centre picture switches to the closed book.
 - Diary button: today's entry (where Ⓣ goes) no longer overwrites the remembered place, so the button returns to the day you were reading (yesterday, last year, ...).
