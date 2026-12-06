@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1181 (2026-12-06)
+- Opening bands: the picture on the 1st line now shows only the 1st and 2nd lines (organ bands: the wavy line and one dash-dot line; diary: the two double lines). The 3rd line, the one made by folding the contents, is drawn again on its own row, lifted up to sit just under the picture, so the band reads as one.
+
 ### v5.1.1180 (2026-12-06)
 - Opening bands: the 3rd line is no longer drawn. The picture on the 1st line already shows the whole band, so the extra dash-dot line is gone.
 - Band heads: the right-end picture is moved over the "⋯" instead of painting a cover. The cover in 1179 broke the drawing of the band lines, so the bands showed their raw comments.
