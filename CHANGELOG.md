@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1179 (2026-12-06)
+- Band heads: the small picture at the right end (🧠, seahorse, diary) now covers the "⋯" that peeked out to its right.
+
 ### v5.1.1178 (2026-12-06)
 - Opening bands: the 3rd line is drawn higher, close to the band drawn on the 1st line, so the two read as one band (1177 announced this but the change was missing from the build).
 
