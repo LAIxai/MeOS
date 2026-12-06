@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1173 (2026-12-06)
+- Folded cortex (🧠) and hippocampus bands: the ▲ button sits next to ▼ with the same gap as an ordinary folded membrane.
+
 ### v5.1.1172 (2026-12-06)
 - Tab bar letters reordered to spell "MeDock": M, e, D, o, c, k (also in the "…" overflow menu).
 
