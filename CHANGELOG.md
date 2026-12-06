@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1189 (2026-12-07)
+- Band heads: the ▼ and ▲ now sit right on top of the stop-line buttons, which already respond reliably. The ▼ is drawn larger over the STOP sign and the ▲ over the ↻ button. The first button is back to its normal width, so clicking the ▲ no longer opens the band like the ▼ does.
+
 ### v5.1.1188 (2026-12-07)
 - Opening bands: the 3rd line no longer sticks out past the pictures at both ends. Covers in the band's background colour now sit at the left end (up to just past the small picture) and at the right end (from just before the small picture to past the "⋯"), so the "⋯" no longer shows through the right picture.
 - Band heads: the right line now reaches close to the small picture on the right.
