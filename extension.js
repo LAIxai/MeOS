@@ -16372,6 +16372,7 @@ let _meosUriHandle = null;   // v5.1.958: URI の受け口(タブ右の mGATE �
 let _meosGateCtx = '', _meosGateDots = '';
 async function meosGateFocus(uri) { try { if (vscode.window.activeTextEditor) return; const k = uri && uri.toString ? uri.toString() : ''; const ed = vscode.window.visibleTextEditors.find(e => e.document.uri.toString() === k) || vscode.window.visibleTextEditors.find(e => e.document.languageId === 'markdown');
     if (ed) { await vscode.window.showTextDocument(ed.document, { viewColumn: ed.viewColumn, preserveFocus: false }); meosDbg('[gate] 文字の窓へ焦点を戻した ' + ed.viewColumn); } } catch (_) { } }   // ★v5.1.959(958 改良1「eボタンを押すと、エディターが2つに割れた」): Me Dock に焦点がある間は文字の窓が無い→ ワープが新しい窓を開いていた。押したタブの窓へ先に焦点を戻す
+async function meosGateDia(part, uri) { try { await meosGateFocus(uri); const ed = vscode.window.activeTextEditor; if (!ed || !ed.document) return; if (!meosDiaryRange(ed.document)) { meosDbg('[gate] タブ右 日記 ' + part + ' = 日記の帯が無い'); vscode.window.setStatusBarMessage('📖 No diary band in this file', 2500); return; } meosDbg('[gate] タブ右 日記 ' + part); await meosOrganGo(ed, 'dia', part); if (vscode.window.activeTextEditor !== ed) await vscode.window.showTextDocument(ed.document, { viewColumn: ed.viewColumn, preserveFocus: false }); else await vscode.commands.executeCommand('workbench.action.focusActiveEditorGroup'); } catch (_) { } }   // ★v5.1.1164: タブバーの三羽ガラス(左赤=日記の始め/栞赤=最後にいた所/右赤=日記の終わり)= Me Dock の見開き日記と同じ行き先
 async function meosGateGo(path, uri) { try { meosDbg('[gate] タブ右 ' + path); await meosGateFocus(uri); if (_meosUriHandle) await _meosUriHandle(vscode.Uri.parse('vscode://lai.lai-membrane' + path)); } catch (_) { } }   // ★v5.1.958(俊克 957 改良2「mGATEのすべてのボタンをタブツールバーに」): mGATE と同じ行き先
 function meosPuzzleBadgeFile() {
   meosMbmPzPost();   // v5.1.462: Me Dock の分身の2枚も
@@ -50659,6 +50660,7 @@ vscode.languages.registerInlayHintsProvider(foldingSelector, {
     vscode.commands.registerCommand('laiMembrane.gateBarShow', () => vscode.workspace.getConfiguration('laiMembrane').update('tabGate', true, vscode.ConfigurationTarget.Global)),
     vscode.commands.registerCommand('laiMembrane.gateFofAlt', (u) => meosGateGo('/fof?alt=1', u)),
     vscode.commands.registerCommand('laiMembrane.gateBack', (u) => meosGateGo('/pin', u)),
+    ...['A', 'M', 'Z'].map(k => vscode.commands.registerCommand('laiMembrane.gateDia' + k, (u) => meosGateDia(k, u))),   // ★v5.1.1164(俊克 12.06「タブバーに左赤/栞赤/右赤= 三羽ガラス」)
     vscode.commands.registerCommand('laiMembrane.gatePin', (u) => meosGateGo('/pin', u)),
     vscode.commands.registerCommand('laiMembrane.calMonthPrev', () => meosCalCmd('[', 'm')), vscode.commands.registerCommand('laiMembrane.calMonthNext', () => meosCalCmd(']', 'm')),   /* v5.1.1025: 新しい日が上= 前は下へ */   // v5.1.1012: キーは決めない(使う人が付ける)
     vscode.commands.registerCommand('laiMembrane.calYearPrev', () => meosCalCmd('{', 'y')), vscode.commands.registerCommand('laiMembrane.calYearNext', () => meosCalCmd('}', 'y')),
