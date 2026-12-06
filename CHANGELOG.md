@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1188 (2026-12-07)
+- Opening bands: the 3rd line no longer sticks out past the pictures at both ends. Covers in the band's background colour now sit at the left end (up to just past the small picture) and at the right end (from just before the small picture to past the "⋯"), so the "⋯" no longer shows through the right picture.
+- Band heads: the right line now reaches close to the small picture on the right.
+
 ### v5.1.1187 (2026-12-07)
 - Opening bands: the 3rd line now sits right under the picture on the 1st line, in the place of the line that was taken out of the picture (organ bands: 7px below the middle; diary: 5.5px), so the whole band reads as one.
 
