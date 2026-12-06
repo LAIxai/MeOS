@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1167 (2026-12-06)
+- Tab bar bookmark-red button drawn 1.3× larger (the top of the ribbon runs off the top edge).
+
 ### v5.1.1166 (2026-12-06)
 - Tab bar bookmark-red button scaled the same way as the books (no horizontal stretch).
 
