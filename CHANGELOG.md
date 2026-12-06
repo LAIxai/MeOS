@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1180 (2026-12-06)
+- Opening bands: the 3rd line is no longer drawn. The picture on the 1st line already shows the whole band, so the extra dash-dot line is gone.
+- Band heads: the right-end picture is moved over the "⋯" instead of painting a cover. The cover in 1179 broke the drawing of the band lines, so the bands showed their raw comments.
+
 ### v5.1.1179 (2026-12-06)
 - Band heads: the small picture at the right end (🧠, seahorse, diary) now covers the "⋯" that peeked out to its right.
 
