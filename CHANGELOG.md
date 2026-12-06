@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1185 (2026-12-06)
+- Band heads: the big picture in the middle now sits in the gap of the lines again. When the ▲ was pulled left (1174/1176), the first button was made narrower, which moved the lines and their middle gap to the left but not the picture. The lines are now moved back by the same amount, without changing where the buttons are.
+
 ### v5.1.1184 (2026-12-06)
 - Tab menu: "Show MDcⓉ♥↩ in Tab Bar" is now "Show mGATE in Tab Bar". The old name listed buttons that no longer match the tab bar; the new one stays right as buttons are added.
 
