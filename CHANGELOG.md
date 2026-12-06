@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1182 (2026-12-06)
+- Fixed: in 1181 the hippocampus and cortex bands showed their raw comments. A setting used to place the 3rd line was written inside a code comment, so it did not exist and the band drawing stopped. The 3rd line is now lifted the same way as in 1178, while keeping 1181's 1st-line picture (wavy line + one dash-dot line).
+
 ### v5.1.1181 (2026-12-06)
 - Opening bands: the picture on the 1st line now shows only the 1st and 2nd lines (organ bands: the wavy line and one dash-dot line; diary: the two double lines). The 3rd line, the one made by folding the contents, is drawn again on its own row, lifted up to sit just under the picture, so the band reads as one.
 
