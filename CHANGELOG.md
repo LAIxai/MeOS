@@ -4,9 +4,11 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1178 (2026-12-06)
+- Opening bands: the 3rd line is drawn higher, close to the band drawn on the 1st line, so the two read as one band (1177 announced this but the change was missing from the build).
+
 ### v5.1.1177 (2026-12-06)
 - Opening bands (diary, Cerebral Cortex, Hippocampus): the name moves from the 3rd line to the 2nd line, which is always hidden under the 1st. The 3rd line, which opens and closes the band, is now short, so its "⋯" no longer wraps onto a row of its own. Files in the older layout are changed on opening (only the name moves; nothing inside the bands is touched).
-- The 3rd line is drawn at the top edge of its row, close to the band drawn on the 1st line.
 
 ### v5.1.1176 (2026-12-06)
 - Folded band heads: the place to click the blue ▲ moved a little to the left, under the ▲ itself.
