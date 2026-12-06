@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1183 (2026-12-06)
+- Removed the "Hide mGATE" items from the tab menu. They hid the mGATE shown under the menu bar, which has been retired, so there is nothing left for them to hide.
+
 ### v5.1.1182 (2026-12-06)
 - Fixed: in 1181 the hippocampus and cortex bands showed their raw comments. A setting used to place the 3rd line was written inside a code comment, so it did not exist and the band drawing stopped. The 3rd line is now lifted the same way as in 1178, while keeping 1181's 1st-line picture (wavy line + one dash-dot line).
 
