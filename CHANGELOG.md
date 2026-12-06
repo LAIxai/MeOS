@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1172 (2026-12-06)
+- Tab bar letters reordered to spell "MeDock": M, e, D, o, c, k (also in the "…" overflow menu).
+
 ### v5.1.1171 (2026-12-06)
 - Tab bar bookmark-red button: third version of the picture (the ribbon on a wide white card).
 
