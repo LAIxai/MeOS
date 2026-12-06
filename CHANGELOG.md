@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1190 (2026-12-07)
+- Band heads: the ▲ now reliably lands at the end of the band. The press was recognised and the cursor moved to the end, but another step that opens the band could run just after and scroll the screen back to the top, so the result changed from press to press. The ▲ now checks again for about two seconds and brings the end back into view if it was scrolled away, unless you have moved the cursor yourself.
+
 ### v5.1.1189 (2026-12-07)
 - Band heads: the ▼ and ▲ now sit right on top of the stop-line buttons, which already respond reliably. The ▼ is drawn larger over the STOP sign and the ▲ over the ↻ button. The first button is back to its normal width, so clicking the ▲ no longer opens the band like the ▼ does.
 

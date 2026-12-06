@@ -8421,7 +8421,13 @@ function meosBandBtnPress(ed, ln, up) { try { const doc = ed.document, b = meosB
   } catch (_) { return false; } }
 // ★v5.1.1145: ▲= 通常の膜と同じ= ▼ と同じに開いてから、すぐ閉じ線の手前へ(閉じ線の頭に置くと Raw に開くので1行上)
 function meosOrganOpenToEnd(ed, h) { try { const doc = ed.document; if (!meosOrganStartRole(doc, h)) return; { const e0 = meosOrganEndOf(doc, h); if (e0 > h) { const q0 = new vscode.Position(Math.max(h + 3, e0 - 1), 0); ed.selection = new vscode.Selection(q0, q0); } } if (!meosOrganIsOpen(doc, h)) meosOrganToggle(ed, h);
-    setTimeout(() => { try { const e = meosOrganEndOf(doc, h); if (e <= h) return; const to = Math.max(h + 3, e - 1), q = new vscode.Position(to, 0); ed.selection = new vscode.Selection(q, q); ed.revealRange(new vscode.Range(e, 0, e, 0), vscode.TextEditorRevealType.InCenterIfOutsideViewport); meosDbg('[organ] ▲ 開いて閉じ線の手前へ 行=' + (to + 1)); } catch (_) { } }, 650); } catch (_) { } }
+    const _t0 = Date.now(); let _to = -1;
+    const _go = (n) => setTimeout(() => { try { const e = meosOrganEndOf(doc, h); if (e <= h) return; const to = Math.max(h + 3, e - 1); const vis = (ln) => (ed.visibleRanges || []).some(r => ln >= r.start.line && ln <= r.end.line);
+        if (_to < 0) { _to = to; const q = new vscode.Position(to, 0); ed.selection = new vscode.Selection(q, q); }
+        else if (ed.selection.active.line !== _to) return;   // 人がカーソルを動かした= 追わない
+        if (!vis(to)) { ed.revealRange(new vscode.Range(to, 0, to, 0), vscode.TextEditorRevealType.InCenter); meosDbg('[organ] ▲ 閉じ線の手前を見せた 行=' + (to + 1) + ' 回=' + n + ' ' + (Date.now() - _t0) + 'ms'); }
+        if (n < 6) _go(n + 1); } catch (_) { } }, n === 0 ? 650 : 350);
+    _go(0); } catch (_) { } }   /* ★v5.1.1190(俊克 1189「▲が▼と同じに開始線の下に展開される・最初はうまく動いたがその後は駄目」= ログ: ▲は正しく桁2で受け、650ms でカーソルを閉じ線の手前へ置いて見せていた。その後 FC の畳み合わせ(fcSync unfold 3本目)が画面上端を帯の頭へ戻していた= 先に終わる方で結果が変わる): 見せた後も 350ms おきに6回、閉じ線の手前が画面の外なら見せ直す(人がカーソルを動かしたら止める) */
 // v5.1.1144: 器官の閉じの帯の頭(12/14)→ 組の開始の帯の頭(無ければ -1)
 function meosOrganStartOfEnd(doc, e) { try { const S = meosRule3Heads(doc), R = S.role || new Map(), r = R.get(e); if (r !== 12 && r !== 14 && r !== 10) return -1; let h = -1; for (const x of S) if (x < e && R.get(x) === r - 1 && x > h) h = x; return (h >= 0 && meosOrganEndOf(doc, h) === e) ? h : -1; } catch (_) { return -1; } }
 function meosOrganToggle(ed, h) { try { const doc = ed.document; { const s0 = meosOrganStartOfEnd(doc, h); if (s0 >= 0) h = s0; } const k = meosOrganKey(doc, h); if (!k || !meosOrganStartRole(doc, h)) return; const op = meosOrganToggleState(doc, h); let _eVis = false; try { const _e0 = meosOrganEndOf(doc, h); _eVis = !op && _e0 > h && (ed.visibleRanges || []).some(r => _e0 >= r.start.line && _e0 <= r.end.line); } catch (_) { }   // ★v5.1.1148: 閉じの帯が画面に見えている= 帯は開いている(閉じ線の▲で押した時)
