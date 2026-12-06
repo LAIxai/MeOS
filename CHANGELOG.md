@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1170 (2026-12-06)
+- Tab bar bookmark-red button scaled like the books again, so the white frame shows at both the top and the bottom.
+
 ### v5.1.1169 (2026-12-06)
 - Tab bar bookmark-red button: second version of the picture (wider white frame).
 
