@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1187 (2026-12-07)
+- Opening bands: the 3rd line now sits right under the picture on the 1st line, in the place of the line that was taken out of the picture (organ bands: 7px below the middle; diary: 5.5px), so the whole band reads as one.
+
 ### v5.1.1186 (2026-12-06)
 - Band heads: 1185 moved the lines back a little too far. They now move back by one character, which is how much narrower the first button became. The small picture on the left and the start of the left line move one character closer to the ▼▲, so the gap after the buttons matches the rest.
 
