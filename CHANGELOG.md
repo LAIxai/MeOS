@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1169 (2026-12-06)
+- Tab bar bookmark-red button: second version of the picture (wider white frame).
+
 ### v5.1.1168 (2026-12-06)
 - Tab bar bookmark-red button: new picture with a white frame around the ribbon, so it stands out on a dark tab bar.
 
