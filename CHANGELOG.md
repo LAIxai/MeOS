@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1176 (2026-12-06)
+- Folded band heads: the place to click the blue ▲ moved a little to the left, under the ▲ itself.
+
 ### v5.1.1175 (2026-12-06)
 - Band membranes (diary, Cerebral Cortex, Hippocampus) fold the same way every time. The 1st line of the opening band hides only its 2nd line. The 3rd line opens and closes everything down to the closing band. The ranges no longer change when a band opens or closes, so the ▲ on the closing band folds reliably instead of only jumping to the opening band.
 - A band is no longer lost track of when ⊖ is added to or removed from its name.
