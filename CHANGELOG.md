@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1184 (2026-12-06)
+- Tab menu: "Show MDcⓉ♥↩ in Tab Bar" is now "Show mGATE in Tab Bar". The old name listed buttons that no longer match the tab bar; the new one stays right as buttons are added.
+
 ### v5.1.1183 (2026-12-06)
 - Removed the "Hide mGATE" items from the tab menu. They hid the mGATE shown under the menu bar, which has been retired, so there is nothing left for them to hide.
 
