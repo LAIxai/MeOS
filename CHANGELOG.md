@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1165 (2026-12-06)
+- Tab bar diary buttons drawn larger: the books are cropped to fill the button, and the bookmark ribbon is drawn thicker.
+
 ### v5.1.1164 (2026-12-06)
 - Tab bar: three diary buttons after mGATE — left red (diary start), bookmark red (last place in the diary), right red (diary end). Same destinations as the open-book button in Me Dock. New order: mGATE, left red, bookmark red, right red, Ⓣ, ♥, ↩, M, D, c, e, o, k, #️⃣✏️.
 
