@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1186 (2026-12-06)
+- Band heads: 1185 moved the lines back a little too far. They now move back by one character, which is how much narrower the first button became. The small picture on the left and the start of the left line move one character closer to the ▼▲, so the gap after the buttons matches the rest.
+
 ### v5.1.1185 (2026-12-06)
 - Band heads: the big picture in the middle now sits in the gap of the lines again. When the ▲ was pulled left (1174/1176), the first button was made narrower, which moved the lines and their middle gap to the left but not the picture. The lines are now moved back by the same amount, without changing where the buttons are.
 
