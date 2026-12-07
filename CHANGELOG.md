@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1195 (2026-12-07)
+- Toolbar diary button: today is a special zone. In the middle of the diary the bookmark is now the default too (Shift+click cycles bookmark → left page red → right page red). Inside today, the bookmark takes you back to the last place you were outside today. Elsewhere in the diary, it does the same as the Ⓣ button.
+
 ### v5.1.1194 (2026-12-07)
 - Toolbar diary button: the bookmark (back to where you last were) is now the default outside the diary and also when the opening or closing line is on screen, so a plain click usually takes you back. Only in the middle of the diary does it show left page red. Shift+click when you want the opening or closing line.
 
