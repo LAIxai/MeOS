@@ -8840,9 +8840,9 @@ let _meosDiaOv = null, _meosDiaWarpT = null, _meosDiaShownNow = 'M';   // ★v5.
 //   Shift+クリックはその場所で意味のある2つを入れ替える(開始= 右赤⇄栞赤・閉じ= 左赤⇄栞赤・途中= 左赤⇄右赤・外= 栞赤→左赤→右赤)。最後の Shift+クリックから0.6秒で飛ぶ(Shift を離した瞬間は拡張から見えない)
 function meosDiaZone(ed) { try { const doc = ed.document, r = meosDiaryRange(doc); if (!r) return 'out'; const h = r.head, e = r.e + 1, c = ed.selection.active.line; if (c < h || c > e + 2) return 'out';
     const vis = (ln) => (ed.visibleRanges || []).some(v => ln >= v.start.line && ln <= v.end.line); const vh = vis(h), ve = vis(e); if (vh && ve) return (c - h) <= (e - c) ? 'start' : 'end'; return vh ? 'start' : ve ? 'end' : 'mid'; }   /* ★v5.1.1193(俊克 1192 バグ2「閉じ線の3行前なのに右赤」= 畳んで両方の線が1画面に見えていた): 両方見えていたら近い方 */ catch (_) { return 'out'; } }
-const MEOS_DIA_DEF = { out: 'M', start: 'Z', end: 'A', mid: 'A' };
+const MEOS_DIA_DEF = { out: 'M', start: 'M', end: 'M', mid: 'A' };   /* ★v5.1.1194(俊克 1193 改良1「開始線/閉じ線に飛んだ時も日記の外も既定は栞赤= 最後に居た場所へ戻るのが基本・日記の中にいる時だけ左赤・線へ飛びたい時だけShiftクリック」) */
 function meosDiaShown(ed) { try { const z = meosDiaZone(ed), o = _meosDiaOv; if (o && o.zone === z && o.uri === ed.document.uri.toString()) return o.pick; return MEOS_DIA_DEF[z]; } catch (_) { return 'M'; } }
-function meosDiaNext(z, cur) { if (z === 'out') return cur === 'M' ? 'A' : cur === 'A' ? 'Z' : 'M'; if (z === 'start') return cur === 'Z' ? 'M' : 'Z'; if (z === 'end') return cur === 'A' ? 'M' : 'A'; return cur === 'A' ? 'Z' : 'A'; }
+function meosDiaNext(z, cur) { if (z === 'out') return cur === 'M' ? 'A' : cur === 'A' ? 'Z' : 'M'; if (z === 'start') return cur === 'Z' ? 'M' : 'Z'; if (z === 'end') return cur === 'A' ? 'M' : 'A'; return cur === 'A' ? 'Z' : 'A'; }   // v5.1.1194: 開始= 栞赤⇄右赤・閉じ= 栞赤⇄左赤・途中= 左赤⇄右赤・外= 栞赤→左赤→右赤
 // ★v5.1.1161(俊克 1160 改良1「まだシフトクリックは動作しない」= 1157 の見開きと同じ形を暦の札にも): ⬅️🌔 ⬅️☀️ −W −M −Y を Shift+クリックで未来(🌖➡️ ☀️➡️ +W +M +Y)へ・もう一度で過去へ。押して飛んだら過去へ戻す
 const MEOS_CAL_FUTURE = { '[': ']', '{': '}', q: 'Q', r: 'R', s: 'S' }, MEOS_CAL_PAST = { ']': '[', '}': '{', Q: 'q', R: 'r', S: 's' }, _meosCalFlip = new Set();
 function meosShelfClick(e, prevSel) {

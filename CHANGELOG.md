@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1194 (2026-12-07)
+- Toolbar diary button: the bookmark (back to where you last were) is now the default outside the diary and also when the opening or closing line is on screen, so a plain click usually takes you back. Only in the middle of the diary does it show left page red. Shift+click when you want the opening or closing line.
+
 ### v5.1.1193 (2026-12-07)
 - Toolbar: a single dotted line drawn right under a band no longer pairs with the band's line. It stays a plain dotted line, and a second dotted line brings up the toolbar.
 - Toolbar diary button: when both the opening and closing lines of a folded diary are on screen, the nearer one decides what the button shows.
