@@ -4,6 +4,14 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1192 (2026-12-07)
+- Toolbar diary button: what it shows now depends on where you are.
+  - Outside the diary band: the bookmark (back to where you last were in the diary).
+  - In the diary with its opening line on screen: right page red (go to the closing line).
+  - In the diary with its closing line on screen: left page red (go to the opening line).
+  - Anywhere else in the diary: left page red.
+- Shift+click switches between the two choices that make sense where you are (outside the diary it still cycles through all three). About 0.6 seconds after the last Shift+click it warps there, so a single Shift+click is usually enough.
+
 ### v5.1.1191 (2026-12-07)
 - Diary bands: when the band is open, the open diary in the middle of the opening line now has its left page red, and on the closing line its right page red, matching the diary buttons in the toolbar and Navigate Me.
 
