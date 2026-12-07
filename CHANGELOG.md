@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1211 (2026-12-07)
+- Navigate Me: the date on the open book updates even while the pointer rests on the bookmark.
+
 ### v5.1.1210 (2026-12-07)
 - Diary button: when you are on the day of your last place, the bookmark (and the date on the pages) points to the place you were before it, on another day — so the bookmark swaps you between your last two places outside today.
 
