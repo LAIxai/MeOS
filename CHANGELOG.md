@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1202 (2026-12-07)
+- Diary button: the Ⓣ mark is about 1.2 times bigger.
+
 ### v5.1.1201 (2026-12-07)
 - Diary button: the Ⓣ mark is now drawn as a double ring, white inside and red outside, both the same width, around a green disc with a white T. The red no longer bites into the white ring.
 
