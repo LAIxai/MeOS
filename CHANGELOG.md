@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1213 (2026-12-08)
+- Diary button: the date no longer goes blank after a restart. A line outside any day is not remembered as your last place, the "don't remember" area around a left/right-page jump survives a restart, and if the last place has no date the bookmark uses the place before it.
+
 ### v5.1.1212 (2026-12-08)
 - Toolbar Anywhere: once you Shift+click −W/−M/−Y (and the day/week buttons) to turn them forward, they stay that way after you jump, so you can keep going in that direction. Shift+click again to turn back.
 
