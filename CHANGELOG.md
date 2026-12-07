@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1208 (2026-12-07)
+- Diary button: the two halves of the year sit right beside the bookmark, with a small margin. From the waning crescent to the new moon the day is red again.
+
 ### v5.1.1207 (2026-12-07)
 - Diary button: the year is split over the two pages (20 | 26), clear of the bookmark. The day's colour follows the moon: new moon → crescent red, → first quarter orange, → full moon yellow, → last quarter green, → waning crescent blue.
 
