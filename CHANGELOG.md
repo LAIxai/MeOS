@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1196 (2026-12-07)
+- Toolbar diary button: when the bookmark does the same as the Ⓣ button (in the diary, outside today), the open book shows a green Ⓣ on its left page.
+
 ### v5.1.1195 (2026-12-07)
 - Toolbar diary button: today is a special zone. In the middle of the diary the bookmark is now the default too (Shift+click cycles bookmark → left page red → right page red). Inside today, the bookmark takes you back to the last place you were outside today. Elsewhere in the diary, it does the same as the Ⓣ button.
 

@@ -8354,7 +8354,7 @@ function meosShelfPic(key) {   // { img } か { text }
   if (key === 't') return { img: MEOS_SHELF_TABLE_IMG };
   if (key === 'hip') return { img: meosShelfImg('gate/hippo.png') };   // ★v5.1.1124(俊克 改良2「海馬膜、大脳皮質膜に行く為のボタン・海馬は GPT に作成してもらった・大脳皮質は🧠」): 渡された絵は大きさだけ揃える
   if (key === 'ctx') return { img: meosShelfImg('gate/brain.png') };
-  if (key === 'dia') return { img: meosShelfImg(_meosDiaShownNow === 'A' ? 'gate/diary_left.png' : _meosDiaShownNow === 'Z' ? 'gate/diary_right.png' : 'gate/diary_open.png'), wide: true };   // ★v5.1.1157: Shift+クリックで 栞赤→左赤→右赤   // ★v5.1.1142(俊克 1141 改良1「閉じた絵より開いた絵に= 任意の頁を開いて見る」)   // ★v5.1.1141(俊克 1140 改良3「日記ボタンもどこでもツールバーに・Ⓣは今日の日記、日記ボタンは昨日とか去年を見ていた時にそこへワープ・横に広げた日記の下にⓉと♥」): 日記の最後に居た場所へ   // ★v5.1.1137(俊克「替えて」): 🧠の絵文字→ GPT の淡いサーモンピンクの脳(帯の絵と同じ brain.png)
+  if (key === 'dia') return { img: meosShelfImg(_meosDiaShownNow === 'A' ? 'gate/diary_left.png' : _meosDiaShownNow === 'Z' ? 'gate/diary_right.png' : _meosDiaShownNow === 'T' ? 'gate/diary_open_t.png' : 'gate/diary_open.png'), wide: true };   // ★v5.1.1157: Shift+クリックで 栞赤→左赤→右赤   // ★v5.1.1142(俊克 1141 改良1「閉じた絵より開いた絵に= 任意の頁を開いて見る」)   // ★v5.1.1141(俊克 1140 改良3「日記ボタンもどこでもツールバーに・Ⓣは今日の日記、日記ボタンは昨日とか去年を見ていた時にそこへワープ・横に広げた日記の下にⓉと♥」): 日記の最後に居た場所へ   // ★v5.1.1137(俊克「替えて」): 🧠の絵文字→ GPT の淡いサーモンピンクの脳(帯の絵と同じ brain.png)
   if (key === 'organU') return { text: '\u25b2', organ: true };   // v5.1.1145: ▲= 開いて閉じ線へ
   if (key === 'organ' || key === 'organR') { const c = _meosOrganPicAt; return { text: (c && c.end) ? '\u25b2' : '\u25bc', organ: true }; }   // v5.1.1145: ▶ をやめて通常の膜と同じ ▼/▲(閉じた頭は ▼▲)   // v5.1.1112: 器官の帯の開閉 / ★v5.1.1113(俊克 1112 改良「角丸四角で囲むと再生ボタン▶️のように見える・▶/▼のままで」): 囲まない字
   if (key === '<' || key === '>') return { img: key === '<' ? MEOS_SHELF_BACK_IMG : MEOS_SHELF_FWD_IMG };   // v5.1.997: 丸いボタン
@@ -8809,7 +8809,7 @@ function meosShelfCuts(doc, i) { return meosShelfBtns(doc, i).map(b => b.col); }
 function meosShelfPaint(ed) {
   try { if (!ed || !ed.document || ed.document.languageId !== 'markdown') return;
     if (!_meosShelfDeco) _meosShelfDeco = vscode.window.createTextEditorDecorationType({ rangeBehavior: vscode.DecorationRangeBehavior.ClosedClosed });
-    const doc = ed.document, out = []; try { _meosShelfCurLn = ed.selection.active.line + 1; _meosDayCtx = { doc, cur: ed.selection.active.line }; _meosDiaShownNow = meosDiaShown(ed); } catch (_) { }
+    const doc = ed.document, out = []; try { _meosShelfCurLn = ed.selection.active.line + 1; _meosDayCtx = { doc, cur: ed.selection.active.line }; _meosDiaShownNow = meosDiaShown(ed); if (_meosDiaShownNow === 'M' && meosDiaZone(ed) === 'mid' && !meosDiaryInToday(doc, ed.selection.active.line)) _meosDiaShownNow = 'T'; } catch (_) { }   /* ★v5.1.1196(俊克 1195 改良1「今日以外の日記の中では見開きの左ページに緑地の白抜きⓉを被せる」): 栞赤がⓉと同じ処理の時の絵 */
     let inTbl = false; try { const cl = ed.selection.active.line; inTbl = !!meosTableBlockRange(doc, cl) && !meosFenceLines(doc).has(cl) && MEOS_RELEASE_PHASE >= 3; } catch (_) { }   // v5.1.1099(俊克「通常のどこでもツールバーは出さない方が良い」): カーソルが表の中= ふつうの棚は描かない(▦ の線だけ)
     for (const vr of (ed.visibleRanges || [])) for (let i = vr.start.line; i <= vr.end.line && i < doc.lineCount; i++) {
       const bs = meosShelfBtns(doc, i); if (!bs.length) continue; { const _se = meosOrganStartOfEnd(doc, i); _meosOrganPicAt = { doc, h: _se >= 0 ? _se : i, end: _se >= 0 }; } if (inTbl && !meosTblBtnAt(doc, i)) continue; const sp = meosStopBtnSpots(doc, i, ed); if (!sp || ((!sp.on || !(sp.pad > 0)) && !meosTblBtnAt(doc, i))) continue;
