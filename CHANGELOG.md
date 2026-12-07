@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1207 (2026-12-07)
+- Diary button: the year is split over the two pages (20 | 26), clear of the bookmark. The day's colour follows the moon: new moon → crescent red, → first quarter orange, → full moon yellow, → last quarter green, → waning crescent blue.
+
 ### v5.1.1206 (2026-12-07)
 - Diary button: the year is twice as big (it may run onto the right page) and its colour tells your age at that date, in 20-year steps from the birth date in the diary's file name (e.g. Kt_19580126S08JST.md): red → orange → yellow → green → blue → purple (up to 120). Month colours: Jan–Mar white with a black outline, Apr–Jun fresh green, Jul–Sep crimson, Oct–Dec brown.
 
