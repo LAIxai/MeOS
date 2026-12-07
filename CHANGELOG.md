@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1199 (2026-12-07)
+- Diary button: the Ⓣ mark is now a large round Ⓣ with a thin green rim, almost as big as the left page, so the letter reads clearly.
+
 ### v5.1.1198 (2026-12-07)
 - Diary button: the Ⓣ mark is now the toolbar's own Ⓣ tile, shrunk and set near the middle of the left page.
 - Navigate Me: its open-book button shows the same Ⓣ mark at the same times, and its bookmark goes where the toolbar's does.
