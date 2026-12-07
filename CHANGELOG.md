@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1198 (2026-12-07)
+- Diary button: the Ⓣ mark is now the toolbar's own Ⓣ tile, shrunk and set near the middle of the left page.
+- Navigate Me: its open-book button shows the same Ⓣ mark at the same times, and its bookmark goes where the toolbar's does.
+
 ### v5.1.1197 (2026-12-07)
 - Toolbar diary button: outside the diary (and near its opening or closing line), the green Ⓣ also shows when the last place you were in the diary is today. No Ⓣ means the bookmark takes you somewhere other than today.
 
