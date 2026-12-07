@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1200 (2026-12-07)
+- Diary button: the Ⓣ mark now sits on the red bookmark in the middle, with a red rim, so the bookmark looks like it splits around it. Pointing at it no longer flips the picture to the left page.
+- Navigate Me: clicking the open-book button moves the focus back to the editor also when it does the same as Ⓣ.
+
 ### v5.1.1199 (2026-12-07)
 - Diary button: the Ⓣ mark is now a large round Ⓣ with a thin green rim, almost as big as the left page, so the letter reads clearly.
 
