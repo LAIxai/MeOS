@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1191 (2026-12-07)
+- Diary bands: when the band is open, the open diary in the middle of the opening line now has its left page red, and on the closing line its right page red, matching the diary buttons in the toolbar and Navigate Me.
+
 ### v5.1.1190 (2026-12-07)
 - Band heads: the ▲ now reliably lands at the end of the band. The press was recognised and the cursor moved to the end, but another step that opens the band could run just after and scroll the screen back to the top, so the result changed from press to press. The ▲ now checks again for about two seconds and brings the end back into view if it was scrolled away, unless you have moved the cursor yourself.
 
