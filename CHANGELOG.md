@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1212 (2026-12-08)
+- Toolbar Anywhere: once you Shift+click −W/−M/−Y (and the day/week buttons) to turn them forward, they stay that way after you jump, so you can keep going in that direction. Shift+click again to turn back.
+
 ### v5.1.1211 (2026-12-07)
 - Navigate Me: the date on the open book updates even while the pointer rests on the bookmark.
 
