@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1215 (2026-12-08)
+- Diary button: the two memories are back (1214 dropped one by mistake). They work first-in first-out: moving to another day pushes the older one out, and on the day of your last place the book shows the one before it.
+
 ### v5.1.1214 (2026-12-08)
 - Toolbar Anywhere: the Line box now takes a date as well as a line number. Opt+click the open book and the Line box fills with the date of your last place (2026.12.06) with the day selected, so you can just type a new day and press Return. Separators . / - mean a date (12/6 = this year); digits alone still mean a line. A missing day lands on the nearest day before it.
 - Diary button: the second memory (the place before the last one) is dropped; the bookmark goes to your last place outside today.
