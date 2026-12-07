@@ -8836,13 +8836,13 @@ function meosShelfPaint(ed) {
 }
 // ★v5.1.1157(俊克 12.05 pm10:57「ホバーは認識できないので、シフトクリックで 栞赤→左赤→右赤と切り替えよう」): 棚の見開きの絵= 今どこへ飛ぶか(M 最後に居た場所 / A 日記開始線の次 / Z 閉じ線の手前)。飛んだら栞赤へ戻す(着地の棚は初めから)
 let _meosDiaOv = null, _meosDiaWarpT = null, _meosDiaShownNow = 'M', _meosDiaTPosted = null, _meosDiaDate = null;
-// ★v5.1.1204(俊克「今日以外の最後に見た日記の日付を白紙の所に表示しよう」): 見開きの白紙に 栞赤の行き先の日付= 同じ年は 左頁に月・右頁に日(12｜06)、年が違えば 左頁に年・右頁に月.日(2025｜12.06)
+// ★v5.1.1204(俊克「今日以外の最後に見た日記の日付を白紙の所に表示しよう」): 見開きの白紙に 栞赤の行き先の日付= 左頁の上に西暦(紫)・その下に月(四季の色)、右頁に日(茶)をページいっぱい(v5.1.1205)
 function meosDiaDateOf(doc, ln) { try { const L = meosDayHeads(doc); let b = null; for (const x of L) { if (x.line <= ln && ln <= x.end) b = x; } return b ? { y: b.y, mo: b.mo, d: b.d } : null; } catch (_) { return null; } }
 function meosDiaMKey() { return _meosDiaShownNow === 'T' ? 'T' : (_meosDiaDate ? _meosDiaDate.y + '-' + _meosDiaDate.mo + '-' + _meosDiaDate.d : 'M'); }
 const _meosDiaDateImgs = new Map();
 function meosDiaMImg() { try { if (_meosDiaShownNow === 'T') return meosShelfImg('gate/diary_open_t.svg'); const t = _meosDiaDate; if (!t) return meosShelfImg('gate/diary_open.png'); const k = meosDiaMKey(); if (_meosDiaDateImgs.has(k)) return _meosDiaDateImgs.get(k);
-    const p2 = n => String(n).padStart(2, '0'), same = t.y === new Date().getFullYear(), L = same ? p2(t.mo) : String(t.y), R = same ? p2(t.d) : p2(t.mo) + '.' + p2(t.d), fs = same ? 40 : 28;
-    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="197" height="128" viewBox="0 0 197 128"><image width="197" height="128" href="' + meosShelfImg('gate/diary_open.png') + '"/><g font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="700" fill="#6b3f2a" text-anchor="middle"><text x="55" y="62" font-size="' + fs + '">' + L + '</text><text x="141" y="62" font-size="' + fs + '">' + R + '</text></g></svg>';
+    const p2 = n => String(n).padStart(2, '0'), sc = [3, 4, 5].includes(t.mo) ? '#e0607e' : [6, 7, 8].includes(t.mo) ? '#2e9d3a' : [9, 10, 11].includes(t.mo) ? '#d9661f' : '#3b6fc4';   // ★v5.1.1205(俊克 1204 改良1「日はページギリギリ・左頁は西暦を上に色を変えて・月はその下に日と同程度・月は四季の色・日は茶色」): 春=桜/夏=緑/秋=橙/冬=青
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="197" height="128" viewBox="0 0 197 128"><image width="197" height="128" href="' + meosShelfImg('gate/diary_open.png') + '"/><g font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="700" text-anchor="middle"><text x="55" y="31" font-size="21" fill="#7b4fb0">' + t.y + '</text><text x="55" y="78" font-size="56" fill="' + sc + '" letter-spacing="-2">' + p2(t.mo) + '</text><text x="141" y="78" font-size="66" fill="#6b3f2a" letter-spacing="-3">' + p2(t.d) + '</text></g></svg>';
     const u = 'data:image/svg+xml;base64,' + Buffer.from(svg).toString('base64'); _meosDiaDateImgs.set(k, u); return u; } catch (_) { return meosShelfImg('gate/diary_open.png'); } }
    // ★v5.1.1192: _meosDiaOv= Shift+クリックで選んだ見開き {pick, zone, uri}(場所の区分が変わったら無効)
 // ★v5.1.1192(俊克 12.07 改良2〜4): 見開きの既定は居る場所で決める= 日記線膜の外=栞赤(最後に居た場所が最優先)/開始線が見える画面=右赤(閉じ線へ)/閉じ線が見える画面=左赤(開始線へ)/日記の途中=左赤。

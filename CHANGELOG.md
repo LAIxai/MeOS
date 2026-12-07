@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1205 (2026-12-07)
+- Diary button: the date is bigger. The left page shows the year on top (purple) and the month below it in a season colour (spring pink, summer green, autumn orange, winter blue); the right page shows the day in brown, filling the page.
+
 ### v5.1.1204 (2026-12-07)
 - Diary button: the blank pages of the open book now show the date the bookmark will take you to (the last place you were outside today): month on the left page, day on the right (12 | 06); another year shows the year on the left and month.day on the right. Navigate Me shows it too.
 
