@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1197 (2026-12-07)
+- Toolbar diary button: outside the diary (and near its opening or closing line), the green Ⓣ also shows when the last place you were in the diary is today. No Ⓣ means the bookmark takes you somewhere other than today.
+
 ### v5.1.1196 (2026-12-07)
 - Toolbar diary button: when the bookmark does the same as the Ⓣ button (in the diary, outside today), the open book shows a green Ⓣ on its left page.
 
