@@ -86,12 +86,20 @@ Toolbar Anywhere shows a shelf: previous / next day, month and year, and −W/+W
 a month or a year away. Going back to a day lands where you left it. The new **Day** box in Edit Me makes a day at its
 place in date order — for copying in old paper diaries, or for planning ahead (a future day gets a ⏰ at 09:00).
 
+**The open book on Toolbar Anywhere** takes you into the diary, and its picture says where. The red bookmark takes you
+back to where you last were; the left page red goes to the first line of the diary, the right page red to its last.
+Outside the diary, and next to its opening or closing line, the button shows the bookmark; in the middle of the diary
+too. Shift+click cycles the pictures, and a second after the last click you warp. **Today is a special zone.** Inside
+today, the bookmark takes you back to the last place you were outside today; elsewhere in the diary it does what Ⓣ
+does. Whenever the bookmark would land in today, the book wears a green Ⓣ on its bookmark — so you can tell at a
+glance: Ⓣ for today, the plain bookmark for everywhere else. The open book in Navigate Me works the same way.
+
 **Organ bands — the cerebral cortex and the hippocampus.** A file with diary bands gets two more bands, once: the
 cerebral cortex (`≈≈≈`) right after the diary, and the hippocampus (`〜〜〜`) near the end of the file. TOP lands on the
 cortex. EOF lands in the hippocampus, at the last place you were there — recent things are the easiest to recall. The
 ⏰ database lives at the top of the hippocampus.
-Each band opens and closes with the ▶/▼ laid over the fold mark at its right end; Opt+↑/↓ jumps over a band from
-outside. On Toolbar Anywhere, 🧠 and the seahorse take you back to where you last were in the cortex and the
+Each band opens and closes with ▼▲ at its left end, like any membrane: ▼ opens it at the top, ▲ opens it and takes
+you to its closing line. Once it is open, the ▼ at the top or the ▲ on the closing band folds it again. Opt+↑/↓ jumps over a band from outside. On Toolbar Anywhere, 🧠 and the seahorse take you back to where you last were in the cortex and the
 hippocampus, and while you are inside one of them the Me Dock date button shows its mark instead of the day.
 
 <p align="center">
@@ -307,8 +315,9 @@ Stick one anywhere. The menu bar sorts them by kind and colour, and from there y
 The newest come first, so old notes slowly fade from the list — the name keeps its time stamp, so a search for
 `FUSEN` still finds them all. This is what a sticky note should be in the digital age.
 
-**A sticky note can carry a ⏰.** A code-block note is a small membrane of its own: put the caret on it and press ⏰,
-or copy a line from the ⏰ database under its FUSEN line. When it rings, you warp to the note. A note with a ⏰
+**A sticky note can carry a ⏰.** A code-block note is a small membrane of its own: put the caret anywhere in it and
+press the purple ① — a one-hour one-shot ⏰ lands under its FUSEN line, just as it does for a membrane. You can also
+press ⏰, or copy a line from the ⏰ database under the FUSEN line. When it rings, you warp to the note. A note with a ⏰
 stays on the menu bar however old it gets; delete the ⏰ line and it leaves the ⏰ list, but the note stays on the
 FUSEN list. (Inline-code notes don't take a ⏰ yet.)
 
