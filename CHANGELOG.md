@@ -4,6 +4,12 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1193 (2026-12-07)
+- Toolbar: a single dotted line drawn right under a band no longer pairs with the band's line. It stays a plain dotted line, and a second dotted line brings up the toolbar.
+- Toolbar diary button: when both the opening and closing lines of a folded diary are on screen, the nearer one decides what the button shows.
+- The diary bookmark now remembers places inside today's entry too, so the bookmark takes you back to where you last were.
+- Shift+click on the diary button now waits 1 second (was 0.6) before warping, so you have time to press it again.
+
 ### v5.1.1192 (2026-12-07)
 - Toolbar diary button: what it shows now depends on where you are.
   - Outside the diary band: the bookmark (back to where you last were in the diary).
