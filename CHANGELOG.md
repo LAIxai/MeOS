@@ -5,7 +5,7 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 ## v5.1 era (2026-11 →)
 
 ### v5.1.1209 (2026-12-07)
-- Diary button: the open book is now the tool for the diary outside today. The bookmark always takes you to the last place you were outside today, and its date is on the pages; today counts as outside the diary (Shift-click cycles bookmark → left → right there too). The green Ⓣ mark is retired — use Ⓣ to go to today.
+- Diary button: the open book is now the tool for the diary outside today. The bookmark always takes you to the last place you were outside today, and its date is on the pages; today counts as outside the diary (Shift-click cycles bookmark → left → right there too). The green Ⓣ mark is retired — use Ⓣ to go to today. README updated to match (the dates' colours included).
 
 ### v5.1.1208 (2026-12-07)
 - Diary button: the two halves of the year sit right beside the bookmark, with a small margin. From the waning crescent to the new moon the day is red again.

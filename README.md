@@ -86,13 +86,14 @@ Toolbar Anywhere shows a shelf: previous / next day, month and year, and −W/+W
 a month or a year away. Going back to a day lands where you left it. The new **Day** box in Edit Me makes a day at its
 place in date order — for copying in old paper diaries, or for planning ahead (a future day gets a ⏰ at 09:00).
 
-**The open book on Toolbar Anywhere** takes you into the diary, and its picture says where. The red bookmark takes you
-back to where you last were; the left page red goes to the first line of the diary, the right page red to its last.
-Outside the diary, and next to its opening or closing line, the button shows the bookmark; in the middle of the diary
-too. Shift+click cycles the pictures, and a second after the last click you warp. **Today is a special zone.** Inside
-today, the bookmark takes you back to the last place you were outside today; elsewhere in the diary it does what Ⓣ
-does. Whenever the bookmark would land in today, the book wears a green Ⓣ on its bookmark — so you can tell at a
-glance: Ⓣ for today, the plain bookmark for everywhere else. The open book in Navigate Me works the same way.
+**The open book on Toolbar Anywhere** takes you to the diary outside today — Ⓣ takes you to today. The red bookmark
+takes you back to the last place you were outside today, and the blank pages show its date: the year split over the two
+pages (its colour tells your age then, in 20-year steps from the birth date in the diary's file name: red, orange,
+yellow, green, blue, purple), the month below on the left (white, fresh green, crimson or brown by season) and the day on
+the right (coloured by the moon: red at the new moon, then orange, yellow at the full moon, green, blue, and red again).
+The left page red goes to the first line of the diary, the right page red to its last. Today counts as outside the
+diary. Shift+click cycles the pictures, and a second after the last click you warp. The open book in Navigate Me works
+the same way.
 
 **Organ bands — the cerebral cortex and the hippocampus.** A file with diary bands gets two more bands, once: the
 cerebral cortex (`≈≈≈`) right after the diary, and the hippocampus (`〜〜〜`) near the end of the file. TOP lands on the
