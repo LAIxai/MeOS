@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1216 (2026-12-08)
+- Navigate Me works the same way: its Line box takes a date too (Return), and Opt+click on the open book puts the book's date in the Line box with the day selected. Two ways in to a date, in both places: Opt+click the book, or type a date in Line.
+
 ### v5.1.1215 (2026-12-08)
 - Diary button: the two memories are back (1214 dropped one by mistake). They work first-in first-out: moving to another day pushes the older one out, and on the day of your last place the book shows the one before it.
 
