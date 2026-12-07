@@ -91,7 +91,7 @@ takes you back to the last place you were outside today, and the blank pages sho
 pages (its colour tells your age then, in 20-year steps from the birth date in the diary's file name: red, orange,
 yellow, green, blue, purple), the month below on the left (white, fresh green, crimson or brown by season) and the day on
 the right (coloured by the moon: red at the new moon, then orange, yellow at the full moon, green, blue, and red again).
-The left page red goes to the first line of the diary, the right page red to its last. Today counts as outside the
+Once you are there, the book shows the place you were before it, so the bookmark swaps you between your last two places. The left page red goes to the first line of the diary, the right page red to its last. Today counts as outside the
 diary. Shift+click cycles the pictures, and a second after the last click you warp. The open book in Navigate Me works
 the same way.
 
