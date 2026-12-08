@@ -57,9 +57,9 @@ file, too, carries two layers in one — the text you read, and the comments tha
 
 <!-- v5.1 の2本柱(🔐暗号の仮想化/🏦貸金庫膜)の節は、この上に書く(2026.10.21 時点で未記入)。 -->
 
-### NEW in v5.1 — Toolbar Anywhere, three writing modes, diary bands, tables that wrap inside the cell, stop lines, a ⏰ database, and sticky notes (FUSEN)
+### NEW in v5.1 — Anywhere Toolbar, three writing modes, diary bands, tables that wrap inside the cell, stop lines, a ⏰ database, and sticky notes (FUSEN)
 
-**Toolbar Anywhere — the whole mGATE, right where you write.** Draw two stop lines in a row and they become a toolbar:
+**Anywhere Toolbar — the whole mGATE, right where you write.** Draw two stop lines in a row and they become a toolbar:
 every mGATE button in two rows, with the same pictures, dots and actions as the tab bar, plus ← → and Ln. It fits a wrap
 width of 50 and needs no menu bar, so it feels the same on every OS that runs VSCodium. Draw the second line faint and
 dotted (`<!-- Mew!UFC ... ⚪ -->`) and the toolbar is temporary: when you jump, it takes its dotted lines away and appears
@@ -68,7 +68,7 @@ a green button that aligns the table; in a diary it adds a shelf of day, month a
 
 **MeOS's ← → are not VSCodium's ← →.** The ← → at the top of the VSCodium window follow everything that moves you in
 the window: switching files, clicks and keys that move the caret far, Go to Definition. If you go back and then move
-somewhere new, everything ahead of you is thrown away, as in a web browser. MeOS's ← → (on Toolbar Anywhere and in
+somewhere new, everything ahead of you is thrown away, as in a web browser. MeOS's ← → (on Anywhere Toolbar and in
 Navigate Me) keep a separate trail for each file and remember only the jumps MeOS made for you: membrane links, the
 open book, 📅 and ±W/M/Y, the Line box, a ⏰ bell, TOP and EOF. A move that stays on the same screen is not added — it
 just updates the last point. And if you go back and jump somewhere new, the new point is slipped in right after where
@@ -76,11 +76,11 @@ you are, so the places ahead of you are kept. Use MeOS's ← → to retrace your
 VSCodium's to go back and forth between files.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/hero/v5.1-toolbar-anywhere.png" alt="Toolbar Anywhere - two stop lines in a row (lines 571 and 572) become a toolbar with every mGATE button; it follows you when you jump (the second line dotted = temporary). Below: the three writing modes #️⃣✏️ → 👁️✏️ → 🩻✏️ (Opt+click for X-ray), and the same buttons in Me Dock, in mGATE under the menu bar and on the menu bar" width="92%"><br>
-  <sub><b>NEW in v5.1 — Toolbar Anywhere.</b> Two stop lines in a row become a toolbar. The same buttons open from four doors: Toolbar Anywhere, Me Dock, the tab bar and mGATE.</sub>
+  <img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/hero/v5.1-toolbar-anywhere.png" alt="Anywhere Toolbar - two stop lines in a row (lines 571 and 572) become a toolbar with every mGATE button; it follows you when you jump (the second line dotted = temporary). Below: the three writing modes #️⃣✏️ → 👁️✏️ → 🩻✏️ (Opt+click for X-ray), and the same buttons in Me Dock, in mGATE under the menu bar and on the menu bar" width="92%"><br>
+  <sub><b>NEW in v5.1 — Anywhere Toolbar.</b> Two stop lines in a row become a toolbar. The same buttons open from four doors: Anywhere Toolbar, Me Dock, the tab bar and mGATE.</sub>
 </p>
 
-**Four doors, one set of buttons.** The same buttons now open from four places: Toolbar Anywhere, Me Dock, the tab bar,
+**Four doors, one set of buttons.** The same buttons now open from four places: Anywhere Toolbar, Me Dock, the tab bar,
 and mGATE under the menu bar (macOS). The writing-mode button has the same shape and size in all of them.
 
 **Three ways to write — #️⃣✏️ Raw, 👁️✏️ WYSIWYW, 🩻✏️ X-ray.** In 👁️✏️ the marks are hidden, and the caret skips them
@@ -91,14 +91,14 @@ button walks through all three modes for a day, so everyone meets 🩻✏️ onc
 
 **Diary bands.** Two `===` stop lines and one `-.-` line open the diary; the same lines in reverse order close it. Each
 band folds into one row, and a file with diary bands counts as a diary — no `#Diary` tag needed. Inside the diary,
-Toolbar Anywhere shows a small shelf: 📅 previous day and 📅 next day, and in one column two buttons that each do three
+Anywhere Toolbar shows a small shelf: 📅 previous day and 📅 next day, and in one column two buttons that each do three
 jobs — **±W/M/Y** (the same day a week, a month or a year away; −W by default) and, under it, **🌔/☀️** (the previous
 month or year). On both, a click jumps, Opt+click changes the kind (−W → −M → −Y, or 🌔 ⇄ ☀️) and Shift+click changes
 the direction (− ⇄ +, ⬅️ ⇄ ➡️) — and the direction stays until you Shift+click again. Going back to a day lands where
 you left it. The **Day** box in Edit Me makes a day at its place in date order — for copying in old paper diaries, or
 for planning ahead (a future day gets a ⏰ at 09:00).
 
-**The open book on Toolbar Anywhere** is for the diary outside today — Ⓣ is for today, and today counts as outside the
+**The open book on Anywhere Toolbar** is for the diary outside today — Ⓣ is for today, and today counts as outside the
 diary. The red bookmark takes you to the last place you were outside today, and the blank pages show its date:
 
 - **the year**, split over the two pages, coloured by your age that year in 20-year steps from the birth date in the
@@ -118,7 +118,7 @@ day already selected, so you just type the day and press Return. A missing day l
 Navigate Me's open book and Line box work the same way.
 
 Hover a shelf button for a tip on what click, Opt+click and Shift+click do; the open book's tip explains its colours.
-The **?** right after ← → on Toolbar Anywhere is the same switch as Me Dock's ? (black: no tips → grey: tips in the editor →
+The **?** right after ← → on Anywhere Toolbar is the same switch as Me Dock's ? (black: no tips → grey: tips in the editor →
 white: Me Dock's tips too).
 
 **Organ bands — the cerebral cortex and the hippocampus.** A file with diary bands gets two more bands, once: the
@@ -126,17 +126,17 @@ cerebral cortex (`≈≈≈`) right after the diary, and the hippocampus (`〜�
 cortex. EOF lands in the hippocampus, at the last place you were there — recent things are the easiest to recall. The
 ⏰ database lives at the top of the hippocampus.
 Each band opens and closes with ▼▲ at its left end, like any membrane: ▼ opens it at the top, ▲ opens it and takes
-you to its closing line. Once it is open, the ▼ at the top or the ▲ on the closing band folds it again. Opt+↑/↓ jumps over a band from outside. On Toolbar Anywhere, 🧠 and the seahorse take you back to where you last were in the cortex and the
+you to its closing line. Once it is open, the ▼ at the top or the ▲ on the closing band folds it again. Opt+↑/↓ jumps over a band from outside. On Anywhere Toolbar, 🧠 and the seahorse take you back to where you last were in the cortex and the
 hippocampus, and while you are inside one of them the Me Dock date button shows its mark instead of the day.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/hero/v5.1-function-bands.png" alt="Function bands - Toolbar Anywhere on lines 2 and 3 (two stop lines); the diary band open from line 6 to its closing band at line 77327; the cerebral cortex band (long-term memory) and the hippocampus band (short-term memory) folded at lines 408887 and 410150, just before mMETA at line 410810; green arrows show Opt+down/up jumping over each band, and the brain and seahorse buttons warp to the last place you were in each" width="92%"><br>
-  <sub><b>NEW in v5.1 — three stop lines make a function boundary.</b> Diary, cerebral cortex (long-term memory), hippocampus (short-term memory): each band has a time-stamped name, so grep finds it. Opt+↑/↓ jumps over a band; 🧠 and the seahorse warp to the last place you were in each. Two stop lines put Toolbar Anywhere wherever you like.</sub>
+  <img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/hero/v5.1-function-bands.png" alt="Function bands - Anywhere Toolbar on lines 2 and 3 (two stop lines); the diary band open from line 6 to its closing band at line 77327; the cerebral cortex band (long-term memory) and the hippocampus band (short-term memory) folded at lines 408887 and 410150, just before mMETA at line 410810; green arrows show Opt+down/up jumping over each band, and the brain and seahorse buttons warp to the last place you were in each" width="92%"><br>
+  <sub><b>NEW in v5.1 — three stop lines make a function boundary.</b> Diary, cerebral cortex (long-term memory), hippocampus (short-term memory): each band has a time-stamped name, so grep finds it. Opt+↑/↓ jumps over a band; 🧠 and the seahorse warp to the last place you were in each. Two stop lines put Anywhere Toolbar wherever you like.</sub>
 </p>
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/gate/hippo_source.png" alt="The hippocampus mark - a golden seahorse" width="240"><br>
-  <sub><b>The hippocampus.</b> The seahorse that marks it — on Toolbar Anywhere, at the left end of its band and in the Me Dock date button.</sub>
+  <sub><b>The hippocampus.</b> The seahorse that marks it — on Anywhere Toolbar, at the left end of its band and in the Me Dock date button.</sub>
 </p>
 
 <p align="center">

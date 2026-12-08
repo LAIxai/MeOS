@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1235 (2026-12-09)
+- README: Toolbar Anywhere is now called Anywhere Toolbar — the same order as the Anywhere Door it is named after. (Older entries below keep the old name.)
+
 ### v5.1.1234 (2026-12-09)
 - README: a new picture for the function bands — three stop lines make the diary, cerebral cortex and hippocampus boundaries, Opt+↑/↓ jumps over them, and 🧠 / the seahorse warp to the last place in each.
 
