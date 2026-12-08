@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1223 (2026-12-08)
+- Toolbar Anywhere: the 🌔/☀️ button sits right under −W (same column), instead of further right.
+
 ### v5.1.1222 (2026-12-08)
 - Toolbar Anywhere: ⬅️🌔 and ⬅️☀️ are now one button too, under −W (🌔 by default). Opt+click switches 🌔 ⇄ ☀️; Shift+click turns ⬅️ into ➡️ and it stays.
 
