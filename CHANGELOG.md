@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1218 (2026-12-08)
+- Diary button: the strong black outline goes on the day (a yellow day was hard to see on the cream page); the year is back to its thin outline.
+
 ### v5.1.1217 (2026-12-08)
 - Diary button: the year on the open book has a stronger black outline, so pale colours stay readable.
 
