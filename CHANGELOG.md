@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1217 (2026-12-08)
+- Diary button: the year on the open book has a stronger black outline, so pale colours stay readable.
+
 ### v5.1.1216 (2026-12-08)
 - Navigate Me works the same way: its Line box takes a date too (Return), and Opt+click on the open book puts the book's date in the Line box with the day selected. Two ways in to a date, in both places: Opt+click the book, or type a date in Line.
 
