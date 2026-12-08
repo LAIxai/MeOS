@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1229 (2026-12-08)
+- The ? on Toolbar Anywhere and in Me Dock now cycles black → grey → white: black shows no tips, grey shows the editor's tips, white shows Me Dock's tips too. Your current setting is kept (old black is now grey, old blue is white, old green is black).
+
 ### v5.1.1228 (2026-12-08)
 - Toolbar Anywhere: M and e show their tips again. The open book's tip is shorter.
 
