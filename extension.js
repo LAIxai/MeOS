@@ -8811,7 +8811,7 @@ async function meosShelfTravel(ed, head, go) { try { const c = meosShelfTravelPr
 const MEOS_SHELF_DX = { p: 0.37, J: 1.1, '<': 1.0 };
 function meosShelfStep(key) { return key === 'dia' ? 5.4 : key === 'ctx' || key === 'hip' ? 2.7 : key === 'J' ? 5.4 : key === 'L' ? 6 : key === 'v' ? 7.4 : '([{)]}'.indexOf(key) >= 0 ? 4.6 : 'MDcTeokf'.indexOf(key) >= 0 || key === 'help' ? 2.7 : 3.4; }   // ★v5.1.1084(1083 改良1「+Y が +M に少し被る・MDcⓉ↩ の間をもっと寄せれば」): 字の札(M D c Ⓣ / e o k ♥)の間 3.4→2.7字= 空いた分で ±W/M/Y の間を広げる(↩ と #️⃣✏️ は広いので 3.4 のまま)
 function meosShelfTrioX(doc, i) { try { const h = meosShelfHeadAt(doc, i) ? i : i - 1, w = (r) => meosShelfBtns(doc, r).filter(b => '([{)]}qrsQRS'.indexOf(b.key) < 0).reduce((a, b) => a + meosShelfStep(b.key), 0); return 7 + Math.max(w(h), w(h + 1)); } catch (_) { return 40; } }
-function meosShelfCuts(doc, i) { return meosShelfBtns(doc, i).map(b => b.col); }
+function meosShelfCuts(doc, i) { const c = meosShelfBtns(doc, i).map(b => b.col); if (c.length && c[0] > MEOS_SHELF_COL0) c.push(MEOS_SHELF_COL0); return c; }   // ★v5.1.1230(俊克 1229 バグ1「また tip が右側に・1228 でも同様」): 1228 で札を桁8からにした→ 寄せの印(桁7)が隠す範囲(桁6〜8)の内側に入り、印ごと幅0= 寄せが効かなかった→ 桁7でも割る
 function meosShelfPaint(ed) {
   try { if (!ed || !ed.document || ed.document.languageId !== 'markdown') return;
     if (!_meosShelfDeco) _meosShelfDeco = vscode.window.createTextEditorDecorationType({ rangeBehavior: vscode.DecorationRangeBehavior.ClosedClosed });
