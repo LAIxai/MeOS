@@ -108,6 +108,10 @@ separator it is a date, digits alone a line. Opt+click the open book and the Lin
 day already selected, so you just type the day and press Return. A missing day lands on the nearest day before it.
 Navigate Me's open book and Line box work the same way.
 
+Hover a shelf button for a tip on what click, Opt+click and Shift+click do; the open book's tip explains its colours.
+The **?** at the right end of Toolbar Anywhere is the same switch as Me Dock's ? (black → blue → green; green hides
+the tips).
+
 **Organ bands — the cerebral cortex and the hippocampus.** A file with diary bands gets two more bands, once: the
 cerebral cortex (`≈≈≈`) right after the diary, and the hippocampus (`〜〜〜`) near the end of the file. TOP lands on the
 cortex. EOF lands in the hippocampus, at the last place you were there — recent things are the easiest to recall. The

@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1225 (2026-12-08)
+- Toolbar Anywhere: a ? at the right end, the same switch as Me Dock's ? (black → blue → green). The shelf buttons now have tips that say what click, Opt+click and Shift+click do, and the open book's tip explains its colours. Green hides them, with every other editor tip.
+
 ### v5.1.1224 (2026-12-08)
 - README: the diary shelf (two one-button-three-jobs buttons), the open book's dates and colours, and jumping to any date from the Line box, rewritten as they now are.
 
