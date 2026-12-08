@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1228 (2026-12-08)
+- Toolbar Anywhere: M and e show their tips again. The open book's tip is shorter.
+
 ### v5.1.1227 (2026-12-08)
 - Toolbar Anywhere: the tips of the shelf buttons now open at the left end, like a heading's tip, instead of far to the right.
 
