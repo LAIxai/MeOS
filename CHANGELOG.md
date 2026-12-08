@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1227 (2026-12-08)
+- Toolbar Anywhere: the tips of the shelf buttons now open at the left end, like a heading's tip, instead of far to the right.
+
 ### v5.1.1226 (2026-12-08)
 - Toolbar Anywhere: the ? now sits right after ← →, so it stays put when the calendar buttons appear. A button's tip no longer shows together with its left neighbour's. M D c / e o k / Ⓣ / ♥ show the same tips as in Me Dock (your puzzle notes), and 📌/↩, #️⃣✏️ and ══ got tips too.
 
