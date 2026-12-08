@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1222 (2026-12-08)
+- Toolbar Anywhere: ⬅️🌔 and ⬅️☀️ are now one button too, under −W (🌔 by default). Opt+click switches 🌔 ⇄ ☀️; Shift+click turns ⬅️ into ➡️ and it stays.
+
 ### v5.1.1221 (2026-12-08)
 - Toolbar Anywhere: −W, −M and −Y are now one button (−W by default). Opt+click cycles −W → −M → −Y; Shift+click turns it into + (and it stays + until you Shift+click again). The button stays even when there is no day to go to, so you can always change it.
 
