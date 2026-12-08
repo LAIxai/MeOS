@@ -82,8 +82,9 @@ button walks through all three modes for a day, so everyone meets 🩻✏️ onc
 
 **Diary bands.** Two `===` stop lines and one `-.-` line open the diary; the same lines in reverse order close it. Each
 band folds into one row, and a file with diary bands counts as a diary — no `#Diary` tag needed. Inside the diary,
-Toolbar Anywhere shows a shelf: previous / next day, month and year, and −W/+W, −M/+M, −Y/+Y for the same day a week,
-a month or a year away. Going back to a day lands where you left it. The new **Day** box in Edit Me makes a day at its
+Toolbar Anywhere shows a shelf: previous / next day, month and year, and one button for the same day a week,
+a month or a year away: −W by default, Opt+click cycles −W → −M → −Y, Shift+click turns − into + (it stays until you
+Shift+click again). Going back to a day lands where you left it. The new **Day** box in Edit Me makes a day at its
 place in date order — for copying in old paper diaries, or for planning ahead (a future day gets a ⏰ at 09:00).
 
 **The open book on Toolbar Anywhere** takes you to the diary outside today — Ⓣ takes you to today. The red bookmark

@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1221 (2026-12-08)
+- Toolbar Anywhere: −W, −M and −Y are now one button (−W by default). Opt+click cycles −W → −M → −Y; Shift+click turns it into + (and it stays + until you Shift+click again). The button stays even when there is no day to go to, so you can always change it.
+
 ### v5.1.1220 (2026-12-08)
 - Diary button: the day's moon colour now follows the real moon (the angle between moon and sun, from a short astronomical formula) instead of the mean lunar month; new and full moons come out within minutes of the almanac.
 
