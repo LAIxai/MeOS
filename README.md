@@ -109,7 +109,7 @@ day already selected, so you just type the day and press Return. A missing day l
 Navigate Me's open book and Line box work the same way.
 
 Hover a shelf button for a tip on what click, Opt+click and Shift+click do; the open book's tip explains its colours.
-The **?** at the right end of Toolbar Anywhere is the same switch as Me Dock's ? (black → blue → green; green hides
+The **?** right after ← → on Toolbar Anywhere is the same switch as Me Dock's ? (black → blue → green; green hides
 the tips).
 
 **Organ bands — the cerebral cortex and the hippocampus.** A file with diary bands gets two more bands, once: the

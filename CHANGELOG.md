@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1226 (2026-12-08)
+- Toolbar Anywhere: the ? now sits right after ← →, so it stays put when the calendar buttons appear. A button's tip no longer shows together with its left neighbour's. M D c / e o k / Ⓣ / ♥ show the same tips as in Me Dock (your puzzle notes), and 📌/↩, #️⃣✏️ and ══ got tips too.
+
 ### v5.1.1225 (2026-12-08)
 - Toolbar Anywhere: a ? at the right end, the same switch as Me Dock's ? (black → blue → green). The shelf buttons now have tips that say what click, Opt+click and Shift+click do, and the open book's tip explains its colours. Green hides them, with every other editor tip.
 
