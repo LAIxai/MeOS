@@ -22169,7 +22169,7 @@ function meosVaultActivate(context) {
         }
         if (left.length) { dirty.length = 0; for (const d of left) dirty.push(d); } else dirty.length = 0;
         if (dirty.length) {
-          const pick = await vscode.window.showWarningMessage('MeOS 🔐: MeOS restarted while ' + dirty.length + ' vault file(s) had unsaved edits. They may hold unlocked plain text, which VSCodium keeps in its own backup (never on disk). Discard the unsaved edits and show the locked file?', { modal: true }, 'Discard unsaved edits');
+          /* v5.1.1233(俊克 12.08「そうするように説明を書いたほうがいいね」): ふつうは Cancel → Cmd+S と書く */ const pick = await vscode.window.showWarningMessage('MeOS 🔐: MeOS restarted while ' + dirty.length + ' vault file(s) had unsaved edits, and could not save them by itself.\n\nUsually: press Cancel, then Cmd+S. Your edits are kept, and plain text never reaches the disk — MeOS refuses to write a membrane it cannot encrypt.\n\nIf Cmd+S is refused, some edits are inside a locked membrane: press Discard (or File → Revert File). It drops all unsaved edits and shows the locked file.', { modal: true }, 'Discard unsaved edits');
           if (pick === 'Discard unsaved edits') {
             for (const d of dirty) {
               if (d.isClosed || !d.isDirty) continue;

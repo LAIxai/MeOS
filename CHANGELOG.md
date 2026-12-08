@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1233 (2026-12-08)
+- The panel after a restart with unsaved 🔐 vault edits now says what to do: usually Cancel, then Cmd+S (edits kept, nothing unencrypted is written); Discard only if Cmd+S is refused.
+
 ### v5.1.1232 (2026-12-08)
 - Cmd+S with no changes once again leaves the file's modified date (UD) alone in files with a 🔐 vault. Since vault files open through MeOS's own file system, the old date had stopped being put back.
 
