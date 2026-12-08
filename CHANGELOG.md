@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1224 (2026-12-08)
+- README: the diary shelf (two one-button-three-jobs buttons), the open book's dates and colours, and jumping to any date from the Line box, rewritten as they now are.
+
 ### v5.1.1223 (2026-12-08)
 - Toolbar Anywhere: the 🌔/☀️ button sits right under −W (same column), instead of further right.
 

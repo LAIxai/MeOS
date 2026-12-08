@@ -82,19 +82,31 @@ button walks through all three modes for a day, so everyone meets 🩻✏️ onc
 
 **Diary bands.** Two `===` stop lines and one `-.-` line open the diary; the same lines in reverse order close it. Each
 band folds into one row, and a file with diary bands counts as a diary — no `#Diary` tag needed. Inside the diary,
-Toolbar Anywhere shows a shelf: previous / next day; one button for the previous month or year (🌔 or ☀️ — Opt+click
-switches, Shift+click turns ⬅️ into ➡️); and one button for the same day a week,
-a month or a year away: −W by default, Opt+click cycles −W → −M → −Y, Shift+click turns − into + (it stays until you
-Shift+click again). Going back to a day lands where you left it. The new **Day** box in Edit Me makes a day at its
-place in date order — for copying in old paper diaries, or for planning ahead (a future day gets a ⏰ at 09:00).
+Toolbar Anywhere shows a small shelf: 📅 previous day and 📅 next day, and in one column two buttons that each do three
+jobs — **±W/M/Y** (the same day a week, a month or a year away; −W by default) and, under it, **🌔/☀️** (the previous
+month or year). On both, a click jumps, Opt+click changes the kind (−W → −M → −Y, or 🌔 ⇄ ☀️) and Shift+click changes
+the direction (− ⇄ +, ⬅️ ⇄ ➡️) — and the direction stays until you Shift+click again. Going back to a day lands where
+you left it. The **Day** box in Edit Me makes a day at its place in date order — for copying in old paper diaries, or
+for planning ahead (a future day gets a ⏰ at 09:00).
 
-**The open book on Toolbar Anywhere** takes you to the diary outside today — Ⓣ takes you to today. The red bookmark
-takes you back to the last place you were outside today, and the blank pages show its date: the year split over the two
-pages (its colour tells your age then, in 20-year steps from the birth date in the diary's file name: red, orange,
-yellow, green, blue, purple), the month below on the left (white, fresh green, crimson or brown by season) and the day on
-the right (coloured by the moon: red at the new moon, then orange, yellow at the full moon, green, blue, and red again).
-Once you are there, the book shows the place you were before it, so the bookmark swaps you between your last two places. Opt+click the book and the Line box on the same toolbar fills with that date, the day selected: type a new day (or a whole date — 12/6, 2025.6.4) and press Return to go there. The Line box takes a line number or a date. Navigate Me's open book and Line box work the same way. The left page red goes to the first line of the diary, the right page red to its last. Today counts as outside the
-diary. Shift+click cycles the pictures, and a second after the last click you warp.
+**The open book on Toolbar Anywhere** is for the diary outside today — Ⓣ is for today, and today counts as outside the
+diary. The red bookmark takes you to the last place you were outside today, and the blank pages show its date:
+
+- **the year**, split over the two pages, coloured by your age that year in 20-year steps from the birth date in the
+  diary's file name (e.g. `Kt_19580126S08JST.md`): red, orange, yellow, green, blue, purple — up to 120;
+- **the month** below it on the left, by season: white (Jan–Mar), fresh green (Apr–Jun), crimson (Jul–Sep), brown
+  (Oct–Dec);
+- **the day** on the right, by the real moon phase: red around the new moon, orange to the first quarter, yellow to the
+  full moon, green to the last quarter, blue to the waning crescent, then red again.
+
+Once you are there, the book shows the place you were before it (on another day), so the bookmark swaps you between
+your last two places; moving to another day pushes the older one out. The left page red goes to the first line of the
+diary, the right page red to its last; Shift+click cycles the pictures, and a second after the last click you warp.
+
+**Jump to any date.** The Line box takes a line number *or* a date: `12/6` (this year), `2025.6.4`, `2025-6-4` — with a
+separator it is a date, digits alone a line. Opt+click the open book and the Line box fills with the book's date, the
+day already selected, so you just type the day and press Return. A missing day lands on the nearest day before it.
+Navigate Me's open book and Line box work the same way.
 
 **Organ bands — the cerebral cortex and the hippocampus.** A file with diary bands gets two more bands, once: the
 cerebral cortex (`≈≈≈`) right after the diary, and the hippocampus (`〜〜〜`) near the end of the file. TOP lands on the
