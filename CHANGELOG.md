@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1234 (2026-12-09)
+- README: a new picture for the function bands — three stop lines make the diary, cerebral cortex and hippocampus boundaries, Opt+↑/↓ jumps over them, and 🧠 / the seahorse warp to the last place in each.
+
 ### v5.1.1233 (2026-12-08)
 - The panel after a restart with unsaved 🔐 vault edits now says what to do: usually Cancel, then Cmd+S (edits kept, nothing unencrypted is written); Discard only if Cmd+S is refused.
 

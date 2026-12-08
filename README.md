@@ -130,6 +130,11 @@ you to its closing line. Once it is open, the ▼ at the top or the ▲ on the c
 hippocampus, and while you are inside one of them the Me Dock date button shows its mark instead of the day.
 
 <p align="center">
+  <img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/hero/v5.1-function-bands.png" alt="Function bands - Toolbar Anywhere on lines 2 and 3 (two stop lines); the diary band open from line 6 to its closing band at line 77327; the cerebral cortex band (long-term memory) and the hippocampus band (short-term memory) folded at lines 408887 and 410150, just before mMETA at line 410810; green arrows show Opt+down/up jumping over each band, and the brain and seahorse buttons warp to the last place you were in each" width="92%"><br>
+  <sub><b>NEW in v5.1 — three stop lines make a function boundary.</b> Diary, cerebral cortex (long-term memory), hippocampus (short-term memory): each band has a time-stamped name, so grep finds it. Opt+↑/↓ jumps over a band; 🧠 and the seahorse warp to the last place you were in each. Two stop lines put Toolbar Anywhere wherever you like.</sub>
+</p>
+
+<p align="center">
   <img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/gate/hippo_source.png" alt="The hippocampus mark - a golden seahorse" width="240"><br>
   <sub><b>The hippocampus.</b> The seahorse that marks it — on Toolbar Anywhere, at the left end of its band and in the Me Dock date button.</sub>
 </p>
