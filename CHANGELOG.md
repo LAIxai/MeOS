@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1231 (2026-12-08)
+- README: how MeOS's ← → differ from the ← → at the top of the VSCodium window.
+
 ### v5.1.1230 (2026-12-08)
 - Toolbar Anywhere: the shelf tips open at the left end again (since 5.1.1228 they had gone back to the right).
 
