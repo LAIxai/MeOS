@@ -21529,6 +21529,7 @@ function meosVaultEncryptText(text, keys, seen, disk, shield, hashes) {
   }
   return lines.join(eol);
 }
+const _vaultMtimeMask = new Map();   // ★v5.1.1232: fileUri -> { disk, show, size }= 変わっていない保存で日時を戻した時、VS Code には保存直後の日時を見せ続ける
 const _vaultDiskLocked = new Map();   // v5.1.35: fileUri -> { mtime, size, set }(最後に自分が書いたディスクの「暗号化されている膜」)
 class MeosVaultFs {
   constructor() { this._em = new vscode.EventEmitter(); this.onDidChangeFile = this._em.event; }
@@ -21536,7 +21537,8 @@ class MeosVaultFs {
   async stat(u) {
     const s = await vscode.workspace.fs.stat(meosVaultFileUri(u));
     const g = _vaultGen.get(_vaultKeyOf(u)) || 0;
-    return { type: s.type, ctime: s.ctime, mtime: s.mtime + g, size: s.size }; // 世代を足す=鍵が変わったらVSCodeが読み直す
+    let mt = s.mtime; try { const mk = _vaultMtimeMask.get(_vaultKeyOf(u)); if (mk) { if (Math.abs(s.mtime - mk.disk) < 2 && s.size === mk.size) mt = mk.show; else _vaultMtimeMask.delete(_vaultKeyOf(u)); } } catch (_) { }   // v5.1.1232
+    return { type: s.type, ctime: s.ctime, mtime: mt + g, size: s.size }; // 世代を足す=鍵が変わったらVSCodeが読み直す
   }
   readDirectory(u) { return vscode.workspace.fs.readDirectory(meosVaultFileUri(u)); }
   createDirectory(u) { return vscode.workspace.fs.createDirectory(meosVaultFileUri(u)); }
@@ -50503,10 +50505,10 @@ function activate(context) {
   context.subscriptions.push(vscode.workspace.onWillSaveTextDocument((e) => {
     try {
       const d = e && e.document;
-      if (!d || !d.uri || d.uri.scheme !== 'file') return;
+      const fp = d ? meosDocFsPath(d) : ''; if (!fp) return;   // ★v5.1.1232(俊克 12.08 pm06:02「Cmd+Sで変化がなければ更新日を戻す処理が最近機能していない」= 真因: 🔐の付いた日記は v5.1 から meos-vault の口で開く→ scheme !== 'file' で素通りしていた): 実のファイルの道で見る
       const k = d.uri.toString();
       if (d.isDirty) { __cleanSaveStat.delete(k); return; }
-      __cleanSaveStat.set(k, require('fs').statSync(d.uri.fsPath));
+      __cleanSaveStat.set(k, require('fs').statSync(fp));
     } catch (_) { }
   }));
   context.subscriptions.push(vscode.workspace.onDidSaveTextDocument(async (doc) => {
@@ -50517,7 +50519,11 @@ function activate(context) {
     try {
       const _k0 = (doc && doc.uri) ? doc.uri.toString() : '';
       const _st = _k0 ? __cleanSaveStat.get(_k0) : null;
-      if (_st) { __cleanSaveStat.delete(_k0); require('fs').utimesSync(doc.uri.fsPath, _st.atime, _st.mtime); }
+      const _fp0 = _st ? meosDocFsPath(doc) : '';
+      if (_st && _fp0) { __cleanSaveStat.delete(_k0); const _vlt = doc.uri.scheme === MEOS_VAULT_SCHEME, _ru = vscode.Uri.file(_fp0); let _aft = null; if (_vlt) { try { _aft = await vscode.workspace.fs.stat(_ru); } catch (_) { } }   // 金庫の stat と同じ物差し(workspace.fs)で測る
+        require('fs').utimesSync(_fp0, _st.atime, _st.mtime);
+        if (_vlt && _aft) { try { const _vk = _vaultKeyOf(doc.uri), _now = await vscode.workspace.fs.stat(_ru); _vaultMtimeMask.set(_vk, { disk: _now.mtime, show: _aft.mtime, size: _now.size }); const _c = _vaultDiskLocked.get(_vk); if (_c) _c.mtime = _now.mtime; } catch (_) { } }   // v5.1.1232: 金庫の口は見張りが無い= VS Code は保存直後の日時を覚えたまま→ 戻した日時を見せると次の保存で「ディスクの方が新しい」になる→ 金庫の stat は、戻した日時のままなら保存直後の日時を見せる
+      }
     } catch (_) { }
     // ★v4.1.12: 保存した瞬間に、本文に書かれた ⏰ を拾う= **書いて Cmd+S すれば仕掛かる**。
     //   (開いた時だけだと、書き足しても開き直すまで動かない=「書いたのに何も起きない」になる)

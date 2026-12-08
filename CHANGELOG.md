@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1232 (2026-12-08)
+- Cmd+S with no changes once again leaves the file's modified date (UD) alone in files with a 🔐 vault. Since vault files open through MeOS's own file system, the old date had stopped being put back.
+
 ### v5.1.1231 (2026-12-08)
 - README: how MeOS's ← → differ from the ← → at the top of the VSCodium window.
 
