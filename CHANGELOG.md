@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1242 (2026-12-09)
+- Enlarged buttons now always grow over the first row, inside the two rows of Anywhere Toolbar. The open book grows in the same place every time, and a 🔴 button that would run into it, on either row, moves to its left.
+- Clicking anywhere on an enlarged button works, including the year at the top of the open book. Before, the part above the toolbar counted as a click on the line above.
+
 ### v5.1.1241 (2026-12-09)
 - When the 🔴 button is on the second row, the open book now grows up into the first row too, and the two stand side by side — Ⓣ, which sits under the book, moves up to the book's left, like a puzzle piece.
 
