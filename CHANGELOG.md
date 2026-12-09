@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1241 (2026-12-09)
+- When the 🔴 button is on the second row, the open book now grows up into the first row too, and the two stand side by side — Ⓣ, which sits under the book, moves up to the book's left, like a puzzle piece.
+
 ### v5.1.1240 (2026-12-09)
 - The enlarged open book grows to the right only, so it no longer overlaps the enlarged 🔴 button.
 - Clicking an enlarged button where it lies over the other row now presses that button, not the one underneath (it pressed ♥ under the open book).
