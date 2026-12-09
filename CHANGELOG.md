@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1244 (2026-12-09)
+- After a Shift hold turns the open book into a left red (or right red) book, it now switches to the other red after 4 seconds, so you can click either end of the diary without a Shift+click. If you click nothing, it goes back to the date as before. It skips the other red if the hold already showed it.
+
 ### v5.1.1243 (2026-12-09)
 - The open book on Anywhere Toolbar now flips with a Shift hold, like ↻ in Me Dock. Its destinations form one ring: date A (the last place you were, other than today) → date B (the one before) → left red (start of the diary) → right red (end of the diary). The place you are already at is skipped.
 - Hold Shift: the next destination in the ring grows on the book; click it to warp there. Release without clicking: the book turns into the one after that. A left/right red book goes back to the date after a few seconds, as ↺ goes back to ↻.
