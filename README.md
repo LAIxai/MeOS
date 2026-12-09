@@ -115,8 +115,9 @@ diary. The red bookmark takes you to the last place you were outside today, and 
 - **the day** on the right, by the real moon phase: red around the new moon, orange to the first quarter, yellow to the
   full moon, green to the last quarter, blue to the waning crescent, then red again.
 
-Once you are there, the book shows the place you were before it (on another day), so the bookmark swaps you between
-your last two places; moving to another day pushes the older one out. The left page red goes to the first line of the
+Once you are there, the book shows the place you were before it (on another day): it remembers your last three days,
+so its two dates are always the last two places you were on days other than this one; moving to another day pushes the
+oldest out. The left page red goes to the first line of the
 diary, the right page red to its last. **Hold Shift** and the next place grows on the book — the ring is date A → date
 B → left red → right red, skipping the place you are at. Click it to warp, or let go and the book turns to the one after
 it; a red book turns to the other red after 4 seconds and then back to the date. Shift+click swaps the two dates.

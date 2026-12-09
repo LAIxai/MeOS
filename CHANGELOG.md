@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1249 (2026-12-10)
+- The open book now remembers your last three days in the diary (outside today), not two. Its two dates are always the last two places you were on days other than the one you are on, so a Shift hold always shows the second one first, wherever you are — inside a remembered day as well.
+
 ### v5.1.1248 (2026-12-10)
 - README: the v5.1 section now opens with tables that wrap inside the cell and their picture, and mentions the green table button that appears on the nearest Anywhere Toolbar.
 
