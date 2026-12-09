@@ -57,7 +57,19 @@ file, too, carries two layers in one — the text you read, and the comments tha
 
 <!-- v5.1 の2本柱(🔐暗号の仮想化/🏦貸金庫膜)の節は、この上に書く(2026.10.21 時点で未記入)。 -->
 
-### NEW in v5.1 — Anywhere Toolbar, three writing modes, diary bands, tables that wrap inside the cell, stop lines, a ⏰ database, and sticky notes (FUSEN)
+### NEW in v5.1 — tables that wrap inside the cell, Anywhere Toolbar, three writing modes, diary bands, stop lines, a ⏰ database, and sticky notes (FUSEN)
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/hero/v5.1-table-cell-wrap.png" alt="Cell wrap - a long GFM table falls apart when the lines wrap at 50 columns; after the table button, each long cell wraps inside its own cell at the same width; the Raw view shows the source is still plain GFM" width="80%"><br>
+  <sub><b>NEW in v5.1 — tables that wrap inside the cell.</b> Top: a long table breaks when the line wraps. Bottom: the same width, wrapped cell by cell. Right: the source stays plain GFM.</sub>
+</p>
+
+**Tables wrap inside the cell.** A Markdown table with long cells either stretches far to the right or, once the line
+wraps, loses its columns. In v5.1 a long cell wraps **on screen only**, inside its own cell, and the column lines stay
+straight. The source is an ordinary GFM table — GitHub still reads it as one. Put the cursor in the table and you see
+the raw table, so you edit it as before. While you edit, inline code in it hides its backticks too. You no longer need
+to widen the wrap width for a table: it reads at 50 columns. Step into a table and the green table button appears on
+the nearest Anywhere Toolbar, above or below it — one click lines the table up.
 
 **Anywhere Toolbar — the whole mGATE, right where you write.** Draw two stop lines in a row and they become a toolbar:
 every mGATE button in two rows, with the same pictures, dots and actions as the tab bar, plus ← → and Ln. It fits a wrap
@@ -141,17 +153,6 @@ hippocampus, and while you are inside one of them the Me Dock date button shows 
   <img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/gate/hippo_source.png" alt="The hippocampus mark - a golden seahorse" width="240"><br>
   <sub><b>The hippocampus.</b> The seahorse that marks it — on Anywhere Toolbar, at the left end of its band and in the Me Dock date button.</sub>
 </p>
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/hero/v5.1-table-cell-wrap.png" alt="Cell wrap - a long GFM table falls apart when the lines wrap at 50 columns; after the table button, each long cell wraps inside its own cell at the same width; the Raw view shows the source is still plain GFM" width="80%"><br>
-  <sub><b>NEW in v5.1 — tables that wrap inside the cell.</b> Top: a long table breaks when the line wraps. Bottom: the same width, wrapped cell by cell. Right: the source stays plain GFM.</sub>
-</p>
-
-**Tables wrap inside the cell.** A Markdown table with long cells either stretches far to the right or, once the line
-wraps, loses its columns. In v5.1 a long cell wraps **on screen only**, inside its own cell, and the column lines stay
-straight. The source is an ordinary GFM table — GitHub still reads it as one. Put the cursor in the table and you see
-the raw table, so you edit it as before. While you edit, inline code in it hides its backticks too. You no longer need
-to widen the wrap width for a table: it reads at 50 columns.
 
 **The ⏰ database.** Press `⏰0y0d0h3m …` on the menu bar (macOS) or in Me Dock's **Format Me**, and you warp to
 a membrane near the end of your diary, just above the meta membrane. Your everyday timers wait there, one per line:

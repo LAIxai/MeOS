@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1248 (2026-12-10)
+- README: the v5.1 section now opens with tables that wrap inside the cell and their picture, and mentions the green table button that appears on the nearest Anywhere Toolbar.
+
 ### v5.1.1247 (2026-12-10)
 - README: removed the first Anywhere Toolbar picture; the new how-to picture covers it.
 
