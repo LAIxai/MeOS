@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1239 (2026-12-09)
+- Holding Shift also enlarges the open-book diary button on Anywhere Toolbar, so its date is easy to read while you Shift+click through its three destinations.
+
 ### v5.1.1238 (2026-12-09)
 - The enlarged 🔴 button sits lower: a top-row button now covers the button below it and leaves its own place half showing (a second-row button, the other way round).
 
