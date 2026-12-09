@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1237 (2026-12-09)
+- The enlarged 🔴 button on Anywhere Toolbar has a clear background, as in Me Dock: only the button itself lies over its neighbours.
+
 ### v5.1.1236 (2026-12-09)
 - Hold Shift and the 🔴 button on Anywhere Toolbar grows to twice its size, like the one in Me Dock: a button on the top row grows down over the second row, a button on the second row grows up over the first.
 
