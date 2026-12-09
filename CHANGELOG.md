@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1246 (2026-12-10)
+- README: the Anywhere Toolbar how-to picture now uses the same width as the other pictures.
+
 ### v5.1.1245 (2026-12-10)
 - README: added a how-to picture for Anywhere Toolbar (calling it up, the open book's Shift-hold ring, dates in the Line box, Back/Fwd, ±W/M/Y and 🌔/☀️), and rewrote the open book's Shift text for v5.1.1243–1244.
 

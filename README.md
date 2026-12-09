@@ -122,7 +122,7 @@ Navigate Me's open book and Line box work the same way.
 Hover a shelf button for a tip on what click, Opt+click and Shift+click do; the open book's tip explains its colours.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/hero/v5.1-anywhere-toolbar-howto.png" alt="How to use Anywhere Toolbar - how to call it up (two double solid lines, or click any line), the open book's Shift-hold ring (date, left red, right red), the Line box that takes a date, Back/Fwd that skips moves within one screen, and the ±W/M/Y and 🌔/☀️ buttons with Opt+click and Shift+click" width="800">
+  <img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/hero/v5.1-anywhere-toolbar-howto.png" alt="How to use Anywhere Toolbar - how to call it up (two double solid lines, or click any line), the open book's Shift-hold ring (date, left red, right red), the Line box that takes a date, Back/Fwd that skips moves within one screen, and the ±W/M/Y and 🌔/☀️ buttons with Opt+click and Shift+click" width="92%">
   <br>
   <sub><b>NEW in v5.1 — Anywhere Toolbar, how to use it.</b> Hold Shift to walk the open book through its places; type a date in the Line box; Opt+click and Shift+click turn ±W/M/Y and 🌔/☀️. Moves within one screen stay out of Back/Fwd.</sub>
 </p>
