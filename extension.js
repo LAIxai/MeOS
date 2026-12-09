@@ -21678,7 +21678,8 @@ async function meosVaultKeepOutsideAndSave(d) {
     for (const m of pick.marks) { try { const o = parseOpenLine(b[m - 1] || ''); names.push((o && o.id) || ('line ' + m)); } catch (_) { names.push('line ' + m); } }
     if (pick.hunks.length) { const ok = await meosApplyLineHunks(d, a, b, pick.hunks, eol); meosDbg('[vaultKeep] 暗号の膜の中を戻す ' + pick.hunks.length + '塊 ok=' + ok); }
     const saved = await d.save();
-    meosDbg('[vaultKeep] 塊=' + hunks.length + ' 戻した=' + pick.hunks.length + ' 膜=' + names.join(',') + ' 保存=' + saved);
+    meosDbg('[vaultKeep] 塊=' + hunks.length + ' 戻した=' + pick.hunks.length + ' 膜=' + names.join(',') + ' 保存=' + saved + ' 未保存=' + d.isDirty);
+    if (!saved && !d.isDirty && !pick.hunks.length) { meosDbg('[vaultKeep] 保存=false だが未保存は無い= 比べている間に先に保存されていた → 知らせない'); return { kept: 0, names: [], already: true }; }   /* ★v5.1.1250(俊克 12.10 am08:17「システム起動直後にこれが出た・UDは×で保存したのは私ではない」= ログ: 起動直後に MeOS 自身が🌅の鎖と停止線を書き換え 08:02:24 に保存→ 41万行を読んで比べている間だったので d.save() は「未保存が無い」で false→ 失敗と読み違えてダイアログ): 未保存が残っていなければ保存済み */
     if (!saved) return null;
     return { kept: hunks.length - pick.hunks.length, names };
   } catch (e) { try { meosDbg('[vaultKeep] err ' + (e && e.message)); } catch (_) { } return null; }
@@ -22198,7 +22199,8 @@ function meosVaultActivate(context) {
         for (const d of dirty) {
           if (d.isClosed || !d.isDirty) continue;
           const r = await meosVaultKeepOutsideAndSave(d);
-          if (!r) { left.push(d); continue; }
+          if (!r) { if (!d.isClosed && d.isDirty) left.push(d); continue; }   // v5.1.1250: 未保存が残っている物だけパネルへ
+          if (r.already) continue;   // v5.1.1250: 先に保存済み= 知らせる事は無い
           const fn = String(d.uri.path || '').split('/').pop();
           vscode.window.showInformationMessage('MeOS 🔐: MeOS restarted while ' + fn + ' had unsaved edits. Your edits outside the encrypted membranes were kept and saved.'
             + (r.names.length ? ' Edits inside ' + r.names.length + ' encrypted membrane' + (r.names.length > 1 ? 's' : '') + ' were not kept: ' + r.names.join(', ') + ' — unlock and redo them.' : ''));

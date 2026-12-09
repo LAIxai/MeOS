@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1250 (2026-12-10)
+- Fixed a false "MeOS restarted while 1 vault file(s) had unsaved edits" warning at startup. MeOS's own startup edits (a ⏰ chain moving on, a stop line becoming a toolbar) were saved while the check was still comparing the file, and the check took "nothing left to save" for a failed save. Now a file with nothing left unsaved counts as saved, and no warning appears.
+
 ### v5.1.1249 (2026-12-10)
 - The open book now remembers your last three days in the diary (outside today), not two. Its two dates are always the last two places you were on days other than the one you are on, so a Shift hold always shows the second one first, wherever you are — inside a remembered day as well.
 
