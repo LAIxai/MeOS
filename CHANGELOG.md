@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1245 (2026-12-10)
+- README: added a how-to picture for Anywhere Toolbar (calling it up, the open book's Shift-hold ring, dates in the Line box, Back/Fwd, ±W/M/Y and 🌔/☀️), and rewrote the open book's Shift text for v5.1.1243–1244.
+
 ### v5.1.1244 (2026-12-09)
 - After a Shift hold turns the open book into a left red (or right red) book, it now switches to the other red after 4 seconds, so you can click either end of the diary without a Shift+click. If you click nothing, it goes back to the date as before. It skips the other red if the hold already showed it.
 

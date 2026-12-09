@@ -110,7 +110,9 @@ diary. The red bookmark takes you to the last place you were outside today, and 
 
 Once you are there, the book shows the place you were before it (on another day), so the bookmark swaps you between
 your last two places; moving to another day pushes the older one out. The left page red goes to the first line of the
-diary, the right page red to its last; Shift+click cycles the pictures, and a second after the last click you warp.
+diary, the right page red to its last. **Hold Shift** and the next place grows on the book — the ring is date A → date
+B → left red → right red, skipping the place you are at. Click it to warp, or let go and the book turns to the one after
+it; a red book turns to the other red after 4 seconds and then back to the date. Shift+click swaps the two dates.
 
 **Jump to any date.** The Line box takes a line number *or* a date: `12/6` (this year), `2025.6.4`, `2025-6-4` — with a
 separator it is a date, digits alone a line. Opt+click the open book and the Line box fills with the book's date, the
@@ -118,6 +120,12 @@ day already selected, so you just type the day and press Return. A missing day l
 Navigate Me's open book and Line box work the same way.
 
 Hover a shelf button for a tip on what click, Opt+click and Shift+click do; the open book's tip explains its colours.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/hero/v5.1-anywhere-toolbar-howto.png" alt="How to use Anywhere Toolbar - how to call it up (two double solid lines, or click any line), the open book's Shift-hold ring (date, left red, right red), the Line box that takes a date, Back/Fwd that skips moves within one screen, and the ±W/M/Y and 🌔/☀️ buttons with Opt+click and Shift+click" width="800">
+  <br>
+  <sub><b>NEW in v5.1 — Anywhere Toolbar, how to use it.</b> Hold Shift to walk the open book through its places; type a date in the Line box; Opt+click and Shift+click turn ±W/M/Y and 🌔/☀️. Moves within one screen stay out of Back/Fwd.</sub>
+</p>
 The **?** right after ← → on Anywhere Toolbar is the same switch as Me Dock's ? (black: no tips → grey: tips in the editor →
 white: Me Dock's tips too).
 
