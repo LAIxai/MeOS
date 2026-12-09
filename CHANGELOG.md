@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1247 (2026-12-10)
+- README: removed the first Anywhere Toolbar picture; the new how-to picture covers it.
+
 ### v5.1.1246 (2026-12-10)
 - README: the Anywhere Toolbar how-to picture now uses the same width as the other pictures.
 

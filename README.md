@@ -75,11 +75,6 @@ just updates the last point. And if you go back and jump somewhere new, the new 
 you are, so the places ahead of you are kept. Use MeOS's ← → to retrace your way through one long file, and
 VSCodium's to go back and forth between files.
 
-<p align="center">
-  <img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/hero/v5.1-toolbar-anywhere.png" alt="Anywhere Toolbar - two stop lines in a row (lines 571 and 572) become a toolbar with every mGATE button; it follows you when you jump (the second line dotted = temporary). Below: the three writing modes #️⃣✏️ → 👁️✏️ → 🩻✏️ (Opt+click for X-ray), and the same buttons in Me Dock, in mGATE under the menu bar and on the menu bar" width="92%"><br>
-  <sub><b>NEW in v5.1 — Anywhere Toolbar.</b> Two stop lines in a row become a toolbar. The same buttons open from four doors: Anywhere Toolbar, Me Dock, the tab bar and mGATE.</sub>
-</p>
-
 **Four doors, one set of buttons.** The same buttons now open from four places: Anywhere Toolbar, Me Dock, the tab bar,
 and mGATE under the menu bar (macOS). The writing-mode button has the same shape and size in all of them.
 
