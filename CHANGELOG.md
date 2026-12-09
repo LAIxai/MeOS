@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1238 (2026-12-09)
+- The enlarged 🔴 button sits lower: a top-row button now covers the button below it and leaves its own place half showing (a second-row button, the other way round).
+
 ### v5.1.1237 (2026-12-09)
 - The enlarged 🔴 button on Anywhere Toolbar has a clear background, as in Me Dock: only the button itself lies over its neighbours.
 
