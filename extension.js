@@ -8816,7 +8816,7 @@ function meosShelfCuts(doc, i) { const c = meosShelfBtns(doc, i).map(b => b.col)
 function meosShelfPaint(ed) {
   try { if (!ed || !ed.document || ed.document.languageId !== 'markdown') return;
     if (!_meosShelfDeco) _meosShelfDeco = vscode.window.createTextEditorDecorationType({ rangeBehavior: vscode.DecorationRangeBehavior.ClosedClosed });
-    const doc = ed.document, out = []; _meosShelfGeo.clear(); const _redK = Object.keys(_meosGateSt || {}).find(k => /^r/.test(String(_meosGateSt[k]))), _redRow2 = !!(_meosArm.on && _redK && MEOS_SHELF_ROWS[1].indexOf(_redK) >= 0), _LE = meosVeilLineEm(doc); try { _meosShelfCurLn = ed.selection.active.line + 1; _meosDayCtx = { doc, cur: ed.selection.active.line }; _meosDiaShownNow = meosDiaShown(ed); _meosDiaDate = null; if (_meosDiaShownNow === 'M') { const _tg = meosDiaryTarget(doc, meosDiaPart(ed) === 'P' ? 'meosDiaryPrevOther' : 'meosDiaryLastOther'); if (_tg) _meosDiaDate = meosDiaDateOf(doc, _tg.line); if (_meosDiaDate) { const _bm = /_(\d{4})(\d{2})(\d{2})[SMTWtFs]/.exec(require('path').basename(doc.fileName)); _meosDiaDate.b = _bm ? [+_bm[1], +_bm[2], +_bm[3]] : null; } } }   /* ★v5.1.1209(俊克 1208 改良1「日記外では最後が今日でⓉばかり出る→ 既定は今日以外で最後に居た場所の日付」): Ⓣの印はやめた */   /* ★v5.1.1204(俊克「今日以外の最後に見た日記の日付を白紙の所に表示・どこにジャンプするかがはっきり分かる」): 栞赤の行き先の日付 */   /* ★v5.1.1197(俊克 1196 改良1「日記外でも日記の最後に居た場所が今日ならⓉマーク」): 外/開始線/閉じ線= 栞赤の行き先(最後の場所)が今日の中ならⓉ */ catch (_) { } try { const _k = meosDiaMKey(); if (_k !== _meosDiaTPosted && meDockPanel) { _meosDiaTPosted = _k; meDockPanel.webview.postMessage({ type: 'diaT', img: meosDiaMImg() }); } } catch (_) { }   /* ★v5.1.1198(俊克 1197 改良1「Navigate Meの見開きボタンにもⓉ」) */   /* ★v5.1.1196(俊克 1195 改良1「今日以外の日記の中では見開きの左ページに緑地の白抜きⓉを被せる」): 栞赤がⓉと同じ処理の時の絵 */
+    const doc = ed.document, out = []; _meosShelfGeo.clear(); const _redK = Object.keys(_meosGateSt || {}).find(k => /^r/.test(String(_meosGateSt[k]))), _redRow2 = !!(_meosArm.on && _redK && MEOS_SHELF_ROWS[1].indexOf(_redK) >= 0), _LE = meosVeilLineEm(doc); try { _meosShelfCurLn = ed.selection.active.line + 1; _meosDayCtx = { doc, cur: ed.selection.active.line }; _meosDiaShownNow = meosDiaShown(ed); _meosDiaDate = null; if ('MOP'.indexOf(_meosDiaShownNow) >= 0) { const _tg = meosDiaryTarget(doc, (_meosDiaShownNow === 'P' || (_meosDiaShownNow === 'M' && meosDiaPart(ed) === 'P')) ? 'meosDiaryPrevOther' : 'meosDiaryLastOther');   /* v5.1.1243: 札が日付A(O)/日付B(P)ならその日付 */ if (_tg) _meosDiaDate = meosDiaDateOf(doc, _tg.line); if (_meosDiaDate) { const _bm = /_(\d{4})(\d{2})(\d{2})[SMTWtFs]/.exec(require('path').basename(doc.fileName)); _meosDiaDate.b = _bm ? [+_bm[1], +_bm[2], +_bm[3]] : null; } } }   /* ★v5.1.1209(俊克 1208 改良1「日記外では最後が今日でⓉばかり出る→ 既定は今日以外で最後に居た場所の日付」): Ⓣの印はやめた */   /* ★v5.1.1204(俊克「今日以外の最後に見た日記の日付を白紙の所に表示・どこにジャンプするかがはっきり分かる」): 栞赤の行き先の日付 */   /* ★v5.1.1197(俊克 1196 改良1「日記外でも日記の最後に居た場所が今日ならⓉマーク」): 外/開始線/閉じ線= 栞赤の行き先(最後の場所)が今日の中ならⓉ */ catch (_) { } try { const _k = meosDiaMKey(); if (_k !== _meosDiaTPosted && meDockPanel) { _meosDiaTPosted = _k; meDockPanel.webview.postMessage({ type: 'diaT', img: meosDiaMImg() }); } } catch (_) { }   /* ★v5.1.1198(俊克 1197 改良1「Navigate Meの見開きボタンにもⓉ」) */   /* ★v5.1.1196(俊克 1195 改良1「今日以外の日記の中では見開きの左ページに緑地の白抜きⓉを被せる」): 栞赤がⓉと同じ処理の時の絵 */
     let inTbl = false; try { const cl = ed.selection.active.line; inTbl = !!meosTableBlockRange(doc, cl) && !meosFenceLines(doc).has(cl) && MEOS_RELEASE_PHASE >= 3; } catch (_) { }   // v5.1.1099(俊克「通常のどこでもツールバーは出さない方が良い」): カーソルが表の中= ふつうの棚は描かない(▦ の線だけ)
     for (const vr of (ed.visibleRanges || [])) for (let i = vr.start.line; i <= vr.end.line && i < doc.lineCount; i++) {
       const bs = meosShelfBtns(doc, i); if (!bs.length) continue; { const _se = meosOrganStartOfEnd(doc, i); _meosOrganPicAt = { doc, h: _se >= 0 ? _se : i, end: _se >= 0 }; } if (inTbl && !meosTblBtnAt(doc, i)) continue; const sp = meosStopBtnSpots(doc, i, ed); if (!sp || ((!sp.on || !(sp.pad > 0)) && !meosTblBtnAt(doc, i))) continue;
@@ -8847,7 +8847,7 @@ function meosShelfPaint(ed) {
   } catch (_) { }
 }
 // ★v5.1.1157(俊克 12.05 pm10:57「ホバーは認識できないので、シフトクリックで 栞赤→左赤→右赤と切り替えよう」): 棚の見開きの絵= 今どこへ飛ぶか(M 最後に居た場所 / A 日記開始線の次 / Z 閉じ線の手前)。飛んだら栞赤へ戻す(着地の棚は初めから)
-let _meosDiaOv = null, _meosDiaWarpT = null, _meosDiaShownNow = 'M', _meosDiaTPosted = null, _meosDiaDate = null;
+let _meosDiaOv = null, _meosDiaWarpT = null, _meosDiaPeek = null, _meosDiaRevT = null, _meosDiaShownNow = 'M', _meosDiaTPosted = null, _meosDiaDate = null;
 // ★v5.1.1204(俊克「今日以外の最後に見た日記の日付を白紙の所に表示しよう」): 見開きの白紙に 栞赤の行き先の日付= 左頁の上に西暦(紫)・その下に月(四季の色)、右頁に日(茶)をページいっぱい(v5.1.1205)
 function meosDiaDateOf(doc, ln) { try { const L = meosDayHeads(doc); let b = null; for (const x of L) { if (x.line <= ln && ln <= x.end) b = x; } return b ? { y: b.y, mo: b.mo, d: b.d } : null; } catch (_) { return null; } }
 // ★v5.1.1210: 栞赤の行き先= 最後の場所の日に居る時は 1つ前の場所('P')・それ以外は 最後の場所('O')= 2つの間を行き来する
@@ -8874,7 +8874,29 @@ function meosDiaZone(ed) { try { const doc = ed.document, r = meosDiaryRange(doc
 const MEOS_DIA_DEF = { out: 'M', start: 'M', end: 'M', mid: 'M' };   /* ★v5.1.1195(俊克「途中も既定は栞赤・巡り3つ」) */
 /* ★v5.1.1195(俊克 12.07 pm00:39「今日の日記は特区なので、栞赤でその他の日記の場所に戻れるように・今日以外では栞赤= Ⓣと同じ処理」): 栞赤の行き先= 外/開始線/閉じ線= 最後の場所(今日も含む)・途中で今日の中= 今日の外の最後の場所・途中で今日の外= Ⓣ */
 function meosDiaGo(ed, head, pk) { try { meosShelfWarp(ed, head, 'dia', () => meosOrganGo(ed, 'dia', pk === 'M' ? meosDiaPart(ed) : pk)); } catch (_) { } }   /* ★v5.1.1209: 栞赤はどこからでも 今日以外で最後に居た場所(meosDiaryLastOther)へ= Ⓣの代わりの道はやめた */   /* ★v5.1.1194(俊克 1193 改良1「開始線/閉じ線に飛んだ時も日記の外も既定は栞赤= 最後に居た場所へ戻るのが基本・日記の中にいる時だけ左赤・線へ飛びたい時だけShiftクリック」) */
-function meosDiaShown(ed) { try { const z = meosDiaZone(ed), o = _meosDiaOv; if (o && o.zone === z && o.uri === ed.document.uri.toString()) return o.pick; return MEOS_DIA_DEF[z]; } catch (_) { return 'M'; } }
+// ★v5.1.1243(俊克 12.09 pm03:38「Shift長押しで見開き日記ボタンも反転・日付A ⇄ 日付B・左赤/右赤は頻度が低い」→ pm03:51「あなたが考えたように実装して」):
+//   輪= 日付A(O=今日以外で最後に居た場所) → 日付B(P=その1つ前) → 左赤(A) → 右赤(Z)・今居る所は抜かす。
+//   長押し= 輪の次を拡大して見せる(そこでクリック=ワープ)・クリックせずに離す= 札がその次に替わる・左赤/右赤の札は ↺ と同じく max(3秒, 押した長さ) で日付に戻る。
+//   長押しの間に他の操作(字・矢印・クリック・他の修飾キー)をしたら、離しても札は替えない(Shift+矢印の選択で札が進まないように)
+function meosDiaSame(a, b) { return !!(a && b && a.y === b.y && a.mo === b.mo && a.d === b.d); }
+function meosDiaRing(ed) { try { const doc = ed.document, r = meosDiaryRange(doc); if (!r) return []; const c = ed.selection.active.line, dc = meosDiaDateOf(doc, c), out = [];
+    const o = meosDiaryTarget(doc, 'meosDiaryLastOther'), od = o && meosDiaDateOf(doc, o.line), p = (extensionContext.globalState.get('meosDiaryPrevOther') || {})[doc.uri.toString()] ? meosDiaryTarget(doc, 'meosDiaryPrevOther') : null, pd = p && meosDiaDateOf(doc, p.line);
+    if (od && !meosDiaSame(od, dc)) out.push('O'); if (pd && !meosDiaSame(pd, od) && !meosDiaSame(pd, dc)) out.push('P');
+    if (c !== r.head && c !== r.s) out.push('A'); if (c !== r.e && c !== r.e + 1) out.push('Z'); return out; } catch (_) { return []; } }
+function meosDiaDefault(ed, ring) { const d = meosDiaPart(ed); if (ring.indexOf(d) >= 0) return d; return ring.find(k => k === 'O' || k === 'P') || ring[0] || 'M'; }
+function meosDiaShown(ed) { try { const u = ed.document.uri.toString(), pk = _meosDiaPeek; if (pk && _meosArm.on && pk.uri === u) return pk.pick; const ring = meosDiaRing(ed), o = _meosDiaOv; if (o && o.uri === u && o.zone === meosDiaZone(ed) && ring.indexOf(o.pick) >= 0) return o.pick; return meosDiaDefault(ed, ring); } catch (_) { return 'M'; } }
+function meosDiaSelKey(ed) { try { return ed.selections.map(x => x.anchor.line + ':' + x.anchor.character + '-' + x.active.line + ':' + x.active.character).join(','); } catch (_) { return ''; } }
+function meosDiaSetOv(ed, pick, why, ms) { const u = ed.document.uri.toString(); _meosDiaOv = { pick, zone: meosDiaZone(ed), uri: u }; meosDbg('[shelf] 見開き ' + why + ' → 札 ' + pick); if (_meosDiaRevT) { clearTimeout(_meosDiaRevT); _meosDiaRevT = null; }
+  if (pick === 'A' || pick === 'Z') _meosDiaRevT = setTimeout(() => { _meosDiaRevT = null; if (_meosDiaOv && _meosDiaOv.pick === pick && _meosDiaOv.uri === u) { _meosDiaOv = null; meosDbg('[shelf] 見開き 左赤/右赤 → 日付へ戻す'); try { const e2 = vscode.window.activeTextEditor; if (e2) meosShelfPaint(e2); } catch (_) { } } }, Math.max(3000, ms || 0)); }
+function meosDiaArm(on) { try { const ed = vscode.window.activeTextEditor;
+    if (on) { _meosDiaPeek = null; if (!ed || !meosDiaryRange(ed.document)) return; const ring = meosDiaRing(ed), n = ring.length; if (n < 2) return; const cur = meosDiaShown(ed), i = ring.indexOf(cur);
+      _meosDiaPeek = { pick: ring[(i + 1) % n], settle: ring[(i + 2) % n], uri: ed.document.uri.toString(), ver: ed.document.version, sel: meosDiaSelKey(ed), dirty: 0 }; meosDbg('[shelf] 見開き 長押し 輪=' + ring.join('') + ' 今=' + cur + ' 見せる=' + _meosDiaPeek.pick + ' 離すと=' + _meosDiaPeek.settle); return; }
+    const pk = _meosDiaPeek; _meosDiaPeek = null; if (!pk || !ed) return;
+    if (pk.dirty || ed.document.uri.toString() !== pk.uri || ed.document.version !== pk.ver || meosDiaSelKey(ed) !== pk.sel || !(vscode.window.state && vscode.window.state.focused)) { meosDbg('[shelf] 見開き 長押しの間に他の操作→ 札は替えない'); return; }
+    meosDiaSetOv(ed, pk.settle, '長押しを離した', Math.min(MEOS_ARM_MAX, _meosArm.held || 0)); } catch (_) { } }
+function meosDiaPeekDirty() { if (_meosDiaPeek) _meosDiaPeek.dirty = 1; }
+function meosShelfBigRedirect(doc, ln, b) { try { const g = _meosShelfGeo.get(ln + ':' + b.col), hd = meosShelfHeadAt(doc, ln) ? ln : ln - 1, ot = ln === hd ? hd + 1 : hd;   /* ★v5.1.1240: 拡大した札は別の段に被って見える→ 押した札の真ん中がその絵の範囲なら、拡大した札を押したことにする(v5.1.1243 で関数に) */
+    if (g && !g.big) { const gc = (g.x0 + g.x1) / 2; for (const v of _meosShelfGeo.values()) if (v.big && v !== g && (v.line === ot || v.line === ln) && v.x0 <= gc && gc <= v.x1) { const b2 = meosShelfBtns(doc, v.line).find(x => x.col === v.col); if (b2) { meosDbg('[shelf] 押した ' + b.key + ' は拡大した ' + b2.key + ' の下→ ' + b2.key); return Object.assign({ line: v.line }, b2); } break; } } } catch (_) { } return b; }
 function meosDiaNext(z, cur) { if (z === 'out' || z === 'mid') return cur === 'M' ? 'A' : cur === 'A' ? 'Z' : 'M'; if (z === 'start') return cur === 'Z' ? 'M' : 'Z'; if (z === 'end') return cur === 'A' ? 'M' : 'A'; return cur === 'A' ? 'Z' : 'A'; }   // v5.1.1194: 開始= 栞赤⇄右赤・閉じ= 栞赤⇄左赤・途中= 左赤⇄右赤・外= 栞赤→左赤→右赤
 // ★v5.1.1161(俊克 1160 改良1「まだシフトクリックは動作しない」= 1157 の見開きと同じ形を暦の札にも): ⬅️🌔 ⬅️☀️ −W −M −Y を Shift+クリックで未来(🌖➡️ ☀️➡️ +W +M +Y)へ・もう一度で過去へ。押して飛んだら過去へ戻す
 let _meosCalKindSel = 'q', _meosCalKindSel2 = '[';   // v5.1.1222: 1本にした 🌔/☀️ の今の種類([=🌔 月/{=☀️ 年)   // v5.1.1221: 1本にした ±W/M/Y の今の種類(q=W/r=M/s=Y)
@@ -8890,13 +8912,15 @@ function meosShelfClick(e, prevSel) {
         return true; } }
   } catch (_) { }
   try { const ed1 = e && e.textEditor, s1 = e && e.selections && e.selections[0];   // v5.1.1157: Shift+クリック= 選択が伸びて、動いた端(active)が見開きの札の桁
+    if (ed1 && s1 && !s1.isEmpty && e.selections.length === 1 && e.kind === vscode.TextEditorSelectionChangeKind.Mouse && _meosArm.on && _meosDiaPeek) {   /* ★v5.1.1243: Shift を押したまま拡大した見開きを押す= 見せていた行き先へ */
+      const b0 = meosShelfBtns(ed1.document, s1.active.line).find(b => b.col === s1.active.character), bb = b0 && meosShelfBigRedirect(ed1.document, s1.active.line, b0);
+      meosDiaPeekDirty();
+      if (bb && bb.key === 'dia') { const pk = _meosDiaPeek.pick, ln1 = bb.line != null ? bb.line : s1.active.line, head1 = meosShelfHeadAt(ed1.document, ln1) ? ln1 : ln1 - 1; try { ed1.selection = new vscode.Selection(s1.anchor, s1.anchor); } catch (_) { } _meosDiaPeek = null; _meosDiaOv = null; meosDbg('[shelf] 長押しのまま 見開きを押した→ ' + pk); meosDiaGo(ed1, head1, pk); return true; } }
     if (ed1 && s1 && !s1.isEmpty && e.selections.length === 1 && e.kind === vscode.TextEditorSelectionChangeKind.Mouse && s1.active.line !== s1.anchor.line && meosShelfBtns(ed1.document, s1.active.line).some(b => (b.key === 'dia' || MEOS_CAL_FUTURE[b.key] || MEOS_CAL_PAST[b.key]) && b.col === s1.active.character)) {
       try { ed1.selection = new vscode.Selection(s1.anchor, s1.anchor); } catch (_) { }
       { const kb = meosShelfBtns(ed1.document, s1.active.line).find(b => b.col === s1.active.character).key; if (kb !== 'dia') { let base = MEOS_CAL_PAST[kb] || kb; if ('qrs'.indexOf(base) >= 0) base = 'q'; else if ('[{'.indexOf(base) >= 0) base = '['; if (_meosCalFlip.has(base)) _meosCalFlip.delete(base); else _meosCalFlip.add(base); meosDbg('[shelf] Shift+押した 暦 ' + kb + ' → ' + (_meosCalFlip.has(base) ? MEOS_CAL_FUTURE[base === 'q' ? _meosCalKindSel : base === '[' ? _meosCalKindSel2 : base] : (base === 'q' ? _meosCalKindSel : base === '[' ? _meosCalKindSel2 : base))); try { meosShelfPaint(ed1); } catch (_) { } return true; } }
-      { const z = meosDiaZone(ed1), nx = meosDiaNext(z, meosDiaShown(ed1)), ln1 = s1.active.line, head1 = meosShelfHeadAt(ed1.document, ln1) ? ln1 : ln1 - 1; _meosDiaOv = { pick: nx, zone: z, uri: ed1.document.uri.toString() };
-        meosDbg('[shelf] Shift+押した 見開き 場所=' + z + ' → ' + nx); try { meosShelfPaint(ed1); } catch (_) { }
-        if (_meosDiaWarpT) clearTimeout(_meosDiaWarpT);
-        _meosDiaWarpT = setTimeout(() => { _meosDiaWarpT = null; try { if (vscode.window.activeTextEditor !== ed1) return; const pk = meosDiaShown(ed1); _meosDiaOv = null; meosDbg('[shelf] Shift+押してから0.6秒→ 見開きで飛ぶ ' + pk); meosDiaGo(ed1, head1, pk); } catch (_) { } }, 1000); }   /* ★v5.1.1193(俊克 1192 改良1「Shiftクリックは連続で押せない・押したら直ぐにワープする感じ」): 0.6→ 1秒 */
+      { const ring = meosDiaRing(ed1), cur = meosDiaShown(ed1), ds = ring.filter(k => k === 'O' || k === 'P'); let nx = null; if (ds.length === 2 && ds.indexOf(cur) >= 0) nx = ds[1 - ds.indexOf(cur)]; else if (ring.length > 1) nx = ring[(ring.indexOf(cur) + 1) % ring.length];   /* ★v5.1.1243: Shift+クリック= 日付A ⇄ 日付B(片方しか無ければ輪の次)・ひとりでのワープはやめた(長押しの方が速い) */
+        if (_meosDiaWarpT) { clearTimeout(_meosDiaWarpT); _meosDiaWarpT = null; } meosDiaPeekDirty(); if (nx && nx !== cur) meosDiaSetOv(ed1, nx, 'Shift+クリック'); try { meosShelfPaint(ed1); } catch (_) { } }
       return true; }
   } catch (_) { }
   try { const ed = e && e.textEditor, sel = e && e.selections && e.selections[0]; if (!ed || !sel || !sel.isEmpty || e.selections.length > 1) return false;
@@ -8906,12 +8930,11 @@ function meosShelfClick(e, prevSel) {
     meosDbg('[shelf] 着地 行' + (ln + 1) + ' 桁' + sel.active.character + ' 種類=' + kn + ' 画面の上端=' + (top + 1) + ' 前=' + (prevSel ? (prevSel.active.line + 1) + ':' + prevSel.active.character : '-'));
     if (e.kind === K.Keyboard) return false;
     let b = bs.find(x => x.col === sel.active.character) || ((meosTblBtnAt(doc, ln) || (bs[0].key === 'organR' && sel.active.character >= MEOS_SHELF_COL0)) ? bs[0] : null); if (!b) return false;   // v5.1.1112: 器官の帯の頭= 短い線の右(▶/▼)を押せば開閉(字は隠れているので着地は行の終わりに落ちる= 表の ▦ と同じ)   // ★v5.1.1098(1097 改良1「表ボタンを押すとカーソルがボタンの行に移って Raw になる」= ログ: 着地 桁23(行の終わり)≠ ▦ の桁7 → 押したと数えなかった): 表の札の線は ▦ だけ= 線のどこを押しても ▦
-    { const g = _meosShelfGeo.get(ln + ':' + b.col), hd = meosShelfHeadAt(doc, ln) ? ln : ln - 1, ot = ln === hd ? hd + 1 : hd;   /* ★v5.1.1240(俊克 1239 バグ1「拡大してShiftを離し、そのまま拡大した見開きを押すと下の♥が押されたと誤認識」): 拡大した札は別の段に被って見える→ 押した札の真ん中がその絵の範囲なら、拡大した札を押したことにする */
-      if (g && !g.big) { const gc = (g.x0 + g.x1) / 2; for (const v of _meosShelfGeo.values()) if (v.big && v !== g && (v.line === ot || v.line === ln) && v.x0 <= gc && gc <= v.x1) { const b2 = meosShelfBtns(doc, v.line).find(x => x.col === v.col); if (b2) { meosDbg('[shelf] 押した ' + b.key + ' は拡大した ' + b2.key + ' の下→ ' + b2.key); b = b2; } break; } } }
+    b = meosShelfBigRedirect(doc, ln, b); const _pkNow = b.key === 'dia' ? meosDiaShown(ed) : undefined; _meosDiaPeek = null;   /* v5.1.1243: 長押し中に押した札= 見せていた行き先・押したら離しても札は替えない */
     _meosShelfPressAt = Date.now(); const thaw = meosShelfHistFreeze(ed); try { if (prevSel) ed.selection = prevSel; } catch (_) { }
     meosDbg('[shelf] 押した ' + b.key + ' → ' + MEOS_SHELF_CMD[b.key]); /* ★v5.1.1212(俊克 12.08 am00:11「+Mで移動するとボタンが−Mに戻り、連続して逆方向に進めない→ 方向を変更したらずっと替えない・替えたくなったらShiftクリック」): 飛んでも向きを保つ(v5.1.1161 の「飛んだら過去へ戻す」はやめた) */
     const head = meosShelfHeadAt(doc, ln) ? ln : ln - 1;
-    setTimeout(() => { try { thaw(); if (b.key === 'help') { meosTipsCycle(); return; } if (b.key === 'organ' || b.key === 'organR') { meosOrganToggle(ed, ln); return; } if (b.key === 'organU') { meosOrganOpenToEnd(ed, ln); return; } if (b.key === 'hip' || b.key === 'ctx' || b.key === 'dia') { const _pk = b.key === 'dia' ? meosDiaShown(ed) : undefined; if (b.key === 'dia') { _meosDiaOv = null; if (_meosDiaWarpT) { clearTimeout(_meosDiaWarpT); _meosDiaWarpT = null; } } if (b.key === 'dia') meosDiaGo(ed, head, _pk); else meosShelfWarp(ed, head, b.key, () => meosOrganGo(ed, b.key, _pk)); return; } if (meosShelfNavKey(b.key, ed, head)) return; if (b.key === 't') meosFormatTableAtCursor(ed); else if (MEOS_SHELF_WARP.indexOf(b.key) >= 0) meosShelfWarp(ed, head, b.key); else vscode.commands.executeCommand(MEOS_SHELF_CMD[b.key]); } catch (_) { } }, 40);   // v5.1.1001: 0→40ms= 元へ戻した知らせが済んでから   // v5.1.982: タブ右の札と同じコマンド
+    setTimeout(() => { try { thaw(); if (b.key === 'help') { meosTipsCycle(); return; } if (b.key === 'organ' || b.key === 'organR') { meosOrganToggle(ed, ln); return; } if (b.key === 'organU') { meosOrganOpenToEnd(ed, ln); return; } if (b.key === 'hip' || b.key === 'ctx' || b.key === 'dia') { const _pk = _pkNow; if (b.key === 'dia') { _meosDiaOv = null; if (_meosDiaWarpT) { clearTimeout(_meosDiaWarpT); _meosDiaWarpT = null; } } if (b.key === 'dia') meosDiaGo(ed, head, _pk); else meosShelfWarp(ed, head, b.key, () => meosOrganGo(ed, b.key, _pk)); return; } if (meosShelfNavKey(b.key, ed, head)) return; if (b.key === 't') meosFormatTableAtCursor(ed); else if (MEOS_SHELF_WARP.indexOf(b.key) >= 0) meosShelfWarp(ed, head, b.key); else vscode.commands.executeCommand(MEOS_SHELF_CMD[b.key]); } catch (_) { } }, 40);   // v5.1.1001: 0→40ms= 元へ戻した知らせが済んでから   // v5.1.982: タブ右の札と同じコマンド
     return true;
   } catch (_) { return false; }
 }
@@ -16462,6 +16485,7 @@ function meosPuzzleArmSet(on) {
   if (on) meosCycRevSet(!meosCycRevGet());   // v5.1.364: 長押しのたびに裏返す(前は Me Dock の中だけで裏返していた)
   try { vscode.commands.executeCommand('setContext', 'meos.puzzleArmed', on); } catch (_) { }
   try { if (meDockPanel) meDockPanel.webview.postMessage({ type: 'mdArm', on }); } catch (_) { }
+  meosDiaArm(on);   // v5.1.1243: 見開き= 長押しで次を見せる・離すとその次
   try { const _ed = vscode.window.activeTextEditor; if (_ed) meosShelfPaint(_ed); } catch (_) { }   // v5.1.1236: どこでもツールバーの🔴の札も拡大/戻す
   meosArmBadge(on, !!(meDockPanel && meDockPanel.visible));   // v5.1.418: Me Dock が出ていても構えは渡す(出張所用)・🧩は Me Dock が無い時だけ(ヘルパーが ' d' で見分ける)
 }
@@ -16488,9 +16512,9 @@ function meosPuzzleArmMods(m) {
     clearTimeout(_meosArm.holdT); _meosArm.holdT = null;
     const wasHolding = !!_meosArm.down, downAt = _meosArm.down; _meosArm.down = 0;
     (_meosArm.lvT || []).forEach(clearTimeout); _meosArm.lvT = null;
-    const held = wasHolding ? Date.now() - downAt : 0;
+    const held = wasHolding ? Date.now() - downAt : 0; if (wasHolding) _meosArm.held = held;   // v5.1.1243: 見開きの左赤/右赤が日付へ戻る時間
     if (wasHolding && _meosArm.on && held >= MEOS_ARM_HOLD * 1000) meosCycRevWait(held);   // v5.1.376〜378: 押した長さ= 字を待つ・↺が戻る時間・🔴の段
-    if (m.s || m.o || m.c) { meosPuzzleArmSet(false); return; }   // 他の修飾キーと一緒= 構えない(Cmd だけは次の Cmd+数字のために通す)
+    if (m.s || m.o || m.c) { meosDiaPeekDirty(); meosPuzzleArmSet(false); return; }   // 他の修飾キーと一緒= 構えない(Cmd だけは次の Cmd+数字のために通す)
     if (wasHolding && _meosArm.on && !_meosArm.offT) _meosArm.offT = setTimeout(() => { _meosArm.offT = null; meosPuzzleArmSet(false); }, Math.max(MEOS_ARM_GRACE * 1000, Math.min(MEOS_ARM_MAX, held)));   // v5.1.378: 押した長さだけ字を待つ
   } catch (_) { }
 }
@@ -49840,7 +49864,7 @@ function activate(context) {
       if (p !== l && (_isStop(d, p) || _isStop(d, l))) meosApplyTimerLineDecorations(ed); } catch (_) { } })); }
   context.subscriptions.push(vscode.window.onDidChangeTextEditorSelection(meosFofChipClick));   // ★v5.1.542: 本文の♥= ボタン
   context.subscriptions.push(vscode.commands.registerCommand('laiMembrane.puzzleWarpNth', async (arg) => {   // v4.2.776-26: 構えている間の Cmd+1〜7= 今の並びの左から n 番目
-    try {
+    try { meosDiaPeekDirty();   // v5.1.1243: 字を打った= 見開きの札は替えない
       // ★v4.2.776-32(俊克 改良2「数字だけでなく、アルファベットキーを連打してもいいことに。ホームポジションでも打てる」):
       //   字のキー(m e d o c k t)の2連打= その字へ(並べ替えても字で選べる)。預かる・打ち戻すは数字と同じ(大文字小文字は問わない)
       //   v4.2.776-33(俊克 改良2「数字キーも廃止。アルファベット連打の方が使い易いし、2つの方法は冗長」): 数字(素/Cmd)の割り当ては package.json から外した(番号の表示は残す)

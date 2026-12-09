@@ -4,6 +4,12 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1243 (2026-12-09)
+- The open book on Anywhere Toolbar now flips with a Shift hold, like ↻ in Me Dock. Its destinations form one ring: date A (the last place you were, other than today) → date B (the one before) → left red (start of the diary) → right red (end of the diary). The place you are already at is skipped.
+- Hold Shift: the next destination in the ring grows on the book; click it to warp there. Release without clicking: the book turns into the one after that. A left/right red book goes back to the date after a few seconds, as ↺ goes back to ↻.
+- If you type, move the cursor, click or press another modifier during the hold, releasing changes nothing, so Shift+arrow selections do not turn the book.
+- Shift+click now only switches between date A and date B; it no longer warps by itself after one second.
+
 ### v5.1.1242 (2026-12-09)
 - Enlarged buttons now always grow over the first row, inside the two rows of Anywhere Toolbar. The open book grows in the same place every time, and a 🔴 button that would run into it, on either row, moves to its left.
 - Clicking anywhere on an enlarged button works, including the year at the top of the open book. Before, the part above the toolbar counted as a click on the line above.
