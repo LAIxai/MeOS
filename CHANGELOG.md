@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1255 (2026-12-10)
+- Opt+↑/↓ (Jump to ══) now stops at a 🚦 too, even though it is a dotted line: it lands on the line just below the 🚦 — the last place you were.
+
 ### v5.1.1254 (2026-12-10)
 - The 🚦 is now a mark of the same kind as a 🚥 relay point: in Raw you see a comment with a time-stamped name and the membrane's note, just like a relay point. It shows as a dotted line, the 🚦 on a narrower white plate, and the P label (P5 and so on) to its right.
 - Click the dotted line to see the line in Raw (it no longer warps). Click the 🚦 to go to the next 🚥 relay point, and the P label to go to the opening ▼ — from there the P labels go round ▼ → ▲ → 🚦.
