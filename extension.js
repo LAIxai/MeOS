@@ -16572,6 +16572,9 @@ function meosPuzzleLastDrop(ch) {
 function meosJumbleLocked() { try { const gs = extensionContext.globalState, v = String(extensionContext.extension.packageJSON.version || '');
     if (gs.get('meosJumbleVer') !== v) { gs.update('meosJumbleVer', v); if (gs.get('meosJumbleLocked')) { gs.update('meosJumbleLocked', false); meosDbg('[jumble] 版が替わったので🔤(自由)から始める ' + v); } return false; }
     return !!gs.get('meosJumbleLocked'); } catch (_) { return false; } }
+// v5.1.1272(俊克 1271 改良1「初めて MeWロゴから🔤に切り替えた時、MとDを入れ替える動きを自動で見せる」): 見せたら globalState meosJumbleDemo に印= 一生に1回。作者の机だけは版ごとに1回(試せるように)
+function meosJumbleDemoDue() { try { const g = extensionContext.globalState.get('meosJumbleDemo'); if (meosIsAuthorDesk()) return g !== String(extensionContext.extension.packageJSON.version || ''); return !g; } catch (_) { return false; } }
+function meosJumbleDemoDone() { try { extensionContext.globalState.update('meosJumbleDemo', meosIsAuthorDesk() ? String(extensionContext.extension.packageJSON.version || '') : true); meosDbg('[jumble] MとDの入れ替えを見せた'); } catch (_) { } }
 function meosJumbleSetLocked(lock) { try { extensionContext.globalState.update('meosJumbleLocked', !!lock); meosDbg('[jumble] 並びを' + (lock ? '固めた' : 'ほどいた')); } catch (_) { } }
 let _meosPuzzleBadgeLast = '';
 let _meosUriHandle = null;   // v5.1.958: URI の受け口(タブ右の mGATE の札が呼ぶ)
@@ -39377,10 +39380,20 @@ show();})();
 /* v4.2.722(俊克「拡大した時、1回だけtipを出そう」): 飛び先の tip は Me Dock を開いて最初の1回だけ= 一度出て離れたら外す */let tipT=0;lg.addEventListener('pointerenter',()=>{clearTimeout(tipT);tipT=setTimeout(()=>{lg.__tipSeen=true;},900);});lg.addEventListener('pointerleave',()=>{clearTimeout(tipT);if(lg.__tipSeen&&!window.__mdJumble)lg.removeAttribute('data-tip');});/* v5.1.1270: 🔤(自由)の間の tip は消さない */
 function set(on,quiet){window.__mdJumble=on;lg.classList.toggle('ml-lock',!on);if(on)lg.setAttribute('data-tip','Jumble Me DockⓉ\\nDrag the letter tiles to rearrange them\\nDrag 🔤 → Lock the order');else if(!lg.__tipSeen||!quiet)lg.setAttribute('data-tip','Click → Open VSX\\nShift+click → GitHub\\nDrag → Jumble Me DockⓉ');if(!quiet)vscode.postMessage({type:'mdJumbleState',on:!!on});}/* v5.1.1270: 🔤の tip はいつも出す・ロゴの tip は最初の1回だけ(v4.2.722) */
 set(${meosJumbleLocked() ? 'false' : 'true'},true);
+/* v5.1.1272(俊克 1271 改良1): 初めて🔤になった時、M と D のタイルが入れ替わる動きを1回見せる(並びは変えない・見せるだけ)。translate で動かすので拡大(transform)とぶつからない */
+let demoDue=${meosJumbleDemoDue() ? 'true' : 'false'},demoTry=0;
+function demo(){if(!demoDue||!window.__mdJumble)return;const row=document.getElementById('md-tiles');const a=row&&row.querySelector('.md-tile[data-ch="M"]'),b=row&&row.querySelector('.md-tile[data-ch="D"]');if(!a||!b)return;
+const ra=a.getBoundingClientRect(),rb=b.getBoundingClientRect();if(!ra.width||!rb.width||document.hidden){if(++demoTry<60)setTimeout(demo,1000);return;}
+demoDue=false;const dx=(rb.left+rb.width/2)-(ra.left+ra.width/2),up=-Math.round(ra.height*.45);
+const kf=(d)=>[{translate:'0 0',offset:0},{translate:(d*.5)+'px '+up+'px',offset:.18},{translate:d+'px 0',offset:.34},{translate:d+'px 0',offset:.62},{translate:(d*.5)+'px '+up+'px',offset:.8},{translate:'0 0',offset:1}];
+const o={duration:2600,easing:'ease-in-out'};a.style.zIndex='7';b.style.zIndex='7';a.style.position=b.style.position='relative';
+const an=a.animate(kf(dx),o);b.animate(kf(-dx).map(k=>k.offset===.18||k.offset===.8?Object.assign({},k,{translate:k.translate.replace(up+'px','0px')}):k),o);/* M は上を越え、D は下をくぐる(まっすぐ) */
+an.onfinish=()=>{a.style.zIndex='';b.style.zIndex='';};vscode.postMessage({type:'mdJumbleDemoDone'});}
+setTimeout(demo,1200);
 lg.addEventListener('pointerdown',ev=>{if(ev.button!==0)return;ev.preventDefault();p={pid:ev.pointerId,x:ev.clientX,y:ev.clientY,moved:false,shift:ev.shiftKey};try{lg.setPointerCapture(ev.pointerId);}catch(_){}});
 lg.addEventListener('pointermove',ev=>{if(!p||ev.pointerId!==p.pid||p.moved)return;if(Math.abs(ev.clientX-p.x)+Math.abs(ev.clientY-p.y)<5)return;p.moved=true;document.body.classList.add('meos-gripping');});
 lg.addEventListener('pointerup',ev=>{if(!p||ev.pointerId!==p.pid)return;const q=p;p=null;try{lg.releasePointerCapture(ev.pointerId);}catch(_){}document.body.classList.remove('meos-gripping');
-if(q.moved){set(!window.__mdJumble);return;}/* v5.1.1269: クリックドラッグ= 並びを固める⇄ほどく */
+if(q.moved){set(!window.__mdJumble);if(window.__mdJumble)setTimeout(demo,400);return;}/* v5.1.1269: クリックドラッグ= 並びを固める⇄ほどく・v5.1.1272: 初めて🔤にしたら入れ替えを見せる */
 if(!window.__mdJumble)vscode.postMessage({type:'meosLogoOpen',git:!!(q.shift||ev.shiftKey)});});
 lg.addEventListener('pointercancel',()=>{p=null;document.body.classList.remove('meos-gripping');});})();
 /* v5.1.226: 🔰= クリックで通常モードへ・Opt+クリックで🔰モードへ */
@@ -40611,7 +40624,8 @@ function toggleMeDock(editorOverride) {
       else { try { await vscode.commands.executeCommand('workbench.action.focusActiveEditorGroup'); } catch (_) { } }
       return; }
     if (message && message.type === 'meosQuitApp') { try { await vscode.commands.executeCommand('workbench.action.quit'); } catch (_) { } return; }   // v5.1.436: Me Dock の終了ボタン= Cmd+Q と同じ(保存していない物は VSCodium が訊く)
-    if (message && message.type === 'mdJumbleState') { meosJumbleSetLocked(!message.on); return; }   // v5.1.1269: ロゴのドラッグで固めた/ほどいた並びを覚える(on=自由)
+    if (message && message.type === 'mdJumbleState') { meosJumbleSetLocked(!message.on); return; }
+    if (message && message.type === 'mdJumbleDemoDone') { meosJumbleDemoDone(); return; }   // v5.1.1272   // v5.1.1269: ロゴのドラッグで固めた/ほどいた並びを覚える(on=自由)
     if (message && message.type === 'meosLogoOpen') { try { await vscode.env.openExternal(vscode.Uri.parse(message.git ? 'https://github.com/LAIxai/MeOS' : 'https://open-vsx.org/extension/lai/lai-membrane')); } catch (_) { } return; }   // v4.2.721: MeOSロゴ(Shift=Git)
     if (message && message.type === 'handPoof') { meosPlayNoChange(true); return; }   // v4.2.548: 手の駒を捨てた音= 🔔 で選んだ音
     if (message && message.type === 'setPointerHand') {   // ★v4.2.109: Me Dock の駒で手を選ぶ= 設定に書く(切替は設定の変化が引き受ける)

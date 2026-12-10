@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1272 (2026-12-11)
+- The first time the tiles become rearrangeable (🔤), the M and D tiles swap places and back once by themselves, to show that they can be moved. The order itself is not changed.
+
 ### v5.1.1271 (2026-12-11)
 - Right after installing or updating MeOS, the Me Dock tiles always start unlocked (🔤). A locked order is kept only while the same version stays installed.
 
