@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1269 (2026-12-10)
+- The Me Dock letter tiles can now always be rearranged by dragging (a plain click still warps as before). Drag the MeOS logo to lock the current order (a small 🔒 appears on the logo); drag it again to unlock. The logo shows the move hand on hover, so it reads as draggable.
+- The [M][e] menu-bar shortcut for opening the rearranging is removed.
+
 ### v5.1.1268 (2026-12-10)
 - Ordinary stop lines get the boxed × again, now as a fourth button on the left, right after ⚫⚪. It appears only while the line's buttons are lit (click 🛑 or another button; 10 s), so a stray click never removes a line. The text cursor stays where it was.
 
