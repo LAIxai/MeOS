@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1280 (2026-12-11)
+- Left and right organs: a file can now hold two cerebral cortex bands and two hippocampus bands. The ones you already have are the left ones, unchanged. Make a right one from the stop line menu (its pictures face the other way); Anywhere Toolbar then shows a button for it, which takes you to your last place there.
+
 ### v5.1.1279 (2026-12-11)
 - The stop line menu now stands out from the Me Dock: a cream card with an orange frame. Its labels are shorter, so each one fits on one line.
 

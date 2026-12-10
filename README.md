@@ -249,7 +249,7 @@ the lines outside, up to the end of the membrane around it). The word is the nex
 if it is off, so Cmd+↓ passes it. The colour is the rest: red **STOP** all on, blue **OFF** all off, yellow when the
 lines after the next one differ from it. Click the right sign and a menu opens
 in the Me Dock, right beside it: red STOP (all on), blue OFF (all off), yellow STOP (only the next one on), yellow OFF
-(only the next one off) — or 🧠 / the seahorse, which turns this one line into a cerebral cortex or hippocampus band,
+(only the next one off) — or 🧠 / the seahorse, which turns this one line into a cerebral cortex or hippocampus band (one left, one right of each),
 so you need not remember which lines to combine. With no line ahead the sign is a black **NONE**. The signs are read from the text, so a line you switch by hand changes them too.
 
 Type it, or press it. A line holding only one of the eight marks becomes that stop line when you press Enter — no new
