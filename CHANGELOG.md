@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1262 (2026-12-10)
+- When the line just above a 🚦 is a rule (or the membrane's edge), MeOS first adds an empty line above the 🚦 and lands you there, instead of landing below the 🚦.
+
 ### v5.1.1261 (2026-12-10)
 - You now land just above the 🚦, at the end of the line, and a new 🚦 goes just below the last place you were. Write on from there and the 🚦 keeps moving down ahead of you — handy when each membrane is a chapter you are writing.
 
