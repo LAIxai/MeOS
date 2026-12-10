@@ -7487,7 +7487,7 @@ function meosFofPair(doc, n) {
   n = n || 7;
   try {
     const hits = meosPuzzleTagsOf(doc, n); if (!hits.length) return null;
-    const fn = meosPuzzleFGet(doc, n), f = hits.find(h => h.name === fn) || (hits.length === 1 ? hits[0] : null); if (!f) return null;
+    const fn = meosPuzzleFGet(doc, n), f = hits.find(h => h.name === fn) || (hits.length === 1 ? hits[0] : null) || meosPuzzleFAuto(doc, n, hits); if (!f) return null;
     const rest = hits.filter(h => h !== f).sort((a, b) => (a.name < b.name ? 1 : -1)), L = meosDocLines(doc);
     const two = (h) => meosFofIsTwo(L[h.line], n);
     const w = _meosFofWant && _meosFofWant.uri === doc.uri.toString() && (_meosFofWant.n || 7) === n ? rest.find(h => h.name === _meosFofWant.name) : null;
@@ -8032,6 +8032,7 @@ async function meosPuzzleTag(ch, opt) {
     { const _ns = hits.filter(h => !meosPzIsSigLine(doc, h.line)); if (_ns.length) hits = _ns; }   // v5.1.1258: 🚦は表(F)の候補にしない
     let f = hits.find(h => h.name === meosPuzzleFGet(doc, n));
     if (!f && hits.length === 1) { f = hits[0]; meosPuzzleFSet(doc, n, f.name); }
+    if (!f) f = meosPuzzleFAuto(doc, n, hits);   // v5.1.1260: F を失った膜
     // ★v5.1.541: Opt+クリック= 全ての印を順に巡るだけ。Mac の Ctrl+クリックは右クリック扱いなので Opt(v5.1.72 の 🔐 と同じ事情)
     // ★v5.1.544(俊克 11.06「直接消すに揃える」): 全ての字で押し直しの削除をやめた(539 の撤回)。消すのは本文で直接・F の付け替えは本文の札(meosFofChipClick)
     if (opt && opt.cycle) { const cur = ed.selection.active.line, nx = hits.find(h => h.line > cur) || hits[0]; { const _sh = await meosPuzzleLand(ed, nx.line, ch === 'f' || !!meosFofRange(doc, n)); if (ch === 'f') meosFofSettle(_sh || ed, nx.line, {}); } meosDbg('[puzzleTag] ' + ch + ' を巡った 行=' + (nx.line + 1)); return; }
@@ -8040,7 +8041,7 @@ async function meosPuzzleTag(ch, opt) {
     else { const cur = ed.selection.active.line, nx = hits.find(h => h.line > cur); line = (nx || hits[0]).line;
       vscode.window.setStatusBarMessage('MeOS: ' + ch + ' has ' + hits.length + ' marks \u2014 click the mark to keep in the text; it becomes the front.', 5000); }
     { const _mem = ch === 'f' || !!meosFofRange(doc, n); /* v5.1.1259(俊克 pm00:51「c以外を不完全なままにしていたのは、必ず頭に移動するようにしておきたかったから」): 膜でない字は必ず頭へ(1258 の🚦は撤回) */
-      const _sg = _mem && f ? meosPzSigLand(doc, n) : null, _sv = _mem && f && !_sg ? meosFofSavedPos(doc, n) : null; if (_sv) line = _sv.start; const _sh = await meosPuzzleLand(ed, line, _mem, _sg ? _sg.pos : _sv ? _sv.pos : null); if (_sg) meosFofGuardSet(_sh || ed); else if (_sv) await meosPzSigShow(_sh || ed, n);   /* v5.1.1253: 🚦があればそこへ(動かない栞)・無ければ最後に居た場所へ飛んで🚦を書く */   /* v5.1.588: P1〜P6 も膜があれば♥と同じ= 1段目へ・最後にいた場所へ(ポインターを運ぶのは♥だけ) */ if (ch === 'f') meosFofSettle(_sh || ed, line, { gate: !!(opt && opt.gate) }); }   // v5.1.569: ♥は Me Dock/mGATE からも1段目へ。ポインターを運ぶのは mGATE から
+      const _sg = _mem && f ? meosPzSigLand(doc, n) : null, _sv = _mem && f && !_sg ? meosFofSavedPos(doc, n) : null; if (_sv) line = _sv.start; const _sh = await meosPuzzleLand(ed, line, _mem, _sg ? _sg.pos : _sv ? _sv.pos : null); if (_sg) meosFofGuardSet(_sh || ed); else if (_sv || (_mem && f && ch !== 'f')) await meosPzSigShow(_sh || ed, n);   /* v5.1.1260: 最後に居た場所が無い(空の膜・初めて)= 着いた頭に🚦(俊克 10:59「最初に飛んだ着地点に点線を書き込む」) */   /* v5.1.1253: 🚦があればそこへ(動かない栞)・無ければ最後に居た場所へ飛んで🚦を書く */   /* v5.1.588: P1〜P6 も膜があれば♥と同じ= 1段目へ・最後にいた場所へ(ポインターを運ぶのは♥だけ) */ if (ch === 'f') meosFofSettle(_sh || ed, line, { gate: !!(opt && opt.gate) }); }   // v5.1.569: ♥は Me Dock/mGATE からも1段目へ。ポインターを運ぶのは mGATE から
     meosDbg('[puzzleTag] ' + ch + '=P' + n + ' へ飛んだ' + (f ? '(F)' : '(F無し・候補)') + ' 行=' + (line + 1) + ' (' + hits.length + '本)');
   } catch (e) { meosDbg('[puzzleTag] ' + (e && e.message)); }
 }
@@ -8090,6 +8091,10 @@ function meosPostPuzzleDots(soon) {
   }, soon ? 60 : 1200);
 }
 // F の覚え= ファイル+字 → 名前(この Mac の覚え)
+// ★v5.1.1260(俊克 pm00:59 改良1「e(P2)は前から空の膜として入れてあった…🚦が出ない、なぜ?」): 表(F)は globalState に文書の住所ごとに控えている= 日記が金庫(meos-vault:)へ移る前に作った膜は F を失い、膜と認められていなかった(ログ「F無し・候補」)。
+//   F が無くても、▼の印がちょうど1本で▲の相方が居れば、その▼を F とみなして控え直す
+function meosPuzzleFAuto(doc, n, hits) { try { if (!n || n === 7) return null; const L = meosDocLines(doc), two = hits.filter(h => meosFofIsTwo(L[h.line], n)), up = two.filter(h => { const k = meosPzmMark(L[h.line], n); return k && k[1].indexOf('\u25bc') >= 0; });
+    if (up.length !== 1 || two.length < 2) return null; meosPuzzleFSet(doc, n, up[0].name); meosDbg('[puzzleTag] P' + n + ' の F が無い→ ▼の印を F にした(' + up[0].name + ')'); return up[0]; } catch (_) { return null; } }
 function meosPuzzleFGet(doc, n) { try { return (extensionContext.globalState.get('meosPuzzleF', {}) || {})[doc.uri.toString() + '|' + n] || ''; } catch (_) { return ''; } }
 function meosPuzzleFSet(doc, n, name) { try { const m = Object.assign({}, extensionContext.globalState.get('meosPuzzleF', {}) || {}); m[doc.uri.toString() + '|' + n] = name; extensionContext.globalState.update('meosPuzzleF', m); } catch (_) { } }
 // ★v4.2.563: 複製は F をまとえない= 貼られた/写された印の名前が、他の所に既に在れば、その印は「今生まれた」と打ち直す(時刻を今に)。

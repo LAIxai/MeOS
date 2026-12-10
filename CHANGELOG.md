@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1260 (2026-12-10)
+- Fixed: a membrane whose letter had lost its front mark was not treated as a membrane (the front is remembered per file address, so a membrane made before its file moved — for example into the vault — lost it). When there is no front, the one ▼ mark with a ▲ partner becomes the front again.
+- The first time a letter takes you into its membrane (no last place yet — an empty membrane, say), the 🚦 goes where you land. Since a 🚦 stays put, an empty membrane used as a fixed landing place keeps sending you there.
+
 ### v5.1.1259 (2026-12-10)
 - Undid the 🚦 for letters that are not a membrane (from 1258): such a letter always takes you to its mark again, as before. Only a letter with a ▼▲ membrane remembers the last place and leaves a 🚦.
 
