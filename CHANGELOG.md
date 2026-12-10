@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1274 (2026-12-11)
+- The hint moves are slower and easier to follow: each tile slides for 0.7 s, with a 0.5 s pause between the two moves.
+
 ### v5.1.1273 (2026-12-11)
 - Changed: the hint now happens the first time you drag the logo back to 🔤 yourself, and it really rearranges the tiles: M slides to the right of D, then D slides to the left of e. The new order stays, so you notice it later even if you were not looking.
 
