@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1266 (2026-12-10)
+- Stop lines get the same boxed × to the right of the right-hand signal. On an ordinary stop line it shows while the line's buttons are lit (after you click it, for 10 s); on the dotted lines of an anywhere-toolbar it is always there.
+- Removing one dotted line of a temporary toolbar (two dotted lines) removes the other as well. The text cursor stays where it was.
+
 ### v5.1.1265 (2026-12-10)
 - The remove button is now a small boxed ×, like closing a browser tab (🗑️ felt too big for one line).
 - The Ⓣ beside a diary 🚦 is green on white — the reverse of the green Ⓣ warp button — so it reads as "today's diary".
