@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1256 (2026-12-10)
+- Fixed: only the dotted line of a 🚦 showed — the 🚦 and its P label were hidden along with the mark's text.
+
 ### v5.1.1255 (2026-12-10)
 - Opt+↑/↓ (Jump to ══) now stops at a 🚦 too, even though it is a dotted line: it lands on the line just below the 🚦 — the last place you were.
 
