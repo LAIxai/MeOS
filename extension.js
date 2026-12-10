@@ -7970,10 +7970,6 @@ function meosPzSigWatch(e) { try {
     const ed = e && e.textEditor; if (!ed || !ed.document || !meosIsProseDoc(ed.document)) return; const doc = ed.document, u = doc.uri.toString(), L = ed.selection.active.line, prev = _meosPzPrev; _meosPzPrev = { uri: u, line: L, doc, ver: doc.version };
     if (!prev) return; const K = vscode.TextEditorSelectionChangeKind; if (e.kind === K.Mouse || e.kind === K.Keyboard) return;
     const pd = prev.doc; if (!pd || pd.isClosed) return; const sameDoc = prev.uri === u;
-    { const c = _meosPzCur; if (c && c.uri === prev.uri) {   /* v5.1.1258: 膜でない字= 着いた所から動いて、次のワープで離れたら、その直前の場所に🚦 */
-        if (sameDoc && L === c.line) return;   // 字で着いた瞬間
-        if (sameDoc && doc.version !== prev.ver) return;   // 打鍵/貼り付けで動いた(ワープでない)
-        if (!sameDoc || Math.abs(L - prev.line) > 1) { _meosPzCur = null; if (prev.line !== c.line && meosPzSigLine(pd, c.n) < 0) { meosDbg('[pzSig] ワープで P' + c.n + '(膜でない字) を離れた→ 最後に居た場所に🚦'); meosPzSigWrite(pd, c.n, prev.line, sameDoc ? ed : null); } } } }
     for (let n = 1; n <= 7; n++) { const r = meosFofRange(pd, n); if (!r || !(prev.line > r.start && prev.line < r.end)) continue; if (sameDoc && L > r.start && L < r.end) continue; if (meosPzSigLine(pd, n) >= 0) continue;
       const sv = meosFofSavedPos(pd, n); if (!sv) continue; meosDbg('[pzSig] ワープで P' + n + ' の膜を出た→ 最後に居た場所に🚦'); meosPzSigWrite(pd, n, sv.pos.line, sameDoc ? ed : null); }
   } catch (_) { } }
@@ -8043,7 +8039,7 @@ async function meosPuzzleTag(ch, opt) {
     if (f) line = f.line;
     else { const cur = ed.selection.active.line, nx = hits.find(h => h.line > cur); line = (nx || hits[0]).line;
       vscode.window.setStatusBarMessage('MeOS: ' + ch + ' has ' + hits.length + ' marks \u2014 click the mark to keep in the text; it becomes the front.', 5000); }
-    { const _mem = ch === 'f' || !!meosFofRange(doc, n); if (!_mem) { const _sgN = meosPzSigLand(doc, n); const _shN = await meosPuzzleLand(ed, _sgN ? _sgN.sl : line, false, _sgN ? _sgN.pos : null); const _eN = _shN || ed; _meosPzCur = { uri: doc.uri.toString(), n, line: _eN.selection.active.line }; meosFofGuardSet(_eN); meosDbg('[pzSig] ' + ch + '(膜でない字) ' + (_sgN ? '🚦へ 行' + (_sgN.sl + 1) : '印へ(ワープで出たら最後の場所に🚦)')); return; }   /* ★v5.1.1258(俊克 pm00:44 バグ1「🚦はパズルのピース毎に出して・e ボタンで飛んでも出ない」): 膜でない字= 着いてから次のワープまでを「その字の中」とみなす */
+    { const _mem = ch === 'f' || !!meosFofRange(doc, n); /* v5.1.1259(俊克 pm00:51「c以外を不完全なままにしていたのは、必ず頭に移動するようにしておきたかったから」): 膜でない字は必ず頭へ(1258 の🚦は撤回) */
       const _sg = _mem && f ? meosPzSigLand(doc, n) : null, _sv = _mem && f && !_sg ? meosFofSavedPos(doc, n) : null; if (_sv) line = _sv.start; const _sh = await meosPuzzleLand(ed, line, _mem, _sg ? _sg.pos : _sv ? _sv.pos : null); if (_sg) meosFofGuardSet(_sh || ed); else if (_sv) await meosPzSigShow(_sh || ed, n);   /* v5.1.1253: 🚦があればそこへ(動かない栞)・無ければ最後に居た場所へ飛んで🚦を書く */   /* v5.1.588: P1〜P6 も膜があれば♥と同じ= 1段目へ・最後にいた場所へ(ポインターを運ぶのは♥だけ) */ if (ch === 'f') meosFofSettle(_sh || ed, line, { gate: !!(opt && opt.gate) }); }   // v5.1.569: ♥は Me Dock/mGATE からも1段目へ。ポインターを運ぶのは mGATE から
     meosDbg('[puzzleTag] ' + ch + '=P' + n + ' へ飛んだ' + (f ? '(F)' : '(F無し・候補)') + ' 行=' + (line + 1) + ' (' + hits.length + '本)');
   } catch (e) { meosDbg('[puzzleTag] ' + (e && e.message)); }

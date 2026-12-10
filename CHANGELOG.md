@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1259 (2026-12-10)
+- Undid the 🚦 for letters that are not a membrane (from 1258): such a letter always takes you to its mark again, as before. Only a letter with a ▼▲ membrane remembers the last place and leaves a 🚦.
+
 ### v5.1.1258 (2026-12-10)
 - Every puzzle letter now gets its 🚦, not only the ones with a ▼▲ membrane. For a letter whose marks are not a membrane (a single mark, or several with no front chosen), the time between pressing the letter and your next warp counts as being "in" it: warp away and a 🚦 is left at the last place you were; press the letter again and you land at the 🚦.
 - A 🚦 is never taken as the front mark of its letter.
