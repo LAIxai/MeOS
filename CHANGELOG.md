@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1275 (2026-12-11)
+- The hint now looks like a real drag: the tile grows to double size, passes its neighbours one by one (they swap places as it goes, like the macOS Dock), then shrinks back when dropped. It is slower, about 6 seconds in all.
+
 ### v5.1.1274 (2026-12-11)
 - The hint moves are slower and easier to follow: each tile slides for 0.7 s, with a 0.5 s pause between the two moves.
 

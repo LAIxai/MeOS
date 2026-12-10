@@ -39384,13 +39384,16 @@ set(${meosJumbleLocked() ? 'false' : 'true'},true);
 /* v5.1.1273(俊克 1272「それでは気づかない」): 自分でロゴ→🔤に戻した最初の1回(版を上げた直後の🔤では動かさない)に、本当に並べ替えて終わる= 戻さない。
    M を D の右へ入れ、0.5秒後に D を e の左へ(MeDockⓉ→ DeMockⓉ)。見ていなくても、あとで並びが変わっていて気づく。動いた字は FLIP(前の位置から translate で滑らせる・拡大の transform とぶつからない) */
 let demoDue=${meosJumbleDemoDue() ? 'true' : 'false'};
-function slide(t,ref,before){const row=document.getElementById('md-tiles');if(!row||!t||!ref||t===ref)return;const ts=[...row.querySelectorAll('.md-tile')],x0=new Map(ts.map(x=>[x,x.getBoundingClientRect().left]));
-row.insertBefore(t,before?ref:ref.nextSibling);const up=-Math.round(t.getBoundingClientRect().height*.45);
-for(const x of ts){const d=x0.get(x)-x.getBoundingClientRect().left;if(Math.abs(d)<.5)continue;const k=x===t?[{translate:d+'px 0'},{translate:(d/2)+'px '+up+'px'},{translate:'0 0'}]:[{translate:d+'px 0'},{translate:'0 0'}];if(x===t){x.style.position='relative';x.style.zIndex='7';}const an=x.animate(k,{duration:SLIDE_MS,easing:'ease-in-out'});if(x===t)an.onfinish=()=>{x.style.zIndex='';};}
-try{vscode.postMessage({type:'mdDbg',info:'[jumbleDemo] '+t.dataset.ch+' を動かした 並び='+[...row.querySelectorAll('.md-tile')].map(x=>x.dataset.ch).join('')+' 動き='+document.getAnimations().length+' hidden='+document.hidden});}catch(_){}}
-const SLIDE_MS=700,PAUSE_MS=500;/* v5.1.1274(俊克 1273 バグ1「一瞬で変わる」): 1手0.7秒で滑らせ、止まって0.5秒置いてから次の手 */
-function demo(){try{vscode.postMessage({type:'mdDbg',info:'[jumbleDemo] 呼ばれた due='+demoDue+' jumble='+window.__mdJumble});}catch(_){}if(!demoDue||!window.__mdJumble)return;const row=document.getElementById('md-tiles');const m=row&&row.querySelector('.md-tile[data-ch="M"]'),d=row&&row.querySelector('.md-tile[data-ch="D"]');if(!m||!d)return;demoDue=false;
-slide(m,d,false);setTimeout(()=>{const e=row.querySelector('.md-tile[data-ch="e"]');slide(d,e,true);setTimeout(()=>{if(window.__mdTilesCommit)window.__mdTilesCommit();},SLIDE_MS+20);vscode.postMessage({type:'mdJumbleDemoDone'});},SLIDE_MS+PAUSE_MS);}
+/* v5.1.1275(俊克 1274「実際のように、ピースを拡大して、それが動く姿をシミュレート」「もう少しゆっくり」): 本物のドラッグと同じ姿= 掴んだ字を2倍(.dragging)にして、隣の字を1つずつ越えていく(越えた字はその場で入れ替わる=macOSのDock)。放したら元の大きさへ */
+const GROW_MS=600,STEP_MS=900,DROP_MS=500,PAUSE_MS=1000;const wait=(ms)=>new Promise(r=>setTimeout(r,ms));
+function step(row,t,ref,before){const ts=[...row.querySelectorAll('.md-tile')],x0=new Map(ts.map(x=>[x,x.getBoundingClientRect().left]));row.insertBefore(t,before?ref:ref.nextSibling);
+for(const x of ts){const d=x0.get(x)-x.getBoundingClientRect().left;if(Math.abs(d)<.5)continue;x.animate([{translate:d+'px 0'},{translate:'0 0'}],{duration:x===t?STEP_MS:Math.round(STEP_MS*.45),delay:x===t?0:Math.round(STEP_MS*.4),easing:x===t?'linear':'ease-out',fill:'backwards'});}}
+async function drag(row,t,target,before){const tiles=()=>[...row.querySelectorAll('.md-tile')];t.style.transition='transform .5s ease';t.classList.add('dragging');await wait(GROW_MS);
+for(let g=0;g<7;g++){const ts=tiles(),i=ts.indexOf(t);const want=before?(ts.indexOf(target)>i?ts.indexOf(target)-1:ts.indexOf(target)):(ts.indexOf(target)>i?ts.indexOf(target):ts.indexOf(target)+1);if(want===i)break;const nb=ts[want>i?i+1:i-1];step(row,t,nb,want<i);await wait(STEP_MS);}
+await wait(250);t.classList.remove('dragging');await wait(DROP_MS);t.style.transition='';
+try{vscode.postMessage({type:'mdDbg',info:'[jumbleDemo] '+t.dataset.ch+' を動かした 並び='+tiles().map(x=>x.dataset.ch).join('')+' hidden='+document.hidden});}catch(_){}}
+async function demo(){try{vscode.postMessage({type:'mdDbg',info:'[jumbleDemo] 呼ばれた due='+demoDue+' jumble='+window.__mdJumble});}catch(_){}if(!demoDue||!window.__mdJumble)return;const row=document.getElementById('md-tiles');const m=row&&row.querySelector('.md-tile[data-ch="M"]'),d=row&&row.querySelector('.md-tile[data-ch="D"]');if(!m||!d)return;demoDue=false;vscode.postMessage({type:'mdJumbleDemoDone'});
+await drag(row,m,d,false);await wait(PAUSE_MS);const e=row.querySelector('.md-tile[data-ch="e"]');if(e)await drag(row,d,e,true);if(window.__mdTilesCommit)window.__mdTilesCommit();}
 lg.addEventListener('pointerdown',ev=>{if(ev.button!==0)return;ev.preventDefault();p={pid:ev.pointerId,x:ev.clientX,y:ev.clientY,moved:false,shift:ev.shiftKey};try{lg.setPointerCapture(ev.pointerId);}catch(_){}});
 lg.addEventListener('pointermove',ev=>{if(!p||ev.pointerId!==p.pid||p.moved)return;if(Math.abs(ev.clientX-p.x)+Math.abs(ev.clientY-p.y)<5)return;p.moved=true;document.body.classList.add('meos-gripping');});
 lg.addEventListener('pointerup',ev=>{if(!p||ev.pointerId!==p.pid)return;const q=p;p=null;try{lg.releasePointerCapture(ev.pointerId);}catch(_){}document.body.classList.remove('meos-gripping');
