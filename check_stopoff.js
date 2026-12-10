@@ -38,7 +38,7 @@ const origLoad = Module._load;
 Module._load = function (r) { if (r === 'vscode') return stub; return origLoad.apply(this, arguments); };
 const SRC = path.join(__dirname, 'extension.js');
 const TMP = path.join(require('os').tmpdir(), 'meos_check_pzm_' + process.pid + '.js');
-fs.writeFileSync(TMP, fs.readFileSync(SRC, 'utf8') + '\nmodule.exports.__t = { meosMemRecentlyFolded, _meosMemJustFolded, MEOS_RULE_LINE_RE, MEOS_RULE_OFF_RE, MEOS_STOP_OFF_URL, MEOS_STOP_SIGN_URL, meosStopLight, meosStopIsFaint, meosIsRuleAny, meosStopOffText, meosStopNextLines, meosStopSignal, MEOS_STOP_YELLOW_URL, MEOS_STOP_YELLOW_OFF_URL, MEOS_STOP_NONE_URL, meosStopBtnSpots, meosStopToggleSelf, meosStopCycleNext, meosStopKindOf, meosMembraneRuleTarget, meosStopLineNear, makeDecorations, meosApplyTimerLineDecorations, setCtx: (c) => { extensionContext = c; } };\n', 'utf8');
+fs.writeFileSync(TMP, fs.readFileSync(SRC, 'utf8') + '\nmodule.exports.__t = { meosMemRecentlyFolded, _meosMemJustFolded, MEOS_RULE_LINE_RE, MEOS_RULE_OFF_RE, MEOS_STOP_OFF_URL, MEOS_STOP_SIGN_URL, meosStopLight, meosStopIsFaint, meosShelfBtns, meosIsRuleAny, meosStopOffText, meosStopNextLines, meosStopSignal, MEOS_STOP_YELLOW_URL, MEOS_STOP_YELLOW_OFF_URL, MEOS_STOP_NONE_URL, meosStopBtnSpots, meosStopToggleSelf, meosStopCycleNext, meosStopKindOf, meosMembraneRuleTarget, meosStopLineNear, makeDecorations, meosApplyTimerLineDecorations, setCtx: (c) => { extensionContext = c; } };\n', 'utf8');
 let T; try { T = require(TMP).__t; } finally { try { fs.unlinkSync(TMP); } catch (_) { } }
 let ng = 0;
 const ok = (cond, label, got) => { console.log((cond ? '  ok  ' : ' NG   ') + label + (cond ? '' : '   ← ' + JSON.stringify(got))); if (!cond) ng++; };
@@ -154,7 +154,8 @@ const R = '<!-- Mew!UFC --- -->', RO = '<!-- Mew!UFC --- 🚫 -->', W = '<!-- Me
   const h9 = hid(9); ok((h9.length === 6 || (h9.length === 7 && h9[6][0] === 8)) && h9[0][1] === 1 && h9[1][1] === 2 && h9[2][1] === 3 && h9[3][1] === 4 && h9[0][2] !== h9[1][2], 'オンの線は桁1・2・3・4で割る(札が幅0にならない・v5.1.739 ↺の札は桁2・v5.1.753 ⚫⚪は桁3・v5.1.1266 濃く出ている線は×の桁8でも)', h9.map(x => [x[0], x[1]]));
   { const DT = '<!-- Mew!UFC ... \u26aa -->', R2 = '<!-- Mew!UFC --- -->';   // ★v5.1.1266: ×の桁
     const dS = doc(['a', DT, DT, 'b', R2, 'c', 'd', R2, 'e']); const a1 = T.meosStopBtnSpots(dS, 1, null), a2 = T.meosStopBtnSpots(dS, 2, null), a4 = T.meosStopBtnSpots(dS, 4, null);
-    ok(a1 && a2 && a1.del > 8 && a2.del > 8 && a1.del + 1 < DT.length, '★棚の点線2本= いつも×(棚の札の次の桁)', [a1 && a1.del, a2 && a2.del]);
+    { const b1 = T.meosShelfBtns(dS, 1), b2 = T.meosShelfBtns(dS, 2), x1 = b1.find(b => b.key === 'x'), x2 = b2.find(b => b.key === 'x');
+      ok(a1 && a1.del === -1 && x1 && x2 && x1.col === Math.max(...b1.filter(b => b.key !== 'x').map(b => b.col)) + 1 && x2.col < DT.length, '★v5.1.1267 棚の点線2本= ×は棚の札(最後の札の次の桁)・浮かせた×は無し', [a1 && a1.del, b1.map(b => b.key + b.col).join(' '), b2.map(b => b.key + b.col).join(' ')]); }
     ok(a4 && a4.del === -1, '★ふつうの線は濃く出ていない時は×なし', a4 && a4.del); }
   console.log(ng ? 'NG ' + ng + '件' : 'ALL OK'); process.exit(ng ? 1 : 0);
 })();

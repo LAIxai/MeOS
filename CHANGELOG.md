@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1267 (2026-12-10)
+- Fixed: the × at the right end of an anywhere-toolbar's dotted line could not be clicked. It is now one of the toolbar's own buttons, right after the version (after 🌔/☀️ when they are shown).
+- The × on ordinary stop lines is withdrawn for now (it had the same problem).
+
 ### v5.1.1266 (2026-12-10)
 - Stop lines get the same boxed × to the right of the right-hand signal. On an ordinary stop line it shows while the line's buttons are lit (after you click it, for 10 s); on the dotted lines of an anywhere-toolbar it is always there.
 - Removing one dotted line of a temporary toolbar (two dotted lines) removes the other as well. The text cursor stays where it was.
