@@ -8872,7 +8872,7 @@ let _meosShelfRuleClickT = null;
 function meosShelfOnRuleClick(e) { try {
     const ed = e && e.textEditor; if (!ed || !ed.document || ed.document.languageId !== 'markdown' || e.kind !== vscode.TextEditorSelectionChangeKind.Mouse || e.selections.length !== 1 || !e.selections[0].isEmpty) return;
     const doc = ed.document, i = e.selections[0].active.line, c = e.selections[0].active.character;
-    if (!meosShelfIsRule(doc, i)) return; { const _d = meosStopBtnSpots(doc, i); if (_d && _d.del > 0 && (c === _d.del || c === _d.del + 1)) return; if (meosShelfBtns(doc, i).some(b => b.key === 'x' && b.col === c)) return; }   // v5.1.1266: ×を押した= 片付け/棚足しはしない
+    if (!meosShelfIsRule(doc, i)) return; { const _d = meosStopBtnSpots(doc, i); if (_d && _d.del > 0 && c === _d.del) return; if (meosShelfBtns(doc, i).some(b => b.key === 'x' && b.col === c)) return; }   // v5.1.1266: ×を押した= 片付け/棚足しはしない
     if (meosShelfIsRule(doc, i - 1) || meosShelfIsRule(doc, i + 1)) { meosShelfTidySoon(ed); return; }   // 棚の線を押した= 片付け(押した棚が一番近い)
     if (meosRule3Member(doc, i) || meosOrganBandMember(doc, i)) return;
     const sp = meosStopBtnSpots(doc, i); if (!sp || !sp.on || !(sp.pad > 0)) return; if ([sp.self, sp.rot, sp.dot, sp.bulk].indexOf(c) >= 0) return;   // 線の札を押した
@@ -17339,7 +17339,8 @@ function meosStopBtnSpots(doc, i, editor) {   // 札の桁: 1= 自分(左の🛑
     if (meosFenceLines(doc).has(i)) return null;
     if (editor) { try { if (meosShowsRawLineStable(editor, i) || meosRuleHidden(editor, i)) return null; } catch (_) { } }
     const next = meosStopNextLines(doc, i) || [], sig = meosStopSignal(next);
-    return { on, next, sig, self: 1, rot: on ? 2 : -1, dot: on ? 3 : -1, bulk: sig === 'none' ? -1 : (on ? 6 : 2), pad: on ? 5 : -1, gap: on ? 4 : -1, del: meosStopDelCol(doc, i, on, t) };   // ★v5.1.753: ↻の右に⚫⚪の札(桁3)・詰め物4・箱5・右6   // ★v5.1.739(俊克 pm08:31「左側の停止線ボタンに↺ボタンを付けて線種を変えられるように。右肩ではなく右の真横」): オンの線= 桁2に↺の札・詰め物は桁3・箱は桁4・右の札は桁5   // ★v5.1.673: オンの線= 桁2に詰め物・桁3に線の箱(箱は字の前の絵= 桁2と桁3の間に立つ)= 線を押すと桁2か3(何もしない)・右の札は桁4
+    const del = meosStopDelCol(doc, i, on, t), dx = del > 0 ? 1 : 0;   // ★v5.1.1268(俊克「作って」= ⚫⚪の右に×): 濃く出ている間だけ ×の札(桁4)・詰め物/箱/右の札を1つずつ右へ(5/6/7)
+    return { on, next, sig, self: 1, rot: on ? 2 : -1, dot: on ? 3 : -1, bulk: sig === 'none' ? -1 : (on ? 6 + dx : 2), pad: on ? 5 + dx : -1, gap: on ? 4 + dx : -1, del };   // ★v5.1.753: ↻の右に⚫⚪の札(桁3)・詰め物4・箱5・右6   // ★v5.1.739(俊克 pm08:31「左側の停止線ボタンに↺ボタンを付けて線種を変えられるように。右肩ではなく右の真横」): オンの線= 桁2に↺の札・詰め物は桁3・箱は桁4・右の札は桁5   // ★v5.1.673: オンの線= 桁2に詰め物・桁3に線の箱(箱は字の前の絵= 桁2と桁3の間に立つ)= 線を押すと桁2か3(何もしない)・右の札は桁4
   } catch (_) { return null; }
 }
 async function meosStopCycleKind(ed, i, to) { const doc = ed.document, t = doc.lineAt(i).text; if (!MEOS_RULE_LINE_RE.test(t)) return false;   // v5.1.739: ↺= 線種を次へ(MEOS_STOP_KINDS の順に8種を巡る) / v5.1.745: to= その番号へ
@@ -17353,25 +17354,26 @@ function meosStopCaretAway(editor, ln) { try { const pv = _meosPrevCaretPos;
   if (pv && pv.line !== ln && pv.line < editor.document.lineCount) { const P = new vscode.Position(pv.line, pv.character); editor.selection = new vscode.Selection(P, P); } else meosParkCaretAfterPress(editor, ln); } catch (_) { } }
 // ★v5.1.748(俊克 747 👍1「この透明度で良い。ステルスモードにして、クリックしたら従来通り濃く出す」): 押した線は濃く(押すたびに延びる)・3秒触らなければ薄いへ戻る
 const MEOS_STOP_LIT_MS = 10000;   // v5.1.750(俊克 749 改良1「3秒は短いので、10秒にしよう」)
- let _meosStopLit = null; const MEOS_STOP_DEL_ON = false;
+ let _meosStopLit = null; const MEOS_STOP_DEL_ON = true;
+const MEOS_STOP_DEL_URL = 'data:image/svg+xml;base64,' + Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20"><rect x="1.5" y="1.5" width="17" height="17" rx="3.5" fill="none" stroke="#8a8a8a" stroke-width="2"/><path d="M6.6 6.6L13.4 13.4M13.4 6.6L6.6 13.4" stroke="#a0a0a0" stroke-width="2.4" stroke-linecap="round"/></svg>').toString('base64');   // v5.1.1268: 🚦と同じ四角で囲った×
 // ★v5.1.1266(俊克 12.10 pm06:12「普通の停止線は、STOPボタンなどが出た時に右端に削除ボタン・どこでもツールバーの点線には常に・点線2本の仮設は1つ消したら残りも」):
 //   右の信号の右に四角で囲った×(🚦と同じ)。桁= 8(7 は詰め物)。棚の点線(…)は いつも・ふつうのオンの線は押して濃く出ている10秒の間だけ(見えない時に押せると行末の外を押して消える)
 function meosStopDelCol(doc, i, on, t) { try { if (!on || t.length < 12) return -1; if (meosRule3Member(doc, i) || meosOrganBandMember(doc, i)) return -1;
     if (meosTblBtnAt(doc, i)) return -1; const lit = !!_meosStopLit && _meosStopLit.key === doc.uri.toString() + ' ' + i, inShelf = meosShelfHeadAt(doc, i) || meosShelfHeadAt(doc, i - 1);
-    if (inShelf || !lit || !MEOS_STOP_DEL_ON) return -1; return 8;   // v5.1.1267: 棚の線は棚の札の×へ。ふつうの線の浮かせた×は押しても桁が届かない(棚と同じ)→ 止めておく
+    if (inShelf || !lit || !MEOS_STOP_DEL_ON) return -1; return 4;   // v5.1.1267: 棚の線は棚の札の×へ。ふつうの線の浮かせた×は押しても桁が届かない(棚と同じ)→ 止めておく
     const c = Math.max(MEOS_SHELF_COL0, ...meosShelfBtns(doc, i).map(b => b.col)) + 1; return c + 1 < t.length ? c : -1; } catch (_) { return -1; } }   // 棚の線= 棚の札(桁7〜)の次の桁
 async function meosStopDelete(editor, ln, keep) { try { const doc = editor.document; if (ln >= doc.lineCount || !meosShelfIsRule(doc, ln)) return;
     const ls = [ln]; if (meosShelfIsFaintDot(doc, ln)) { const o = meosShelfHeadAt(doc, ln) ? ln + 1 : (meosShelfHeadAt(doc, ln - 1) ? ln - 1 : -1); if (o >= 0 && meosShelfIsFaintDot(doc, o)) ls.push(o); }   // 点線2本の仮設= 組で消す
     ls.sort((a, b) => b - a); const pv = keep && keep.active ? { line: keep.active.line, character: keep.active.character } : _meosPrevCaretPos;
     await editor.edit(eb => { for (const k of ls) { if (k + 1 < doc.lineCount) eb.delete(new vscode.Range(k, 0, k + 1, 0)); else if (k > 0) eb.delete(new vscode.Range(k - 1, doc.lineAt(k - 1).text.length, k, doc.lineAt(k).text.length)); } });
-    for (const k of ls) meosShelfHistShift(editor, k, -1); if (_meosStopLit && _meosStopLit.key === doc.uri.toString() + ' ' + ln) { clearTimeout(_meosStopLit.timer); _meosStopLit = null; }
+    for (const k of ls) meosShelfHistShift(editor, k, -1); if (_meosStopLit && _meosStopLit.key === doc.uri.toString() + ' ' + ln) { clearTimeout(_meosStopLit.timer); _meosStopLit = null; } try { _meosNudgeHintsEv.fire(); } catch (_) { }
     const D = editor.document; let P = null; if (pv && ls.indexOf(pv.line) < 0) { const l = pv.line - ls.filter(k => k < pv.line).length, k2 = Math.min(Math.max(0, l), D.lineCount - 1); P = new vscode.Position(k2, Math.min(pv.character, D.lineAt(k2).text.length)); }   // 押す前のカーソルへ(消した行の分を詰める)
     if (!P) { const k2 = Math.min(Math.min(...ls), D.lineCount - 1); P = new vscode.Position(k2, 0); } const sel = new vscode.Selection(P, P); editor.selection = sel;
     setTimeout(() => { try { if (vscode.window.activeTextEditor === editor && !editor.selection.isEqual(sel)) editor.selection = sel; } catch (_) { } }, 120);
     meosDbg('[stopDel] ×で線を消した 行' + ls.slice().reverse().map(k => k + 1).join(',') + ' カーソル→ 行' + (P.line + 1)); meosCalmRefresh(editor); try { meosShelfPaint(editor); } catch (_) { }
   } catch (e) { meosDbg('[stopDel] err ' + (e && e.message)); } }
 function meosStopLight(editor, ln) { if (_meosStopLit && _meosStopLit.timer) clearTimeout(_meosStopLit.timer);
-  const k = editor.document.uri.toString() + ' ' + ln; _meosStopLit = { key: k, timer: setTimeout(() => { if (_meosStopLit && _meosStopLit.key === k) _meosStopLit = null; for (const ed of vscode.window.visibleTextEditors) if (k.startsWith(ed.document.uri.toString() + ' ')) meosApplyTimerLineDecorations(ed); }, MEOS_STOP_LIT_MS) }; }
+  const k = editor.document.uri.toString() + ' ' + ln, was = _meosStopLit && _meosStopLit.key; _meosStopLit = { key: k, timer: setTimeout(() => { if (_meosStopLit && _meosStopLit.key === k) _meosStopLit = null; try { _meosNudgeHintsEv.fire(); } catch (_) { } for (const ed of vscode.window.visibleTextEditors) if (k.startsWith(ed.document.uri.toString() + ' ')) meosApplyTimerLineDecorations(ed); }, MEOS_STOP_LIT_MS) }; if (was !== k) { try { _meosNudgeHintsEv.fire(); } catch (_) { } } }   // v5.1.1268: 濃い間だけ×の札= 札を出し直す
 let _meosStopDigit = null;
 function meosStopDigitArm(ed, i) { if (_meosStopDigit && _meosStopDigit.timer) clearTimeout(_meosStopDigit.timer);
   _meosStopDigit = { uri: ed.document.uri.toString(), line: i, timer: setTimeout(meosStopDigitDisarm, 1000) }; vscode.commands.executeCommand('setContext', 'meos.stopDigit', true); }
@@ -17611,7 +17613,7 @@ function meosApplyTimerLineDecorations(editor, fromHints) {
                 // ★v5.1.948: 👁️✏️ の押す桁で割る(1つの隠す範囲の内側に立てると絵も幅0)
                 _cuts.sort((a, b) => a - b); _cuts.push(txt.length);
                 for (let _k = 0; _k + 1 < _cuts.length; _k++) if (_cuts[_k + 1] > _cuts[_k]) (_k % 2 ? stopHide2 : badgeHide).push(new vscode.Range(i, _cuts[_k], i, _cuts[_k + 1]));
-                if (_sb45) { hintSkins.push({ range: new vscode.Range(i, 0, i, _sb45.dot > 0 ? 4 : _sb45.rot > 0 ? 3 : 2) }); if (_sb45.bulk > 0) hintSkins.push({ range: new vscode.Range(i, _sb45.bulk - 1, i, _sb45.bulk + 1) }); } }
+                if (_sb45) { hintSkins.push({ range: new vscode.Range(i, 0, i, _sb45.del > 0 ? 5 : _sb45.dot > 0 ? 4 : _sb45.rot > 0 ? 3 : 2) }); if (_sb45.bulk > 0) hintSkins.push({ range: new vscode.Range(i, _sb45.bulk - 1, i, _sb45.bulk + 1) }); } }
               const _sign = (u, pos) => 'url(' + u + ') ' + pos + ' center / ' + _S + 'em ' + _S + 'em no-repeat';
               const _nextU = !_sb45 ? MEOS_STOP_SIGN_URL : ({ red: MEOS_STOP_SIGN_URL, yellow: MEOS_STOP_YELLOW_URL, yellowOff: MEOS_STOP_YELLOW_OFF_URL, blue: MEOS_STOP_OFF_URL, none: MEOS_STOP_NONE_URL })[_sb45.sig] || MEOS_STOP_SIGN_URL;   // v5.1.652: 右= 次の線の信号
               // ★v5.1.746(俊克 745 改良3「両端の🛑と↻ボタンを通常時は非表示にして、ポインターを線の上にホーバーした時だけ表示」→ am00:4x「ホバーを試す」): オンの線は普段は線だけ(行の端から端まで)・
@@ -17621,6 +17623,7 @@ function meosApplyTimerLineDecorations(editor, fromHints) {
               // ★v5.1.749(俊克 am01:20「ステルスモードは完全に透明だよ。つまり、線だけが見えるようにしよう」): 普段のオンの線は線だけ(行の端から端まで)・押した線だけ3秒、標識と↻を濃く。押す札は普段もそのまま
               // ★v5.1.751(俊克 am01:54「1つ穴があった。OFFにすると、10秒経っても、ステルスモードにならない」): オフの線もステルス= 普段は同じ線種の線を薄く(30%→v5.1.752 で15%)=「線はあるが今は止まらない」。押すと10秒 青OFF と信号
               const _al53 = (!_off45 && meosStopIsFaint(txt)) ? MEOS_STOP_FAINT : 0;   // ★v5.1.756: オフは薄くせず灰色(MEOS_STOP_OFF_GREY)   // ★v5.1.753: 薄い線(⚪)とオフは同じ薄さ(1つの値)
+              const _del53 = (_sb45 && _sb45.del > 0) ? ', url(' + MEOS_STOP_DEL_URL + ') ' + (MEOS_STOP_BTN_CH * 3 + MEOS_STOP_HIT_DOT) + 'ch center / ' + (_S * 0.7) + 'em ' + (_S * 0.7) + 'em no-repeat' : '';   // v5.1.1268: ⚫⚪の右に×
               const _dot53 = (_sb45 && _sb45.dot > 0) ? ', url(' + meosStopDotUrl(meosStopEdgeColor(meosStopEdgeOf(doc, i)), !!_al53) + ') ' + (MEOS_STOP_BTN_CH * 2 + MEOS_STOP_HIT_DOT) + 'ch center / ' + (_S * 0.6) + 'em ' + (_S * 0.6) + 'em no-repeat' : '';
               // v5.1.1112: 器官の開始の帯の畳んだ頭を OFF の線の長さに → ★v5.1.1114(俊克 1113 改良3「短くするのは止めよう・短いまま開いているとOptジャンプを素通りしそうに見える」): 線は今まで通り端から端・▶/▼ は線の上に重ね、左右を空ける
               let _mk125 = '', _dz125 = false, _de125 = false; try { const _r125 = (meosRule3Heads(doc).role || new Map()).get(i); if (_r125 >= 11 && _r125 <= 14 && !_off45) _mk125 = _r125 <= 12 ? 'h' : 'c'; else if ((_r125 === 9 || _r125 === 10) && !_off45) { _mk125 = 'd'; _dz125 = _r125 === 9 && !meosOrganIsOpen(doc, i); _de125 = _r125 === 10; } } catch (_) { }   /* ★v5.1.1143(俊克 1142 改良1「日記帳線を閉じた時は中央の絵を閉じた日記に= 閉じている/開いているが見て分かる」): _dz125= 閉じた日記(中央だけ閉じた本) */   /* ★v5.1.1140(俊克 1138 改良1「日記線に顔となる絵が欲しくなる」→ GPT の日記帳3枚): 日記の6本線(開始9/終了10)も同じ形= 左端 閉じた本・中央 開いた本・右端 少し開いた本 */   // ★v5.1.1125(俊克 pm05:50「膜線の左端に、見かけ上で、２つのマークを表示しよう」): 器官の帯の頭の左端に 海馬=タツノオトシゴ / 大脳皮質=🧠(線はその右から)
@@ -17631,7 +17634,7 @@ function meosApplyTimerLineDecorations(editor, fromHints) {
                 _off45
                 ? _sign(MEOS_STOP_OFF_URL, 'left') + ', ' + _sign(_nextU, (MEOS_STOP_BTN_CH + 0.5) + 'ch')   // オフ= 線は消して左端に青OFF・隣に次の信号
                 : (_sb45 && _sb45.rot > 0)   // v5.1.739: 左の標識の右の真横に↺(札は桁2)・線は↺の後ろから
-                  ? _sign(MEOS_STOP_SIGN_URL, 'left') + ', ' + 'url(' + meosStopRotUrl(meosStopEdgeColor(meosStopEdgeOf(doc, i)), meosStopKindOf(txt)) + ') ' + (MEOS_STOP_BTN_CH + MEOS_STOP_HIT_ROT) + 'ch center / ' + (_S * 0.85) + 'em ' + (_S * 0.85) + 'em no-repeat' + _dot53 + ', ' + _sign(_nextU, 'right') + ', ' + meosStopLineCss((meosRule3KindShut(editor, doc, i) || meosStopKindOf(txt)), _S + 0.3, meosStopEdgeOf(doc, i), _S * 0.85 + 1.5 + (_dot53 ? 1.25 + 0.5 : 0), _al53)
+                  ? _sign(MEOS_STOP_SIGN_URL, 'left') + ', ' + 'url(' + meosStopRotUrl(meosStopEdgeColor(meosStopEdgeOf(doc, i)), meosStopKindOf(txt)) + ') ' + (MEOS_STOP_BTN_CH + MEOS_STOP_HIT_ROT) + 'ch center / ' + (_S * 0.85) + 'em ' + (_S * 0.85) + 'em no-repeat' + _dot53 + _del53 + ', ' + _sign(_nextU, 'right') + ', ' + meosStopLineCss((meosRule3KindShut(editor, doc, i) || meosStopKindOf(txt)), _S + 0.3, meosStopEdgeOf(doc, i), _S * 0.85 + 1.5 + (_dot53 ? 1.25 + 0.5 : 0) + (_del53 ? 1.2 + 0.5 : 0), _al53)
                   : _sign(MEOS_STOP_SIGN_URL, 'left') + ', ' + _sign(_nextU, 'right') + ', ' + meosStopLineCss((meosRule3KindShut(editor, doc, i) || meosStopKindOf(txt)), _S + 0.3, meosStopEdgeOf(doc, i));
               // ★v5.1.646(俊克 pm09:48 バグ1「開始膜の線がオンのときに、右の🛑上で選択指に変わらない。オフにすれば押せる」): 645 は右端の札の位置を詰め物の札(空白56個)の幅で見積もった= 札の字の幅と箱の ch がずれ、札が標識の下に来ていなかった。
               //   → 開始膜の線のオンは、箱そのものを札と札の間(桁2)に置き、左右に負の余白(札1つ分)= 箱は行頭から60ch に広がり、右の札は箱の右端(標識の所)から始まる。見積もりの詰め物は要らない
@@ -17648,12 +17651,11 @@ function meosApplyTimerLineDecorations(editor, fromHints) {
                   if (_os126) _cv('0', '4.2em'); }   /* 左= 行頭から左の線の始まり(左端の絵の少し先)まで。▼▲(z 4)と左端の絵(z 3)はその上 */
                 items.push({ range: new vscode.Range(i, 0, i, 0), renderOptions: { before: { contentText: '\u00a0', textDecoration: 'none; position: absolute; left: calc(' + _bw + 'ch - 1.45em + ' + MEOS_BAND_RIGHT_SHIFT_EM + 'em); top: 50%; transform: translateY(-50%); z-index: 20; pointer-events: none; line-height: 1; display: inline-block; width: 1.3em; height: ' + (_mk125 === 'h' ? '1.6em; background: url(' + meosShelfImg('gate/hippo.png') : _mk125 === 'd' ? '1em; background: url(' + meosShelfImg('gate/diary_half.png') : '1.05em; background: url(' + meosShelfImg('gate/brain.png')) + ') center / contain no-repeat;' } } }); }   /* ★v5.1.1180(俊克 1179 バグ2「🧠とタツノオトシゴのFCコメントに空白が入って正しく表示されない」= 1179 の覆い(var(--vscode-…) を重ねた background)で帯の行の飾りが丸ごと効かなくなった→ 戻した): 絵を ⋯ の真上へずらして重ねる(z-index 20) */
               items.push({ range: new vscode.Range(i, _mid46 ? _sb45.pad : 0, i, _mid46 ? _sb45.pad : 0), renderOptions: { before: { contentText: '\u200b',
-                textDecoration: 'none; ' + (_mid46 ? 'position: relative; margin-left: -' + (MEOS_STOP_BTN_CH * (_sb45.dot > 0 ? 3 : _sb45.rot > 0 ? 2 : 1) + (_sb45.gap > 0 ? MEOS_STOP_GAP_CH : 1)) + 'ch; margin-right: -' + (MEOS_STOP_BTN_CH + MEOS_STOP_HIT_BULK) + 'ch; vertical-align: middle; ' + (_up3 ? 'top: calc(' + _up3 + '); ' : '') : 'position: absolute; top: calc(50%' + (_up3 ? ' + ' + _up3 : '') + '); transform: translateY(-50%); ') + 'display: inline-block; width: ' + (MEOS_STOP_BOX_CH + (_mid46 ? MEOS_STOP_HIT_BULK : 0)) + 'ch; height: ' + _S + 'em; background: ' + _bg45 + '; pointer-events: none;' } } });   // v5.1.593: 一時停止線= 標識＋線 / ★v5.1.594(俊克 am11:43 改良1「左右のスクロールをしたときに見えなくなるので、右端にも標識を」): 右端にも
+                textDecoration: 'none; ' + (_mid46 ? 'position: relative; margin-left: -' + (MEOS_STOP_BTN_CH * (_sb45.del > 0 ? 4 : _sb45.dot > 0 ? 3 : _sb45.rot > 0 ? 2 : 1) + (_sb45.gap > 0 ? MEOS_STOP_GAP_CH : 1)) + 'ch; margin-right: -' + (MEOS_STOP_BTN_CH + MEOS_STOP_HIT_BULK) + 'ch; vertical-align: middle; ' + (_up3 ? 'top: calc(' + _up3 + '); ' : '') : 'position: absolute; top: calc(50%' + (_up3 ? ' + ' + _up3 : '') + '); transform: translateY(-50%); ') + 'display: inline-block; width: ' + (MEOS_STOP_BOX_CH + (_mid46 ? MEOS_STOP_HIT_BULK : 0)) + 'ch; height: ' + _S + 'em; background: ' + _bg45 + '; pointer-events: none;' } } });   // v5.1.593: 一時停止線= 標識＋線 / ★v5.1.594(俊克 am11:43 改良1「左右のスクロールをしたときに見えなくなるので、右端にも標識を」): 右端にも
               // ★v5.1.672(俊克 11.12 pm01:33 バグ1「停止線の線のところをクリックすると、OFFになってしまう。ここはRawにするべき」): 桁は隣り合う桁の位置の中点で分かれる(v5.1.571)= 線の右半分を押すと桁3(右の札)に落ちて信号が回っていた。
               //   箱を1ch縮め、桁3に幅1chの詰め物を置いて右の札を桁4へ= 線のどこを押しても桁2か3(何もしない→ ふつうに生になる)。右の札の手前0.5chだけが札
               // ★v5.1.673(俊克 pm03:54 バグ1「直ってない。線の右半分→Raw・左半分→OFF。両端の🛑だけが選択指=そこだけがボタン。選択指でなければRawに」): 実機の桁の位置は字の前の絵(before)の後ろで測られる= 桁2の箱は桁1と桁2の間に立ち、左半分が桁1(左の札)に落ちていた。
               //   → 桁2を幅1chの詰め物・箱を桁3へ= 箱は桁2と桁3(どちらも札でない)の間。左の札の右0.5chだけが桁1
-              if (_sb45 && _sb45.del > 0 && _sb45.del < txt.length) items.push(meosStopDelLabel(i, _sb45.del));   // v5.1.1266: 右の信号の右に×
               if (_mid46 && _sb45.gap > 0) items.push({ range: new vscode.Range(i, _sb45.gap, i, _sb45.gap), renderOptions: { before: { contentText: '\u200b', textDecoration: 'none; display: inline-block; width: ' + MEOS_STOP_GAP_CH + 'ch; pointer-events: none;' } } });
               // ★v5.1.804(俊克 803 改良1「右ボタンの左側は、まだ外側にかなり食み出ている」): 手は札(空白3つ=58〜61字)の全部に出る・絵は 58.6〜60.75字。
               //   札の左右の絵の無い所に文字カーソルの幕を置くと、幕を押しても信号になった(幕は札の直後の桁6の子= 押すと桁6)。→ 逆に使う: 絵と同じ所・同じ幅に
@@ -17663,9 +17665,10 @@ function meosApplyTimerLineDecorations(editor, fromHints) {
               //   幕は桁 c の札の直後(x= 2c 字)に出て、押すと桁 c に落ちる → 🛑(桁1)・↻(桁2)・⚫⚪(桁3)の絵と同じ所・幅に手の幕。
               //   絵と絵の間は桁4(詰め物= 押すと Raw・幕の根は6字= 実測)の文字カーソルの幕で埋める= 札(0〜6字)の手は全部どれかの幕の下になる
               if (_mid46 && _sb45.rot > 0 && _sb45.dot > 0) { const _B = MEOS_STOP_BTN_CH, _xr = _B + MEOS_STOP_HIT_ROT, _xd = _B * 2 + MEOS_STOP_HIT_DOT, _wr = _S * 0.85, _wd = _S * 0.6;
-                const _mask = (col, left, width, hand) => items.push({ range: new vscode.Range(i, col, i, col), renderOptions: { before: { contentText: '\u200b', textDecoration: 'none; position: absolute; z-index: 5; margin-left: calc(' + left + ' - ' + (col === 4 ? _B * 3 : _B * col) + 'ch); width: ' + width + '; height: 100%; top: 0; cursor: ' + (hand ? meosHandCursor() : 'text') + '; pointer-events: auto' } } });
+                const _mask = (col, left, width, hand) => items.push({ range: new vscode.Range(i, col, i, col), renderOptions: { before: { contentText: '\u200b', textDecoration: 'none; position: absolute; z-index: 5; margin-left: calc(' + left + ' - ' + (col === _sb45.gap ? _B * (_sb45.gap - 1) : _B * col) + 'ch); width: ' + width + '; height: 100%; top: 0; cursor: ' + (hand ? meosHandCursor() : 'text') + '; pointer-events: auto' } } });
                 _mask(1, '0ch', _S + 'em', true); _mask(2, _xr + 'ch', _wr + 'em', true); _mask(3, _xd + 'ch', _wd + 'em', true);
-                _mask(4, _S + 'em', 'calc(' + _xr + 'ch - ' + _S + 'em)', false); _mask(4, 'calc(' + _xr + 'ch + ' + _wr + 'em)', 'calc(' + (_xd - _xr) + 'ch - ' + _wr + 'em)', false); }   // meosStopLeftMask(⚫⚪の右: 桁3と桁4の境は詰め物の真ん中= 詰め物を MEOS_STOP_GAP_CH に細くして境を絵の端へ寄せた)
+                const _G = _sb45.gap; _mask(_G, _S + 'em', 'calc(' + _xr + 'ch - ' + _S + 'em)', false); _mask(_G, 'calc(' + _xr + 'ch + ' + _wr + 'em)', 'calc(' + (_xd - _xr) + 'ch - ' + _wr + 'em)', false);
+                if (_sb45.del > 0) { const _xx = _B * 3 + MEOS_STOP_HIT_DOT, _wx = _S * 0.7; _mask(_G, 'calc(' + _xd + 'ch + ' + _wd + 'em)', 'calc(' + (_xx - _xd) + 'ch - ' + _wd + 'em)', false); _mask(_sb45.del, _xx + 'ch', _wx + 'em', true); } }   // v5.1.1268: ×の手の幕(桁4)・⚫⚪と×の間は文字カーソル   // meosStopLeftMask(⚫⚪の右: 桁3と桁4の境は詰め物の真ん中= 詰め物を MEOS_STOP_GAP_CH に細くして境を絵の端へ寄せた)
             }
             continue;
           }
@@ -27259,7 +27262,7 @@ async function handleMembraneNameSelection(editor, selectionKind) {
           try { const _pv = collectPairs(editor.document, { excludeIndex: false }).find(p => p.start === _ln && p.id === _vbs.id); if (_pv && isPairFolded(editor, _pv)) await setPairFoldStateAndMstat(editor, _pv, false); } catch (_) { }
           meosCalmRefresh(editor); return; }
         { const _sb = meosStopBtnSpots(editor.document, _ln, editor), _cc = editor.selection.active.character;   if (_sb) meosDbg('[stopClick] 行=' + (_ln + 1) + ' 桁=' + _cc);
-          if (_sb && _sb.del > 0 && (_cc === _sb.del || _cc === _sb.del + 1)) { setRefNoRaw(editor.document, _ln); await meosStopDelete(editor, _ln); return; }   // v5.1.1266: ×= 線を消す(仮設の点線2本は組で)   /* v5.1.799 計測: 押した所の桁 */   // ★v5.1.645: 一時停止線の🛑= 左は自分 / v5.1.652: 右は次の線の信号
+          if (_sb && _sb.del > 0 && _cc === _sb.del) { setRefNoRaw(editor.document, _ln); await meosStopDelete(editor, _ln); return; }   // v5.1.1266: ×= 線を消す(仮設の点線2本は組で)   /* v5.1.799 計測: 押した所の桁 */   // ★v5.1.645: 一時停止線の🛑= 左は自分 / v5.1.652: 右は次の線の信号
           // ★v5.1.749(ステルス): 見えていないボタンは狙えない= 濃く出ていないオンの線の札を押した1回目は、出すだけ(何も切り替えない)。出ている3秒の間に押すと効く
           if (_sb && (_cc <= _sb.self || _cc === _sb.rot) && meosBandBtnAt(editor.document, _ln) && meosBandBtnPress(editor, _ln, _cc === _sb.rot && _cc > _sb.self)) return;   // ★v5.1.1146: 帯の頭の左端= ▼(桁1)/▲(桁2)
           if (_sb && (_cc <= _sb.self || _cc === _sb.rot || _cc === _sb.dot || (_sb.bulk > 0 && _cc === _sb.bulk)) && !(_meosStopLit && _meosStopLit.key === editor.document.uri.toString() + ' ' + _ln)) { setRefNoRaw(editor.document, _ln); meosStopCaretAway(editor, _ln); meosStopLight(editor, _ln); meosApplyTimerLineDecorations(editor); setRefNoRaw(editor.document, _ln); return; }
@@ -50854,6 +50857,7 @@ vscode.languages.registerInlayHintsProvider(foldingSelector, {
                 const _bt = '\u00a0'.repeat(MEOS_STOP_BTN_CH), _h1 = new vscode.InlayHint(new vscode.Position(ln, 1), _bt)   /* ★v5.1.1189(俊克 1188 バグ1+改良1「▲が▼と同じに開く・安定しない→ 停止線のボタンに成り済ます: 🛑の上に大きな▼・↻の上に▲」): 札は停止線と同じ幅に戻した(1174/1176 の細い札をやめる) */;   /* ★v5.1.1176(俊克 1175 改良1「青ボタンの有効範囲が少し右に寄っている」): 1字(nbsp)→ 3分の1字幅の空き(U+2004)= 当たりを約0.45字左へ・絵は動かさない */   /* ★v5.1.1174(俊克 1173 バグ1→「当たりも寄せて」): 器官の帯の頭だけ🛑の札を1字細く= ↻の桁(▲の当たり)が1字左へ */   /* v5.1.797/798 の札の幅の配り直しは v5.1.799 で元に戻した(絵の方を当たりに合わせる= MEOS_STOP_HIT_ROT) */
                 _h1.tooltip = _sb.on ? 'Stop line | Click to turn it off (🚫): Cmd+↓/↑ and held arrows pass through. Click again to turn it on.' : 'Stop line — off | Click to turn it on again.'; out.push(_h1);
                 if (_sb.rot > 0) { const _h2 = new vscode.InlayHint(new vscode.Position(ln, _sb.rot), _bt); const _kn = meosStopKindOf(document.lineAt(ln).text); _h2.tooltip = 'Line style — ' + MEOS_STOP_KIND_NAMES[_kn] + ' | Click for ' + MEOS_STOP_KIND_NAMES[(_kn + 1) % MEOS_STOP_KIND_NAMES.length] + ' (8 styles in turn).'; out.push(_h2); }   // v5.1.739: ↺の札
+                if (_sb.del > 0) { const _hx = new vscode.InlayHint(new vscode.Position(ln, _sb.del), _bt); _hx.tooltip = 'Remove this stop line.'; out.push(_hx); }   // v5.1.1268: ×の札
                 if (_sb.dot > 0) { const _hd = new vscode.InlayHint(new vscode.Position(ln, _sb.dot), _bt); _hd.tooltip = meosStopIsFaint(document.lineAt(ln).text) ? 'Line — faint ⚪ (still stops) | Click for a dark line ⚫.' : 'Line — dark ⚫ | Click for a faint line ⚪ that still stops.'; out.push(_hd); }   // v5.1.753: ⚫⚪の札
                 if (_sb.bulk > 0) { const _h3 = new vscode.InlayHint(new vscode.Position(ln, _sb.bulk), _bt);   /* v5.1.804: 空白2つへ戻した(幕が当たりを受ける) / v5.1.802: オンの線の右の札は空白3つ(実測= 右端の札の当たりは札の頭+0.5〜尻-0.05字= 2つでは1.5字幅で絵 2.16字が入らない) */ _h3.tooltip = ({ red: 'Next stop lines — red STOP: all on | Click to turn them all off (blue OFF).', blue: 'Next stop lines — blue OFF: all off, so Cmd+↓ passes them | Click to turn only the next one on (yellow STOP).', yellow: 'Next stop line — yellow STOP: on, some after it off | Click to turn only the next one off (yellow OFF).', yellowOff: 'Next stop line — yellow OFF: off, so Cmd+↓ passes it; some after it on | Click to turn them all on (red STOP).' })[_sb.sig] || ''; out.push(_h3); }   // v5.1.652: 右= 次の線の信号
               } }

@@ -151,11 +151,13 @@ const R = '<!-- Mew!UFC --- -->', RO = '<!-- Mew!UFC --- 🚫 -->', W = '<!-- Me
   { const SRC = fs.readFileSync(path.join(__dirname, 'extension.js'), 'utf8'); ok(/if \(_mid46 && _sb45\.gap > 0\) items\.push\(\{ range: new vscode\.Range\(i, _sb45\.gap, i, _sb45\.gap\), renderOptions: \{ before: \{ contentText: '\\u200b', textDecoration: 'none; display: inline-block; width: ' \+ MEOS_STOP_GAP_CH \+ 'ch;/.test(SRC), 'v5.1.673(805で0.1字) 桁2に幅1chの詰め物・箱は桁3= 線のどこを押しても札に落ちない', 0); }
   const hid = (ln) => calls.flatMap(c => c.items.map(x => [c.deco, x])).map(p => [p[0], p[1] && p[1].range ? p[1].range : p[1]]).filter(p => p[1] && p[1].start && p[1].start.line === ln && p[0].__opts && /opacity: 0; font-size: 0;'?$/.test(p[0].__opts.textDecoration || '') && !/letter-spacing/.test(p[0].__opts.textDecoration)).map(p => [p[1].start.character, p[1].end.character, p[0]]).sort((a, b) => a[0] - b[0]);
   const h2 = hid(2); ok(h2.length === 3 && h2[0][1] === 1 && h2[1][1] === 2 && h2[0][2] !== h2[1][2] && h2[0][2] === h2[2][2], '開始膜の線(オフ)の字は札の桁1・2で割って2つの型で交互に隠す', h2.map(x => [x[0], x[1]]));
-  const h9 = hid(9); ok((h9.length === 6 || (h9.length === 7 && h9[6][0] === 8)) && h9[0][1] === 1 && h9[1][1] === 2 && h9[2][1] === 3 && h9[3][1] === 4 && h9[0][2] !== h9[1][2], 'オンの線は桁1・2・3・4で割る(札が幅0にならない・v5.1.739 ↺の札は桁2・v5.1.753 ⚫⚪は桁3・v5.1.1266 濃く出ている線は×の桁8でも)', h9.map(x => [x[0], x[1]]));
+  const h9 = hid(9); ok((h9.length === 6 || (h9.length === 7 && h9[4][1] === 5 && h9[5][1] === 6)) && h9[0][1] === 1 && h9[1][1] === 2 && h9[2][1] === 3 && h9[3][1] === 4 && h9[0][2] !== h9[1][2], 'オンの線は桁1・2・3・4で割る(札が幅0にならない・v5.1.739 ↺の札は桁2・v5.1.753 ⚫⚪は桁3・v5.1.1268 濃く出ている線は×の桁4で割り詰め物/箱を1つ右へ)', h9.map(x => [x[0], x[1]]));
   { const DT = '<!-- Mew!UFC ... \u26aa -->', R2 = '<!-- Mew!UFC --- -->';   // ★v5.1.1266: ×の桁
     const dS = doc(['a', DT, DT, 'b', R2, 'c', 'd', R2, 'e']); const a1 = T.meosStopBtnSpots(dS, 1, null), a2 = T.meosStopBtnSpots(dS, 2, null), a4 = T.meosStopBtnSpots(dS, 4, null);
     { const b1 = T.meosShelfBtns(dS, 1), b2 = T.meosShelfBtns(dS, 2), x1 = b1.find(b => b.key === 'x'), x2 = b2.find(b => b.key === 'x');
       ok(a1 && a1.del === -1 && x1 && x2 && x1.col === Math.max(...b1.filter(b => b.key !== 'x').map(b => b.col)) + 1 && x2.col < DT.length, '★v5.1.1267 棚の点線2本= ×は棚の札(最後の札の次の桁)・浮かせた×は無し', [a1 && a1.del, b1.map(b => b.key + b.col).join(' '), b2.map(b => b.key + b.col).join(' ')]); }
-    ok(a4 && a4.del === -1, '★ふつうの線は濃く出ていない時は×なし', a4 && a4.del); }
+    ok(a4 && a4.del === -1, '★ふつうの線は濃く出ていない時は×なし', a4 && a4.del);
+    T.meosStopLight({ document: dS }, 4); const l4 = T.meosStopBtnSpots(dS, 4, null); ok(l4 && l4.del === 4 && l4.gap === 5 && l4.pad === 6 && l4.bulk === 7 && l4.dot === 3, '★v5.1.1268 濃い間= ×の札は桁4・詰め物5・箱6・右の札7', l4 && [l4.del, l4.gap, l4.pad, l4.bulk]);
+    T.meosStopLight({ document: dS }, -1); const u4 = T.meosStopBtnSpots(dS, 4, null); ok(u4 && u4.del === -1 && u4.pad === 5 && u4.bulk === 6, '★薄く戻れば元の桁', u4 && [u4.del, u4.pad, u4.bulk]); }
   console.log(ng ? 'NG ' + ng + '件' : 'ALL OK'); process.exit(ng ? 1 : 0);
 })();
