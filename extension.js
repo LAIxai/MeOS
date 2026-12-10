@@ -7122,11 +7122,11 @@ const REF_MARK_ACTIVE = '\u25b6\u25c0';   // ▶◀
 //   現在のLine位置にパズルタグが書き込まれる。消す時は、直接消す」「間抜けのときは制限。並べ直せば飛べる」):
 //   ★印= 点膜 {* ▶◀mP1=M_TS *}(参照符 mRn と同じ形の別の族)。字に結ぶ= M e D o c k → P1〜P6(並べ替えても行き先は字と一緒)。
 //   ★印が無い字= カーソルの行(の上)に印を書く / 有る字= そこへ飛ぶ(2つ以上なら、カーソルの次の印へ巡る)。間抜け/Deco の間は拡張が知らせを受けない(v4.2.500 の門)。
-const MEOS_PUZZLE_TAG_RE = /\{\*[ \t]*(?:\u2665\ufe0f?|[\u25bc\u25b2])*(?:\u25b6\u25c0|\ud83d\udea5|(?<=[\u25bc\u25b2]))[ \t]*mP([1-7])[ \t]*=/;
+const MEOS_PUZZLE_TAG_RE = /\{\*[ \t]*(?:\u2665\ufe0f?|[\u25bc\u25b2])*(?:\u25b6\u25c0|\ud83d\udea5|\ud83d\udea6|(?<=[\u25bc\u25b2]))[ \t]*mP([1-7])[ \t]*=/;
 const MEOS_PUZZLE_COL = { M: '#e53935', e: '#f57c00', D: '#2e9d3a', o: '#1e7fd6', c: '#8e24aa', k: '#c2185b' };   // v5.1.588: Me Dock の字の色= 本文の P1〜P6 の札も同じ色(1か所から引く)
 function meosPuzzleColor(ch, a) { const h = MEOS_PUZZLE_COL[ch]; if (!h) return 'rgba(124, 58, 237, ' + a + ')'; return 'rgba(' + parseInt(h.slice(1, 3), 16) + ', ' + parseInt(h.slice(3, 5), 16) + ', ' + parseInt(h.slice(5, 7), 16) + ', ' + a + ')'; }
 const MEOS_PUZZLE_LETTERS = 'MeDockf';   // ★v5.1.537(俊克 11.06 pm03:05 改良1「♥️ボタンは、他のパズルと基本は同じに」): 末尾の f= mGATE の♡(P7)。印・F・tip・削除は他の字と同じ。ただし🔴(最後の字)は動かさない= 🔴は「今いる場所」・♥はその中の作業の箇所
-const MEOS_PUZZLE_TAG_FULL_RE = /(?:<!--[ \t]*|\/\*[ \t]*)?\{\*[ \t]*(?:\u2665\ufe0f?|[\u25bc\u25b2])*(?:\u25b6\u25c0|\ud83d\udea5|(?<=[\u25bc\u25b2]))[ \t]*mP([1-7])[ \t]*=[ \t]*([^\s*]+)[^\r\n]*?\*\}(?:[ \t]*-->|[ \t]*\*\/)?/g;   // v4.2.565: 飾り用(殻ごと)
+const MEOS_PUZZLE_TAG_FULL_RE = /(?:<!--[ \t]*|\/\*[ \t]*)?\{\*[ \t]*(?:\u2665\ufe0f?|[\u25bc\u25b2])*(?:\u25b6\u25c0|\ud83d\udea5|\ud83d\udea6|(?<=[\u25bc\u25b2]))[ \t]*mP([1-7])[ \t]*=[ \t]*([^\s*]+)[^\r\n]*?\*\}(?:[ \t]*-->|[ \t]*\*\/)?/g;   // v4.2.565: 飾り用(殻ごと)
 // v2.0.4(俊克): Date Warp=暦の軸で日記膜へ相対/絶対ジャンプ。基準=今いる日付膜(無ければ今日)/完全一致のみ。v4.2.777-1: Me Dock の受け口から関数へ出した
 // ★v5.1.423(俊克 11.03 am04:55「日記を表す絵文字が無いのが不思議だね。そこで、🄳iaryをファイル全体を覆う膜の開始膜のコメント部分に書いてあるものを日記ファイルと定義しようか?膜名とかファイル名に入れると、見栄えも悪くなる」):
 //   日記帳= 外側の膜(他の膜に包まれていない膜)の開始膜の、膜名より後ろ(コメント)に 🄳iary(U+1F133)が在るファイル。Ⓣが今日の膜を作るのは日記帳だけ
@@ -7469,10 +7469,10 @@ async function meosDiaryTplMenu(ed) {
 // ★v5.1.588(俊克 11.08 am09:37「ライオン等で言えば、テリトリーが膜に相当する…基本は膜の中に中継点がある。時として、膜の外に進出して、マーキングする」): ♥膜の部品を P1〜P7 共通に。
 //   印= {* ▼mP1=… *} / {* ▲mP1=… *}(♥だけ字の頭に ♥️・v5.1.633 ▶◀ を書かない)。組は字ごとに F の1組。組の外の印は中継点(Opt で巡る)。
 //   ♥と違う所= P1〜P6 は今ある印を組へ引き込まない(俊克③「今のまま中継点として残す」)。組は新しく作る/選択を包む時だけ。コピペした ▼▲ の印は中継点に落とす
-const MEOS_FOF_MARK_RE = /\{\*[ \t]*((?:\u2665\ufe0f?|[\u25bc\u25b2])*)(?:\u25b6\u25c0|\ud83d\udea5|(?<=[\u25bc\u25b2]))[ \t]*mP([1-7])[ \t]*=/, MEOS_FOF_MARK_G = /\{\*[ \t]*((?:\u2665\ufe0f?|[\u25bc\u25b2])*)(?:\u25b6\u25c0|\ud83d\udea5|(?<=[\u25bc\u25b2]))[ \t]*mP([1-7])[ \t]*=/g;
+const MEOS_FOF_MARK_RE = /\{\*[ \t]*((?:\u2665\ufe0f?|[\u25bc\u25b2])*)(?:\u25b6\u25c0|\ud83d\udea5|\ud83d\udea6|(?<=[\u25bc\u25b2]))[ \t]*mP([1-7])[ \t]*=/, MEOS_FOF_MARK_G = /\{\*[ \t]*((?:\u2665\ufe0f?|[\u25bc\u25b2])*)(?:\u25b6\u25c0|\ud83d\udea5|\ud83d\udea6|(?<=[\u25bc\u25b2]))[ \t]*mP([1-7])[ \t]*=/g;
 function meosPzmPre(n) { return n === 7 ? '\u2665\ufe0f' : ''; }
 // ★v5.1.633(俊克 11.09 pm10:34「▶◀は当初、折り畳んだ膜を表わす意味で書いていた。今は開始膜と閉じ膜に分かれているので ▼mP5= / ▲mP5= と書き分けよう」): 膜の開始/閉じ= ▼▲だけ(▶◀を書かない)。中継点は今まで通り ▶◀。読む時は古い ▼▶◀ / ▲▶◀ も読む
-function meosPzmMarkAt(m) { const a = m.index + /^\{\*[ \t]*/.exec(m[0])[0].length, p = a + m[1].length; const _k = m[0].substr(p - m.index, 2); return { a, p, e: p + ((_k === '\u25b6\u25c0' || _k === '\ud83d\udea5') ? 2 : 0) }; }   // a〜p= 頭の印 / a〜e= ▶◀ まで
+function meosPzmMarkAt(m) { const a = m.index + /^\{\*[ \t]*/.exec(m[0])[0].length, p = a + m[1].length; const _k = m[0].substr(p - m.index, 2); return { a, p, e: p + ((_k === '\u25b6\u25c0' || _k === '\ud83d\udea5' || _k === '\ud83d\udea6') ? 2 : 0) }; }   // a〜p= 頭の印 / a〜e= ▶◀ まで
 // ★v5.1.636(俊克 11.10 am10:26 改良1「中継点もボタン化しよう…鉄道の中継信号機…🚥mP5=…ここを押すと、次の中継点あるいは ▼mP5= / ▲mP5= にワープする」):
 //   P1〜P6 の中継点= 🚥mP5=(新しく書く物)。古い ▶◀mP5= も中継点として読む(書き換えない)
 // ★v5.1.637(俊克 am10:48「♥️の中間も 🚥♥️ にしようよ」): ♥の中間も中継点= 本文は ♥️🚥mP7=(♥️▼ / ♥️▲ と同じく♥が先)・札は 🚥♥・押すと次の中継点か ▼/▲ へ
@@ -7533,14 +7533,16 @@ function meosFofChipClick(e) {
     const doc = ed.document, ln = sel.active.line, col = sel.active.character; if (ln >= doc.lineCount) return; const raw = doc.lineAt(ln).text; if (raw.indexOf('mP') < 0 || !meosPuzzleTagLine(doc, ln, raw)) return;
     // ★v5.1.543(俊克 pm06:48 改良1「P1〜P6のラベルもボタン化した方が分かりやすい」): ♥と同じ。1行に2つあっても押した桁の札を選ぶ
     const scan = meosRefScanText(raw); MEOS_PUZZLE_TAG_FULL_RE.lastIndex = 0; let fm = null, x; while ((x = MEOS_PUZZLE_TAG_FULL_RE.exec(scan)) !== null) {
-      if (col === x.index || col === x.index - 1 || (col === x.index + 1 && (x[1] === '7' || meosFofTwoPre((MEOS_FOF_MARK_RE.exec(x[0]) || ['', ''])[1], +x[1]) || (() => { const q = meosFofPair(doc, +x[1]); return !!q && !!q.m; })()))) { fm = x; if (col >= x.index) break; } }   // v5.1.570: ♥を押すと左半分=印の頭・右半分=次の桁(台で実測)
+      if ((x[0].indexOf('\ud83d\udea6') >= 0 && col >= x.index && col <= x.index + x[0].length) || col === x.index || col === x.index - 1 || (col === x.index + 1 && (x[1] === '7' || meosFofTwoPre((MEOS_FOF_MARK_RE.exec(x[0]) || ['', ''])[1], +x[1]) || (() => { const q = meosFofPair(doc, +x[1]); return !!q && !!q.m; })()))) { fm = x; if (col >= x.index) break; } }   // v5.1.570: ♥を押すと左半分=印の頭・右半分=次の桁(台で実測)
+    if (fm && fm[0].indexOf('\ud83d\udea6') >= 0) { const _c6 = fm.index + fm[0].indexOf('\ud83d\udea6'), _n6 = +fm[1]; if (_prev === doc.uri.toString() + '#' + ln) return;   /* v5.1.1254: 🚦の行= 🚦/P の桁だけ押す物・他(点線)は Raw */
+      if (col === _c6 || col === _c6 + 1) { meosPzSigClick(ed, ln, _n6); return; } if (col === _c6 + 2) { const pr6 = meosFofPair(doc, _n6); if (pr6 && pr6.m) { const up6 = pr6.f.line < pr6.m.line ? pr6.f : pr6.m; meosDbg('[pzSig] 🚦のP' + _n6 + '→▼ ' + (ln + 1) + '→' + (up6.line + 1)); meosFofWarpTo(ed, ln, up6.line).then(() => meosFofGuardSet(vscode.window.activeTextEditor || ed)); } return; } return; }
     if (!fm) return;
     // ★v5.1.564(俊克 11.07 pm02:16「▼/▲を押せると、折り畳めるように思ってしまう…文字カーソルのままにして、♥ボタンの上だけで選択指に」): ワープは♥で押す。▼▲は印= 押しても飛ばない。組の♥は F の付け替えをしない(中間♥を押すと今まで通り F が移る)
     { const _n = +fm[1], pr = meosFofPair(doc, _n), me = pr && pr.m && (pr.f.name === fm[2] ? pr.f : (pr.m.name === fm[2] ? pr.m : null)); if (me && col !== fm.index + 1) return;   /* v5.1.571: ▼▲を押した */ if (me) { if (_prev !== doc.uri.toString() + '#' + ln) meosPzEdgeClick(ed, _n, ln, me.line === Math.min(pr.f.line, pr.m.line)); return; }   /* ★v5.1.1252: ▼の札→▲・▲の札→🚦(最後に居た場所)= Current Me と同じ巡り */
       // ★v5.1.565(俊克 pm02:21「中間の♥を押して新しい相方になるのはおかしい…飽くまで中継点…次の中間♥へのワープかな」): 組がある時の中間♥= 次の中間♥へ(最後は最初へ)。F も相方も動かさない
       if (pr && pr.m) { if (_prev !== doc.uri.toString() + '#' + ln) {
         if (col === fm.index + 1) { const o = pr.f.line < pr.m.line ? pr.f : pr.m; meosDbg('[puzzleTag] 中継点の札→膜 P' + _n + ' ' + (ln + 1) + '→' + (o.line + 1)); meosFofWarpTo(ed, ln, o.line); }   // v5.1.638: 札= 膜(開始膜のすぐ内側)へ戻る
-        else { const rel = meosPuzzleTagsOf(doc, _n).filter(h => h.name !== pr.f.name && h.name !== pr.m.name), to = rel.length >= 2 ? (rel.find(h => h.line > ln) || rel[0]) : null; if (to) { meosDbg('[puzzleTag] 🚥中継点 P' + _n + ' ' + (ln + 1) + '→' + (to.line + 1)); meosFofWarpTo(ed, ln, to.line); } }   // v5.1.638: 🚥= 次の中継点(最後は最初へ)
+        else { const rel = meosPuzzleTagsOf(doc, _n).filter(h => h.name !== pr.f.name && h.name !== pr.m.name && !meosPzIsSigLine(doc, h.line)), to = rel.length >= 2 ? (rel.find(h => h.line > ln) || rel[0]) : null; if (to) { meosDbg('[puzzleTag] 🚥中継点 P' + _n + ' ' + (ln + 1) + '→' + (to.line + 1)); meosFofWarpTo(ed, ln, to.line); } }   // v5.1.638: 🚥= 次の中継点(最後は最初へ)
       } return; } }   // v5.1.636: 🚥= 次の中継点か ▼/▲ へ(最後は先頭へ)/ v5.1.637: ♥の中間も(565 の「次の中間♥」を広げた)
     const n = +fm[1], hits = meosPuzzleTagsOf(doc, n); if (meosPuzzleFGet(doc, n) === fm[2] || hits.length < 2) return;
     if (n === 7) _meosFofWant = { uri: doc.uri.toString(), name: meosPuzzleFGet(doc, 7), n: 7 };   // v5.1.559: 元の F が相方になる= 組の2か所は変わらない
@@ -7864,7 +7866,7 @@ function meosFofNotePlace(ed) {
   if (_meosFofPlaceT) clearTimeout(_meosFofPlaceT);
   _meosFofPlaceT = setTimeout(() => { _meosFofPlaceT = null; try {
     const doc = ed.document; if (!meosIsProseDoc(doc) || doc.isClosed) return;
-    const a = ed.selection.active; if (_meosFofGuard && _meosFofGuard.uri === doc.uri.toString()) { if (a.line === _meosFofGuard.line) return; _meosFofGuard = null; }   /* v5.1.1252: 🚦/▼/▲/🚥 で飛んだ着地では覚えない(動いたら解く) */ if (meosIsRuleAny(doc.lineAt(a.line).text)) return;
+    const a = ed.selection.active; if (_meosFofGuard && _meosFofGuard.uri === doc.uri.toString()) { if (a.line === _meosFofGuard.line) return; _meosFofGuard = null; }   /* v5.1.1252: 🚦/▼/▲/🚥 で飛んだ着地では覚えない(動いたら解く) */ if (meosIsRuleAny(doc.lineAt(a.line).text) || meosPzIsSigLine(doc, a.line)) return;
     const rs = []; for (let n = 1; n <= 7; n++) { const r = meosFofRange(doc, n); if (r && a.line > r.start && a.line < r.end) rs.push(Object.assign({ n }, r)); } if (!rs.length) return;   // v5.1.588: 居る膜(P1〜P7)ぜんぶ= 入れ子でもそれぞれの膜の最後の場所
     const m = getMeCursorMap(doc), cols = (m.__col && typeof m.__col === 'object') ? m.__col : (m.__col = {}); for (const r of rs) { const _sl = meosPzSigLine(doc, r.n); m[r.key] = a.line - r.start - ((_sl > r.start && _sl < a.line) ? 1 : 0); cols[r.key] = a.character; }   /* v5.1.1252: 仮の🚦の線は数えない(消せば元の行) */
     if (extensionContext) extensionContext.globalState.update(meCursorKey(doc), m);
@@ -7927,30 +7929,30 @@ function meosFofSettle(shown, to, o) {
 //   🚦の線は残す(膜を出ても消さない・カーソルが動いても動かない)= 膜ごとの栞。字(c 等)と▲の札はその🚦へ戻る。消したい時は俊克がその点線を消す。
 //   🚦が無い膜から別の所へワープした時(ワープ= マウス/キー以外の動き)、その膜の最後に居た場所に🚦の線を書く。最初に字で飛んだ着地にも書く
 let _meosFofGuard = null, _meosPzPrev = null;
-function meosPzSigN(doc, i) { let best = 0, w = Infinity; for (let n = 1; n <= 7; n++) { const r = meosFofRange(doc, n); if (r && i > r.start && i < r.end && r.end - r.start < w) { w = r.end - r.start; best = n; } } return best; }   // 入れ子は一番内側の膜
-function meosPzSigAt(doc, i) { try { return i >= 0 && i < doc.lineCount && doc.lineAt(i).text.trim() === MEOS_TBL_BTN_LINE && !meosTblBtnAt(doc, i) && meosPzSigN(doc, i) > 0; } catch (_) { return false; } }
-function meosOneBtnLine(doc, i) { return meosTblBtnAt(doc, i) || meosPzSigAt(doc, i); }
-function meosPzSigLine(doc, n) { try { const r = meosFofRange(doc, n); if (!r) return -1; const L = meosDocLines(doc); for (let i = r.start + 1; i < r.end; i++) if (L[i] && L[i].trim() === MEOS_TBL_BTN_LINE && meosPzSigN(doc, i) === n && !meosTblBtnAt(doc, i)) return i; return -1; } catch (_) { return -1; } }
-function meosPzSigLand(doc, n) { const sl = meosPzSigLine(doc, n); if (sl < 0) return null; const r = meosFofRange(doc, n), ok = (k) => k > r.start && k < r.end && !meosIsRuleAny(doc.lineAt(k).text); const ln = ok(sl + 1) ? sl + 1 : ok(sl - 1) ? sl - 1 : sl; return { sl, pos: new vscode.Position(ln, 0) }; }   // 🚦の線のすぐ下(下が線なら上)
+function meosPzIsSigLine(doc, i) { try { return /🚦[ \t]*mP[1-7][ \t]*=/.test(doc.lineAt(i).text); } catch (_) { return false; } }
+function meosPzSigAt() { return false; }   // v5.1.1254: 🚦は表の線でなく🚥と同じ印になった(棚は使わない)
+function meosOneBtnLine(doc, i) { return meosTblBtnAt(doc, i); }
+function meosPzSigLine(doc, n) { try { const r = meosFofRange(doc, n); if (!r) return -1; const h = meosPuzzleTagsOf(doc, n).find(x => x.line > r.start && x.line < r.end && meosPzIsSigLine(doc, x.line)); return h ? h.line : -1; } catch (_) { return -1; } }
+function meosPzSigLand(doc, n) { const sl = meosPzSigLine(doc, n); if (sl < 0) return null; const r = meosFofRange(doc, n), ok = (k) => k > r.start && k < r.end && !meosIsRuleAny(doc.lineAt(k).text); const ln = ok(sl + 1) ? sl + 1 : ok(sl - 1) ? sl - 1 : sl; return { sl, pos: new vscode.Position(ln, 0) }; }   // 🚦の行のすぐ下(下が線なら上)
 function meosFofGuardSet(ed) { try { _meosFofGuard = { uri: ed.document.uri.toString(), line: ed.selection.active.line }; } catch (_) { } }
 // 🚦の線を書く= 行 L の上(上が線/表なら下)。ed があれば履歴をずらす
 async function meosPzSigWrite(doc, n, L, ed) { try {
     if (meosPzSigLine(doc, n) >= 0) return -1; const r = meosFofRange(doc, n); if (!r || L <= r.start || L >= r.end) return -1;
-    const T = (k) => k < 0 || k >= doc.lineCount || meosIsRuleAny(doc.lineAt(k).text) || meosIsTableLine(doc.lineAt(k).text);
-    let at = -1; if (!T(L - 1) && !T(L) && L - 1 > r.start) at = L; else if (!T(L) && !T(L + 1) && L + 1 < r.end) at = L + 1; if (at < 0) { meosDbg('[pzSig] 隣が線/表= 🚦は書かない 行' + (L + 1)); return -1; }
-    const ind = (doc.lineAt(L).text.match(/^\s*/) || [''])[0], we = new vscode.WorkspaceEdit(); we.insert(doc.uri, new vscode.Position(at, 0), ind + MEOS_TBL_BTN_LINE + '\n');
-    if (ed && ed.document === doc) await meosShelfEditNoHist(ed, () => vscode.workspace.applyEdit(we), at, 1); else await vscode.workspace.applyEdit(we);
-    meosDbg('[pzSig] 🚦 P' + n + ' を書いた 行' + (at + 1) + '(最後に居た場所= 行' + (L + 1) + ')'); return at;
+    const ft = doc.lineAt(r.start).text, tip = ((/\/\/[ \t]*(.*?)[ \t]*\*\}/.exec(ft)) || [])[1] || '', ch = MEOS_PUZZLE_LETTERS.charAt(n - 1);
+    const ind = (doc.lineAt(L).text.match(/^\s*/) || [''])[0], tx = ind + wrapRefMark(doc, '{* 🚦mP' + n + '=' + ch + '_' + meosMembraneStamp(new Date()) + ' // ' + (tip ? tip + ' ' : ' ') + '*}') + '\n';   /* v5.1.1254: 🚥と同じ形(名前+時刻・膜の tip) */
+    const we = new vscode.WorkspaceEdit(); we.insert(doc.uri, new vscode.Position(L, 0), tx);
+    if (ed && ed.document === doc) await meosShelfEditNoHist(ed, () => vscode.workspace.applyEdit(we), L, 1); else await vscode.workspace.applyEdit(we);
+    meosDbg('[pzSig] 🚦 P' + n + ' を書いた 行' + (L + 1)); return L;
   } catch (e) { meosDbg('[pzSig] err ' + (e && e.message)); return -1; } }
 // 字で最後に居た場所へ着いた= 🚦が無ければその行に書く(カーソルは元の字の行のまま)
 async function meosPzSigShow(ed, n) { try {
     const doc = ed.document, L = ed.selection.active.line, col = ed.selection.active.character, at = await meosPzSigWrite(doc, n, L, ed); if (at < 0) { meosFofGuardSet(ed); return; }
     const tl = at === L ? L + 1 : L, p = new vscode.Position(tl, Math.min(col, ed.document.lineAt(tl).text.length)); ed.selection = new vscode.Selection(p, p); meosFofGuardSet(ed); meosShelfPaint(ed);
   } catch (_) { } }
-async function meosPzSigClick(ed, ln) { try {
-    if (!ed) return; const doc = ed.document, n = meosPzSigN(doc, ln); if (!n) return;
+async function meosPzSigClick(ed, ln, n) { try {
+    if (!ed || !n) return; const doc = ed.document;
     const pr = meosFofPair(doc, n); if (!pr || !pr.m) return; const up = pr.f.line < pr.m.line ? pr.f : pr.m;
-    const rel = meosPuzzleTagsOf(doc, n).filter(h => h.name !== pr.f.name && h.name !== pr.m.name), to = rel.length ? (rel.find(h => h.line >= ln) || rel[0]) : up;
+    const rel = meosPuzzleTagsOf(doc, n).filter(h => h.name !== pr.f.name && h.name !== pr.m.name && !meosPzIsSigLine(doc, h.line)), to = rel.length ? (rel.find(h => h.line >= ln) || rel[0]) : up;
     meosDbg('[pzSig] 🚦を押した P' + n + ' → ' + (rel.length ? '🚥中継点' : '▼開始膜') + ' 行' + (to.line + 1)); await meosFofWarpTo(ed, ln, to.line); meosFofGuardSet(vscode.window.activeTextEditor || ed);
   } catch (_) { } }
 async function meosPzEdgeClick(ed, n, ln, isUp) { try {
@@ -8040,7 +8042,7 @@ async function meosPuzzleTag(ch, opt) {
   } catch (e) { meosDbg('[puzzleTag] ' + (e && e.message)); }
 }
 // 1つの字の印を全部= {line, n, name}
-const MEOS_PUZZLE_TAG_NAME_RE = /\{\*[ \t]*(?:\u2665\ufe0f?|[\u25bc\u25b2])*(?:\u25b6\u25c0|\ud83d\udea5|(?<=[\u25bc\u25b2]))[ \t]*mP([1-7])[ \t]*=[ \t]*([^\s*]+)/;
+const MEOS_PUZZLE_TAG_NAME_RE = /\{\*[ \t]*(?:\u2665\ufe0f?|[\u25bc\u25b2])*(?:\u25b6\u25c0|\ud83d\udea5|\ud83d\udea6|(?<=[\u25bc\u25b2]))[ \t]*mP([1-7])[ \t]*=[ \t]*([^\s*]+)/;
 // ★v4.2.564(俊克 改良2「MをOptクリックしたら、貴方がコードブロックに書いた所に飛んでしまった」): 引用した記法は本物にならない
 //   ([[feedback_quoted_notation_must_be_inert]])= 囲い(```)の中の行と、`…` の中は数えない(参照符と同じ meosFenceLines / meosRefScanText)
 function meosPuzzleTagLine(doc, i, raw) {
@@ -8394,7 +8396,7 @@ function meosShelfVerPic() { try { if (_meosShelfVer) return _meosShelfVer; cons
     return (_meosShelfVer = { verImg: 'data:image/svg+xml;base64,' + Buffer.from(svg).toString('base64'), w: (1.2 * w / 20).toFixed(2) }); } catch (_) { return { ver: '' }; } }
 function meosShelfImg(rel) { try { if (_meosShelfImgs[rel]) return _meosShelfImgs[rel]; const fp = require('path').join(extensionContext.extensionPath, 'media', rel), b = require('fs').readFileSync(fp);
     return (_meosShelfImgs[rel] = 'data:' + (rel.endsWith('.png') ? 'image/png' : 'image/svg+xml') + ';base64,' + b.toString('base64')); } catch (_) { return ''; } }
-function meosShelfBtns(doc, i) { try { if (meosTblBtnAt(doc, i)) return [{ col: MEOS_SHELF_COL0, key: 't' }]; if (meosPzSigAt(doc, i)) return [{ col: MEOS_SHELF_COL0, key: 'sig' }];   /* v5.1.1252: 仮の🚦 */ /* ★v5.1.1146(俊克 1145 改良1「開閉ボタンを通常の膜同様に左端へ」): 右端の ▼/▲(棚の札)はやめた= 左端の🛑/↻の札の桁で押す(1145 実測: 右端の▲は押しても桁が行の終わりに落ち、▲と分からなかった) */   /* ★v5.1.1145(俊克 1144 改良1「線指定の膜を畳んでいる時も通常の膜と同様に▼▲・どっちを押すかで開き方を変える・開いている時の閉じ線は▲」): 閉じた開始の頭= ▼(organR)+▲(organU) / 開いた開始= ▼ / 閉じの頭= ▲ */   // ★v5.1.1144(俊克 1143 改良1「🧠と海馬の閉じ線にも開閉ボタン」)   // v5.1.1116(1115 バグ1「▶/▼ボタンが右端に表示されない」): 右端にも → ★v5.1.1117(1116 バグ2「左と右に二重に出ている」): 右端の1つだけ   // v5.1.1113: 'o' は棚の既存の札(gate_o)と重なっていた→ 'organ' / v5.1.1112: 器官の帯の頭= ▶/▼ だけ   // v5.1.1097: 表の札の線= ▦ だけ
+function meosShelfBtns(doc, i) { try { if (meosTblBtnAt(doc, i)) return [{ col: MEOS_SHELF_COL0, key: 't' }]; /* ★v5.1.1146(俊克 1145 改良1「開閉ボタンを通常の膜同様に左端へ」): 右端の ▼/▲(棚の札)はやめた= 左端の🛑/↻の札の桁で押す(1145 実測: 右端の▲は押しても桁が行の終わりに落ち、▲と分からなかった) */   /* ★v5.1.1145(俊克 1144 改良1「線指定の膜を畳んでいる時も通常の膜と同様に▼▲・どっちを押すかで開き方を変える・開いている時の閉じ線は▲」): 閉じた開始の頭= ▼(organR)+▲(organU) / 開いた開始= ▼ / 閉じの頭= ▲ */   // ★v5.1.1144(俊克 1143 改良1「🧠と海馬の閉じ線にも開閉ボタン」)   // v5.1.1116(1115 バグ1「▶/▼ボタンが右端に表示されない」): 右端にも → ★v5.1.1117(1116 バグ2「左と右に二重に出ている」): 右端の1つだけ   // v5.1.1113: 'o' は棚の既存の札(gate_o)と重なっていた→ 'organ' / v5.1.1112: 器官の帯の頭= ▶/▼ だけ   // v5.1.1097: 表の札の線= ▦ だけ
     const r = meosShelfHeadAt(doc, i) ? 0 : (meosShelfHeadAt(doc, i - 1) ? 1 : -1); if (r < 0) return []; if (meosRule3Member(doc, i)) return [];   // v5.1.1013: 6本線(3本)に棚は出さない
     const keys = MEOS_SHELF_ROWS[r].filter(k => (k !== 'T' || _meosGateTOn) && (k !== 'ctx' || !!meosCortexRange(doc)) && (k !== 'hip' || !!meosHippoRange(doc)) && (k !== 'dia' || !!meosDiaryRange(doc)) && (k !== 'p' || !!_meosGatePinG) && (k !== 't' || _meosShelfTbl) && ('[]{}'.indexOf(k) < 0 || (meosCalHas(doc) && meosCalIn(doc, i))) && ('()qrsQRS'.indexOf(k) < 0 || (meosCalIn(doc, i) && meosDayHeads(doc).length > 0))); const sw = meosDiaryNewestFirst(doc) ? { '(': ')', ')': '(' } : null; const fl = (k) => _meosCalFlip.has('qrs'.indexOf(k) >= 0 ? 'q' : '[{'.indexOf(k) >= 0 ? '[' : k) ? MEOS_CAL_FUTURE[k] : k;   /* ★v5.1.1160(俊克 1159 バグ1「過去ではなく、なぜ未来が表示される・こんなに間が空いている」= 新しい日が上の日記では札を入れ替えていた(1030)→ 過去だけにした 1159 で未来の札 ]}QRS が出た・その札は並びの表に無く位置が NaN→ 右端へ飛んでいた): 入れ替えるのは📅(前日/翌日)だけ= 月/年/W/M/Y はいつも過去 */ const hd = r === 0 ? i : i - 1; return keys.map(key => (sw && sw[key]) || key).map(k => k === 'q' ? _meosCalKindSel : k === '[' ? _meosCalKindSel2 : k).map(k => { const f = fl(k); return (f !== k && 'QRS'.indexOf(f) >= 0 && !meosDaySameTarget(doc, hd + 2, f)) ? k : f; }).filter(k => 'qrsQRS'.indexOf(k) < 0 || !meosCalKind(doc, hd))   /* ★v5.1.1221: 1本にしたので行き先が無くても席は残す(Opt で種類を替えられるように) */   /* ★v5.1.1091(1090 改良1「境界線に W/M があるのは意味が通じない・日の中ではない・境界線は年と月のみ」): 月/年の境の棚には ±W/M/Y を出さない */.map((key, n) => ({ col: MEOS_SHELF_COL0 + 1 + n, key }));   /* ★v5.1.1228(俊克 1227 バグ1「M と e だけ tip が出ない」= 1227 の寄せの印(桁7の手前)と M/e の札が同じ桁7に重なっていた): 棚の札は桁8から・桁7の手前は寄せの印だけ */   /* ★v5.1.1047(俊克「押せない +W +M +Y を出さなければ、停止線の右端のボタンも見える」): 行き先の無い ±W/M/Y は出さない(位置は列の番号で決まるので他は動かない) */   /* ★v5.1.1030(1029 改良1「過去が下の日記では翌日を1段目・前日を2段目に」): 新しい日が上の日記= 次(翌日/翌月/翌年)を上段へ */ } catch (_) { return []; } }
 function meosShelfPic(key) {   // { img } か { text }
@@ -8991,7 +8993,7 @@ function meosShelfClick(e, prevSel) {
     _meosShelfPressAt = Date.now(); const thaw = meosShelfHistFreeze(ed); try { if (prevSel) ed.selection = prevSel; } catch (_) { }
     meosDbg('[shelf] 押した ' + b.key + ' → ' + MEOS_SHELF_CMD[b.key]); /* ★v5.1.1212(俊克 12.08 am00:11「+Mで移動するとボタンが−Mに戻り、連続して逆方向に進めない→ 方向を変更したらずっと替えない・替えたくなったらShiftクリック」): 飛んでも向きを保つ(v5.1.1161 の「飛んだら過去へ戻す」はやめた) */
     const head = meosShelfHeadAt(doc, ln) ? ln : ln - 1;
-    setTimeout(() => { try { thaw(); if (b.key === 'help') { meosTipsCycle(); return; } if (b.key === 'sig') { meosPzSigClick(ed, ln); return; } if (b.key === 'organ' || b.key === 'organR') { meosOrganToggle(ed, ln); return; } if (b.key === 'organU') { meosOrganOpenToEnd(ed, ln); return; } if (b.key === 'hip' || b.key === 'ctx' || b.key === 'dia') { const _pk = _pkNow; if (b.key === 'dia') { _meosDiaOv = null; if (_meosDiaWarpT) { clearTimeout(_meosDiaWarpT); _meosDiaWarpT = null; } } if (b.key === 'dia') meosDiaGo(ed, head, _pk); else meosShelfWarp(ed, head, b.key, () => meosOrganGo(ed, b.key, _pk)); return; } if (meosShelfNavKey(b.key, ed, head)) return; if (b.key === 't') meosFormatTableAtCursor(ed); else if (MEOS_SHELF_WARP.indexOf(b.key) >= 0) meosShelfWarp(ed, head, b.key); else vscode.commands.executeCommand(MEOS_SHELF_CMD[b.key]); } catch (_) { } }, 40);   // v5.1.1001: 0→40ms= 元へ戻した知らせが済んでから   // v5.1.982: タブ右の札と同じコマンド
+    setTimeout(() => { try { thaw(); if (b.key === 'help') { meosTipsCycle(); return; } if (b.key === 'organ' || b.key === 'organR') { meosOrganToggle(ed, ln); return; } if (b.key === 'organU') { meosOrganOpenToEnd(ed, ln); return; } if (b.key === 'hip' || b.key === 'ctx' || b.key === 'dia') { const _pk = _pkNow; if (b.key === 'dia') { _meosDiaOv = null; if (_meosDiaWarpT) { clearTimeout(_meosDiaWarpT); _meosDiaWarpT = null; } } if (b.key === 'dia') meosDiaGo(ed, head, _pk); else meosShelfWarp(ed, head, b.key, () => meosOrganGo(ed, b.key, _pk)); return; } if (meosShelfNavKey(b.key, ed, head)) return; if (b.key === 't') meosFormatTableAtCursor(ed); else if (MEOS_SHELF_WARP.indexOf(b.key) >= 0) meosShelfWarp(ed, head, b.key); else vscode.commands.executeCommand(MEOS_SHELF_CMD[b.key]); } catch (_) { } }, 40);   // v5.1.1001: 0→40ms= 元へ戻した知らせが済んでから   // v5.1.982: タブ右の札と同じコマンド
     return true;
   } catch (_) { return false; }
 }
@@ -10027,11 +10029,18 @@ function applyPrettyLabels(editor) {
     // v0.9.99967: 参照符(点膜▶◀)。カーソル行でも採番だけは進める(他の符の番号が揺れないように)。
     // v0.9.99981: ▷◁=無効化符は灰色チップ(番号なし)・採番/Fガターから除外(俊克改良3)。
     // ★v4.2.565(俊克「P1タグは、文字カーソルがその外に出れば、参照グループのように、P1のような記号のみに」): 生データを隠して「P1」のチップ
-    if (text.indexOf('mP') >= 0 && (lineHasRefMark(text) || text.indexOf('\ud83d\udea5') >= 0 || /[\u25bc\u25b2][ \t]*mP/.test(text))) {
+    if (text.indexOf('mP') >= 0 && (lineHasRefMark(text) || text.indexOf('\ud83d\udea5') >= 0 || text.indexOf('\ud83d\udea6') >= 0 || /[\u25bc\u25b2][ \t]*mP/.test(text))) {
       const _pzText = meosRefScanText(text); MEOS_PUZZLE_TAG_FULL_RE.lastIndex = 0; let mPz;
       while ((mPz = MEOS_PUZZLE_TAG_FULL_RE.exec(_pzText)) !== null) {
         puzzlePtAll.push({ line, start: mPz.index, n: +mPz[1], name: mPz[2] });
         if (_isRawLine(line)) continue;
+        { const _sc = mPz[0].indexOf('\ud83d\udea6'); if (_sc >= 0) {   /* ★v5.1.1254(俊克 1253 改良1・2・バグ1): 🚦= 点線(押せば Raw)・白地の細い角丸の🚦(押せば次の🚥)・P5 の札(押せば▼)。本文は🚥と同じ形の印 */
+          const _c6 = mPz.index + _sc, _lt = MEOS_PUZZLE_LETTERS.charAt(+mPz[1] - 1), _pzd6 = (/\/\/[ \t]*(.*?)[ \t]*\*\}/.exec(mPz[0]) || [])[1] || '';
+          refPointHideItems.push(Object.assign({ range: new vscode.Range(line, mPz.index, line, mPz.index + mPz[0].length) }, _pzd6 ? { hoverMessage: new vscode.MarkdownString(_pzd6) } : {}));
+          if (_c6 > mPz.index) refPointLabelItems.push({ range: new vscode.Range(line, mPz.index, line, mPz.index), renderOptions: { before: { contentText: '\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7', color: '#8a8a8a', textDecoration: 'none; letter-spacing: 0.25em; font-weight: 700;' } } });
+          refPointLabelItems.push({ range: new vscode.Range(line, _c6, line, _c6), renderOptions: { before: { contentText: '\ud83d\udea6', backgroundColor: '#ffffff', textDecoration: 'none; display: inline-block; font-size: 90%; padding: 0 0.12em; border: 2px solid #777; border-radius: 5px; line-height: 1.15; cursor: ' + meosHandCursor() + ';' } } });
+          refPointLabelItems.push({ range: new vscode.Range(line, _c6 + 2, line, _c6 + 2), renderOptions: { before: { contentText: mPz[1] === '7' ? '\u2665' : 'P' + mPz[1], color: mPz[1] === '7' ? '#e53935' : meosPuzzleColor(_lt, 0.95), backgroundColor: mPz[1] === '7' ? undefined : meosPuzzleColor(_lt, 0.14), textDecoration: 'none; display: inline-block; width: 1.68em; margin-left: 0.3em; text-align: center; border-radius: 3px; cursor: ' + meosHandCursor() + ';' } } });
+          continue; } }
         const _letter = MEOS_PUZZLE_LETTERS.charAt(+mPz[1] - 1);
         const _pzd = (/\/\/[ \t]*(.*?)[ \t]*\*\}/.exec(mPz[0]) || [])[1] || '';   // v4.2.607: 説明もホバーに
         const _pn = +mPz[1], _pr = (_pn === 7 || /[\u25bc\u25b2](?:\u25b6|[ \t]*mP)/.test(mPz[0])) ? _pzPairGet(_pn) : null, _rev = !!_pr && (_pr.f.name === mPz[2] || (!!_pr.m && _pr.m.name === mPz[2])) && (_pn === 7 || /[\u25bc\u25b2](?:\u25b6|[ \t]*mP)/.test(mPz[0]));   /* v5.1.588: P1〜P6 は印に ▼▲ を持つ組だけ */   // v5.1.559: 組の♥= 隠す範囲を2桁目で割り、そこに札と逆さ♥を立てる(隠す範囲の中に立てると一緒に隠れる)

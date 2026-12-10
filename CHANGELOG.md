@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1254 (2026-12-10)
+- The 🚦 is now a mark of the same kind as a 🚥 relay point: in Raw you see a comment with a time-stamped name and the membrane's note, just like a relay point. It shows as a dotted line, the 🚦 on a narrower white plate, and the P label (P5 and so on) to its right.
+- Click the dotted line to see the line in Raw (it no longer warps). Click the 🚦 to go to the next 🚥 relay point, and the P label to go to the opening ▼ — from there the P labels go round ▼ → ▲ → 🚦.
+
 ### v5.1.1253 (2026-12-10)
 - The 🚦 is now a bookmark that stays put: it no longer goes away when you leave the membrane, and moving the cursor does not move it. The letter and the P label on ▲ take you back to the 🚦. To move it, delete its dotted line.
 - A membrane without a 🚦 gets one when you warp somewhere else from inside it (with Ⓣ, another letter, a toolbar button and so on): it goes at the last place you were in the membrane. The first time a letter takes you into a membrane, the 🚦 goes where you land.
