@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1251 (2026-12-10)
+- README: the Anywhere Toolbar how-to picture now shows the open book with three remembered days (v5.1.1249) and the ±W/M/Y buttons in one row.
+
 ### v5.1.1250 (2026-12-10)
 - Fixed a false "MeOS restarted while 1 vault file(s) had unsaved edits" warning at startup. MeOS's own startup edits (a ⏰ chain moving on, a stop line becoming a toolbar) were saved while the check was still comparing the file, and the check took "nothing left to save" for a failed save. Now a file with nothing left unsaved counts as saved, and no warning appears.
 
