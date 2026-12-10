@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1276 (2026-12-11)
+- The hint drag now snaps like a real one: the tile moves quickly to each gap, the neighbour clicks into place, and the tile pauses there for a moment as if deciding, before moving on or being dropped.
+
 ### v5.1.1275 (2026-12-11)
 - The hint now looks like a real drag: the tile grows to double size, passes its neighbours one by one (they swap places as it goes, like the macOS Dock), then shrinks back when dropped. It is slower, about 6 seconds in all.
 

@@ -39385,12 +39385,13 @@ set(${meosJumbleLocked() ? 'false' : 'true'},true);
    M を D の右へ入れ、0.5秒後に D を e の左へ(MeDockⓉ→ DeMockⓉ)。見ていなくても、あとで並びが変わっていて気づく。動いた字は FLIP(前の位置から translate で滑らせる・拡大の transform とぶつからない) */
 let demoDue=${meosJumbleDemoDue() ? 'true' : 'false'};
 /* v5.1.1275(俊克 1274「実際のように、ピースを拡大して、それが動く姿をシミュレート」「もう少しゆっくり」): 本物のドラッグと同じ姿= 掴んだ字を2倍(.dragging)にして、隣の字を1つずつ越えていく(越えた字はその場で入れ替わる=macOSのDock)。放したら元の大きさへ */
-const GROW_MS=600,STEP_MS=900,DROP_MS=500,PAUSE_MS=1000;const wait=(ms)=>new Promise(r=>setTimeout(r,ms));
+/* v5.1.1276(俊克 1275 改良1「挿入するポイントでカクッとはまる感じ。ぬめーっと動くのでなく。スピードは前と同じに戻して、eとDの間で0.5〜1秒停止…Dとoの間で止めてリリース」): 1つ越えるのは速く(0.35秒)・越えた字はカクッと入れ替わり(0.12秒)・隙間ごとに0.8秒止まって考える・最後の隙間で止まってから放す */
+const GROW_MS=600,STEP_MS=350,SNAP_MS=120,THINK_MS=800,DROP_MS=500,PAUSE_MS=1000;const wait=(ms)=>new Promise(r=>setTimeout(r,ms));
 function step(row,t,ref,before){const ts=[...row.querySelectorAll('.md-tile')],x0=new Map(ts.map(x=>[x,x.getBoundingClientRect().left]));row.insertBefore(t,before?ref:ref.nextSibling);
-for(const x of ts){const d=x0.get(x)-x.getBoundingClientRect().left;if(Math.abs(d)<.5)continue;x.animate([{translate:d+'px 0'},{translate:'0 0'}],{duration:x===t?STEP_MS:Math.round(STEP_MS*.45),delay:x===t?0:Math.round(STEP_MS*.4),easing:x===t?'linear':'ease-out',fill:'backwards'});}}
+for(const x of ts){const d=x0.get(x)-x.getBoundingClientRect().left;if(Math.abs(d)<.5)continue;x.animate([{translate:d+'px 0'},{translate:'0 0'}],{duration:x===t?STEP_MS:SNAP_MS,delay:x===t?0:Math.round(STEP_MS*.5),easing:x===t?'ease-in-out':'ease-out',fill:'backwards'});}}
 async function drag(row,t,target,before){const tiles=()=>[...row.querySelectorAll('.md-tile')];t.style.transition='transform .5s ease';t.classList.add('dragging');await wait(GROW_MS);
-for(let g=0;g<7;g++){const ts=tiles(),i=ts.indexOf(t);const want=before?(ts.indexOf(target)>i?ts.indexOf(target)-1:ts.indexOf(target)):(ts.indexOf(target)>i?ts.indexOf(target):ts.indexOf(target)+1);if(want===i)break;const nb=ts[want>i?i+1:i-1];step(row,t,nb,want<i);await wait(STEP_MS);}
-await wait(250);t.classList.remove('dragging');await wait(DROP_MS);t.style.transition='';
+for(let g=0;g<7;g++){const ts=tiles(),i=ts.indexOf(t);const want=before?(ts.indexOf(target)>i?ts.indexOf(target)-1:ts.indexOf(target)):(ts.indexOf(target)>i?ts.indexOf(target):ts.indexOf(target)+1);if(want===i)break;const nb=ts[want>i?i+1:i-1];step(row,t,nb,want<i);await wait(STEP_MS+THINK_MS);}
+t.classList.remove('dragging');await wait(DROP_MS);t.style.transition='';
 try{vscode.postMessage({type:'mdDbg',info:'[jumbleDemo] '+t.dataset.ch+' を動かした 並び='+tiles().map(x=>x.dataset.ch).join('')+' hidden='+document.hidden});}catch(_){}}
 async function demo(){try{vscode.postMessage({type:'mdDbg',info:'[jumbleDemo] 呼ばれた due='+demoDue+' jumble='+window.__mdJumble});}catch(_){}if(!demoDue||!window.__mdJumble)return;const row=document.getElementById('md-tiles');const m=row&&row.querySelector('.md-tile[data-ch="M"]'),d=row&&row.querySelector('.md-tile[data-ch="D"]');if(!m||!d)return;demoDue=false;vscode.postMessage({type:'mdJumbleDemoDone'});
 await drag(row,m,d,false);await wait(PAUSE_MS);const e=row.querySelector('.md-tile[data-ch="e"]');if(e)await drag(row,d,e,true);if(window.__mdTilesCommit)window.__mdTilesCommit();}
