@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1264 (2026-12-10)
+- The remove button is now 🗑️ (💥 did not read as "delete") and sits right after the P / Ⓣ label. At the end of the hidden mark it had wrapped onto the next row.
+- Removing a 🚦 no longer moves your text cursor: it goes back to where it was before you clicked 🗑️.
+
 ### v5.1.1263 (2026-12-10)
 - A 💥 button at the right end of every 🚦 removes that 🚦 line. The next warp away from the membrane leaves a new one.
 - Today's diary now gets a 🚦 as well. It simply marks the last place you were: when you warp away from today's diary, the 🚦 is written just below that line, and any older diary 🚦 is removed (one per diary). Shown as dotted line, 🚦, Ⓣ (click for the top of today) and 💥. A 🚦 is not copied when a new day is made from yesterday.

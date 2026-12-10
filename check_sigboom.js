@@ -101,9 +101,9 @@ const at = (ln) => { const out = []; for (const c of ed.__calls) for (const it o
 const hid = (ln) => { const out = []; for (const c of ed.__calls) for (const it of c.items) { const r = it && it.range; if (r && r.start && r.start.line === ln && !it.renderOptions && r.end.character > r.start.character) out.push([r.start.character, r.end.character]); } return out; };
 for (const ln of [4, 9]) console.log('  [' + ln + '] ' + at(ln).map(o => o.col + ':' + o.contentText).join('  ') + '   隠す=' + JSON.stringify(hid(ln)));
 const s4 = at(4), t9 = at(9), c4 = S1.indexOf('🚦'), c9 = ST.indexOf('🚦'), x4 = T.meosSigBoomCol(c4, S1.length), x9 = T.meosSigBoomCol(c9, ST.length);
-ok(x4 === S1.length - 2 && x9 === ST.length - 2, '💥の桁= 印の末尾の2桁手前', [x4, S1.length, x9, ST.length]);
-ok(s4.some(o => o.contentText === '🚦' && o.col === c4) && s4.some(o => o.contentText === 'P1' && o.col === c4 + 2) && s4.some(o => o.contentText === '💥' && o.col === x4 && /cursor: image-set/.test(o.textDecoration)), '★パズルの🚦= 🚦・P1・右端に💥(手)', s4);
-ok(hid(4).some(h => h[0] === x4 && h[1] === S1.length) && hid(4).some(h => h[0] === c4 + 2 && h[1] === x4), '★隠す範囲を💥の桁で割る(札は隠す範囲の頭)', hid(4));
-ok(t9.some(o => o.contentText === '🚦' && o.col === c9 && !/cursor/.test(o.textDecoration)) && t9.some(o => o.contentText === 'Ⓣ' && o.col === c9 + 2 && /cursor: image-set/.test(o.textDecoration)) && t9.some(o => o.contentText === '💥' && o.col === x9) && t9.some(o => /^·+$/.test(o.contentText) && o.col === 0), '★日記の🚦= 点線・🚦(押さない)・Ⓣ(手)・💥', t9);
+ok(x4 === c4 + 4 && x9 === c9 + 4, '🗑️の桁= 札の2桁後(札のすぐ右)', [x4, S1.length, x9, ST.length]);
+ok(s4.some(o => o.contentText === '🚦' && o.col === c4) && s4.some(o => o.contentText === 'P1' && o.col === c4 + 2) && s4.some(o => o.contentText === '🗑️' && o.col === x4 && /cursor: image-set/.test(o.textDecoration)), '★パズルの🚦= 🚦・P1・札のすぐ右に🗑️(手)', s4);
+ok(hid(4).some(h => h[0] === x4 && h[1] === S1.length) && hid(4).some(h => h[0] === c4 + 2 && h[1] === x4) && at(4).findIndex(o => o.contentText === '🗑️') >= 0 && at(4).find(o => o.contentText === '🗑️').col > at(4).find(o => o.contentText === 'P1').col, '★隠す範囲を🗑️の桁で割る(札は隠す範囲の頭)', hid(4));
+ok(t9.some(o => o.contentText === '🚦' && o.col === c9 && !/cursor/.test(o.textDecoration)) && t9.some(o => o.contentText === 'Ⓣ' && o.col === c9 + 2 && /cursor: image-set/.test(o.textDecoration)) && t9.some(o => o.contentText === '🗑️' && o.col === x9) && t9.some(o => /^·+$/.test(o.contentText) && o.col === 0), '★日記の🚦= 点線・🚦(押さない)・Ⓣ(手)・🗑️', t9);
 ok(JSON.stringify(hid(9)) === JSON.stringify([[0, c9], [c9, c9 + 2], [c9 + 2, x9], [x9, ST.length]]), '★日記の🚦の印は4つに割って全部隠す', hid(9));
 console.log(ng ? 'NG ' + ng : '全項目 PASS'); process.exit(ng ? 1 : 0);
