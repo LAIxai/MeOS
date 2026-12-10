@@ -17343,7 +17343,7 @@ function meosStopBtnSpots(doc, i, editor) {   // 札の桁: 1= 自分(左の🛑
     if (editor) { try { if (meosShowsRawLineStable(editor, i) || meosRuleHidden(editor, i)) return null; } catch (_) { } }
     const next = meosStopNextLines(doc, i) || [], sig = meosStopSignal(next);
     const del = meosStopDelCol(doc, i, on, t), dx = del > 0 ? 1 : 0;   // ★v5.1.1268(俊克「作って」= ⚫⚪の右に×): 濃く出ている間だけ ×の札(桁4)・詰め物/箱/右の札を1つずつ右へ(5/6/7)
-    return { on, next, sig, self: 1, rot: on ? 2 : -1, dot: on ? 3 : -1, bulk: sig === 'none' ? -1 : (on ? 6 + dx : 2), pad: on ? 5 + dx : -1, gap: on ? 4 + dx : -1, del };   // ★v5.1.753: ↻の右に⚫⚪の札(桁3)・詰め物4・箱5・右6   // ★v5.1.739(俊克 pm08:31「左側の停止線ボタンに↺ボタンを付けて線種を変えられるように。右肩ではなく右の真横」): オンの線= 桁2に↺の札・詰め物は桁3・箱は桁4・右の札は桁5   // ★v5.1.673: オンの線= 桁2に詰め物・桁3に線の箱(箱は字の前の絵= 桁2と桁3の間に立つ)= 線を押すと桁2か3(何もしない)・右の札は桁4
+    return { on, next, sig, self: 1, rot: on ? 2 : -1, dot: on ? 3 : -1, bulk: sig === 'none' ? (on && doc.languageId === 'markdown' && !meosRule3Member(doc, i) && !meosOrganBandMember(doc, i) && !meosShelfHeadAt(doc, i) && !meosShelfHeadAt(doc, i - 1) && !meosTblBtnAt(doc, i) ? 6 + dx : -1) : (on ? 6 + dx : 2), pad: on ? 5 + dx : -1, gap: on ? 4 + dx : -1, del };   // ★v5.1.753: ↻の右に⚫⚪の札(桁3)・詰め物4・箱5・右6   // ★v5.1.739(俊克 pm08:31「左側の停止線ボタンに↺ボタンを付けて線種を変えられるように。右肩ではなく右の真横」): オンの線= 桁2に↺の札・詰め物は桁3・箱は桁4・右の札は桁5   // ★v5.1.673: オンの線= 桁2に詰め物・桁3に線の箱(箱は字の前の絵= 桁2と桁3の間に立つ)= 線を押すと桁2か3(何もしない)・右の札は桁4
   } catch (_) { return null; }
 }
 async function meosStopCycleKind(ed, i, to) { const doc = ed.document, t = doc.lineAt(i).text; if (!MEOS_RULE_LINE_RE.test(t)) return false;   // v5.1.739: ↺= 線種を次へ(MEOS_STOP_KINDS の順に8種を巡る) / v5.1.745: to= その番号へ
@@ -17391,9 +17391,60 @@ function meosStopReplaceDiff(eb, i, t, u) { let a = 0; while (a < t.length && a 
 async function meosStopFaintToggle(ed, i) { const t = ed.document.lineAt(i).text; if (!MEOS_RULE_LINE_RE.test(t)) return false;   // v5.1.753: ⚫⚪= 濃い⇄薄い
   const u = meosStopIsFaint(t) ? t.replace(/\s*\u26aa(\s*-->\s*)$/, '$1') : t.replace(/(\s*-->\s*)$/, ' \u26aa$1'); return ed.edit(eb => meosStopReplaceDiff(eb, i, t, u)); }
 async function meosStopToggleSelf(ed, i) { const doc = ed.document, t = doc.lineAt(i).text, on = MEOS_RULE_LINE_RE.test(t); if (!on && !MEOS_RULE_OFF_RE.test(t)) return false; return ed.edit(eb => meosStopReplaceDiff(eb, i, t, meosStopOffText(t, on))); }
-async function meosStopCycleNext(ed, i) { const doc = ed.document, next = meosStopNextLines(doc, i); if (!next || !next.length) return false;
-  const sig = meosStopSignal(next), wantOff = (k) => sig === 'red' ? true : sig === 'blue' ? k > 0 : sig === 'yellow' ? k === 0 : false;   // 赤→青(すべてオフ) / 青→黄STOP(次だけオン) / 黄STOP→黄OFF(次だけオフ) / 黄OFF→赤(すべてオン)
+async function meosStopCycleNext(ed, i) { const sig = meosStopSignal(meosStopNextLines(ed.document, i)); return meosStopSetNext(ed, i, ({ red: 'blue', blue: 'yellow', yellow: 'yellowOff', yellowOff: 'red' })[sig]); }   // 赤→青(すべてオフ) / 青→黄STOP(次だけオン) / 黄STOP→黄OFF(次だけオフ) / 黄OFF→赤(すべてオン)
+async function meosStopSetNext(ed, i, to) { const doc = ed.document, next = meosStopNextLines(doc, i); if (!next || !next.length || !to) return false;
+  const wantOff = (k) => to === 'blue' ? true : to === 'yellow' ? k > 0 : to === 'yellowOff' ? k === 0 : false;
   return ed.edit(eb => { next.forEach((x, k) => { const w = wantOff(k); if (x.off === w) return; const t = doc.lineAt(x.line).text; meosStopReplaceDiff(eb, x.line, t, meosStopOffText(t, w)); }); }); }
+// {* ▼mCN=stop_menu // v5.1.1277 停止線の右端のボタン= Me Dock のプルダウン *}
+// ★v5.1.1277(俊克 12.11 am07:31「ここで🧠/海馬を選択できるようにする・線の組合せを覚える必要がなくなる」→ am07:43「線の右端という位置のメリットを生かして、直ぐ右の Me Dock にプルダウンメニューを出すのが一番美しい」):
+//   右端の信号を押す= 回さずに Me Dock にメニュー(4つの信号＋🧠/海馬の帯)。高さは押した時のポインター(osascript で画面の座標を訊く・約0.1秒)を Me Dock が自分の物差しへ直して揃える。
+//   Me Dock が見えていない/文字の窓の右に無い/錠の並び= 画面の上の一覧(QuickPick)。帯は今ある下の線を巻き込まず、押した線1本を 開始3本＋空行＋終了3本 に置き換える。
+let _meosStopMenu = null;
+function meosStopBandOf(doc, i) { try { const h = meosRule3HeadOf(doc, i); if (h < 0) return null; const r = meosRule3Kind(doc, h); if (r < 11 || r > 14) return null; const st = (r === 12 || r === 14) ? meosOrganStartOfEnd(doc, h) : h; return { start: st, end: st >= 0 ? meosOrganEndOf(doc, st) : h, organ: r <= 12 ? 'hip' : 'ctx' }; } catch (_) { return null; } }
+function meosStopMenuItems(doc, i) { const t = doc.lineAt(i).text, on = MEOS_RULE_LINE_RE.test(t), next = meosStopNextLines(doc, i) || [], sig = meosStopSignal(next), out = [];
+  const add = (key, label, img, emo) => out.push({ key, label, img, emo, on: key === sig });
+  if (next.length) { add('red', 'Stop at every line below', MEOS_STOP_SIGN_URL, '🛑'); add('blue', 'Pass every line below', MEOS_STOP_OFF_URL, '🔵'); }
+  if (next.length > 1) { add('yellow', 'Stop at the next line only', MEOS_STOP_YELLOW_URL, '🟡'); add('yellowOff', 'Pass the next line only', MEOS_STOP_YELLOW_OFF_URL, '🟡'); }
+  const b = meosStopBandOf(doc, i);
+  if (b) out.push({ key: 'plain', label: 'Back to a plain line', note: 'keeps the text inside', img: '', emo: '➖', sep: out.length > 0 });
+  else if (on && !meosRule3Member(doc, i) && !meosShelfHeadAt(doc, i) && !meosShelfHeadAt(doc, i - 1) && doc.languageId === 'markdown') {
+    const C = meosOrganHeads(doc, 13).length > 0, H = meosOrganHeads(doc, 11).length > 0, sep = out.length > 0;
+    out.push({ key: 'ctx', label: 'Cerebral cortex', note: C ? 'already in this file' : '', img: meosShelfImg('gate/brain.png'), emo: '🧠', off: C, sep });
+    out.push({ key: 'hip', label: 'Hippocampus', note: H ? 'already in this file' : '', img: meosShelfImg('gate/hippo.png'), emo: '🌊', off: H }); }
+  return out; }
+function meosPointerAt() { return new Promise(res => { if (!meosRealHost() || process.platform !== 'darwin') return res(null);
+  try { require('child_process').execFile('/usr/bin/osascript', ['-l', 'JavaScript', '-e', "ObjC.import('CoreGraphics'); var p=$.CGEventGetLocation($.CGEventCreate($())); p.x+','+p.y"], { timeout: 700 }, (e, o) => { const m = /(-?[\d.]+),(-?[\d.]+)/.exec(String(o || '')); res(m ? { x: +m[1], y: +m[2] } : null); }); } catch (_) { res(null); } }); }
+function meosStopMenuClose() { const m = _meosStopMenu; _meosStopMenu = null; if (!m) return; clearTimeout(m.timer); try { m.sub.dispose(); } catch (_) { }
+  try { vscode.commands.executeCommand('setContext', 'meos.stopMenu', false); } catch (_) { } try { if (meDockPanel) meDockPanel.webview.postMessage({ type: 'stopMenuClose' }); } catch (_) { } }
+async function meosStopMenuOpen(editor, ln) { try { const doc = editor.document; meosStopMenuClose(); const items = meosStopMenuItems(doc, ln); if (!items.length) return;
+    const me = { id: Date.now(), uri: doc.uri.toString(), line: ln, text: doc.lineAt(ln).text, col: editor.viewColumn, timer: null, sub: { dispose() { } } }; _meosStopMenu = me;
+    let dock = false; try { const o = meosDockTiles(); dock = !!(meDockPanel && meDockPanel.visible && (meDockPanel.viewColumn || 0) > (editor.viewColumn || 1) && !meosDockLocked(o) && !meosDockCrypt(o)); } catch (_) { }
+    if (!dock) { const pk = await vscode.window.showQuickPick(items.filter(x => !x.off).map(x => ({ label: x.emo + ' ' + x.label, description: (x.on ? '● now' : '') + (x.note || ''), key: x.key })), { placeHolder: 'Stop line' }); if (_meosStopMenu === me) { if (pk) await meosStopMenuPick(me.id, pk.key); else meosStopMenuClose(); } return; }
+    let _all = 0, _up = 0; for (const r of (editor.visibleRanges || [])) { _all += r.end.line - r.start.line + 1; _up += Math.max(0, Math.min(ln, r.end.line + 1) - r.start.line); }   // 畳みで分かれた見える範囲を足す
+    const ratio = _all ? _up / _all : 0.3, p = await meosPointerAt(); if (_meosStopMenu !== me) return;
+    meDockPanel.webview.postMessage({ type: 'stopMenu', id: me.id, items, ratio, sy: p ? p.y : null }); vscode.commands.executeCommand('setContext', 'meos.stopMenu', true);
+    me.timer = setTimeout(() => { if (_meosStopMenu === me) meosStopMenuClose(); }, 30000); meosDbg('[stopMenu] 開く 行=' + (ln + 1) + ' ポインター=' + JSON.stringify(p) + ' 項目=' + items.map(x => x.key + (x.off ? '×' : '')).join(','));
+    me.sub = vscode.window.onDidChangeTextEditorSelection(e => { if (e.kind && Date.now() - me.id > 500 && _meosStopMenu === me) meosStopMenuClose(); });   // 本文を押した/打った= 閉じる
+  } catch (e) { meosDbg('[stopMenu] err ' + (e && e.message)); } }
+async function meosStopMenuPick(id, key) { const me = _meosStopMenu; if (!me || me.id !== id) return; meosStopMenuClose();
+  try { const ed = vscode.window.visibleTextEditors.find(e => e.document.uri.toString() === me.uri && e.viewColumn === me.col) || vscode.window.visibleTextEditors.find(e => e.document.uri.toString() === me.uri);
+    if (!ed || me.line >= ed.document.lineCount || ed.document.lineAt(me.line).text !== me.text) { meosDbg('[stopMenu] 線が動いたので何もしない'); return; }
+    const doc = ed.document, ln = me.line; setRefNoRaw(doc, ln);
+    if (key === 'ctx' || key === 'hip') await meosOrganFromLine(ed, ln, key); else if (key === 'plain') await meosOrganToPlain(ed, ln); else await meosStopSetNext(ed, ln, key);
+    try { await vscode.window.showTextDocument(doc, { viewColumn: ed.viewColumn, preserveFocus: false }); } catch (_) { }
+    if (key !== 'ctx' && key !== 'hip') setRefNoRaw(doc, ln); try { _meosNudgeHintsEv.fire(); } catch (_) { } meosCalmRefresh(vscode.window.activeTextEditor || ed); meosDbg('[stopMenu] 選んだ ' + key + ' 行=' + (ln + 1));
+  } catch (e) { meosDbg('[stopMenu] pick err ' + (e && e.message)); } }
+// 線1本→ 器官の帯(開始3本・空行・終了3本)。上下に線や帯が接していたら空行で離す。カーソルは中の空行へ
+async function meosOrganFromLine(ed, ln, which) { const doc = ed.document; if (meosRule3Member(doc, ln) || meosOrganHeads(doc, which === 'hip' ? 11 : 13).length) return false;
+  const L = which === 'hip' ? meosOrganBlock('Hippocampus', '〜〜〜') : meosOrganBlock('CerebralCortex', '≈≈≈'), b = L.slice(1, -1), rule = (j) => j >= 0 && j < doc.lineCount && meosIsRuleAny(doc.lineAt(j).text), up = rule(ln - 1) ? 1 : 0;
+  if (up) b.unshift(''); if (rule(ln + 1)) b.push('');
+  if (!await ed.edit(eb => eb.replace(new vscode.Range(ln, 0, ln, doc.lineAt(ln).text.length), b.join('\n')))) return false;
+  const h = ln + up, k = meosOrganKey(doc, h); if (k) _meosOrganOpen.add(k); try { if (membraneFoldingProviderInstance) membraneFoldingProviderInstance.notifyRangesChanged(); } catch (_) { }
+  const P = new vscode.Position(h + 3, 0); ed.selection = new vscode.Selection(P, P); return true; }
+// 器官の帯→ ふつうの実線1本。終了の3本は消す・中の字は残す
+async function meosOrganToPlain(ed, ln) { const doc = ed.document, b = meosStopBandOf(doc, ln); if (!b) return false; const n = doc.lineCount, cut = (h) => h + 3 < n ? new vscode.Range(h, 0, h + 3, 0) : new vscode.Range(h - 1, doc.lineAt(h - 1).text.length, n - 1, doc.lineAt(n - 1).text.length);
+  return ed.edit(eb => { if (b.start >= 0) eb.replace(new vscode.Range(b.start, 0, b.start + 2, doc.lineAt(b.start + 2).text.length), '<!-- Mew!UFC --- -->'); if (b.end >= 0) eb.delete(cut(b.end)); }); }
+// {* ▲mCN=stop_menu *}
 function meosStopSignSvg(fill, text, ink, len) { return 'data:image/svg+xml;base64,' + Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><polygon points="29.29,0.00 70.71,0.00 100.00,29.29 100.00,70.71 70.71,100.00 29.29,100.00 0.00,70.71 0.00,29.29" fill="#1a1a1a"/><polygon points="30.74,3.50 69.26,3.50 96.50,30.74 96.50,69.26 69.26,96.50 30.74,96.50 3.50,69.26 3.50,30.74" fill="#fff"/><polygon points="32.19,7.00 67.81,7.00 93.00,32.19 93.00,67.81 67.81,93.00 32.19,93.00 7.00,67.81 7.00,32.19" fill="' + fill + '"/><text x="50" y="62.5" font-family="Arial Narrow,Helvetica Neue,Arial,sans-serif" font-weight="700" font-size="33" textLength="' + len + '" lengthAdjust="spacingAndGlyphs" text-anchor="middle" fill="' + ink + '">' + text + '</text></svg>').toString('base64'); }
 // ★v5.1.593(俊克 11.08 am11:27「罫線 <!-- Mew!UFC --- --> を一時停止線と命名しよう。区別する為に、頭に見かけ上の標識を作って付けよう。世界的な一時停止標識は正八角形なので、オーストリアを参考に」):
 //   名前= 一時停止線(↑↓の押しっぱなしが止まる線・v5.1.579)。行頭に正八角形の STOP(黒の外枠・白の縁・赤の地・白い字)を絵で重ねる(本文の字は変えない= 見かけだけ)
@@ -27272,7 +27323,7 @@ async function handleMembraneNameSelection(editor, selectionKind) {
           if (_sb && _sb.dot > 0 && _cc === _sb.dot) { setRefNoRaw(editor.document, _ln); meosStopCaretAway(editor, _ln); meosStopLight(editor, _ln); await meosStopFaintToggle(editor, _ln); setRefNoRaw(editor.document, _ln); meosCalmRefresh(editor); return; }   // v5.1.753: ⚫⚪= 濃い⇄薄い
           if (_sb && _sb.rot > 0 && _cc === _sb.rot) { setRefNoRaw(editor.document, _ln); meosStopCaretAway(editor, _ln); meosStopLight(editor, _ln); /* ★v5.1.745(俊克 744 改良1「文字カーソルが↻の左側から🛑の左に移動する動きが目障り」) */ await meosStopCycleKind(editor, _ln); meosStopDigitArm(editor, _ln); setRefNoRaw(editor.document, _ln); meosCalmRefresh(editor); return; }   // v5.1.739: ↺= 線種を次へ
           if (_sb && (_cc <= _sb.self || (_sb.bulk > 0 && _cc === _sb.bulk))) { setRefNoRaw(editor.document, _ln); meosParkCaretAfterPress(editor, _ln); meosStopLight(editor, _ln);
-            if (_cc === _sb.bulk) await meosStopCycleNext(editor, _ln); else await meosStopToggleSelf(editor, _ln);   // v5.1.652: 右= 次の線の信号を 赤→青→黄 で回す
+            if (_cc === _sb.bulk) { meosStopMenuOpen(editor, _ln); setRefNoRaw(editor.document, _ln); return; } else await meosStopToggleSelf(editor, _ln);   // v5.1.652: 右= 次の線の信号 / v5.1.1277: 回さず Me Dock のメニューで選ぶ
             setRefNoRaw(editor.document, _ln); meosCalmRefresh(editor); return; } }
         const _lb = meosLegacyBtnSpot(editor.document, _ln, editor);   // v5.1.38: 🏦 遺産膜の🔄= 長さを選んで延長
         if (_lb && editor.selection.active.character === _lb.col) { setRefNoRaw(editor.document, _ln); meosParkCaretAfterPress(editor, _ln); await meosLegacyContinueAsk(_lb.name, editor); return; } }   // ★v5.1.31(俊克「🪑をクリックするとRawに切り替わってしまう」): ⏰のボタンと同じ= 抑止を掛けて行頭へ寄せる
@@ -34114,6 +34165,16 @@ body.meos-optx .hp-red{display:none!important}   /* v4.2.567: 緑の × を出�
 .title-file:hover .title-file-caret{opacity:1}
 .title-file-caret{background:#fff;color:#333;opacity:1;padding:1px 4px;border-radius:0 5px 5px 0;margin:-1px -4px -1px 0;align-self:stretch;display:flex;align-items:center;border-left:1px solid var(--meos-frame)}   /* v4.2.666(俊克「ファイル名の▼ボタンの左端の角が直角になってない」): Format Me の ▾ と同じ割りボタン= 左は直角・右端に貼り付く */.title-file-caret:hover{background:#ffe9c7}   /* v4.2.662: ファイル名の▾も白地 */
 /* v4.0.306(俊克「▼ボタンを押したとき、**メニュー自体は、大きい文字に**しようよ」): 一覧は読む物なので大きく。 */
+/* v5.1.1277 停止線のメニュー */
+.stop-menu{position:fixed;left:13px;z-index:99999;width:min(280px,calc(100vw - 24px));box-sizing:border-box;padding:5px;border:2px solid rgba(150,150,150,.75);border-radius:11px;background:#262626;color:#eee;font:600 13.5px/1.25 -apple-system,BlinkMacSystemFont,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.55)}
+body.vscode-light .stop-menu{background:#fffdf7;color:#222}
+.stop-menu .sm-tail{position:absolute;left:-9px;width:14px;height:14px;background:inherit;border-left:2px solid rgba(150,150,150,.75);border-bottom:2px solid rgba(150,150,150,.75);transform:rotate(45deg)}
+.stop-menu .sm-row{position:relative;display:flex;align-items:center;gap:9px;min-height:32px;padding:2px 8px;border-radius:7px;cursor:var(--meos-hand)}
+.stop-menu .sm-row:hover{background:rgba(224,128,58,.28)}.stop-menu .sm-row.sm-now{background:rgba(125,125,125,.25)}.stop-menu .sm-row.sm-now:hover{background:rgba(224,128,58,.28)}
+.stop-menu .sm-row.sm-off{opacity:.45;cursor:var(--meos-arrow)}.stop-menu .sm-row.sm-off:hover{background:none}
+.stop-menu .sm-ic{flex:0 0 28px;height:26px;display:flex;align-items:center;justify-content:center}.stop-menu .sm-ic img{max-width:28px;max-height:26px;display:block}
+.stop-menu .sm-tx{flex:1 1 auto;min-width:0}.stop-menu .sm-nt{display:block;font-size:11px;font-weight:400;opacity:.75}.stop-menu .sm-ck{flex:0 0 auto;color:#e0803a}
+.stop-menu .sm-sep{height:1px;margin:5px 6px;background:rgba(150,150,150,.5)}
 .title-file-pop{display:none;position:absolute;top:calc(100% + 4px);left:0;z-index:40;min-width:260px;max-width:420px;padding:4px;border:1px solid var(--meos-frame);border-radius:6px;background:var(--vscode-editorWidget-background,var(--vscode-editor-background));box-shadow:0 3px 10px rgba(0,0,0,.35)}
 .title-file-pop.on{display:block}
 .title-file-row{display:flex;align-items:center;gap:2px;border-radius:3px}
@@ -39376,6 +39437,26 @@ const x=a[i];b.textContent=(x&&x.label!=null)?x.label:String(x);if(x&&x.id!=null
 window.addEventListener('message',e=>{const m=e.data;if(m&&m.type==='diaryMode'){mode=Number(m.mode)||0;if(Array.isArray(m.have))have=m.have.map(Boolean);show();}});
 show();})();
 // {* ▲mCN=dock_js_ttctl *}
+// {* ▼mCN=dock_js_stopmenu // v5.1.1277 停止線の右端のボタン→ Me Dock のプルダウン *}
+(function(){let el=null,cur=0,chk=null;const S={lo:null,hi:null,key:''};
+/* 画面の縦(screenY)→ Me Dock の縦(clientY): Me Dock の上でポインターが動くたびに対を控える。窓が動いた/倍率が変わったら控え直す */
+function zf(){const d=window.devicePixelRatio||1;return d>=1.5?d/2:d;}
+document.addEventListener('pointermove',ev=>{const k=[window.devicePixelRatio,window.innerHeight,window.innerWidth,window.screenY].join(',');if(k!==S.key){S.key=k;S.lo=S.hi=null;}const p={s:ev.screenY,c:ev.clientY};if(!S.lo||p.c<=S.lo.c)S.lo=p;if(!S.hi||p.c>=S.hi.c)S.hi=p;S.last=p;
+if(chk){const w=mapY(chk.sy);try{vscode.postMessage({type:'dockDbg',text:'[stopMenu] 入った所 screenY='+p.s+' clientY='+p.c+' 押した時 screenY='+chk.sy+' → '+(w===null?'?':w.toFixed(1))+' f='+f().toFixed(3)});}catch(_){}chk=null;}},true);
+function f(){return S.lo&&S.hi&&S.hi.c-S.lo.c>60?(S.hi.s-S.lo.s)/(S.hi.c-S.lo.c):zf();}
+function mapY(sy){if(sy===null||sy===undefined||!S.last)return null;const y=S.last.c+(sy-S.last.s)/f();return y>-40&&y<window.innerHeight+40?y:null;}
+function close(tell){if(!el)return;el.remove();el=null;if(tell)vscode.postMessage({type:'stopMenuGone',id:cur});}
+function open(m){close(false);cur=m.id;el=document.createElement('div');el.className='stop-menu';el.id='stop-menu';
+for(const it of m.items){if(it.sep){const h=document.createElement('div');h.className='sm-sep';el.appendChild(h);}
+const r=document.createElement('div');r.className='sm-row'+(it.on?' sm-now':'')+(it.off?' sm-off':'');const ic=document.createElement('span');ic.className='sm-ic';if(it.img){const g=document.createElement('img');g.src=it.img;g.draggable=false;ic.appendChild(g);}else ic.textContent=it.emo;r.appendChild(ic);
+const tx=document.createElement('span');tx.className='sm-tx';tx.textContent=it.label;if(it.note){const n=document.createElement('span');n.className='sm-nt';n.textContent=it.note;tx.appendChild(n);}r.appendChild(tx);
+if(it.on){const c=document.createElement('span');c.className='sm-ck';c.textContent='●';r.appendChild(c);}
+if(!it.off)r.addEventListener('click',ev=>{ev.stopPropagation();const id=cur;close(false);vscode.postMessage({type:'stopMenuPick',id:id,key:it.key});});el.appendChild(r);}
+document.body.appendChild(el);const H=el.offsetHeight,my=mapY(m.sy),y=my===null?m.ratio*window.innerHeight:my,top=Math.max(6,Math.min(y-22,window.innerHeight-H-6));el.style.top=top+'px';
+const t=document.createElement('span');t.className='sm-tail';t.style.top=Math.max(10,Math.min(y-top-8,H-28))+'px';el.appendChild(t);chk=m.sy===null||m.sy===undefined?null:{sy:m.sy};}
+window.addEventListener('message',e=>{const m=e.data;if(m&&m.type==='stopMenu')open(m);else if(m&&m.type==='stopMenuClose')close(false);});
+document.addEventListener('pointerdown',ev=>{if(el&&!el.contains(ev.target))close(true);},true);document.addEventListener('keydown',ev=>{if(el&&ev.key==='Escape'){ev.stopPropagation();close(true);}},true);})();
+// {* ▲mCN=dock_js_stopmenu *}
 // {* ▼mCN=dock_js_logo // v4.2.721 MeOSロゴ= クリックでVSX(Shift=Git)・クリックドラッグで🔤 Jumble の出入り *}
 (function(){const lg=document.getElementById('meos-logo');if(!lg)return;let p=null;window.__mdJumble=true;/* v5.1.1269: 普段は並べ替え自由(__mdJumble=true)・ロゴのドラッグで固める/ほどく(拡張が覚えた状態で始める) */
 /* v4.2.722(俊克「拡大した時、1回だけtipを出そう」): 飛び先の tip は Me Dock を開いて最初の1回だけ= 一度出て離れたら外す */let tipT=0;lg.addEventListener('pointerenter',()=>{clearTimeout(tipT);tipT=setTimeout(()=>{lg.__tipSeen=true;},900);});lg.addEventListener('pointerleave',()=>{clearTimeout(tipT);if(lg.__tipSeen&&!window.__mdJumble)lg.removeAttribute('data-tip');});/* v5.1.1270: 🔤(自由)の間の tip は消さない */
@@ -41179,6 +41260,8 @@ function toggleMeDock(editorOverride) {
     if (message && message.type === 'diaryTplSet') { await meosDiaryTplSet(message); return; }   // v4.2.777-5
     if (message && message.type === 'diaryTplMenu') { await meosDiaryTplMenu(getMeDockTargetEditor() || vscode.window.activeTextEditor); return; }   // v4.2.777-3
     if (message && message.type === 'meosDpr') { const _d = Number(message.dpr); if (isFinite(_d) && _d > 0) extensionContext.globalState.update('meosDpr', _d); return; }   // v5.1.568: 窓の本当の倍率= 拡張からは見えない(window.zoomLevel は 0 のまま)
+    if (message && message.type === 'stopMenuPick') { await meosStopMenuPick(message.id, String(message.key || '')); return; }   // v5.1.1277
+    if (message && message.type === 'stopMenuGone') { if (_meosStopMenu && _meosStopMenu.id === message.id) meosStopMenuClose(); return; }
     if (message && message.type === 'ptrWarp') { meosPtrWarp(message); return; }   // v5.1.237: 🔰に乗った時、膨らんだ図形の同じ所へポインターを運ぶ(V-helper)
     if (message && message.type === 'meosBeginnerLv') { try { extensionContext.globalState.update('meosBeginnerLv', [1, 2, 3].includes(message.lv) ? message.lv : 1); } catch (_) { } return; }   // v5.1.228: ①②
     if (message && message.type === 'meosBeginner') { try { extensionContext.globalState.update('meosBeginner', !!message.on); } catch (_) { } return; }   // v5.1.226: 🔰モードの覚え
@@ -50065,6 +50148,7 @@ function activate(context) {
       await vscode.commands.executeCommand('laiMembrane.puzzleWarpRed');
     } catch (_) { }
   }));
+  context.subscriptions.push(vscode.commands.registerCommand('laiMembrane.stopMenuClose', () => meosStopMenuClose()));   // v5.1.1277: Esc
   context.subscriptions.push(vscode.commands.registerCommand('laiMembrane.puzzleWarpRed', async (arg) => {
     try {
       const ch = String(extensionContext.globalState.get('meosPuzzleLast') || '');
@@ -50880,7 +50964,7 @@ vscode.languages.registerInlayHintsProvider(foldingSelector, {
                 if (_sb.rot > 0) { const _h2 = new vscode.InlayHint(new vscode.Position(ln, _sb.rot), _bt); const _kn = meosStopKindOf(document.lineAt(ln).text); _h2.tooltip = 'Line style — ' + MEOS_STOP_KIND_NAMES[_kn] + ' | Click for ' + MEOS_STOP_KIND_NAMES[(_kn + 1) % MEOS_STOP_KIND_NAMES.length] + ' (8 styles in turn).'; out.push(_h2); }   // v5.1.739: ↺の札
                 if (_sb.del > 0) { const _hx = new vscode.InlayHint(new vscode.Position(ln, _sb.del), _bt); _hx.tooltip = 'Remove this stop line.'; out.push(_hx); }   // v5.1.1268: ×の札
                 if (_sb.dot > 0) { const _hd = new vscode.InlayHint(new vscode.Position(ln, _sb.dot), _bt); _hd.tooltip = meosStopIsFaint(document.lineAt(ln).text) ? 'Line — faint ⚪ (still stops) | Click for a dark line ⚫.' : 'Line — dark ⚫ | Click for a faint line ⚪ that still stops.'; out.push(_hd); }   // v5.1.753: ⚫⚪の札
-                if (_sb.bulk > 0) { const _h3 = new vscode.InlayHint(new vscode.Position(ln, _sb.bulk), _bt);   /* v5.1.804: 空白2つへ戻した(幕が当たりを受ける) / v5.1.802: オンの線の右の札は空白3つ(実測= 右端の札の当たりは札の頭+0.5〜尻-0.05字= 2つでは1.5字幅で絵 2.16字が入らない) */ _h3.tooltip = ({ red: 'Next stop lines — red STOP: all on | Click to turn them all off (blue OFF).', blue: 'Next stop lines — blue OFF: all off, so Cmd+↓ passes them | Click to turn only the next one on (yellow STOP).', yellow: 'Next stop line — yellow STOP: on, some after it off | Click to turn only the next one off (yellow OFF).', yellowOff: 'Next stop line — yellow OFF: off, so Cmd+↓ passes it; some after it on | Click to turn them all on (red STOP).' })[_sb.sig] || ''; out.push(_h3); }   // v5.1.652: 右= 次の線の信号
+                if (_sb.bulk > 0) { const _h3 = new vscode.InlayHint(new vscode.Position(ln, _sb.bulk), _bt);   /* v5.1.804: 空白2つへ戻した(幕が当たりを受ける) / v5.1.802: オンの線の右の札は空白3つ(実測= 右端の札の当たりは札の頭+0.5〜尻-0.05字= 2つでは1.5字幅で絵 2.16字が入らない) */ _h3.tooltip = (({ red: 'Stop lines below — red STOP: all on', blue: 'Stop lines below — blue OFF: all off', yellow: 'Stop lines below — yellow STOP: the next one on, some after it off', yellowOff: 'Stop lines below — yellow OFF: the next one off, some after it on' })[_sb.sig] || 'No stop line below') + ' | Click for the menu.'; out.push(_h3); }   // v5.1.652: 右= 次の線の信号
               } }
           }
 

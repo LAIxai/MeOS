@@ -38,7 +38,7 @@ const origLoad = Module._load;
 Module._load = function (r) { if (r === 'vscode') return stub; return origLoad.apply(this, arguments); };
 const SRC = path.join(__dirname, 'extension.js');
 const TMP = path.join(require('os').tmpdir(), 'meos_check_pzm_' + process.pid + '.js');
-fs.writeFileSync(TMP, fs.readFileSync(SRC, 'utf8') + '\nmodule.exports.__t = { meosMemRecentlyFolded, _meosMemJustFolded, MEOS_RULE_LINE_RE, MEOS_RULE_OFF_RE, MEOS_STOP_OFF_URL, MEOS_STOP_SIGN_URL, meosStopLight, meosStopIsFaint, meosShelfBtns, meosIsRuleAny, meosStopOffText, meosStopNextLines, meosStopSignal, MEOS_STOP_YELLOW_URL, MEOS_STOP_YELLOW_OFF_URL, MEOS_STOP_NONE_URL, meosStopBtnSpots, meosStopToggleSelf, meosStopCycleNext, meosStopKindOf, meosMembraneRuleTarget, meosStopLineNear, makeDecorations, meosApplyTimerLineDecorations, setCtx: (c) => { extensionContext = c; } };\n', 'utf8');
+fs.writeFileSync(TMP, fs.readFileSync(SRC, 'utf8') + '\nmodule.exports.__t = { meosMemRecentlyFolded, _meosMemJustFolded, MEOS_RULE_LINE_RE, MEOS_RULE_OFF_RE, MEOS_STOP_OFF_URL, MEOS_STOP_SIGN_URL, meosStopLight, meosStopIsFaint, meosShelfBtns, meosIsRuleAny, meosStopOffText, meosStopNextLines, meosStopSignal, MEOS_STOP_YELLOW_URL, MEOS_STOP_YELLOW_OFF_URL, MEOS_STOP_NONE_URL, meosStopBtnSpots, meosStopSetNext, meosStopMenuItems, meosStopBandOf, meosOrganFromLine, meosOrganToPlain, meosRule3Kind, meosStopToggleSelf, meosStopCycleNext, meosStopKindOf, meosMembraneRuleTarget, meosStopLineNear, makeDecorations, meosApplyTimerLineDecorations, setCtx: (c) => { extensionContext = c; } };\n', 'utf8');
 let T; try { T = require(TMP).__t; } finally { try { fs.unlinkSync(TMP); } catch (_) { } }
 let ng = 0;
 const ok = (cond, label, got) => { console.log((cond ? '  ok  ' : ' NG   ') + label + (cond ? '' : '   ← ' + JSON.stringify(got))); if (!cond) ng++; };
@@ -87,7 +87,7 @@ const R = '<!-- Mew!UFC --- -->', RO = '<!-- Mew!UFC --- 🚫 -->', W = '<!-- Me
   ok(T.meosStopSignal([]) === 'none' && T.meosStopSignal([{ off: false }, { off: false }]) === 'red' && T.meosStopSignal([{ off: false }, { off: true }]) === 'yellow' && T.meosStopSignal([{ off: true }, { off: true }]) === 'blue' && T.meosStopSignal([{ off: true }, { off: false }]) === 'yellowOff' && T.meosStopSignal([{ off: true }]) === 'blue' && T.meosStopSignal([{ off: false }]) === 'red' && T.meosStopSignal([{ off: true }, { off: false }, { off: true }]) === 'yellowOff', 'v5.1.653 信号= 字は次の線(STOP/OFF)・色はその先(同じなら赤/青・違う物が混じれば黄)', 0);
   // 4. 札の桁= どの線も 左1・右(オン3/オフ2)。次が無い線は右の札なし
   const s2 = T.meosStopBtnSpots(d3, 2, null), s4 = T.meosStopBtnSpots(d3, 4, null), s14 = T.meosStopBtnSpots(d3, 14, null), s9 = T.meosStopBtnSpots(d3, 9, null), s6 = T.meosStopBtnSpots(d3, 6, null);
-  ok(s2 && s2.self === 1 && s2.rot === 2 && s2.dot === 3 && s2.pad === 5 && s2.gap === 4 && s2.bulk === 6 && s2.sig === 'yellow' && s4 && s4.bulk === 6 && s4.sig === 'blue' && s14 && s14.bulk === -1 && s14.sig === 'none' && s6 && s6.bulk === -1 && s6.sig === 'none' && s9 === null, '札= 左は桁1・↺は桁2(v5.1.739)・⚫⚪は桁3(v5.1.753)・右はオン6(桁3・4は何もしない v5.1.673)/オフ2・中の線も押せる・次が無い線は札なし・囲いの中は無し', [s2, s4 && s4.sig, s14 && s14.bulk, s6 && s6.bulk, s9]);
+  ok(s2 && s2.self === 1 && s2.rot === 2 && s2.dot === 3 && s2.pad === 5 && s2.gap === 4 && s2.bulk === 6 && s2.sig === 'yellow' && s4 && s4.bulk === 6 && s4.sig === 'blue' && s14 && s14.bulk === 6 && s14.sig === 'none' && s6 && s6.bulk === -1 && s6.sig === 'none' && s9 === null, '札= 左は桁1・↺は桁2(v5.1.739)・⚫⚪は桁3(v5.1.753)・右はオン6(桁3・4は何もしない v5.1.673)/オフ2・中の線も押せる・次が無い線は札なし・囲いの中は無し', [s2, s4 && s4.sig, s14 && s14.bulk, s6 && s6.bulk, s9]);
   { const d4 = doc(['top', H1, RO, 'a3', R, 'a5', R, H2]); const s42 = T.meosStopBtnSpots(d4, 2, null); ok(s42 && !s42.on && s42.bulk === 2 && s42.pad === -1 && s42.sig === 'red', 'オフの線= 右の札は左の隣(桁2)', s42); }
   // 5. 押す= 赤→青→黄STOP→黄OFF→赤
   const d5 = doc(['top', H1, R, 'a3', R, 'a5', R, 'a7', R, 'a9', R, H2, 'x', R, 'end']); const e5 = mkEd(d5);
@@ -151,7 +151,7 @@ const R = '<!-- Mew!UFC --- -->', RO = '<!-- Mew!UFC --- 🚫 -->', W = '<!-- Me
   { const SRC = fs.readFileSync(path.join(__dirname, 'extension.js'), 'utf8'); ok(/if \(_mid46 && _sb45\.gap > 0\) items\.push\(\{ range: new vscode\.Range\(i, _sb45\.gap, i, _sb45\.gap\), renderOptions: \{ before: \{ contentText: '\\u200b', textDecoration: 'none; display: inline-block; width: ' \+ MEOS_STOP_GAP_CH \+ 'ch;/.test(SRC), 'v5.1.673(805で0.1字) 桁2に幅1chの詰め物・箱は桁3= 線のどこを押しても札に落ちない', 0); }
   const hid = (ln) => calls.flatMap(c => c.items.map(x => [c.deco, x])).map(p => [p[0], p[1] && p[1].range ? p[1].range : p[1]]).filter(p => p[1] && p[1].start && p[1].start.line === ln && p[0].__opts && /opacity: 0; font-size: 0;'?$/.test(p[0].__opts.textDecoration || '') && !/letter-spacing/.test(p[0].__opts.textDecoration)).map(p => [p[1].start.character, p[1].end.character, p[0]]).sort((a, b) => a[0] - b[0]);
   const h2 = hid(2); ok(h2.length === 3 && h2[0][1] === 1 && h2[1][1] === 2 && h2[0][2] !== h2[1][2] && h2[0][2] === h2[2][2], '開始膜の線(オフ)の字は札の桁1・2で割って2つの型で交互に隠す', h2.map(x => [x[0], x[1]]));
-  const h9 = hid(9); ok((h9.length === 6 || (h9.length === 7 && h9[4][1] === 5 && h9[5][1] === 6)) && h9[0][1] === 1 && h9[1][1] === 2 && h9[2][1] === 3 && h9[3][1] === 4 && h9[0][2] !== h9[1][2], 'オンの線は桁1・2・3・4で割る(札が幅0にならない・v5.1.739 ↺の札は桁2・v5.1.753 ⚫⚪は桁3・v5.1.1268 濃く出ている線は×の桁4で割り詰め物/箱を1つ右へ)', h9.map(x => [x[0], x[1]]));
+  const h9 = hid(9); ok((h9.length === 6 || (h9.length >= 7 && h9.length <= 8 && h9[4][1] === 5 && h9[5][1] === 6)) && h9[0][1] === 1 && h9[1][1] === 2 && h9[2][1] === 3 && h9[3][1] === 4 && h9[0][2] !== h9[1][2], 'オンの線は桁1・2・3・4で割る(札が幅0にならない・v5.1.739 ↺の札は桁2・v5.1.753 ⚫⚪は桁3・v5.1.1268 濃く出ている線は×の桁4で割り詰め物/箱を1つ右へ)', h9.map(x => [x[0], x[1]]));
   { const DT = '<!-- Mew!UFC ... \u26aa -->', R2 = '<!-- Mew!UFC --- -->';   // ★v5.1.1266: ×の桁
     const dS = doc(['a', DT, DT, 'b', R2, 'c', 'd', R2, 'e']); const a1 = T.meosStopBtnSpots(dS, 1, null), a2 = T.meosStopBtnSpots(dS, 2, null), a4 = T.meosStopBtnSpots(dS, 4, null);
     { const b1 = T.meosShelfBtns(dS, 1), b2 = T.meosShelfBtns(dS, 2), x1 = b1.find(b => b.key === 'x'), x2 = b2.find(b => b.key === 'x');
@@ -159,5 +159,18 @@ const R = '<!-- Mew!UFC --- -->', RO = '<!-- Mew!UFC --- 🚫 -->', W = '<!-- Me
     ok(a4 && a4.del === -1, '★ふつうの線は濃く出ていない時は×なし', a4 && a4.del);
     T.meosStopLight({ document: dS }, 4); const l4 = T.meosStopBtnSpots(dS, 4, null); ok(l4 && l4.del === 4 && l4.gap === 5 && l4.pad === 6 && l4.bulk === 7 && l4.dot === 3, '★v5.1.1268 濃い間= ×の札は桁4・詰め物5・箱6・右の札7', l4 && [l4.del, l4.gap, l4.pad, l4.bulk]);
     T.meosStopLight({ document: dS }, -1); const u4 = T.meosStopBtnSpots(dS, 4, null); ok(u4 && u4.del === -1 && u4.pad === 5 && u4.bulk === 6, '★薄く戻れば元の桁', u4 && [u4.del, u4.pad, u4.bulk]); }
+  { // v5.1.1277 Me Dock のメニュー: 帯を作る・戻す
+    const keys = (d, i) => T.meosStopMenuItems(d, i).map(x => x.key + (x.off ? '×' : '')).join(',');
+    const one = doc(['a', R, 'b']); ok(keys(one, 1) === 'ctx,hip', '★1277 線が1本でも🧠/海馬を選べる', keys(one, 1)); ok(T.meosStopBtnSpots(one, 1, null).bulk === 6, '★1277 下に線が無くても右端のボタンが出る', 0);
+    const m = doc(['a', R, 'b', R, 'c', R, 'd']), e = mkEd(m); ok(keys(m, 1) === 'red,blue,yellow,yellowOff,ctx,hip', '★1277 信号4つ+帯2つ', keys(m, 1));
+    ok(keys(m, 3) === 'red,blue,ctx,hip', '★1277 下に1本なら黄は出さない', keys(m, 3));
+    await T.meosStopSetNext(e, 1, 'yellowOff'); ok(m.L[3] === RO && m.L[5] === R, '★1277 黄OFFを選ぶ', m.L); await T.meosStopSetNext(e, 1, 'red'); ok(m.L[3] === R && m.L[5] === R, '★1277 赤を選ぶ', m.L);
+    for (const w of ['ctx', 'hip']) { const d = doc(['a', R, 'b', R, 'c']), E = mkEd(d); await T.meosOrganFromLine(E, 1, w); const s0 = w === 'hip' ? 11 : 13;
+      ok(d.L.length === 11 && d.L[8] === 'b' && d.L[9] === R && d.L[4] === '' && T.meosRule3Kind(d, 1) === s0 && T.meosRule3Kind(d, 5) === s0 + 1, '★1277 ' + w + ' 線1本が帯になる(下の線は触らない)', [d.L, T.meosRule3Kind(d, 1), T.meosRule3Kind(d, 5)]);
+      ok(E.selection.active.line === 4, '★1277 カーソルは帯の中', E.selection); ok(keys(d, 2).endsWith('plain') && !/ctx|hip/.test(keys(d, 2)), '★1277 帯の線では「元の線に戻す」', keys(d, 2));
+      ok(keys(d, 9).indexOf(w + '×') >= 0, '★1277 1種1つ(2つ目は選べない)', keys(d, 9)); ok(await T.meosOrganFromLine(E, 9, w) === false, '★1277 2つ目は作らない', 0);
+      d.L.splice(4, 1, 'X', 'Y'); d.version++; await T.meosOrganToPlain(E, 2); ok(JSON.stringify(d.L) === JSON.stringify(['a', R, 'X', 'Y', 'b', R, 'c']), '★1277 戻すと中の字は残る', d.L); }
+    { const d = doc(['a', R, 'b']), E = mkEd(d); await T.meosOrganFromLine(E, 1, 'ctx'); d.L.length = 8; d.version++; await T.meosOrganToPlain(E, 5 + 1); ok(JSON.stringify(d.L) === JSON.stringify(['a', R, '']), '★1277 終了の帯から・ファイルの末尾でも戻せる', d.L); }
+    { const d = doc(['a', R, R, R, 'b']), E = mkEd(d); await T.meosOrganFromLine(E, 2, 'hip'); ok(T.meosRule3Kind(d, 3) === 11 && T.meosRule3Kind(d, 7) === 12 && d.L[1] === R && d.L[2] === '' && d.L[d.L.length - 2] === R, '★1277 上下の線とは空行で離す', [d.L]); } }
   console.log(ng ? 'NG ' + ng + '件' : 'ALL OK'); process.exit(ng ? 1 : 0);
 })();

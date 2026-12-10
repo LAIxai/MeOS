@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1277 (2026-12-11)
+- The sign at the right end of a stop line now opens a menu in the Me Dock, right beside it and at the same height. Pick what the lines below do (four signs), or turn this one line into a cerebral cortex or hippocampus band; no need to remember which lines to combine. On a band, the menu turns it back into a plain line and keeps the text inside. If the Me Dock is not on the right, a list opens at the top of the window.
+- A stop line with no line below it now shows its right sign too.
+
 ### v5.1.1276 (2026-12-11)
 - The hint drag now snaps like a real one: the tile moves quickly to each gap, the neighbour clicks into place, and the tile pauses there for a moment as if deciding, before moving on or being dropped.
 
