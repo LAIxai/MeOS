@@ -17424,7 +17424,8 @@ async function meosStopMenuOpen(editor, ln) { try { const doc = editor.document;
     const ratio = _all ? _up / _all : 0.3, p = await meosPointerAt(); if (_meosStopMenu !== me) return;
     meDockPanel.webview.postMessage({ type: 'stopMenu', id: me.id, items, ratio, sy: p ? p.y : null }); vscode.commands.executeCommand('setContext', 'meos.stopMenu', true);
     me.timer = setTimeout(() => { if (_meosStopMenu === me) meosStopMenuClose(); }, 30000); meosDbg('[stopMenu] 開く 行=' + (ln + 1) + ' ポインター=' + JSON.stringify(p) + ' 項目=' + items.map(x => x.key + (x.off ? '×' : '')).join(','));
-    me.sub = vscode.window.onDidChangeTextEditorSelection(e => { if (e.kind && Date.now() - me.id > 500 && _meosStopMenu === me) meosStopMenuClose(); });   // 本文を押した/打った= 閉じる
+    me.sub = vscode.window.onDidChangeTextEditorSelection(e => { const K = vscode.TextEditorSelectionChangeKind; if ((e.kind === K.Mouse || e.kind === K.Keyboard) && Date.now() - me.id > 700 && _meosStopMenu === me) { meosDbg('[stopMenu] 閉じる 選択が動いた kind=' + e.kind); meosStopMenuClose(); } });   // 本文を押した/打った= 閉じる
+    // ★v5.1.1278(俊克 1277「0.5秒くらいで消えてしまう」): 押した約0.8秒後に MeOS 自身がカーソルを元の所へ戻す([park])= 種類は Command。これも「動いた」と数えて閉じていた→ マウスとキーだけ
   } catch (e) { meosDbg('[stopMenu] err ' + (e && e.message)); } }
 async function meosStopMenuPick(id, key) { const me = _meosStopMenu; if (!me || me.id !== id) return; meosStopMenuClose();
   try { const ed = vscode.window.visibleTextEditors.find(e => e.document.uri.toString() === me.uri && e.viewColumn === me.col) || vscode.window.visibleTextEditors.find(e => e.document.uri.toString() === me.uri);
@@ -39441,10 +39442,17 @@ show();})();
 (function(){let el=null,cur=0,chk=null;const S={lo:null,hi:null,key:''};
 /* 画面の縦(screenY)→ Me Dock の縦(clientY): Me Dock の上でポインターが動くたびに対を控える。窓が動いた/倍率が変わったら控え直す */
 function zf(){const d=window.devicePixelRatio||1;return d>=1.5?d/2:d;}
-document.addEventListener('pointermove',ev=>{const k=[window.devicePixelRatio,window.innerHeight,window.innerWidth,window.screenY].join(',');if(k!==S.key){S.key=k;S.lo=S.hi=null;}const p={s:ev.screenY,c:ev.clientY};if(!S.lo||p.c<=S.lo.c)S.lo=p;if(!S.hi||p.c>=S.hi.c)S.hi=p;S.last=p;
+document.addEventListener('pointermove',ev=>{const k=[window.devicePixelRatio,window.innerHeight,window.innerWidth,window.screenY].join(',');if(k!==S.key){S.key=k;S.lo=S.hi=null;}const p={s:ev.screenY,c:ev.clientY};if(!S.lo||p.c<=S.lo.c)S.lo=p;if(!S.hi||p.c>=S.hi.c)S.hi=p;S.last=p;cal(p,k);dom(ev);
 if(chk){const w=mapY(chk.sy);try{vscode.postMessage({type:'dockDbg',text:'[stopMenu] 入った所 screenY='+p.s+' clientY='+p.c+' 押した時 screenY='+chk.sy+' → '+(w===null?'?':w.toFixed(1))+' f='+f().toFixed(3)});}catch(_){}chk=null;}},true);
+/* v5.1.1278(俊克 1277「クリックした位置の5mm上くらい」): screenY と OS のポインターの差(cal)・マウスの物差しと置く物差しの差(dom)を測って足す。測るまでは俊克の目測 5mm= 12px */
+let mv=0,calT=null,calK='',calS=null,off=null,db=null;
+function cal(p,k){mv++;clearTimeout(calT);if(calK===k&&off!==null)return;if(calK!==k)off=null;calT=setTimeout(()=>{calK=k;calS={n:mv,s:p.s};vscode.postMessage({type:'stopCal',n:mv});},250);}
+document.documentElement.addEventListener('pointerleave',()=>{mv++;clearTimeout(calT);});
+function dom(ev){if(!el||db!==null||!el.contains(ev.target)||ev.target.classList.contains('sm-tail'))return;let y=ev.offsetY,t=ev.target;while(t&&t!==el){y+=t.offsetTop;t=t.offsetParent;}if(t!==el)return;const d=parseFloat(el.style.top)+2+y-ev.clientY;if(Math.abs(d)<60){db=d;try{vscode.postMessage({type:'dockDbg',text:'[stopMenu] 置く物差しの差='+d.toFixed(1)+' off='+off});}catch(_){}}}
+function fix(){return db===null?12:(off===null?12:off/f()+db);}
+window.addEventListener('message',e=>{const m=e.data;if(m&&m.type==='stopCalR'&&calS&&calS.n===m.n&&mv===m.n){const d=calS.s-m.y;if(Math.abs(d)<80){off=d;try{vscode.postMessage({type:'dockDbg',text:'[stopMenu] screenY の差='+d.toFixed(1)+' f='+f().toFixed(3)});}catch(_){}}}});
 function f(){return S.lo&&S.hi&&S.hi.c-S.lo.c>60?(S.hi.s-S.lo.s)/(S.hi.c-S.lo.c):zf();}
-function mapY(sy){if(sy===null||sy===undefined||!S.last)return null;const y=S.last.c+(sy-S.last.s)/f();return y>-40&&y<window.innerHeight+40?y:null;}
+function mapY(sy){if(sy===null||sy===undefined||!S.last)return null;const y=S.last.c+(sy-S.last.s)/f()+fix();return y>-40&&y<window.innerHeight+40?y:null;}
 function close(tell){if(!el)return;el.remove();el=null;if(tell)vscode.postMessage({type:'stopMenuGone',id:cur});}
 function open(m){close(false);cur=m.id;el=document.createElement('div');el.className='stop-menu';el.id='stop-menu';
 for(const it of m.items){if(it.sep){const h=document.createElement('div');h.className='sm-sep';el.appendChild(h);}
@@ -41261,6 +41269,7 @@ function toggleMeDock(editorOverride) {
     if (message && message.type === 'diaryTplMenu') { await meosDiaryTplMenu(getMeDockTargetEditor() || vscode.window.activeTextEditor); return; }   // v4.2.777-3
     if (message && message.type === 'meosDpr') { const _d = Number(message.dpr); if (isFinite(_d) && _d > 0) extensionContext.globalState.update('meosDpr', _d); return; }   // v5.1.568: 窓の本当の倍率= 拡張からは見えない(window.zoomLevel は 0 のまま)
     if (message && message.type === 'stopMenuPick') { await meosStopMenuPick(message.id, String(message.key || '')); return; }   // v5.1.1277
+    if (message && message.type === 'stopCal') { const p = await meosPointerAt(); if (p && meDockPanel) meDockPanel.webview.postMessage({ type: 'stopCalR', n: message.n, y: p.y }); return; }   // v5.1.1278: 高さの物差し合わせ
     if (message && message.type === 'stopMenuGone') { if (_meosStopMenu && _meosStopMenu.id === message.id) meosStopMenuClose(); return; }
     if (message && message.type === 'ptrWarp') { meosPtrWarp(message); return; }   // v5.1.237: 🔰に乗った時、膨らんだ図形の同じ所へポインターを運ぶ(V-helper)
     if (message && message.type === 'meosBeginnerLv') { try { extensionContext.globalState.update('meosBeginnerLv', [1, 2, 3].includes(message.lv) ? message.lv : 1); } catch (_) { } return; }   // v5.1.228: ①②

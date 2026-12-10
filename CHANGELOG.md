@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1278 (2026-12-11)
+- Fixed: the stop line menu closed by itself after about half a second. It now stays until you pick, click elsewhere or press Esc.
+- The menu's pointer lines up better with the sign you clicked.
+
 ### v5.1.1277 (2026-12-11)
 - The sign at the right end of a stop line now opens a menu in the Me Dock, right beside it and at the same height. Pick what the lines below do (four signs), or turn this one line into a cerebral cortex or hippocampus band; no need to remember which lines to combine. On a band, the menu turns it back into a plain line and keeps the text inside. If the Me Dock is not on the right, a list opens at the top of the window.
 - A stop line with no line below it now shows its right sign too.
