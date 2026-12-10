@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1261 (2026-12-10)
+- You now land just above the 🚦, at the end of the line, and a new 🚦 goes just below the last place you were. Write on from there and the 🚦 keeps moving down ahead of you — handy when each membrane is a chapter you are writing.
+
 ### v5.1.1260 (2026-12-10)
 - Fixed: a membrane whose letter had lost its front mark was not treated as a membrane (the front is remembered per file address, so a membrane made before its file moved — for example into the vault — lost it). When there is no front, the one ▼ mark with a ▲ partner becomes the front again.
 - The first time a letter takes you into its membrane (no last place yet — an empty membrane, say), the 🚦 goes where you land. Since a 🚦 stays put, an empty membrane used as a fixed landing place keeps sending you there.

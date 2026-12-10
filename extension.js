@@ -7933,7 +7933,7 @@ function meosPzIsSigLine(doc, i) { try { return /🚦[ \t]*mP[1-7][ \t]*=/.test(
 function meosPzSigAt() { return false; }   // v5.1.1254: 🚦は表の線でなく🚥と同じ印になった(棚は使わない)
 function meosOneBtnLine(doc, i) { return meosTblBtnAt(doc, i); }
 function meosPzSigLine(doc, n) { try { const r = meosFofRange(doc, n); const h = meosPuzzleTagsOf(doc, n).find(x => (!r || (x.line > r.start && x.line < r.end)) && meosPzIsSigLine(doc, x.line)); return h ? h.line : -1; } catch (_) { return -1; } }   // 膜でない字= 本文のどこでも
-function meosPzSigLand(doc, n) { const sl = meosPzSigLine(doc, n); if (sl < 0) return null; const r = meosFofRange(doc, n), ok = (k) => (r ? (k > r.start && k < r.end) : (k >= 0 && k < doc.lineCount)) && !meosIsRuleAny(doc.lineAt(k).text); const ln = ok(sl + 1) ? sl + 1 : ok(sl - 1) ? sl - 1 : sl; return { sl, pos: new vscode.Position(ln, 0) }; }   // 🚦の行のすぐ下(下が線なら上)
+function meosPzSigLand(doc, n) { const sl = meosPzSigLine(doc, n); if (sl < 0) return null; const r = meosFofRange(doc, n), ok = (k) => (r ? (k > r.start && k < r.end) : (k >= 0 && k < doc.lineCount)) && !meosIsRuleAny(doc.lineAt(k).text); const ln = ok(sl - 1) ? sl - 1 : ok(sl + 1) ? sl + 1 : sl; return { sl, pos: new vscode.Position(ln, ln < sl ? doc.lineAt(ln).text.length : 0) }; }   // ★v5.1.1261(俊克 pm01:36 改良1「🚦の手前に着地…書き足して行くと🚦が常に直ぐ下に来る」): 🚦のすぐ上の行の末尾(上が線なら下)
 function meosFofGuardSet(ed) { try { _meosFofGuard = { uri: ed.document.uri.toString(), line: ed.selection.active.line }; } catch (_) { } }
 // 🚦の線を書く= 行 L の上(上が線/表なら下)。ed があれば履歴をずらす
 async function meosPzSigWrite(doc, n, L, ed) { try {
@@ -7941,14 +7941,14 @@ async function meosPzSigWrite(doc, n, L, ed) { try {
     if (!r && meosPuzzleTagsOf(doc, n).some(h => Math.abs(h.line - L) <= 1)) { meosDbg('[pzSig] 印のすぐ隣= 🚦は書かない'); return -1; }
     const ft = r ? doc.lineAt(r.start).text : '', tip = ((/\/\/[ \t]*(.*?)[ \t]*\*\}/.exec(ft)) || [])[1] || '', ch = MEOS_PUZZLE_LETTERS.charAt(n - 1);
     const ind = (doc.lineAt(L).text.match(/^\s*/) || [''])[0], tx = ind + wrapRefMark(doc, '{* 🚦mP' + n + '=' + ch + '_' + meosMembraneStamp(new Date()) + ' // ' + (tip ? tip + ' ' : ' ') + '*}') + '\n';   /* v5.1.1254: 🚥と同じ形(名前+時刻・膜の tip) */
-    const we = new vscode.WorkspaceEdit(); we.insert(doc.uri, new vscode.Position(L, 0), tx);
-    if (ed && ed.document === doc) await meosShelfEditNoHist(ed, () => vscode.workspace.applyEdit(we), L, 1); else await vscode.workspace.applyEdit(we);
-    meosDbg('[pzSig] 🚦 P' + n + ' を書いた 行' + (L + 1)); return L;
+    const at = L + 1, we = new vscode.WorkspaceEdit(); we.insert(doc.uri, new vscode.Position(at, 0), tx);   /* v5.1.1261: 最後に居た行のすぐ下(書き足すと🚦が押し下がる) */
+    if (ed && ed.document === doc) await meosShelfEditNoHist(ed, () => vscode.workspace.applyEdit(we), at, 1); else await vscode.workspace.applyEdit(we);
+    meosDbg('[pzSig] 🚦 P' + n + ' を書いた 行' + (at + 1)); return at;
   } catch (e) { meosDbg('[pzSig] err ' + (e && e.message)); return -1; } }
 // 字で最後に居た場所へ着いた= 🚦が無ければその行に書く(カーソルは元の字の行のまま)
 async function meosPzSigShow(ed, n) { try {
     const doc = ed.document, L = ed.selection.active.line, col = ed.selection.active.character, at = await meosPzSigWrite(doc, n, L, ed); if (at < 0) { meosFofGuardSet(ed); return; }
-    const tl = at === L ? L + 1 : L, p = new vscode.Position(tl, Math.min(col, ed.document.lineAt(tl).text.length)); ed.selection = new vscode.Selection(p, p); meosFofGuardSet(ed); meosShelfPaint(ed);
+    const p = new vscode.Position(L, ed.document.lineAt(L).text.length); void col; void at; ed.selection = new vscode.Selection(p, p); meosFofGuardSet(ed); meosShelfPaint(ed);
   } catch (_) { } }
 async function meosPzSigClick(ed, ln, n) { try {
     if (!ed || !n) return; const doc = ed.document;
