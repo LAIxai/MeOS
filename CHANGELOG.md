@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1253 (2026-12-10)
+- The 🚦 is now a bookmark that stays put: it no longer goes away when you leave the membrane, and moving the cursor does not move it. The letter and the P label on ▲ take you back to the 🚦. To move it, delete its dotted line.
+- A membrane without a 🚦 gets one when you warp somewhere else from inside it (with Ⓣ, another letter, a toolbar button and so on): it goes at the last place you were in the membrane. The first time a letter takes you into a membrane, the 🚦 goes where you land.
+
 ### v5.1.1252 (2026-12-10)
 - A puzzle letter that takes you back to the last place in its membrane now puts a 🚦 there, on a short dotted line just above it (below it when the line above is a rule). Click 🚦 to go to the next 🚥 relay point (or to the opening ▼ when there are none). The line goes away when you leave the membrane, and it never counts as a line of your text.
 - The P label on a membrane now goes round like Current Me: on ▼ it takes you to ▲, on ▲ back to the 🚦 (the last place you were). Landing on ▼, ▲, a relay point or the 🚦 no longer overwrites that last place.
