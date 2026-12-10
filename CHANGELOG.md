@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1257 (2026-12-10)
+- Cmd+↑/↓ and Opt+↑/↓ now stop at a 🚦 just as they stop at a rule line: going down you land on the line above it, going up on the line below it.
+- The P label beside a 🚦 sits on the same white rounded plate as the 🚦, like a row of traffic lights.
+
 ### v5.1.1256 (2026-12-10)
 - Fixed: only the dotted line of a 🚦 showed — the 🚦 and its P label were hidden along with the mark's text.
 

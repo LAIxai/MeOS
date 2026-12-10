@@ -10039,7 +10039,7 @@ function applyPrettyLabels(editor) {
           { const _hv6 = _pzd6 ? { hoverMessage: new vscode.MarkdownString(_pzd6) } : {}, _e6 = mPz.index + mPz[0].length; if (_c6 > mPz.index) refPointHideItems.push(Object.assign({ range: new vscode.Range(line, mPz.index, line, _c6) }, _hv6)); refPointHideItems.push(Object.assign({ range: new vscode.Range(line, _c6, line, _c6 + 2) }, _hv6)); if (_e6 > _c6 + 2) refPointHideItems.push(Object.assign({ range: new vscode.Range(line, _c6 + 2, line, _e6) }, _hv6)); }   /* v5.1.1256(1255 バグ1): 札は隠す範囲の頭にしか出ない(中の桁の飾りは消える)= 3つに分けて、それぞれの頭に点線/🚦/P */
           if (_c6 > mPz.index) refPointLabelItems.push({ range: new vscode.Range(line, mPz.index, line, mPz.index), renderOptions: { before: { contentText: '\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7', color: '#8a8a8a', textDecoration: 'none; letter-spacing: 0.25em; font-weight: 700;' } } });
           refPointLabelItems.push({ range: new vscode.Range(line, _c6, line, _c6), renderOptions: { before: { contentText: '\ud83d\udea6', backgroundColor: '#ffffff', textDecoration: 'none; display: inline-block; font-size: 90%; padding: 0 0.12em; border: 2px solid #777; border-radius: 5px; line-height: 1.15; cursor: ' + meosHandCursor() + ';' } } });
-          refPointLabelItems.push({ range: new vscode.Range(line, _c6 + 2, line, _c6 + 2), renderOptions: { before: { contentText: mPz[1] === '7' ? '\u2665' : 'P' + mPz[1], color: mPz[1] === '7' ? '#e53935' : meosPuzzleColor(_lt, 0.95), backgroundColor: mPz[1] === '7' ? undefined : meosPuzzleColor(_lt, 0.14), textDecoration: 'none; display: inline-block; width: 1.68em; margin-left: 0.3em; text-align: center; border-radius: 3px; cursor: ' + meosHandCursor() + ';' } } });
+          refPointLabelItems.push({ range: new vscode.Range(line, _c6 + 2, line, _c6 + 2), renderOptions: { before: { contentText: mPz[1] === '7' ? '\u2665' : 'P' + mPz[1], color: mPz[1] === '7' ? '#e53935' : meosPuzzleColor(_lt, 0.95), backgroundColor: '#ffffff', textDecoration: 'none; display: inline-block; font-size: 90%; font-weight: 700; padding: 0 0.2em; margin-left: 0.25em; border: 2px solid #777; border-radius: 5px; line-height: 1.15; cursor: ' + meosHandCursor() + ';' } } });   /* v5.1.1257(1256 改良1「P5も信号の1つとして🚦と同じ白地の角丸四角に= アメリカの多信号」) */
           continue; } }
         const _letter = MEOS_PUZZLE_LETTERS.charAt(+mPz[1] - 1);
         const _pzd = (/\/\/[ \t]*(.*?)[ \t]*\*\}/.exec(mPz[0]) || [])[1] || '';   // v4.2.607: 説明もホバーに
@@ -43331,6 +43331,7 @@ function meosMembraneRuleTarget(doc, cur, down, ed) {
   //   着地が膜の行(↓で開始膜・↑で閉じ膜)になる線は、長押しと同じく膜の行へ入る手前で止まる(Rawの膜の行には着地しない)
   const L = meosDocLines(doc), fence = meosFenceLines(doc), dir = down ? 1 : -1, beyond = l => l >= 0 && l < L.length && (down ? l > cur : l < cur);
   for (let i = cur + dir; i >= 0 && i < L.length; i += dir) {
+    if (!fence.has(i) && L[i].indexOf('\ud83d\udea6') >= 0 && meosPzIsSigLine(doc, i)) { const t6 = i - dir; if (beyond(t6)) return t6; continue; }   // ★v5.1.1257(俊克 1256 バグ1・2「信号無視はいかんよ」): 🚦は線と同じに止まる= 線の手前(↓は上の行・↑は下の行)
     // ★v5.1.644(俊克 11.10 pm09:02 バグ1「膜の外で Cmd+↓/↑ を打つと、膜で一時停止したあと、膜の内部の一時停止線にダイブしてしまう」「外からは膜だけに立ち止まって、膜の外に引いた線があればそこには停止する」):
     //   境に罫線のある膜(▼の次/▲の前が罫線= 線を引いて囲んだ膜)へ外から入る時は、膜の手前で1度止まり、中は丸ごと飛ばして相方の向こうへ。
     //   罫線の無い膜(生涯日記を包む「日記」膜など)は今までどおり素通り= v5.1.602 の「外から↑で日記ごと飛んで先頭へ」は起きない。中に居る時は今までどおり中の線で止まる
@@ -43366,7 +43367,7 @@ function meosDoubleRuleTarget(doc, cur, down, ed) {
   for (let i = cur + dir; i >= 0 && i < L.length; i += dir) {
     { const r3 = fence.has(i) ? -1 : meosRule3HeadOf(doc, i); if (r3 >= 0) { let to = down ? r3 - 1 : r3 + 3; if (to >= 0 && to < L.length && meosMemEdgeAt(L[to], fence.has(to))) to -= dir;   // ★v5.1.1026(1025 改良1「終了線の後ろから Opt+↑ で終了線の手前で止まらず、開始線の真中の実線まで跳ぶ」): 真因= 終了の印の頭は -.- で二重線と見ず素通り・開始の印は頭(1本目)で止まり着地が2本目だった→ 印の3行を1つの壁として扱い、外側(↓= 上の行 / ↑= 下の行)に着地
         if (beyond(to) && !meosMemEdgeAt(L[to], fence.has(to))) return to; { const sk = meosOrganSkipPast(doc, r3, down); if (sk >= 0) { let t2 = down ? sk + 1 : sk - 1; if (t2 >= 0 && t2 < L.length && meosMemEdgeAt(L[t2], fence.has(t2))) t2 += dir; if (beyond(t2) && t2 >= 0 && t2 < L.length && !meosMemEdgeAt(L[t2], fence.has(t2))) return t2; } i = sk >= 0 ? sk : (down ? r3 + 2 : r3); } continue; } }   // ★v5.1.1116(1115 バグ2「104行目から Opt+↓ で 114行目にジャンプしない」): 越えたら向こう側の外(↓=閉じの帯の次の行/↑=開始の帯の前の行)に止まる   // ★v5.1.1114(俊克 1113 改良2「閉じている海馬をこじ開けて中に着地する・外からジャンプする時は飛び越えよう」)
-    if (!fence.has(i) && L[i].indexOf('\ud83d\udea6') >= 0 && meosPzIsSigLine(doc, i)) { const t6 = i + 1 < L.length && !MEOS_RULE_LINE_RE.test(L[i + 1]) ? i + 1 : i; if (beyond(t6)) return t6; continue; }   // ★v5.1.1255(俊克 am11:46「点線のままでもいいので、例外的に🚦では停止する」): 🚦の行の次(最後に居た場所)で止まる
+    if (!fence.has(i) && L[i].indexOf('\ud83d\udea6') >= 0 && meosPzIsSigLine(doc, i)) { const t6 = i - dir; if (beyond(t6)) return t6; continue; }   // ★v5.1.1257(俊克 1256 バグ1・2「信号無視はいかんよ」): 🚦は線と同じに止まる= 線の手前(↓は上の行・↑は下の行)
     if (fence.has(i) || !MEOS_RULE_LINE_RE.test(L[i]) || meosStopKindOf(L[i]) !== 1 || (ed && meosRuleHidden(ed, i))) continue;
     let to = i - dir; if (to >= 0 && to < L.length && meosMemEdgeAt(L[to], fence.has(to))) to -= dir;
     if (beyond(to) && !meosMemEdgeAt(L[to], fence.has(to))) return to;
@@ -43422,7 +43423,7 @@ async function meosMembraneEdge(down, sel) {
       // ★v5.1.666(俊克 11.12 am11:03 改良1「1つ手前の行から Cmd+↓/↑ を実行すると、その停止線を飛び越えて次の停止線にワープしてしまう…行頭以外にいるときは一旦行頭に飛ぶ。入力枠で↑/↓キーで頭と最後に移動するのと同じ」):
       //   停止線のすぐ手前の行に居て、まだ着地点(下へは行末・上へは行頭= Cmd+↓/↑ が着く所)でなければ、先にそこへ。もう一度押すと線を越える
       { const nx = cur + head, col = down ? doc.lineAt(cur).text.length : 0;
-        if (nx >= 0 && nx < doc.lineCount && MEOS_RULE_LINE_RE.test(doc.lineAt(nx).text) && !meosRuleHidden(ed, nx) && (sel || ed.selection.isEmpty) && ed.selection.active.character !== col) {
+        if (nx >= 0 && nx < doc.lineCount && ((MEOS_RULE_LINE_RE.test(doc.lineAt(nx).text) && !meosRuleHidden(ed, nx)) || meosPzIsSigLine(doc, nx)) && (sel || ed.selection.isEmpty) && ed.selection.active.character !== col) {
           _to(new vscode.Position(cur, col)); return; } }
       if (!(edge === head && meosRuleHidden(ed, cur + head))) {   // 畳んだ膜の見出しから中へは入らない
         const to = meosMembraneRuleTarget(doc, cur, down, ed);
