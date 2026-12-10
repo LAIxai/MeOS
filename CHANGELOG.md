@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1263 (2026-12-10)
+- A 💥 button at the right end of every 🚦 removes that 🚦 line. The next warp away from the membrane leaves a new one.
+- Today's diary now gets a 🚦 as well. It simply marks the last place you were: when you warp away from today's diary, the 🚦 is written just below that line, and any older diary 🚦 is removed (one per diary). Shown as dotted line, 🚦, Ⓣ (click for the top of today) and 💥. A 🚦 is not copied when a new day is made from yesterday.
+
 ### v5.1.1262 (2026-12-10)
 - When the line just above a 🚦 is a rule (or the membrane's edge), MeOS first adds an empty line above the 🚦 and lands you there, instead of landing below the 🚦.
 
