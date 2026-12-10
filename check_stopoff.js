@@ -174,6 +174,6 @@ const R = '<!-- Mew!UFC --- -->', RO = '<!-- Mew!UFC --- 🚫 -->', W = '<!-- Me
     { const d = doc(['a', R, R, R, 'b']), E = mkEd(d); await T.meosOrganFromLine(E, 2, 'hip'); ok(T.meosRule3Kind(d, 3) === 11 && T.meosRule3Kind(d, 7) === 12 && d.L[1] === R && d.L[2] === '' && d.L[d.L.length - 2] === R, '★1277 上下の線とは空行で離す', [d.L]); } }
   { const d = doc(['a', R, 'b', R, 'c']), E = mkEd(d); await T.meosOrganFromLine(E, 1, 'hip'); await T.meosOrganFromLine(E, 9, 'hipR');
     const hr = T.meosHippoRange(d), rr = T.meosOrganRRange(d, 'hipR'); ok(hr && rr && hr.head === 1 && hr.e === 4 && rr.head === 9 && rr.e === 12, '★1280 左右の海馬は別々の範囲(左は今まで通り)', [hr, rr, d.L]);
-    const k = (r) => T.meosShelfBtns(d, r).map(b => b.key).join(','); d.L.push(R, R); d.version++; const h = d.L.length - 2; ok(/hip,hipR/.test(k(h + 1)), '★1280 ツールバーに左右の海馬が並ぶ', [k(h), k(h + 1)]); }
+    const k = (r) => T.meosShelfBtns(d, r).map(b => b.key).join(','); d.L.push(R, R); d.version++; const h = d.L.length - 2; ok(/hipR,hip/.test(k(h + 1)), '★1280 ツールバーに左右の海馬が並ぶ', [k(h), k(h + 1)]); }
   console.log(ng ? 'NG ' + ng + '件' : 'ALL OK'); process.exit(ng ? 1 : 0);
 })();
