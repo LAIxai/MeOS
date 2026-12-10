@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1279 (2026-12-11)
+- The stop line menu now stands out from the Me Dock: a cream card with an orange frame. Its labels are shorter, so each one fits on one line.
+
 ### v5.1.1278 (2026-12-11)
 - Fixed: the stop line menu closed by itself after about half a second. It now stays until you pick, click elsewhere or press Esc.
 - The menu's pointer lines up better with the sign you clicked.

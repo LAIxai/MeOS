@@ -17403,8 +17403,8 @@ let _meosStopMenu = null;
 function meosStopBandOf(doc, i) { try { const h = meosRule3HeadOf(doc, i); if (h < 0) return null; const r = meosRule3Kind(doc, h); if (r < 11 || r > 14) return null; const st = (r === 12 || r === 14) ? meosOrganStartOfEnd(doc, h) : h; return { start: st, end: st >= 0 ? meosOrganEndOf(doc, st) : h, organ: r <= 12 ? 'hip' : 'ctx' }; } catch (_) { return null; } }
 function meosStopMenuItems(doc, i) { const t = doc.lineAt(i).text, on = MEOS_RULE_LINE_RE.test(t), next = meosStopNextLines(doc, i) || [], sig = meosStopSignal(next), out = [];
   const add = (key, label, img, emo) => out.push({ key, label, img, emo, on: key === sig });
-  if (next.length) { add('red', 'Stop at every line below', MEOS_STOP_SIGN_URL, '🛑'); add('blue', 'Pass every line below', MEOS_STOP_OFF_URL, '🔵'); }
-  if (next.length > 1) { add('yellow', 'Stop at the next line only', MEOS_STOP_YELLOW_URL, '🟡'); add('yellowOff', 'Pass the next line only', MEOS_STOP_YELLOW_OFF_URL, '🟡'); }
+  if (next.length) { add('red', 'Stop at all below', MEOS_STOP_SIGN_URL, '🛑'); add('blue', 'Pass all below', MEOS_STOP_OFF_URL, '🔵'); }
+  if (next.length > 1) { add('yellow', 'Stop at next only', MEOS_STOP_YELLOW_URL, '🟡'); add('yellowOff', 'Pass next only', MEOS_STOP_YELLOW_OFF_URL, '🟡'); }
   const b = meosStopBandOf(doc, i);
   if (b) out.push({ key: 'plain', label: 'Back to a plain line', note: 'keeps the text inside', img: '', emo: '➖', sep: out.length > 0 });
   else if (on && !meosRule3Member(doc, i) && !meosShelfHeadAt(doc, i) && !meosShelfHeadAt(doc, i - 1) && doc.languageId === 'markdown') {
@@ -34167,15 +34167,15 @@ body.meos-optx .hp-red{display:none!important}   /* v4.2.567: 緑の × を出�
 .title-file-caret{background:#fff;color:#333;opacity:1;padding:1px 4px;border-radius:0 5px 5px 0;margin:-1px -4px -1px 0;align-self:stretch;display:flex;align-items:center;border-left:1px solid var(--meos-frame)}   /* v4.2.666(俊克「ファイル名の▼ボタンの左端の角が直角になってない」): Format Me の ▾ と同じ割りボタン= 左は直角・右端に貼り付く */.title-file-caret:hover{background:#ffe9c7}   /* v4.2.662: ファイル名の▾も白地 */
 /* v4.0.306(俊克「▼ボタンを押したとき、**メニュー自体は、大きい文字に**しようよ」): 一覧は読む物なので大きく。 */
 /* v5.1.1277 停止線のメニュー */
-.stop-menu{position:fixed;left:13px;z-index:99999;width:min(280px,calc(100vw - 24px));box-sizing:border-box;padding:5px;border:2px solid rgba(150,150,150,.75);border-radius:11px;background:#262626;color:#eee;font:600 13.5px/1.25 -apple-system,BlinkMacSystemFont,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.55)}
-body.vscode-light .stop-menu{background:#fffdf7;color:#222}
-.stop-menu .sm-tail{position:absolute;left:-9px;width:14px;height:14px;background:inherit;border-left:2px solid rgba(150,150,150,.75);border-bottom:2px solid rgba(150,150,150,.75);transform:rotate(45deg)}
+/* ★v5.1.1279(俊克 1278 改良1「Me Dock の地の色と少し変えて・目立ってなんぼ」): クリームの板＋橙の枠(家の付箋/コードの板と同じ組)。字は少し小さく= 1行に収める */
+.stop-menu{position:fixed;left:13px;z-index:99999;width:min(250px,calc(100vw - 24px));box-sizing:border-box;padding:5px;border:2.5px solid #e0803a;border-radius:11px;background:#fff1cf;color:#33240f;font:700 12px/1.25 -apple-system,BlinkMacSystemFont,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.65)}
+.stop-menu .sm-tail{position:absolute;left:-9.5px;width:14px;height:14px;background:inherit;border-left:2.5px solid #e0803a;border-bottom:2.5px solid #e0803a;transform:rotate(45deg)}
 .stop-menu .sm-row{position:relative;display:flex;align-items:center;gap:9px;min-height:32px;padding:2px 8px;border-radius:7px;cursor:var(--meos-hand)}
-.stop-menu .sm-row:hover{background:rgba(224,128,58,.28)}.stop-menu .sm-row.sm-now{background:rgba(125,125,125,.25)}.stop-menu .sm-row.sm-now:hover{background:rgba(224,128,58,.28)}
+.stop-menu .sm-row:hover{background:rgba(224,128,58,.42)}.stop-menu .sm-row.sm-now{background:rgba(224,128,58,.2)}.stop-menu .sm-row.sm-now:hover{background:rgba(224,128,58,.42)}
 .stop-menu .sm-row.sm-off{opacity:.45;cursor:var(--meos-arrow)}.stop-menu .sm-row.sm-off:hover{background:none}
 .stop-menu .sm-ic{flex:0 0 28px;height:26px;display:flex;align-items:center;justify-content:center}.stop-menu .sm-ic img{max-width:28px;max-height:26px;display:block}
-.stop-menu .sm-tx{flex:1 1 auto;min-width:0}.stop-menu .sm-nt{display:block;font-size:11px;font-weight:400;opacity:.75}.stop-menu .sm-ck{flex:0 0 auto;color:#e0803a}
-.stop-menu .sm-sep{height:1px;margin:5px 6px;background:rgba(150,150,150,.5)}
+.stop-menu .sm-tx{flex:1 1 auto;min-width:0}.stop-menu .sm-nt{display:block;font-size:10px;font-weight:400;opacity:.75}.stop-menu .sm-ck{flex:0 0 auto;color:#e0803a}
+.stop-menu .sm-sep{height:1px;margin:5px 6px;background:rgba(224,128,58,.6)}
 .title-file-pop{display:none;position:absolute;top:calc(100% + 4px);left:0;z-index:40;min-width:260px;max-width:420px;padding:4px;border:1px solid var(--meos-frame);border-radius:6px;background:var(--vscode-editorWidget-background,var(--vscode-editor-background));box-shadow:0 3px 10px rgba(0,0,0,.35)}
 .title-file-pop.on{display:block}
 .title-file-row{display:flex;align-items:center;gap:2px;border-radius:3px}
@@ -39448,7 +39448,7 @@ if(chk){const w=mapY(chk.sy);try{vscode.postMessage({type:'dockDbg',text:'[stopM
 let mv=0,calT=null,calK='',calS=null,off=null,db=null;
 function cal(p,k){mv++;clearTimeout(calT);if(calK===k&&off!==null)return;if(calK!==k)off=null;calT=setTimeout(()=>{calK=k;calS={n:mv,s:p.s};vscode.postMessage({type:'stopCal',n:mv});},250);}
 document.documentElement.addEventListener('pointerleave',()=>{mv++;clearTimeout(calT);});
-function dom(ev){if(!el||db!==null||!el.contains(ev.target)||ev.target.classList.contains('sm-tail'))return;let y=ev.offsetY,t=ev.target;while(t&&t!==el){y+=t.offsetTop;t=t.offsetParent;}if(t!==el)return;const d=parseFloat(el.style.top)+2+y-ev.clientY;if(Math.abs(d)<60){db=d;try{vscode.postMessage({type:'dockDbg',text:'[stopMenu] 置く物差しの差='+d.toFixed(1)+' off='+off});}catch(_){}}}
+function dom(ev){if(!el||db!==null||!el.contains(ev.target)||ev.target.classList.contains('sm-tail'))return;let y=ev.offsetY,t=ev.target;while(t&&t!==el){y+=t.offsetTop;t=t.offsetParent;}if(t!==el)return;const d=parseFloat(el.style.top)+2.5+y-ev.clientY;if(Math.abs(d)<60){db=d;try{vscode.postMessage({type:'dockDbg',text:'[stopMenu] 置く物差しの差='+d.toFixed(1)+' off='+off});}catch(_){}}}
 function fix(){return db===null?12:(off===null?12:off/f()+db);}
 window.addEventListener('message',e=>{const m=e.data;if(m&&m.type==='stopCalR'&&calS&&calS.n===m.n&&mv===m.n){const d=calS.s-m.y;if(Math.abs(d)<80){off=d;try{vscode.postMessage({type:'dockDbg',text:'[stopMenu] screenY の差='+d.toFixed(1)+' f='+f().toFixed(3)});}catch(_){}}}});
 function f(){return S.lo&&S.hi&&S.hi.c-S.lo.c>60?(S.hi.s-S.lo.s)/(S.hi.c-S.lo.c):zf();}
