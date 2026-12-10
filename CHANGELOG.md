@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1270 (2026-12-10)
+- While the tiles can be rearranged, the logo spot shows 🔤 instead of the MeOS logo, with a tip that says so. Dragging 🔤 locks the order and brings the MeOS logo back (no 🔒 badge); dragging the logo unlocks again.
+
 ### v5.1.1269 (2026-12-10)
 - The Me Dock letter tiles can now always be rearranged by dragging (a plain click still warps as before). Drag the MeOS logo to lock the current order (a small 🔒 appears on the logo); drag it again to unlock. The logo shows the move hand on hover, so it reads as draggable.
 - The [M][e] menu-bar shortcut for opening the rearranging is removed.
