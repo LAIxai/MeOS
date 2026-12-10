@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1265 (2026-12-10)
+- The remove button is now a small boxed ×, like closing a browser tab (🗑️ felt too big for one line).
+- The Ⓣ beside a diary 🚦 is green on white — the reverse of the green Ⓣ warp button — so it reads as "today's diary".
+
 ### v5.1.1264 (2026-12-10)
 - The remove button is now 🗑️ (💥 did not read as "delete") and sits right after the P / Ⓣ label. At the end of the hidden mark it had wrapped onto the next row.
 - Removing a 🚦 no longer moves your text cursor: it goes back to where it was before you clicked 🗑️.

@@ -274,7 +274,7 @@ and shown as 🚥 P1 (`♥️🚥mP7=` and 🚥 ♥ for ♥). Click 🚥 to go r
 back into the membrane. Copy a mark and paste it elsewhere to make one. Warp away from inside a membrane and a 🚦 is left at
 the last place you were, on a short dotted line. It stays put — the letter brings you back to just above it, so as
 you write on, the 🚦 moves down ahead of you; clicking it goes round the relay points. The P label on ▼ takes you to ▲, and on ▲ back to the 🚦 —
-the same round as Current Me. Click 🗑️ beside a 🚦 to remove it; the next warp away leaves a new one.
+the same round as Current Me. Click the boxed × beside a 🚦 to remove it; the next warp away leaves a new one.
 Today's diary gets a 🚦 too, meaning only "the last place you were": warp away from today and it moves there
 (there is only one), so after editing a copy of yesterday you can still see where you stopped. Click Ⓣ beside it for the top of today.
 
