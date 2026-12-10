@@ -271,7 +271,9 @@ and the chips wear the letter's colour from Me Dock.
 
 **🚥 Relay points.** Other marks of the same letter are relay points, inside the membrane or out — written `🚥mP1=`
 and shown as 🚥 P1 (`♥️🚥mP7=` and 🚥 ♥ for ♥). Click 🚥 to go round the relay points; click P1 or ♥ beside it to go
-back into the membrane. Copy a mark and paste it elsewhere to make one.
+back into the membrane. Copy a mark and paste it elsewhere to make one. When a letter takes you back to the last place in
+its membrane, a 🚦 waits there on a short dotted line: click it to go round the relay points. The P label on ▼ takes you to
+▲, and on ▲ back to the 🚦 — the same round as Current Me.
 
 **♥ A membrane with a one-day fuse.** A new ♥ membrane starts a one-shot ⏰ for 24 hours, written `↺↻(0y1d0h0m0s)×1` — change the digits for another length. The ⏰ list shows the moment it ends, and takes you back there. Delete the ⏰ line if you don't want it. Five seconds before the end a fuse starts to hiss. On the final *pssh* the closing ♥, the ⏰ and the stop lines go, and the opening ♥ and all your text stay, so the ♥ on the menu bar still takes you there.
 
