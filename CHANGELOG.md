@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1271 (2026-12-11)
+- Right after installing or updating MeOS, the Me Dock tiles always start unlocked (🔤). A locked order is kept only while the same version stays installed.
+
 ### v5.1.1270 (2026-12-10)
 - While the tiles can be rearranged, the logo spot shows 🔤 instead of the MeOS logo, with a tip that says so. Dragging 🔤 locks the order and brings the MeOS logo back (no 🔒 badge); dragging the logo unlocks again.
 

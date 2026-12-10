@@ -16568,7 +16568,10 @@ function meosPuzzleLastDrop(ch) {
 // ★v5.1.1269(俊克 12.10 pm11:17「今の逆にすればいい。通常は並べ替え自由。MeWロゴをドラッグするとロックする」→ pm11:27「MeWロゴのドラッグだけをロック/アンロックの操作に」):
 //   文字タイルは普段から並べ替え自由(クリック=栞のワープはそのまま)。ロゴのクリックドラッグで並びを固める/ほどく= globalState meosJumbleLocked(閉じても保つ・既定=自由)。
 //   旧 v5.1.419 の [M][e]/[e][M] の入口と MEW の一鳴きは撤去。合言葉は付けない(パズルロックは目隠し・守るのは Encrypt Me)
-function meosJumbleLocked() { try { return !!extensionContext.globalState.get('meosJumbleLocked'); } catch (_) { return false; } }
+// v5.1.1271(俊克 12.11 am00:03「インストール直後は、デフォルトの🔤にすると言うルールに」): 固めた並びは同じ版の間だけ覚える= 版が替われば(新しく入れた/入れ直した直後)自由の🔤から始める
+function meosJumbleLocked() { try { const gs = extensionContext.globalState, v = String(extensionContext.extension.packageJSON.version || '');
+    if (gs.get('meosJumbleVer') !== v) { gs.update('meosJumbleVer', v); if (gs.get('meosJumbleLocked')) { gs.update('meosJumbleLocked', false); meosDbg('[jumble] 版が替わったので🔤(自由)から始める ' + v); } return false; }
+    return !!gs.get('meosJumbleLocked'); } catch (_) { return false; } }
 function meosJumbleSetLocked(lock) { try { extensionContext.globalState.update('meosJumbleLocked', !!lock); meosDbg('[jumble] 並びを' + (lock ? '固めた' : 'ほどいた')); } catch (_) { } }
 let _meosPuzzleBadgeLast = '';
 let _meosUriHandle = null;   // v5.1.958: URI の受け口(タブ右の mGATE の札が呼ぶ)
