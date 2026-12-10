@@ -16572,7 +16572,7 @@ function meosPuzzleLastDrop(ch) {
 function meosJumbleLocked() { try { const gs = extensionContext.globalState, v = String(extensionContext.extension.packageJSON.version || '');
     if (gs.get('meosJumbleVer') !== v) { gs.update('meosJumbleVer', v); if (gs.get('meosJumbleLocked')) { gs.update('meosJumbleLocked', false); meosDbg('[jumble] 版が替わったので🔤(自由)から始める ' + v); } return false; }
     return !!gs.get('meosJumbleLocked'); } catch (_) { return false; } }
-// v5.1.1272(俊克 1271 改良1「初めて MeWロゴから🔤に切り替えた時、MとDを入れ替える動きを自動で見せる」): 見せたら globalState meosJumbleDemo に印= 一生に1回。作者の机だけは版ごとに1回(試せるように)
+// v5.1.1272(俊克 1271 改良1「初めて MeWロゴから🔤に切り替えた時、MとDを入れ替える動きを自動で見せる」)→ v5.1.1273: 自分でロゴ→🔤にした時だけ・本当に並べ替えて戻さない(DeMockⓉ)。見せたら globalState meosJumbleDemo に印= 一生に1回。作者の机だけは版ごとに1回(試せるように)
 function meosJumbleDemoDue() { try { const g = extensionContext.globalState.get('meosJumbleDemo'); if (meosIsAuthorDesk()) return g !== String(extensionContext.extension.packageJSON.version || ''); return !g; } catch (_) { return false; } }
 function meosJumbleDemoDone() { try { extensionContext.globalState.update('meosJumbleDemo', meosIsAuthorDesk() ? String(extensionContext.extension.packageJSON.version || '') : true); meosDbg('[jumble] MとDの入れ替えを見せた'); } catch (_) { } }
 function meosJumbleSetLocked(lock) { try { extensionContext.globalState.update('meosJumbleLocked', !!lock); meosDbg('[jumble] 並びを' + (lock ? '固めた' : 'ほどいた')); } catch (_) { } }
@@ -39299,6 +39299,7 @@ function shut(keeps){document.querySelectorAll('.md-dim').forEach(e=>e.classList
 const chain=new Set();for(const k of keeps){let e=k;while(e&&e!==dock){chain.add(e);e=e.parentElement;}}
 for(const e of chain){const par=e.parentElement;if(!par)continue;for(const sib of par.children){if(!chain.has(sib))sib.classList.add('md-dim');}}}
 function order(){return [...row.querySelectorAll('.md-tile')].map(t=>t.getAttribute('data-ch')).join('');}
+window.__mdTilesCommit=()=>{try{apply();}catch(_){}vscode.postMessage({type:'mdTiles',order:order()});};/* v5.1.1273: ロゴの入れ替えの手本(demo)が並びを確定する口 */
 function apply(){const o=order();const lk=LOCKS.some(w=>o.indexOf(w)===0),cr=CRYPTS.some(w=>o.indexOf(w)===0),hd=!lk&&!cr&&HIDES.some(w=>o.indexOf(w)===0);document.body.classList.toggle('md-mocked',lk);document.body.classList.toggle('md-crypt',cr);
 /* v4.2.513(測った [mdDbg]: 段も祖先もぼけていない= 合言葉の欄が段の中に在り、それを別に残すと、その兄弟= 段の中身を閉ざしていた) → 他に含まれる物は残す物から外す */
 const enc0=[document.getElementById('encrypt-me-row'),document.querySelector('.enc-pass-row')].filter(Boolean);const enc=enc0.filter(k=>!enc0.some(o=>o!==k&&o.contains(k)));const _lg=document.getElementById('meos-logo');shut(lk?[row].concat(_lg?[_lg]:[]):(cr?[row].concat(enc):[]));/* v4.2.721: 錠の間もロゴ(🔤への入口)は生かす */if(hd)enc.forEach(e=>e.classList.add('md-dim'));
@@ -39380,20 +39381,18 @@ show();})();
 /* v4.2.722(俊克「拡大した時、1回だけtipを出そう」): 飛び先の tip は Me Dock を開いて最初の1回だけ= 一度出て離れたら外す */let tipT=0;lg.addEventListener('pointerenter',()=>{clearTimeout(tipT);tipT=setTimeout(()=>{lg.__tipSeen=true;},900);});lg.addEventListener('pointerleave',()=>{clearTimeout(tipT);if(lg.__tipSeen&&!window.__mdJumble)lg.removeAttribute('data-tip');});/* v5.1.1270: 🔤(自由)の間の tip は消さない */
 function set(on,quiet){window.__mdJumble=on;lg.classList.toggle('ml-lock',!on);if(on)lg.setAttribute('data-tip','Jumble Me DockⓉ\\nDrag the letter tiles to rearrange them\\nDrag 🔤 → Lock the order');else if(!lg.__tipSeen||!quiet)lg.setAttribute('data-tip','Click → Open VSX\\nShift+click → GitHub\\nDrag → Jumble Me DockⓉ');if(!quiet)vscode.postMessage({type:'mdJumbleState',on:!!on});}/* v5.1.1270: 🔤の tip はいつも出す・ロゴの tip は最初の1回だけ(v4.2.722) */
 set(${meosJumbleLocked() ? 'false' : 'true'},true);
-/* v5.1.1272(俊克 1271 改良1): 初めて🔤になった時、M と D のタイルが入れ替わる動きを1回見せる(並びは変えない・見せるだけ)。translate で動かすので拡大(transform)とぶつからない */
-let demoDue=${meosJumbleDemoDue() ? 'true' : 'false'},demoTry=0;
-function demo(){if(!demoDue||!window.__mdJumble)return;const row=document.getElementById('md-tiles');const a=row&&row.querySelector('.md-tile[data-ch="M"]'),b=row&&row.querySelector('.md-tile[data-ch="D"]');if(!a||!b)return;
-const ra=a.getBoundingClientRect(),rb=b.getBoundingClientRect();if(!ra.width||!rb.width||document.hidden){if(++demoTry<60)setTimeout(demo,1000);return;}
-demoDue=false;const dx=(rb.left+rb.width/2)-(ra.left+ra.width/2),up=-Math.round(ra.height*.45);
-const kf=(d)=>[{translate:'0 0',offset:0},{translate:(d*.5)+'px '+up+'px',offset:.18},{translate:d+'px 0',offset:.34},{translate:d+'px 0',offset:.62},{translate:(d*.5)+'px '+up+'px',offset:.8},{translate:'0 0',offset:1}];
-const o={duration:2600,easing:'ease-in-out'};a.style.zIndex='7';b.style.zIndex='7';a.style.position=b.style.position='relative';
-const an=a.animate(kf(dx),o);b.animate(kf(-dx).map(k=>k.offset===.18||k.offset===.8?Object.assign({},k,{translate:k.translate.replace(up+'px','0px')}):k),o);/* M は上を越え、D は下をくぐる(まっすぐ) */
-an.onfinish=()=>{a.style.zIndex='';b.style.zIndex='';};vscode.postMessage({type:'mdJumbleDemoDone'});}
-setTimeout(demo,1200);
+/* v5.1.1273(俊克 1272「それでは気づかない」): 自分でロゴ→🔤に戻した最初の1回(版を上げた直後の🔤では動かさない)に、本当に並べ替えて終わる= 戻さない。
+   M を D の右へ入れ、0.5秒後に D を e の左へ(MeDockⓉ→ DeMockⓉ)。見ていなくても、あとで並びが変わっていて気づく。動いた字は FLIP(前の位置から translate で滑らせる・拡大の transform とぶつからない) */
+let demoDue=${meosJumbleDemoDue() ? 'true' : 'false'};
+function slide(t,ref,before){const row=document.getElementById('md-tiles');if(!row||!t||!ref||t===ref)return;const ts=[...row.querySelectorAll('.md-tile')],x0=new Map(ts.map(x=>[x,x.getBoundingClientRect().left]));
+row.insertBefore(t,before?ref:ref.nextSibling);const up=-Math.round(t.getBoundingClientRect().height*.45);
+for(const x of ts){const d=x0.get(x)-x.getBoundingClientRect().left;if(Math.abs(d)<.5)continue;const k=x===t?[{translate:d+'px 0'},{translate:(d/2)+'px '+up+'px'},{translate:'0 0'}]:[{translate:d+'px 0'},{translate:'0 0'}];if(x===t){x.style.position='relative';x.style.zIndex='7';}const an=x.animate(k,{duration:450,easing:'ease-in-out'});if(x===t)an.onfinish=()=>{x.style.zIndex='';};}}
+function demo(){if(!demoDue||!window.__mdJumble)return;const row=document.getElementById('md-tiles');const m=row&&row.querySelector('.md-tile[data-ch="M"]'),d=row&&row.querySelector('.md-tile[data-ch="D"]');if(!m||!d)return;demoDue=false;
+slide(m,d,false);setTimeout(()=>{const e=row.querySelector('.md-tile[data-ch="e"]');slide(d,e,true);setTimeout(()=>{if(window.__mdTilesCommit)window.__mdTilesCommit();},460);vscode.postMessage({type:'mdJumbleDemoDone'});},950);}
 lg.addEventListener('pointerdown',ev=>{if(ev.button!==0)return;ev.preventDefault();p={pid:ev.pointerId,x:ev.clientX,y:ev.clientY,moved:false,shift:ev.shiftKey};try{lg.setPointerCapture(ev.pointerId);}catch(_){}});
 lg.addEventListener('pointermove',ev=>{if(!p||ev.pointerId!==p.pid||p.moved)return;if(Math.abs(ev.clientX-p.x)+Math.abs(ev.clientY-p.y)<5)return;p.moved=true;document.body.classList.add('meos-gripping');});
 lg.addEventListener('pointerup',ev=>{if(!p||ev.pointerId!==p.pid)return;const q=p;p=null;try{lg.releasePointerCapture(ev.pointerId);}catch(_){}document.body.classList.remove('meos-gripping');
-if(q.moved){set(!window.__mdJumble);if(window.__mdJumble)setTimeout(demo,400);return;}/* v5.1.1269: クリックドラッグ= 並びを固める⇄ほどく・v5.1.1272: 初めて🔤にしたら入れ替えを見せる */
+if(q.moved){set(!window.__mdJumble);if(window.__mdJumble)setTimeout(demo,400);return;}/* v5.1.1269: クリックドラッグ= 並びを固める⇄ほどく・v5.1.1273: 自分でロゴ→🔤に戻した最初の1回だけ並べ替えて見せる */
 if(!window.__mdJumble)vscode.postMessage({type:'meosLogoOpen',git:!!(q.shift||ev.shiftKey)});});
 lg.addEventListener('pointercancel',()=>{p=null;document.body.classList.remove('meos-gripping');});})();
 /* v5.1.226: 🔰= クリックで通常モードへ・Opt+クリックで🔰モードへ */

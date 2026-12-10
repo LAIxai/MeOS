@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1273 (2026-12-11)
+- Changed: the hint now happens the first time you drag the logo back to 🔤 yourself, and it really rearranges the tiles: M slides to the right of D, then D slides to the left of e. The new order stays, so you notice it later even if you were not looking.
+
 ### v5.1.1272 (2026-12-11)
 - The first time the tiles become rearrangeable (🔤), the M and D tiles swap places and back once by themselves, to show that they can be moved. The order itself is not changed.
 
