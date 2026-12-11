@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1282 (2026-12-11)
+- Hold Shift and the two seahorses on Anywhere Toolbar grow too, nose to nose.
+- After a Shift hold, the open book moves on sooner: 2.5 s to the other red page (was 4), then 2 s back to the date (was 3).
+
 ### v5.1.1281 (2026-12-11)
 - On Anywhere Toolbar the two seahorses now face each other, and so do the two brains.
 
