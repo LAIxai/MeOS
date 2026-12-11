@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1288 (2026-12-11)
+- The diary Ⓣ now always lands at the middle of the screen, and the pointer goes to the spot where you clicked last time (macOS with V-helper). Click it once in place, and from then on you can keep clicking.
+
 ### v5.1.1287 (2026-12-11)
 - The 🚦 and Ⓣ for the top and bottom of today's diary now sit on the rule lines just inside the membrane. In the previous version they sat on the ▼ and ▲ lines, where a click also folded the membrane.
 

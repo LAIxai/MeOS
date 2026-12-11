@@ -7966,7 +7966,12 @@ async function meosDiaSigMove(doc, L, ed) { try {
 // ★★v5.1.1286(俊克 12.11 am10:41「🚦の右のⓉは、Current Me と同じように 今日の日記の先頭→今の位置→末尾 の巡回に」「今の位置を記憶しておく・先頭へ移動してもそこは今の位置ではない・先頭に居る時に他の膜へ移れば先頭が最後に居た場所」):
 //   Ⓣ は3か所= 今日の▼の行頭・🚦の右・▲の行頭。押すと ▼→🚦→▲→▼。ポインターも次のⓉへ運ぶ(縦= 段の差・横= 🚦の行のⓉは点線と🚦の分だけ右)。
 //   今の位置= 🚦。巡回で着いた所から動いていなければ🚦はそのまま・自分で動いた所から押せば、先に🚦をそこへ移す。先頭に居るまま他の膜へ移った時は、今までの「日記を出た= 🚦を書く」が先頭に書く
-let _meosDiaCyc = null;
+let _meosDiaCyc = null, _meosDiaLand = null;
+// ★v5.1.1288(俊克 12.11 pm00:08「ポインターの位置が自動追尾しない・可能になれば連続でクリックできる」): 実測(V-helper の events.log)= 動かしてはいたが行き先が3行ずれていた(画面の段を数える方法は、折り返しと隠した字で狂う)。
+//   → 3か所とも画面の真ん中に着地させる= Ⓣ の高さがいつも同じ。着地したⓉを実際に押した時のポインターの位置を V-helper が控え(dia-home.json)、次からはそこへ運ぶ(♥と同じ作り)。控えが無い最初だけ段の数で見積もる
+function meosDiaPtr(j) { try { if (!meosRealHost() || !meosVHelperOn()) return false; const fs = require('fs'), path = require('path'), dir = meosHelperDir(); if (j.home === 'go' && !fs.existsSync(path.join(dir, 'dia-home.json'))) return false;
+    fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(path.join(dir, 'warp-ptr.json'), JSON.stringify(Object.assign({ dx: 0, dy: 0, t: Date.now(), key: 'dia' }, j))); meosDbg('[ptrWarp] Ⓣ ' + j.home); return true; } catch (_) { return false; } }
+function meosDiaTopLine(ed) { return ((ed.visibleRanges || [])[0] || { start: { line: -1 } }).start.line; }
 // ★v5.1.1287(俊克 1286 バグ1「先頭に行く時に膜が折畳まれ、先頭で押しても戻らない」= ▼▲の行の行頭は▼▲を押す所で、Ⓣ と一緒に畳み開きも動いていた。「膜の内側に実線があるので、そこに出せばいい・どこでもツールバーがあったら消して🚦を」):
 //   今日の日記の ▼ のすぐ下の線と ▲ のすぐ上の線に 🚦Ⓣ を描く(本文は変えない)。その線には STOP の札も棚も出さない
 let _meosDiaEdge = { uri: '', ver: -1, top: -1, end: -1 };
@@ -7980,20 +7985,23 @@ async function meosDiaEdgeClean(ed) { const doc = ed.document; for (let n = 0; n
 function meosDiaSigIn(doc, r) { for (let k = r.line + 1; k < r.end; k++) { const t = doc.lineAt(k).text; if (t.indexOf('🚦') >= 0 && MEOS_DIASIG_RE.test(t)) return k; } return -1; }
 async function meosDiaCycle(ed, ln, was) { try {
     const doc = ed.document, u = doc.uri.toString(); let r = meosDiaTodayRange(doc); if (!r) { meosDbg('[diaSig] 今日の日記が見つからない'); return; }
-    const E0 = meosDiaEdges(doc), at0 = ln === E0.top ? 'top' : ln === E0.end ? 'end' : 'sig', r0 = meosFofRowOf(ed, ln), c = was && was.uri === u && was.b ? was.b.line : -1, cy = _meosDiaCyc;
+    const E0 = meosDiaEdges(doc), _ld = _meosDiaLand; _meosDiaLand = null; if (_ld && _ld.u === u && _ld.line === ln && _ld.top === meosDiaTopLine(ed)) meosDiaPtr({ home: 'set' });
+    const at0 = ln === E0.top ? 'top' : ln === E0.end ? 'end' : 'sig', r0 = meosFofRowOf(ed, ln), c = was && was.uri === u && was.b ? was.b.line : -1, cy = _meosDiaCyc;
     const landed = !!cy && cy.u === u && cy.line === c && cy.ch === was.b.character && c < doc.lineCount && doc.lineAt(c).text === cy.tx; let sig = meosDiaSigIn(doc, r);
     if (c > r.line && c < r.end && c !== ln && !landed && !(sig >= 0 && c === sig - 1) && !meosPzIsSigLine(doc, c) && !meosIsRuleAny(doc.lineAt(c).text)) { await meosDiaSigMove(doc, c, ed); r = meosDiaTodayRange(doc); if (!r) return; sig = meosDiaSigIn(doc, r); }
     { const v = doc.version; await meosDiaEdgeClean(ed); if (doc.version !== v) { r = meosDiaTodayRange(doc); if (!r) return; sig = meosDiaSigIn(doc, r); } } const E = meosDiaEdges(doc);
     let to = at0 === 'top' ? (sig >= 0 ? 'sig' : 'end') : at0 === 'end' ? 'top' : (sig >= 0 ? 'end' : 'top'), target, k, shown;
     const bad = (x) => meosIsRuleAny(doc.lineAt(x).text) || meosPzIsSigLine(doc, x);
-    if (to === 'top') { target = E.top >= 0 ? E.top : r.line; let k1 = target + 1; while (k1 < r.end && bad(k1)) k1++; shown = await meosPuzzleLand(ed, r.line, true, k1 === r.line + 1 || k1 === r.line + 2 ? undefined : new vscode.Position(k1, 0)); }
-    else { if (to === 'sig') { target = sig; k = sig - 1 > r.line && !bad(sig - 1) ? sig - 1 : sig + 1 < r.end && !bad(sig + 1) ? sig + 1 : sig; } else { target = E.end >= 0 ? E.end : r.end; k = r.end - 1; while (k > r.line + 1 && bad(k)) k--; }
-      try { await vscode.commands.executeCommand('editor.unfold', { selectionLines: [k], levels: 20, direction: 'up' }); } catch (_) { }
+    if (to === 'top') { target = E.top >= 0 ? E.top : r.line; k = target + 1; while (k < r.end && bad(k)) k++; }
+    else if (to === 'sig') { target = sig; k = sig - 1 > r.line && !bad(sig - 1) ? sig - 1 : sig + 1 < r.end && !bad(sig + 1) ? sig + 1 : sig; } else { target = E.end >= 0 ? E.end : r.end; k = r.end - 1; while (k > r.line + 1 && bad(k)) k--; }
+    { try { await vscode.commands.executeCommand('editor.unfold', { selectionLines: [k], levels: 20, direction: 'up' }); } catch (_) { }
       const pos = new vscode.Position(k, k < target ? doc.lineAt(k).text.length : 0); setRefNoRaw(doc, k); shown = await vscode.window.showTextDocument(doc, { viewColumn: ed.viewColumn, preserveFocus: false, selection: new vscode.Selection(pos, pos) }); shown.revealRange(new vscode.Range(target, 0, target, 0), vscode.TextEditorRevealType.InCenter);
       for (let i = 0; i < 25 && !(shown.visibleRanges || []).some(v => target >= v.start.line && target <= v.end.line); i++) await new Promise(q => setTimeout(q, 40)); }
     const a = shown.selection.active; _meosDiaCyc = { u, line: a.line, ch: a.character, tx: doc.lineAt(a.line).text }; meosFofGuardSet(shown);
     meosDbg('[diaSig] Ⓣ ' + at0 + '→' + to + ' 行' + (ln + 1) + '→' + (target + 1) + ' 🚦=' + (sig + 1) + ' カーソル=' + (a.line + 1));
-    meosFofSettle(shown, target, { r0, noHome: true });
+    const _go = meosDiaPtr({ home: 'go' }); if (!_go) meosFofSettle(shown, target, { r0, noHome: true });
+    setTimeout(() => { try { if (shown.document !== doc || shown.selection.active.line !== a.line) return; shown.revealRange(new vscode.Range(target, 0, target, 0), vscode.TextEditorRevealType.InCenter);   // 飾りが落ち着いてから、もう一度真ん中へ
+        setTimeout(() => { try { if (shown.selection.active.line === a.line) _meosDiaLand = { u, line: target, top: meosDiaTopLine(shown) }; } catch (_) { } }, 120); } catch (_) { } }, 150);
   } catch (e) { meosDbg('[diaSig] err ' + (e && e.message)); } }
 function meosPzSigAt() { return false; }   // v5.1.1254: 🚦は表の線でなく🚥と同じ印になった(棚は使わない)
 function meosOneBtnLine(doc, i) { return meosTblBtnAt(doc, i); }
