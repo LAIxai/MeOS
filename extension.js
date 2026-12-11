@@ -5565,7 +5565,9 @@ function collectMembraneStructure(document, options = {}) {
   //   ★散文(md/txt)だけ= コードのファイルの中の ``` は、元から囲いとして扱っていない。
   let _fenceSkip = null;
   try { if (meosIsProseDoc(document)) _fenceSkip = meosFenceLines(document); } catch (_) { _fenceSkip = null; }
-  for (let i = 0; i < document.lineCount; i++) {
+  let _cand = meosCandLines(document, 'arrow');   // v5.1.1284: ▼▲のある行だけ(使えない時は全部の行)
+  for (let _ci = 0, _cn = _cand ? _cand.length : document.lineCount; _ci < _cn; _ci++) {
+    const i = _cand ? _cand[_ci] : _ci;
     const text = document.lineAt(i).text;
     if (!MEMBRANE_ARROW_RE.test(text)) continue; // v2.0.49: 矢印なし=膜になり得ない→重い解析を回避(挙動不変)
     if (_fenceSkip && _fenceSkip.has(i)) continue;   // v4.2.258: 囲いの中は、ぜんぶ文字
@@ -8587,9 +8589,9 @@ async function meosOrganMigrate(ed) { try { const doc = ed && ed.document; if (!
     const K = (i) => meosShelfIsRule(doc, i) ? meosStopKindOf(doc.lineAt(i).text) : -1, L = (j) => doc.lineAt(j).text, ed2 = new Map(), heads = new Set();
     const TT = (t) => { const m = /\/\/\s*([^<>]*?)\s*(?:\u26aa\s*)?-->/.exec(t); return m ? m[1] : ''; }, cut = (t) => t.replace(/\s+\/\/[^<>]*?(\s*(?:\u26aa\s*)?-->)/, '$1'), add = (t, ti) => cut(t).replace(/(\s*(?:\u26aa\s*)?-->)\s*$/, ' // ' + ti + '$1'), put = (t, ti) => t.replace(/(Mew!UFC\s+)\S+(?:\s+\/\/[^<>]*?)?(?=\s*(?:\u26aa\s*)?-->)/, '$1-.- // ' + ti);
     const G = (j) => ed2.has(j) ? ed2.get(j) : L(j);
-    for (let i = 0, n = doc.lineCount; i < n; i++) { const t = L(i); if (t.indexOf('Mew!UFC') < 0 || t.indexOf('//') < 0 || !meosOrganTitleOf(t)) continue; const a = K(i); if (a !== 6 && a !== 7) continue;
+    { const n = doc.lineCount; meosCandEach(doc, 'ufc', (i, t) => { if (t.indexOf('//') < 0 || !meosOrganTitleOf(t)) return; const a = K(i); if (a !== 6 && a !== 7) return;
       if (i + 2 < n && (K(i + 1) === a || K(i + 1) === 2) && K(i + 2) === 2) { const ti = TT(t); ed2.set(i, cut(t)); if (K(i + 1) === a) ed2.set(i + 1, L(i + 1).replace(/(Mew!UFC\s+)\S+/, '$1-.-')); ed2.set(i + 2, put(L(i + 2), ti)); heads.add(i); }   // 開始: 題を3本目へ(1061 は2本目も -.- へ)
-      else if ((K(i - 1) === a || K(i - 1) === 2) && K(i - 2) === 2) { const ti = TT(t); ed2.set(i, cut(t)); ed2.set(i - 1, put(L(i - 1), ti)); heads.add(i - 2); } }   // v5.1.1111: 終了: 題を2本目(-.-)へ(1061 は2本目も -.- へ)
+      else if ((K(i - 1) === a || K(i - 1) === 2) && K(i - 2) === 2) { const ti = TT(t); ed2.set(i, cut(t)); ed2.set(i - 1, put(L(i - 1), ti)); heads.add(i - 2); } }); }   // v5.1.1111: 終了: 題を2本目(-.-)へ(1061 は2本目も -.- へ)
     // v5.1.1108: 日記の帯にも // Diary_TS → v5.1.1110: 開始は3本目(-.-) / v5.1.1111: 終了は2本目(===)
     const S0 = meosRule3Heads(doc), R0 = S0.role || new Map(), dts = 'Diary_' + meosMembraneStamp(new Date());
     /* ★v5.1.1177(俊克 12.06「移して」): 開始の帯の題を3本目→2本目へ(3本目は開閉の頭= 見える行になり、長い題が50字で折り返して ⋯ が次の段へ落ちていた)。線の種類は変えず、題(⊖も)だけを1つ上の行へ */
@@ -8652,7 +8654,7 @@ function meosHippoTarget(doc) { try { const r = meosHippoRange(doc); if (!r) ret
 function meosShelfHeadAt(doc, i) { return meosShelfIsRule(doc, i) && meosShelfIsRule(doc, i + 1) && !meosRule3Member(doc, i) && !(meosShelfIsRule(doc, i - 1) && !meosRule3Member(doc, i - 1)) && !meosOrganBandHead(doc, i); }   /* ★v5.1.1193(俊克 1192 バグ1「帯の真下に点線を1本引くと、帯の3本目と組になって棚の2行目だけが出る→ 組めないので点線だけ・もう1本引いたら棚」): 帯の線(3本の組)は棚の1本目にもならない */   // ★v5.1.1144(俊克 1143 改良3「🧠/海馬ボタンでワープすると飛び先にどこでもツールバーが出ない」= ログ: 着地に一番近い線が器官の帯の真下→ 上の帯の3本目を棚の1本目と見誤り「棚→ 足さない」): 帯(6本線・器官)の線は棚の隣と数えない
 function meosShelfHeads(doc) { try { const k = doc.uri.toString(); if (_meosShelfIdx.uri === k && _meosShelfIdx.ver === doc.version) return _meosShelfIdx.heads;
     const heads = [], n = doc.lineCount; let prev = false;
-    for (let i = 0; i < n; i++) { const t = doc.lineAt(i).text, r = t.indexOf('Mew!UFC') >= 0 && MEOS_RULE_LINE_RE.test(t); if (r && !prev && i + 1 < n && meosShelfIsRule(doc, i + 1) && !meosOrganBandHead(doc, i)) heads.push(i); prev = r; }   /* v5.1.1058: 器官の帯は棚にしない */
+    let _pi = -9; meosCandEach(doc, 'ufc', (i, t) => { if (_pi !== i - 1) prev = false; _pi = i; const r = MEOS_RULE_LINE_RE.test(t); if (r && !prev && i + 1 < n && meosShelfIsRule(doc, i + 1) && !meosOrganBandHead(doc, i)) heads.push(i); prev = r; });   /* v5.1.1284: UFC の行だけ */   /* v5.1.1058: 器官の帯は棚にしない */
     _meosShelfIdx = { uri: k, ver: doc.version, heads }; return heads; } catch (_) { return []; } }
 // ★v5.1.995: 棚の ← → Ln ══ 版。← → = Navigate Me! の ← → と同じ履歴 / Ln = 小さな入力欄(Navigate Me! の Line と同じ飛び方= 履歴に積む) / ══ = Opt+↑/↓ の切替(Navigate Me! のボタンと揃える) / 版= 何もしない
 function meosShelfNavKey(key, ed, head) {
@@ -8676,13 +8678,13 @@ function meosRule3Heads(doc) { try { const k = doc.uri.toString(); if (_meosRule
     const set = new Set(), role = new Map(), K = (i) => meosShelfIsRule(doc, i) ? meosStopKindOf(doc.lineAt(i).text) : -1;   // ★v5.1.1024(俊克 1023 バグ1「二重線2本の次に1本の一点鎖線で、これを畳んで5本線にするはず」): 本文は 開始= ══ ══ -.- / 終了= -.- ══ ══ の3行。並びで役を決める(上から数えない)
     for (const h0 of meosShelfHeads(doc)) for (let h = h0; meosShelfIsRule(doc, h + 2); ) { const a = K(h), b = K(h + 1), c = K(h + 2);   // ★v5.1.1025(1024 バグ1「終了の印が畳まれない」= 本文は -.- の下に === が4本続く→ 続きの行があっても見る): 線の並びの中を順に見る
       const r = (a === 1 && b === 1 && c === 2) ? 9 : (a === 2 && b === 1 && c === 1) ? 10 : (h === h0 && a === 1 && b === 1 && c === 1 && !meosShelfIsRule(doc, h + 3)) ? 8 : 0; if (r) { set.add(h); role.set(h, r); h += 3; } else h++; }
-    try { for (let i = 0, n = doc.lineCount; i < n; i++) { const t = doc.lineAt(i).text; if (t.indexOf('Mew!UFC') < 0 || t.indexOf('//') < 0) continue; const o = meosOrganTitleOf(t), A = { h: 11, c: 13, H: 15, C: 17 }[o]; if (!o) continue;   // ★v5.1.1280(俊克 12.11「海馬は左右2個・🧠も左脳と右脳」): 右は題の R(HippocampusR_ / CerebralCortexR_)= 役 15/16・17/18   // ★v5.1.1061: 器官の帯= 題のある線だけ(題の無い線は帯にしない= 説明に書いても誤動作しない)
+    try { meosCandEach(doc, 'ufc', (i, t) => { if (t.indexOf('//') < 0) return; const o = meosOrganTitleOf(t), A = { h: 11, c: 13, H: 15, C: 17 }[o]; if (!o) return;   // ★v5.1.1280(俊克 12.11「海馬は左右2個・🧠も左脳と右脳」): 右は題の R(HippocampusR_ / CerebralCortexR_)= 役 15/16・17/18   // ★v5.1.1061: 器官の帯= 題のある線だけ(題の無い線は帯にしない= 説明に書いても誤動作しない)
         const a = K(i), b = K(i + 1), c = K(i + 2), p = K(i - 1), q = K(i - 2);
         if (a === 2 && (p === 6 || p === 7) && b === 2 && !set.has(i - 1)) { set.add(i - 1); role.set(i - 1, A); }   // ★v5.1.1177(俊克 12.06「移して」): 開始= 波 -.-(題) -.-= 題は1本目に畳まれる2本目(3本目は見える行になった= 長い題が折り返していた)
         else if (a === 2 && p === 2 && (q === 6 || q === 7) && !set.has(i - 2)) { set.add(i - 2); role.set(i - 2, A); }   // ★v5.1.1110(俊克 12.04「3本目へ移す」): 開始= 波 -.- -.-(題)= 題は畳むと隠れる3本目
         else if (a === 2 && p === 2 && (b === 6 || b === 7) && !set.has(i - 1)) { set.add(i - 1); role.set(i - 1, A + 1); }   // ★v5.1.1111(俊克「2本目へ」): 終了= -.- -.-(題) 波
         else if ((a === 6 || a === 7) && b === 2 && c === 2 && !set.has(i)) { set.add(i); role.set(i, A); }   // v5.1.1107: 旧い開始= 波(題) -.- -.-(移すまでの間)
-        else if ((a === 6 || a === 7) && p === 2 && q === 2 && !set.has(i - 2)) { set.add(i - 2); role.set(i - 2, A + 1); } } } catch (_) { }   // 終了= -.- -.- 波(題)
+        else if ((a === 6 || a === 7) && p === 2 && q === 2 && !set.has(i - 2)) { set.add(i - 2); role.set(i - 2, A + 1); } }); } catch (_) { }   // 終了= -.- -.- 波(題)
     set.role = role; _meosRule3Idx = { uri: k, ver: doc.version, set }; return set; } catch (_) { return new Set(); } }
 // ★v5.1.1061(俊克 12.02 pm00:37〜00:42「海馬線も大脳皮質線も日記線と同様に折り畳んで1つの線に・開始線にコメントで英語のタイトル・終了線にも同じタイトル・膜と同様にタイムスタンプ(検索でも飛べる)・自動で組み込もう」):
 //   題= 開始の1本目と終了の3本目(外側の波線)の // Hippocampus_TS / // CerebralCortex_TS。役= 11/12 海馬の開始/終了・13/14 大脳皮質の開始/終了(日記の 9/10 と同じ口= 畳み・Raw・Opt の壁・棚にしない)
@@ -44845,7 +44847,62 @@ function meosMoveSpecsOutOfLine(text) {
 // 折り畳み= 「行の外へ出したもの」(指定行＋リンク定義行)の連なりを、その**直前の行**の下に畳む。
 // ★畳むと本文行だけが残り、空白地帯が消える=俊克の言う最終奥義。畳む/開くはVS Codeの標準の折り畳み。
 // 「行の外へ出したもの」の連なりを拾う。fc=この塊にFC付きの指定行が含まれる(=既定で畳む相手)。
+// ★★v5.1.1284(俊克 12.11 am09:51「なぜ全ファイルをスキャンするんだろう?」→「やって」): 畳みの一覧は、変わった行の周りだけを読み直す。
+//   前の版の行の控えと今の行を前後から突き合わせ(同じ字は指し先の比べだけ= 41万行で1〜2ms)、違う所の外の塊は行番号をずらして使い回す。
+//   使い回せない時(膜の名乗りが変わった・コードブロックの囲いが変わった・2000行を超える違い)は、今まで通り全文を読む= 答えはいつも全文読みと同じ(check_fcinc.js)
+const _meosIncCache = new Map();   // uri → { ver, ref(行配列), snap(行の控え), fence, blocks }
+function meosSnapDiff(a, b) { const la = a.length, lb = b.length, m = Math.min(la, lb); let p = 0; while (p < m && a[p] === b[p]) p++; let q = 0; while (q < m - p && a[la - 1 - q] === b[lb - 1 - q]) q++; return { p, oe: la - q, ne: lb - q, d: lb - la }; }
+function meosIncShift(x, df) { return (x != null && x >= df.oe) ? x + df.d : x; }
+function meosFenceSameAs(old, now, df) { if (old === now && !df.d) return true; if (!old || !now) return old === now; if (old.length !== now.length) return false; for (let i = 0; i < old.length; i++) if (meosIncShift(old[i].open, df) !== now[i].open || meosIncShift(old[i].close, df) !== now[i].close) return false; return true; }
+// ★v5.1.1284: 印のある行の番号(arrow= ▼▲のある行 / ufc= Mew!UFC のある行)を1か所で覚える= 膜・棚・帯を探す口が、それぞれ全文を読んでいたのをやめて、印のある行だけを見る。
+//   版が替わったら、変わった所の印だけを数え直し、その下の番号をずらす。行の控えが使えない時は null(呼ぶ側は全文を読む)
+const _meosCandCache = new Map(), MEOS_CAND = { arrow: (t) => MEMBRANE_ARROW_RE.test(t), ufc: (t) => t.indexOf('Mew!UFC') >= 0 };
+function meosCandLines(doc, name) {
+  try { const uri = doc.uri.toString(), lines = meosDocLines(doc); if (lines.length !== doc.lineCount) return null;
+    const find = (a, b, f) => { const o = []; for (let i = a; i < b; i++) if (f(lines[i])) o.push(i); return o; };
+    let c = _meosCandCache.get(uri);
+    if (!c) { c = { ver: doc.version, ref: lines, snap: lines.slice(), idx: {} }; _meosCandCache.set(uri, c); while (_meosCandCache.size > 3) _meosCandCache.delete(_meosCandCache.keys().next().value); }
+    else if (c.ver !== doc.version || c.ref !== lines) { const df = meosSnapDiff(c.snap, lines), od = df.oe - df.p, nw = df.ne - df.p;
+      if (od > 2000 || nw > 2000) { c.idx = {}; c.snap = lines.slice(); }
+      else { if (od || nw) for (const k of Object.keys(c.idx)) { const o = c.idx[k], r = []; let i = 0; while (i < o.length && o[i] < df.p) r.push(o[i++]); for (const x of find(df.p, df.ne, MEOS_CAND[k])) r.push(x); while (i < o.length && o[i] < df.oe) i++; for (; i < o.length; i++) r.push(o[i] + df.d); c.idx[k] = r; }
+        if (c.ref !== lines) c.snap = lines.slice(); else if (od || nw) c.snap.splice(df.p, od, ...lines.slice(df.p, df.ne)); }
+      c.ver = doc.version; c.ref = lines; }
+    return c.idx[name] || (c.idx[name] = find(0, lines.length, MEOS_CAND[name]));
+  } catch (_) { return null; }
+}
+function meosCandEach(doc, name, fn) { const L = meosCandLines(doc, name); if (L) { for (const i of L) fn(i, doc.lineAt(i).text); return; } for (let i = 0, n = doc.lineCount; i < n; i++) { const t = doc.lineAt(i).text; if (MEOS_CAND[name](t)) fn(i, t); } }
+// 閉じた文書の控えは捨てる(開き直すと版が1へ戻る= 同じ番号の別の中身を使わない)
+function meosIncForget(doc) { try { const u = doc.uri.toString(); _meosIncCache.delete(u); _meosCandCache.delete(u); if (_meosFencePrev && _meosFencePrev.uri === u) _meosFencePrev = null; if (String(_meosTextCache.key).indexOf(u + '@') === 0) _meosTextCache = { key: '', text: null, lines: null }; } catch (_) { } }
+// 塊の境= ただの本文の行(塊の頭探しも、表・箇条書き・指定行の歩きも、ここで必ず止まる)
+function meosIncIsWall(t) { t = String(t == null ? '' : t); return !!t.trim() && !MEOS_TABLE_ROW_RE.test(t) && !MEOS_LIST_BLOCK_RE.test(t) && !meosIsSpecLine(t) && !meosIsFcIcLine(t) && !MEOS_DEF_LINK_RE.test(t); }
 function meosDefBlocks(document) {
+  if (!MEOS_SPEC_LINE || !document) return [];
+  let lines, uri, fence = null;
+  try { lines = meosDocLines(document); uri = document.uri.toString(); } catch (_) { return meosDefBlocksScan(document); }
+  const c = _meosIncCache.get(uri);
+  if (c && c.ver === document.version && c.ref === lines) return c.blocks;
+  try { fence = meosIsProseDoc(document) ? meosFenceBlocks(document) : null; } catch (_) { }
+  if (c && lines.length === document.lineCount) { try {
+      const df = meosSnapDiff(c.snap, lines), nw = df.ne - df.p, od = df.oe - df.p;
+      if (nw <= 2000 && od <= 2000 && meosFenceSameAs(c.fence, fence, df)) {
+        let ok = true; for (let i = 0; ok && i < Math.max(nw, od); i++) { const x = i < od ? meosMembraneSig(c.snap[df.p + i]) : '', y = i < nw ? meosMembraneSig(lines[df.p + i]) : ''; if (df.d === 0 ? x !== y : (x || y)) ok = false; }
+        if (ok) { let blocks = c.blocks;
+          if (nw || od) {
+            let w0 = df.p - 1; while (w0 >= 0 && !meosIncIsWall(lines[w0])) w0--;
+            let w1 = df.ne; while (w1 < lines.length && !meosIncIsWall(lines[w1])) w1++;
+            const w1o = w1 - df.d, S = (x) => meosIncShift(x, df), bef = [], aft = [];
+            for (const b of c.blocks) { if (b.end < w0) bef.push(b); else if (b.start >= w1o) aft.push(df.d ? Object.assign({}, b, { start: S(b.start), top: S(b.top), end: S(b.end), open: S(b.open), openEnd: S(b.openEnd), ownTop: S(b.ownTop), ownOpen: S(b.ownOpen) }) : b); }
+            blocks = bef.concat(meosDefBlocksScan(document, w0 + 1, w1), aft);
+            c.snap.splice(df.p, od, ...lines.slice(df.p, df.ne));
+          }
+          _meosIncCache.set(uri, { ver: document.version, ref: lines, snap: c.ref === lines ? c.snap : lines.slice(), fence, blocks }); return blocks; } } } catch (_) { _meosIncCache.delete(uri); } }
+  const blocks = meosDefBlocksScan(document);
+  _meosIncCache.delete(uri); _meosIncCache.set(uri, { ver: document.version, ref: lines, snap: lines.slice(), fence, blocks });
+  while (_meosIncCache.size > 3) _meosIncCache.delete(_meosIncCache.keys().next().value);
+  return blocks;
+}
+// from..to(to は含まない)の行から始まる塊だけ。省けば全文
+function meosDefBlocksScan(document, from, to) {
   const out = [];
   if (!MEOS_SPEC_LINE || !document) return out;
   const _t0 = Date.now(); // v4.0.150: **走査そのもの**を計測する(前は畳むコマンドしか測っていなかった=15万行の本当の負担が映らない)
@@ -44861,7 +44918,7 @@ function meosDefBlocks(document) {
     //   **囲いの中は、ぜんぶ文字**(⏰の拾い読み・膜の対と同じ約束= [[feedback_quoted_notation_must_be_inert]])→ 囲いの中の行は塊にしない。
     let _fence = null; try { _fence = meosIsProseDoc(document) ? meosFenceLines(document) : null; } catch (_) { _fence = null; }
     const inFence = (i) => !!(_fence && _fence.has(i));
-    for (let ln = 1; ln < n; ln++) {
+    for (let ln = Math.max(1, from || 0), _to = Math.min(n, to == null ? n : to); ln < _to; ln++) {
       if (inFence(ln) || !isDef(lines[ln])) continue;
       let e = ln, fc = isSpec(lines[ln]);
       while (e + 1 < n && !inFence(e + 1) && isDef(lines[e + 1])) { e++; if (isSpec(lines[e])) fc = true; }
@@ -48579,11 +48636,17 @@ function meosFencePaperCapType(w, kind, rows, color) {
   _fencePaperCapTypes.set(key, t); return t;
 }
 const MEOS_FENCE_MAX_LINES = 300;   // v4.2.258: これより長い「囲い」は迷子の ``` that2本たまたま合っただけ= 数に入れない
-let _meosFenceBlkCache = { key: null, list: null };
+let _meosFenceBlkCache = { key: null, list: null }, _meosFencePrev = null;   // _meosFencePrev= v5.1.1284: 前の版の行の控えと囲い
 function meosFenceBlocks(doc) {
   const key = _meosTextKey(doc);
   if (_meosFenceBlkCache.key === key && _meosFenceBlkCache.list) return _meosFenceBlkCache.list;
   const lines = meosDocLines(doc), list = []; let open = null;
+  // v5.1.1284: 変わった行に ``` も ~~~ も無ければ、囲いは前の版のまま(行が増減した時は、変わった所が囲いの外で、手前300行に開きかけの ``` も無い時だけ)
+  const _u = doc.uri.toString(), _P = _meosFencePrev;
+  if (_P && _P.uri === _u) { try { const df = meosSnapDiff(_P.snap, lines), od = df.oe - df.p, nw = df.ne - df.p; let ok = od <= 2000 && nw <= 2000; const isF = (t) => /^[ \t]{0,3}(?:`{3}|~{3})/.test(t);
+      for (let i = df.p; ok && i < df.oe; i++) if (isF(_P.snap[i])) ok = false; for (let i = df.p; ok && i < df.ne; i++) if (isF(lines[i])) ok = false;
+      if (ok && df.d) { const inB = (x) => _P.list.some(b => b.open <= x && x <= b.close && b.close < df.p); if (_P.list.some(b => b.open < df.oe && b.close >= df.p)) ok = false; for (let i = Math.max(0, df.p - MEOS_FENCE_MAX_LINES - 2); ok && i < df.p; i++) if (isF(lines[i]) && !inB(i)) ok = false; }
+      if (ok) { const l2 = df.d ? _P.list.map(b => b.open >= df.oe ? Object.assign({}, b, { open: b.open + df.d, close: b.close + df.d }) : b) : _P.list; if (_P.ref !== lines) { _P.snap = lines.slice(); _P.ref = lines; } else if (od || nw) _P.snap.splice(df.p, od, ...lines.slice(df.p, df.ne)); _P.list = l2; _meosFenceBlkCache = { key, list: l2 }; return l2; } } catch (_) { _meosFencePrev = null; } }
   for (let i = 0; i < lines.length || open; i++) {
     // ★v5.1.604(俊克 11.08 pm06:11 改良1「Opt+↓を1回押すと、198749行のコードブロックに入った膜に着地…しかも⚠️が出ている」): 生涯日記の193973行に閉じない ```` が1本=
     //   開いたまま以後の ``` を全部「中の字」と読み、そこから先の囲いが1つも囲いにならなかった(36万行の後ろ半分)。閉じていない囲いは囲いでない(v4.2.258)の続き=
@@ -48607,14 +48670,14 @@ function meosFenceBlocks(doc) {
   //     ①閉じthat無ければ数に入れない ②長すぎる物も数に入れない(MEOS_FENCE_MAX_LINES)。
   //   ★これで「引用の中は文字」と「迷子1本で文書が壊れない」の両方that、同じ1つの答えから出る
   //     → [[feedback_one_source_for_mark_count_action]] / [[feedback_quoted_notation_must_be_inert]]
-  _meosFenceBlkCache = { key, list }; return list;
+  _meosFenceBlkCache = { key, list }; _meosFencePrev = { uri: _u, ref: lines, snap: lines.slice(), list }; return list;
 }
 function meosFenceLines(doc) {
   const key = _meosTextKey(doc);
   if (_meosFenceCache.key === key && _meosFenceCache.set) return _meosFenceCache.set;
-  const set = new Set();
-  for (const b of meosFenceBlocks(doc)) for (let i = b.open; i <= b.close; i++) set.add(i);
-  _meosFenceCache = { key, set }; return set;
+  const set = new Set(), _L = meosFenceBlocks(doc); if (_meosFenceCache.set && _meosFenceCache.list === _L) { _meosFenceCache.key = key; return _meosFenceCache.set; }   // v5.1.1284: 囲いが前のままなら集め直さない
+  for (const b of _L) for (let i = b.open; i <= b.close; i++) set.add(i);
+  _meosFenceCache = { key, set, list: _L }; return set;
 }
 // ★v5.1.280(俊克 10.29 am08:54「インラインコード､コードブロックを設定するボタンをFormat Meに追加しよう。↻ボタンで、[`]と[```]を切り替える」):
 //   Format Me の ` / ``` ボタン。押すたびに付ける⇄外す(== ~~ ## の🚫と同じく、中にいれば外す)。
@@ -50137,6 +50200,7 @@ function activate(context) {
   const _meosNthPend = { n: 0, t: null };
   const meosNthType = (d) => { try { if (vscode.window.activeTextEditor) vscode.commands.executeCommand('type', { text: String(d) }); } catch (_) { } };
   // ★v4.2.777-1: Shift の構えの見張りは Me Dock を開かなくても置く。窓に焦点が戻るたびに置き直す(別の窓・別の版が消していても戻る)
+  try { context.subscriptions.push(vscode.workspace.onDidCloseTextDocument(meosIncForget)); } catch (_) { }   // v5.1.1284
   try { meosModsWant(true, 'puzzle'); context.subscriptions.push(vscode.window.onDidChangeWindowState(st => { if (st.focused) meosModsWant(true, 'puzzle'); else meosPuzzleArmSet(false); })); } catch (_) { }
   context.subscriptions.push(vscode.commands.registerCommand('laiMembrane.launchdAllow', async () => { const ok = await meosLaunchDPermission(true); vscode.window.showInformationMessage(ok ? '\ud83c\udf05 Done \u2014 MeOS can change the start-up schedule without your password.' : '\ud83c\udf05 Not changed.'); }));   // v5.1.497
   context.subscriptions.push(vscode.commands.registerCommand('laiMembrane.launchdDisallow', async () => { const ok = await meosLaunchDPermission(false); vscode.window.showInformationMessage(ok ? '\ud83c\udf05 Removed \u2014 MeOS will ask for your password again.' : '\ud83c\udf05 Not changed.'); }));   // v5.1.497

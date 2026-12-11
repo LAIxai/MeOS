@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1284 (2026-12-11)
+- Faster typing in very long files: MeOS used to read the whole file again on every keystroke to find folds, membranes and rule lines. Now it reads only around the line you changed. The whole file is read again only when that line changes a membrane or a code fence.
+
 ### v5.1.1283 (2026-12-11)
 - Fixed: clicking an enlarged seahorse (or the enlarged red-dot letter) while still holding Shift selected the text in between instead of jumping.
 
