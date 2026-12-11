@@ -100,7 +100,7 @@ const n = new Date(), id = '12/11F 2026'.replace('12/11F 2026', (n.getMonth() + 
 const U = (k) => '<!-- Mew!UFC ' + k + ' -->', ST = '<!-- {* 🚦mT=T_20261211S100000JST // Last place in today’s diary *} -->';
 const lines = ['頭', U('==='), U('==='), U('-.-'), '<!-- {* ▼mCN=' + id + ' // *} -->', U('--- ⚪'), U('... ⚪'), '一', '二', ST, '三', '四', '', U('---'), '<!-- {* ▲mCN=' + id + ' // *} -->', '外', U('-.-'), U('==='), U('==='), '終'];
 const ed = makeEditor(lines); Object.defineProperty(ed.document, 'lineCount', { get: () => lines.length }); ed.revealRange = () => { };
-stub.workspace.applyEdit = async (we) => { for (const o of we.ops) { if (o[0] === 'd') lines.splice(o[1].start.line, 1); else lines.splice(o[1].line, 0, o[2].replace(/\n$/, '')); } ed.document.version++; return true; };
+stub.workspace.applyEdit = async (we) => { for (const o of we.ops) { if (o[0] === 'd') lines.splice(o[1].start.line, 1); else lines.splice(o[1].line, 0, ...o[2].replace(/\n$/, '').split('\n')); } ed.document.version++; return true; };
 const fire = (l, c, kind) => { const p = new Position(l, c), s = new stub.Selection(p, p); ed.selection = s; ed.selections = [s]; T.meosFofChipClick({ textEditor: ed, selections: [s], kind }); };
 stub.window.activeTextEditor = ed; stub.window.showTextDocument = async (d, o) => { const p = o.selection.active; fire(p.line, p.character, 3); return ed; };
 const W = () => new Promise(r => setTimeout(r, 450)), find = (x) => lines.findIndex(t => t.indexOf(x) >= 0), cur = () => lines[ed.selection.active.line], S = () => lines[find('🚦') - 1];

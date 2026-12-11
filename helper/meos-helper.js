@@ -1447,7 +1447,7 @@ function run(argv) {
     //   → 乗った点の画面の位置(sx,sy)から片道を足す= 今どこに居ても、膨らんだ図形の同じ点へ置く。物差しが合わない時(今の位置と200ポイント以上違う)は今まで通り
     const h = scr.objectAtIndex(0).frame.size.height, cx = p.x, cy = h - p.y;
     // ★v5.1.569(俊克 pm06:29 改良2): ♥の1段目の位置= 押した所を控え(set)、mGATE や別の♥からそこへ運ぶ(go)
-    const hk = o.key === 'dia' ? 'dia' : 'heart', hf = dir + '/' + hk + '-home.json';   // v5.1.1288: 今日の日記のⓉ(dia)も同じ作り= 控えは別
+    const hk = /^dia2?$/.test(o.key) ? o.key : 'heart', hf = dir + '/' + hk + '-home.json';   // v5.1.1288: 今日の日記のⓉ(dia)も同じ作り= 控えは別
     if (o.home === 'set') { $.NSString.stringWithString(JSON.stringify({ x: cx, y: cy })).writeToFileAtomicallyEncodingError(hf, true, $.NSUTF8StringEncoding, null); hlog(hk + 'Home set ' + cx.toFixed(1) + ',' + cy.toFixed(1)); return; }
     if (o.home === 'go') { let hh = null; try { hh = JSON.parse(ObjC.unwrap($.NSString.stringWithContentsOfFileEncodingError(hf, $.NSUTF8StringEncoding, null))); } catch (e) {} if (!hh || !isFinite(hh.x) || !isFinite(hh.y)) return; try { $.CGWarpMouseCursorPosition({ x: hh.x, y: hh.y }); $.CGAssociateMouseAndMouseCursorPosition(true); } catch (e) {} hlog(hk + 'Home go ' + hh.x + ',' + hh.y); return; }
     const pk = o.pt ? 1 : bs; let x = cx + Number(o.dx) / pk, y = cy + Number(o.dy) / pk, how = 'rel';   // v5.1.566: pt= もう Mac のポイント(♥のワープ)

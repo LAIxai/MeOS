@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1289 (2026-12-11)
+- The 🚦 button now works everywhere, and its letter tells you where you are: **P1–P6** in a puzzle membrane, **Ⓣ** in today's diary, **CL / CR / HL / HR** in the left and right cortex and hippocampus bands, and a white-on-blue **C** (Current Me) in any other membrane. Nested places show two buttons, such as `P5 C`. Each one cycles top → where you were → bottom.
+- C keeps one 🚦 per file. It follows you into the membrane you jump to.
+
 ### v5.1.1288 (2026-12-11)
 - The diary Ⓣ now always lands at the middle of the screen, and the pointer goes to the spot where you clicked last time (macOS with V-helper). Click it once in place, and from then on you can keep clicking.
 
