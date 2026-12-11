@@ -62,7 +62,7 @@ Module._load = function (request) { if (request === 'vscode') return stub; retur
 
 const SRC = path.join(__dirname, 'extension.js');
 const TMP = path.join(require('os').tmpdir(), 'meos_check_diacyc_' + process.pid + '.js');
-fs.writeFileSync(TMP, fs.readFileSync(SRC, 'utf8') + '\nmodule.exports.__t = { collectPairs, meosRule3Heads, meosFofChipClick, meosDiaTodayRange, makeDecorations, applyPrettyLabels, meosPuzzleFSet, meosSigBoomCol, setCtx: (c) => { extensionContext = c; } };\n', 'utf8');
+fs.writeFileSync(TMP, fs.readFileSync(SRC, 'utf8') + '\nmodule.exports.__t = { meosApplyTimerLineDecorations, meosStopBtnSpots, collectPairs, meosRule3Heads, meosFofChipClick, meosDiaTodayRange, makeDecorations, applyPrettyLabels, meosPuzzleFSet, meosSigBoomCol, setCtx: (c) => { extensionContext = c; } };\n', 'utf8');
 let T; try { T = require(TMP).__t; } finally { try { fs.unlinkSync(TMP); } catch (_) { } }
 const gs = new Map(); T.setCtx({ globalState: { get: (k, d) => gs.has(k) ? gs.get(k) : d, update: (k, v) => { gs.set(k, v); return Promise.resolve(); } }, globalStorageUri: { fsPath: '/tmp/x/y' } });
 // ---- 偽エディタ(範囲を無視しない=v4.0.214の教訓「試験装置that嘘をつく」) -------------------------
@@ -98,21 +98,23 @@ Object.assign(stub, { TextEditorSelectionChangeKind: { Keyboard: 1, Mouse: 2, Co
   WorkspaceEdit: class { constructor() { this.ops = []; } delete(u, r) { this.ops.push(['d', r]); } insert(u, p, t) { this.ops.push(['i', p, t]); } } });
 const n = new Date(), id = '12/11F 2026'.replace('12/11F 2026', (n.getMonth() + 1) + '/' + n.getDate() + 'F ' + n.getFullYear());
 const U = (k) => '<!-- Mew!UFC ' + k + ' -->', ST = '<!-- {* 🚦mT=T_20261211S100000JST // Last place in today’s diary *} -->';
-const lines = ['頭', U('==='), U('==='), U('-.-'), '<!-- {* ▼mCN=' + id + ' // *} -->', '一', '二', ST, '三', '四', '', '<!-- {* ▲mCN=' + id + ' // *} -->', '外', U('-.-'), U('==='), U('==='), '終'];
+const lines = ['頭', U('==='), U('==='), U('-.-'), '<!-- {* ▼mCN=' + id + ' // *} -->', U('--- ⚪'), U('... ⚪'), '一', '二', ST, '三', '四', '', U('---'), '<!-- {* ▲mCN=' + id + ' // *} -->', '外', U('-.-'), U('==='), U('==='), '終'];
 const ed = makeEditor(lines); Object.defineProperty(ed.document, 'lineCount', { get: () => lines.length }); ed.revealRange = () => { };
 stub.workspace.applyEdit = async (we) => { for (const o of we.ops) { if (o[0] === 'd') lines.splice(o[1].start.line, 1); else lines.splice(o[1].line, 0, o[2].replace(/\n$/, '')); } ed.document.version++; return true; };
 const fire = (l, c, kind) => { const p = new Position(l, c), s = new stub.Selection(p, p); ed.selection = s; ed.selections = [s]; T.meosFofChipClick({ textEditor: ed, selections: [s], kind }); };
 stub.window.activeTextEditor = ed; stub.window.showTextDocument = async (d, o) => { const p = o.selection.active; fire(p.line, p.character, 3); return ed; };
 const W = () => new Promise(r => setTimeout(r, 450)), find = (x) => lines.findIndex(t => t.indexOf(x) >= 0), cur = () => lines[ed.selection.active.line], S = () => lines[find('🚦') - 1];
-const press = async (w) => { if (w === 'sig') { const l = find('🚦'); fire(l, lines[l].indexOf('🚦') + 2, 2); } else fire(find(w), 0, 2); await W(); };
+const press = async (w) => { if (w === 'sig') { const l = find('🚦'); fire(l, lines[l].indexOf('🚦') + 2, 2); } else { const b = find(w) + (w === '▼' ? 1 : -1); fire(b, 6, 2); } await W(); };
 (async () => {
   const tr = T.meosDiaTodayRange(ed.document); ok(!!tr && lines[tr.line].indexOf('▼') >= 0 && lines[tr.end].indexOf('▲') >= 0, '今日の日記を見つける', [tr, T.collectPairs(ed.document), [...T.meosRule3Heads(ed.document).role]]); if (!tr) process.exit(1);
   T.makeDecorations(); T.applyPrettyLabels(ed); const tt = []; for (const c of ed.__calls) for (const it of c.items) if (it.renderOptions && it.renderOptions.before && it.renderOptions.before.contentText === 'Ⓣ') tt.push(it.range.start.line);
-  ok(JSON.stringify(tt.sort((a, b) => a - b)) === JSON.stringify([tr.line, find('🚦'), tr.end]), '★Ⓣの札は ▼・🚦・▲ の3か所', tt);
-  fire(6, 0, 1); await press('sig'); ok(ed.selection.active.line === find('▲') - 1 && S() === '二', '★🚦のⓉ→ 末尾', [cur(), lines]);
-  await press('▲'); ok(cur() === '一' && S() === '二', '★▲のⓉ→ 先頭・🚦は動かない', [cur(), S()]);
+  ok(JSON.stringify(tt.sort((a, b) => a - b)) === JSON.stringify([find('🚦')]), '★▼▲の行にⓉは出さない', tt);
+  { ed.__calls.length = 0; T.meosApplyTimerLineDecorations(ed); const g = {}; for (const c of ed.__calls) for (const it of c.items) { const b = it.renderOptions && it.renderOptions.before; if (b && (b.contentText === 'Ⓣ' || b.contentText === '🚦')) (g[it.range.start.line] = g[it.range.start.line] || []).push(it.range.start.character + b.contentText); }
+    ok(JSON.stringify(g) === JSON.stringify({ [tr.line + 1]: ['3🚦', '6Ⓣ'], [tr.end - 1]: ['3🚦', '6Ⓣ'] }) && !T.meosStopBtnSpots(ed.document, tr.end - 1, null), '★内側の線2本に🚦Ⓣ・STOPの札は無し', g); }
+  fire(find('二'), 0, 1); await press('sig'); ok(ed.selection.active.line === find('▲') - 2 && S() === '二', '★🚦のⓉ→ 末尾', [cur(), lines]);
+  ok(!lines.some(t => /\.\.\. ⚪/.test(t)), '★内側の線のツールバーの点線は消える', lines); await press('▲'); ok(cur() === '一' && S() === '二', '★▲のⓉ→ 先頭・🚦は動かない', [cur(), S()]);
   await press('▼'); ok(cur() === '二' && S() === '二', '★▼のⓉ→ 今の位置(🚦)', [cur(), S()]);
   await press('sig'); await press('▲'); fire(find('四') - 1, 1, 1); await press('▼'); ok(cur() === '三' && S() === '三' && lines.filter(t => t.indexOf('🚦') >= 0).length === 1, '★自分で動いた所から押せば、そこが今の位置', [cur(), lines]);
-  { const l = find('🚦'); fire(l, 0, 1); await press('sig'); ok(ed.selection.active.line === find('▲') - 1, '★カーソルが前から🚦の行に居ても効く', cur()); }
+  { const l = find('🚦'); fire(l, 0, 1); await press('sig'); ok(ed.selection.active.line === find('▲') - 2, '★カーソルが前から🚦の行に居ても効く', cur()); }
   console.log(ng ? 'NG ' + ng : '全項目 PASS'); process.exit(ng ? 1 : 0);
 })();
