@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1285 (2026-12-11)
+- The stop line menu can now make a diary too: choose Diary, and the line becomes a diary band you can write in.
+
 ### v5.1.1284 (2026-12-11)
 - Faster typing in very long files: MeOS used to read the whole file again on every keystroke to find folds, membranes and rule lines. Now it reads only around the line you changed. The whole file is read again only when that line changes a membrane or a code fence.
 

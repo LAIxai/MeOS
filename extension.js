@@ -8582,6 +8582,7 @@ function meosCortexRange(doc) { try { const hs = meosOrganHeads(doc, 13); if (!h
 // ★v5.1.1061: 自動で組み込む= 日記の帯(開始と終了)があるのに器官の帯が無いファイルへ1回だけ。大脳皮質= 日記の終了の帯の下 / 海馬= mMETA の手前(無ければ末尾)
 const _meosOrganDone = new Set(), _meosOrganFresh = new Map();   // v5.1.1106: 組み込んだばかりの帯の頭(畳む道が画面の外でも畳む)
 function meosOrganBlock(name, w) { const ts = name + '_' + meosMembraneStamp(new Date()), U = (k) => '<!-- Mew!UFC ' + k + ' -->'; return ['', U(w), U('-.- // ' + ts), U('-.-'), '', U('-.-'), U('-.- // ' + ts), U(w), '']; }   // ★v5.1.1177: 開始の題は2本目   // v5.1.1110: 開始の題は3本目 / v5.1.1111: 閉じの題は2本目= どちらも畳むと隠れる線のうち一番内側   // v5.1.1107: 波1本+鎖線2本(鎖線が内側)
+function meosDiaryBlock() { const ts = 'Diary_' + meosMembraneStamp(new Date()), U = (k) => '<!-- Mew!UFC ' + k + ' -->'; return ['', U('==='), U('=== // ' + ts), U('-.-'), '', U('-.-'), U('=== // ' + ts), U('==='), '']; }   // v5.1.1285: 日記の帯(開始 ══ ══ -.- / 終了 -.- ══ ══)
 // v5.1.1107: 旧い並び(開始= 波(題) 波 -.- / 終了= -.- 波 波(題))を新しい並びへ= 内側の波線を -.- に替えるだけ(行の数は変わらない)
 const _meosOrganMig = new Set();
 async function meosOrganMigrate(ed) { try { const doc = ed && ed.document; if (!doc || doc.languageId !== 'markdown' || doc.isClosed) return; const k = doc.uri.toString() + '@' + doc.version; if (_meosOrganMig.has(k)) return; _meosOrganMig.add(k);
@@ -17420,9 +17421,10 @@ async function meosStopSetNext(ed, i, to) { const doc = ed.document, next = meos
 //   右端の信号を押す= 回さずに Me Dock にメニュー(4つの信号＋🧠/海馬の帯)。高さは押した時のポインター(osascript で画面の座標を訊く・約0.1秒)を Me Dock が自分の物差しへ直して揃える。
 //   Me Dock が見えていない/文字の窓の右に無い/錠の並び= 画面の上の一覧(QuickPick)。帯は今ある下の線を巻き込まず、押した線1本を 開始3本＋空行＋終了3本 に置き換える。
 let _meosStopMenu = null;
-const MEOS_STOP_ORGANS = { ctx: { role: 13, name: 'CerebralCortex', w: '≈≈≈', label: 'Left brain', img: 'brain.png', emo: '🧠' }, ctxR: { role: 17, name: 'CerebralCortexR', w: '≈≈≈', label: 'Right brain', img: 'brain_r.png', emo: '🧠' },
+const MEOS_STOP_ORGANS = { dia: { role: 9, name: 'Diary', label: 'Diary', img: 'diary_open.png', emo: '📖' },   // ★v5.1.1285(俊克 1284 改良1「肝心の日記も入れようよ」)
+  ctx: { role: 13, name: 'CerebralCortex', w: '≈≈≈', label: 'Left brain', img: 'brain.png', emo: '🧠' }, ctxR: { role: 17, name: 'CerebralCortexR', w: '≈≈≈', label: 'Right brain', img: 'brain_r.png', emo: '🧠' },
   hip: { role: 11, name: 'Hippocampus', w: '〜〜〜', label: 'Left hippocampus', img: 'hippo.png', emo: '🌊' }, hipR: { role: 15, name: 'HippocampusR', w: '〜〜〜', label: 'Right hippocampus', img: 'hippo_r.png', emo: '🌊' } };   // ★v5.1.1280: 左右2つずつ(今までの物が左)
-function meosStopBandOf(doc, i) { try { const h = meosRule3HeadOf(doc, i); if (h < 0) return null; const r = meosRule3Kind(doc, h); if (r < 11 || r > 18) return null; const st = r % 2 === 0 ? meosOrganStartOfEnd(doc, h) : h; return { start: st, end: st >= 0 ? meosOrganEndOf(doc, st) : h }; } catch (_) { return null; } }
+function meosStopBandOf(doc, i) { try { const h = meosRule3HeadOf(doc, i); if (h < 0) return null; const r = meosRule3Kind(doc, h); if (r < 9 || r > 18) return null; const st = r % 2 === 0 ? meosOrganStartOfEnd(doc, h) : h; return { start: st, end: st >= 0 ? meosOrganEndOf(doc, st) : h }; } catch (_) { return null; } }
 function meosStopMenuItems(doc, i) { const t = doc.lineAt(i).text, on = MEOS_RULE_LINE_RE.test(t), next = meosStopNextLines(doc, i) || [], sig = meosStopSignal(next), out = [];
   const add = (key, label, img, emo) => out.push({ key, label, img, emo, on: key === sig });
   if (next.length) { add('red', 'Stop at all below', MEOS_STOP_SIGN_URL, '🛑'); add('blue', 'Pass all below', MEOS_STOP_OFF_URL, '🔵'); }
@@ -17430,7 +17432,7 @@ function meosStopMenuItems(doc, i) { const t = doc.lineAt(i).text, on = MEOS_RUL
   const b = meosStopBandOf(doc, i);
   if (b) out.push({ key: 'plain', label: 'Back to a plain line', note: 'keeps the text inside', img: '', emo: '➖', sep: out.length > 0 });
   else if (on && !meosRule3Member(doc, i) && !meosShelfHeadAt(doc, i) && !meosShelfHeadAt(doc, i - 1) && doc.languageId === 'markdown') {
-    let sep = out.length > 0; for (const k of ['ctx', 'ctxR', 'hip', 'hipR']) { const K = MEOS_STOP_ORGANS[k], has = meosOrganHeads(doc, K.role).length > 0; out.push({ key: k, label: K.label, note: has ? 'already in this file' : '', img: meosShelfImg('gate/' + K.img), emo: K.emo, off: has, sep }); sep = false; } }
+    let sep = out.length > 0; for (const k of ['dia', 'ctx', 'ctxR', 'hip', 'hipR']) { const K = MEOS_STOP_ORGANS[k], has = meosOrganHeads(doc, K.role).length > 0; out.push({ key: k, label: K.label, note: has ? 'already in this file' : '', img: meosShelfImg('gate/' + K.img), emo: K.emo, off: has, sep }); sep = false; } }
   return out; }
 function meosPointerAt() { return new Promise(res => { if (!meosRealHost() || process.platform !== 'darwin') return res(null);
   try { require('child_process').execFile('/usr/bin/osascript', ['-l', 'JavaScript', '-e', "ObjC.import('CoreGraphics'); var p=$.CGEventGetLocation($.CGEventCreate($())); p.x+','+p.y"], { timeout: 700 }, (e, o) => { const m = /(-?[\d.]+),(-?[\d.]+)/.exec(String(o || '')); res(m ? { x: +m[1], y: +m[2] } : null); }); } catch (_) { res(null); } }); }
@@ -17457,7 +17459,7 @@ async function meosStopMenuPick(id, key) { const me = _meosStopMenu; if (!me || 
   } catch (e) { meosDbg('[stopMenu] pick err ' + (e && e.message)); } }
 // 線1本→ 器官の帯(開始3本・空行・終了3本)。上下に線や帯が接していたら空行で離す。カーソルは中の空行へ
 async function meosOrganFromLine(ed, ln, which) { const doc = ed.document, O = MEOS_STOP_ORGANS[which]; if (!O || meosRule3Member(doc, ln) || meosOrganHeads(doc, O.role).length) return false;
-  const L = meosOrganBlock(O.name, O.w), b = L.slice(1, -1), rule = (j) => j >= 0 && j < doc.lineCount && meosIsRuleAny(doc.lineAt(j).text), up = rule(ln - 1) ? 1 : 0;
+  const L = which === 'dia' ? meosDiaryBlock() : meosOrganBlock(O.name, O.w), b = L.slice(1, -1), rule = (j) => j >= 0 && j < doc.lineCount && meosIsRuleAny(doc.lineAt(j).text), up = rule(ln - 1) ? 1 : 0;
   if (up) b.unshift(''); if (rule(ln + 1)) b.push('');
   if (!await ed.edit(eb => eb.replace(new vscode.Range(ln, 0, ln, doc.lineAt(ln).text.length), b.join('\n')))) return false;
   const h = ln + up, k = meosOrganKey(doc, h); if (k) _meosOrganOpen.add(k); try { if (membraneFoldingProviderInstance) membraneFoldingProviderInstance.notifyRangesChanged(); } catch (_) { }

@@ -161,9 +161,9 @@ const R = '<!-- Mew!UFC --- -->', RO = '<!-- Mew!UFC --- 🚫 -->', W = '<!-- Me
     T.meosStopLight({ document: dS }, -1); const u4 = T.meosStopBtnSpots(dS, 4, null); ok(u4 && u4.del === -1 && u4.pad === 5 && u4.bulk === 6, '★薄く戻れば元の桁', u4 && [u4.del, u4.pad, u4.bulk]); }
   { // v5.1.1277 Me Dock のメニュー: 帯を作る・戻す
     const keys = (d, i) => T.meosStopMenuItems(d, i).map(x => x.key + (x.off ? '×' : '')).join(',');
-    const one = doc(['a', R, 'b']); ok(keys(one, 1) === 'ctx,ctxR,hip,hipR', '★1277 線が1本でも🧠/海馬を選べる', keys(one, 1)); ok(T.meosStopBtnSpots(one, 1, null).bulk === 6, '★1277 下に線が無くても右端のボタンが出る', 0);
-    const m = doc(['a', R, 'b', R, 'c', R, 'd']), e = mkEd(m); ok(keys(m, 1) === 'red,blue,yellow,yellowOff,ctx,ctxR,hip,hipR', '★1277 信号4つ+帯2つ', keys(m, 1));
-    ok(keys(m, 3) === 'red,blue,ctx,ctxR,hip,hipR', '★1277 下に1本なら黄は出さない', keys(m, 3));
+    const one = doc(['a', R, 'b']); ok(keys(one, 1) === 'dia,ctx,ctxR,hip,hipR', '★1277 線が1本でも🧠/海馬を選べる', keys(one, 1)); ok(T.meosStopBtnSpots(one, 1, null).bulk === 6, '★1277 下に線が無くても右端のボタンが出る', 0);
+    const m = doc(['a', R, 'b', R, 'c', R, 'd']), e = mkEd(m); ok(keys(m, 1) === 'red,blue,yellow,yellowOff,dia,ctx,ctxR,hip,hipR', '★1277 信号4つ+帯2つ', keys(m, 1));
+    ok(keys(m, 3) === 'red,blue,dia,ctx,ctxR,hip,hipR', '★1277 下に1本なら黄は出さない', keys(m, 3));
     await T.meosStopSetNext(e, 1, 'yellowOff'); ok(m.L[3] === RO && m.L[5] === R, '★1277 黄OFFを選ぶ', m.L); await T.meosStopSetNext(e, 1, 'red'); ok(m.L[3] === R && m.L[5] === R, '★1277 赤を選ぶ', m.L);
     for (const w of ['ctx', 'hip', 'ctxR', 'hipR']) { const d = doc(['a', R, 'b', R, 'c']), E = mkEd(d); await T.meosOrganFromLine(E, 1, w); const s0 = { hip: 11, ctx: 13, hipR: 15, ctxR: 17 }[w];
       ok(d.L.length === 11 && d.L[8] === 'b' && d.L[9] === R && d.L[4] === '' && T.meosRule3Kind(d, 1) === s0 && T.meosRule3Kind(d, 5) === s0 + 1, '★1277 ' + w + ' 線1本が帯になる(下の線は触らない)', [d.L, T.meosRule3Kind(d, 1), T.meosRule3Kind(d, 5)]);
@@ -173,6 +173,8 @@ const R = '<!-- Mew!UFC --- -->', RO = '<!-- Mew!UFC --- 🚫 -->', W = '<!-- Me
     { const d = doc(['a', R, 'b']), E = mkEd(d); await T.meosOrganFromLine(E, 1, 'ctx'); d.L.length = 8; d.version++; await T.meosOrganToPlain(E, 5 + 1); ok(JSON.stringify(d.L) === JSON.stringify(['a', R, '']), '★1277 終了の帯から・ファイルの末尾でも戻せる', d.L); }
     { const d = doc(['a', R, R, R, 'b']), E = mkEd(d); await T.meosOrganFromLine(E, 2, 'hip'); ok(T.meosRule3Kind(d, 3) === 11 && T.meosRule3Kind(d, 7) === 12 && d.L[1] === R && d.L[2] === '' && d.L[d.L.length - 2] === R, '★1277 上下の線とは空行で離す', [d.L]); } }
   { const d = doc(['a', R, 'b', R, 'c']), E = mkEd(d); await T.meosOrganFromLine(E, 1, 'hip'); await T.meosOrganFromLine(E, 9, 'hipR');
+    { const keys = (x, i) => T.meosStopMenuItems(x, i).map(y => y.key + (y.off ? '×' : '')).join(','), d = doc(['a', R, 'b', R, 'c']), E = mkEd(d); await T.meosOrganFromLine(E, 1, 'dia'); ok(T.meosRule3Kind(d, 1) === 9 && T.meosRule3Kind(d, 5) === 10 && d.L[4] === '' && E.selection.active.line === 4, '★1285 線1本が日記の帯になる', d.L);
+      ok(keys(d, 9).indexOf('dia×') >= 0, '★1285 日記は1ファイルに1つ', keys(d, 9)); d.L.splice(4, 1, 'X'); d.version++; ok(keys(d, 2).endsWith('plain'), '★1285 日記の帯でも「元の線に戻す」', keys(d, 2)); await T.meosOrganToPlain(E, 6); ok(JSON.stringify(d.L) === JSON.stringify(['a', R, 'X', 'b', R, 'c']), '★1285 戻すと中の字は残る', d.L); }
     const hr = T.meosHippoRange(d), rr = T.meosOrganRRange(d, 'hipR'); ok(hr && rr && hr.head === 1 && hr.e === 4 && rr.head === 9 && rr.e === 12, '★1280 左右の海馬は別々の範囲(左は今まで通り)', [hr, rr, d.L]);
     const k = (r) => T.meosShelfBtns(d, r).map(b => b.key).join(','); d.L.push(R, R); d.version++; const h = d.L.length - 2; ok(/hipR,hip/.test(k(h + 1)), '★1280 ツールバーに左右の海馬が並ぶ', [k(h), k(h + 1)]);
     const bx = T.meosShelfBtns(d, h + 1).find(b => b.key === 'hipR'), A = { line: 0, character: 0 }, sh = { anchor: A, active: { line: h + 1, character: bx.col }, start: A, end: { line: h + 1, character: bx.col }, isEmpty: false }, ev = () => ({ textEditor: E, selections: [sh], kind: 2 });
