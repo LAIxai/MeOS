@@ -7533,8 +7533,9 @@ function meosFofChipClick(e) {
     if (!e) return; const _prev = _meosFofCaret, _prevSel = _meosFofSel; try { const _s1 = e.selections && e.selections[0]; if (_s1 && e.textEditor) _meosFofSel = { uri: e.textEditor.document.uri.toString(), a: _s1.anchor, b: _s1.active }; } catch (_) { } try { const _s0 = e.selections && e.selections[0]; if (_s0 && e.textEditor) { _meosFofCaret = e.textEditor.document.uri.toString() + '#' + _s0.active.line; if (_s0.active.line < e.textEditor.document.lineCount) { const _t0 = e.textEditor.document.lineAt(_s0.active.line).text; if (_t0.indexOf('mP') >= 0) { const _m0 = meosPzmMark(_t0, 0); if (_m0) meosFofReconcile(e.textEditor, +_m0[2]); } } } } catch (_) { }   // v5.1.559: 押す前にその行に居た= 生の字を直している時は飛ばない
     if (e.kind !== vscode.TextEditorSelectionChangeKind.Mouse) return; const ed = e.textEditor, sel = e.selections && e.selections[0]; if (!ed || !sel || !sel.isEmpty || e.selections.length > 1) return;
     const doc = ed.document, ln = sel.active.line, col = sel.active.character; if (ln >= doc.lineCount) return; const raw = doc.lineAt(ln).text;
-    if (raw.indexOf('\ud83d\udea6') >= 0 && MEOS_DIASIG_RE.test(raw)) { const dm = MEOS_DIASIG_FULL_RE.exec(meosRefScanText(raw)); if (!dm || _prev === doc.uri.toString() + '#' + ln) return; const c6 = dm.index + dm[0].indexOf('\ud83d\udea6'), x6 = meosSigBoomCol(c6, dm.index + dm[0].length);   /* v5.1.1263: 日記の🚦の行= Ⓣの札/💥だけ押す物・他は Raw */
-      if (col === x6 || col === x6 + 1) { meosSigDelete(ed, ln, _prevSel); return; } if (col === c6 + 2 || col === c6 + 3) { meosDiaSigHead(ed, ln); return; } return; }
+    if (raw.indexOf('\ud83d\udea6') >= 0 && MEOS_DIASIG_RE.test(raw)) { const dm = MEOS_DIASIG_FULL_RE.exec(meosRefScanText(raw)); if (!dm) return; const _same = _prev === doc.uri.toString() + '#' + ln; meosDbg('[diaSig] 🚦の行を押した 行' + (ln + 1) + ' 桁' + col + ' 🚦の桁' + (dm.index + dm[0].indexOf('\ud83d\udea6')));   /* v5.1.1286: Ⓣ は前からその行に居ても押せる(ワープの着地は札のまま見せるので、押しても黙って返していた) */ const c6 = dm.index + dm[0].indexOf('\ud83d\udea6'), x6 = meosSigBoomCol(c6, dm.index + dm[0].length);   /* v5.1.1263: 日記の🚦の行= Ⓣの札/💥だけ押す物・他は Raw */
+      if (!_same && (col === x6 || col === x6 + 1)) { meosSigDelete(ed, ln, _prevSel); return; } if (col === c6 + 2 || col === c6 + 3) { meosDiaCycle(ed, ln, _prevSel); return; } return; }
+    if (col <= 2 && /[\u25bc\u25b2]/.test(raw) && !(_prev === doc.uri.toString() + '#' + ln && !(_refNoRawLine === ln && _refNoRawUri === doc.uri.toString()))) { const _tr = meosDiaTodayRange(doc); if (_tr && (ln === _tr.line || ln === _tr.end)) { meosDiaCycle(ed, ln, _prevSel); return; } }   // v5.1.1286: 今日の日記の▼▲の行頭のⓉ
     if (raw.indexOf('mP') < 0 || !meosPuzzleTagLine(doc, ln, raw)) return;
     // ★v5.1.543(俊克 pm06:48 改良1「P1〜P6のラベルもボタン化した方が分かりやすい」): ♥と同じ。1行に2つあっても押した桁の札を選ぶ
     const scan = meosRefScanText(raw); MEOS_PUZZLE_TAG_FULL_RE.lastIndex = 0; let fm = null, x; while ((x = MEOS_PUZZLE_TAG_FULL_RE.exec(scan)) !== null) {
@@ -7918,12 +7919,12 @@ function meosFofSettle(shown, to, o) {
     _meosFofLanded = { uri: doc.uri.toString(), line: to, top, row: r1 };
     if (!meosRealHost() || !meosVHelperOn()) return;
     const fs = require('fs'), path = require('path'), dir = meosHelperDir(), put = (j) => { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(path.join(dir, 'warp-ptr.json'), JSON.stringify(Object.assign({ dx: 0, dy: 0, t: Date.now() }, j))); };
-    if (o.same && r0 === 0 && r1 === 0) { put({ home: 'set' }); meosDbg('[ptrWarp] ♥ 1段目の位置を控えた'); return; }
-    if (r1 === 0 && fs.existsSync(path.join(dir, 'heart-home.json'))) { put({ home: 'go' }); meosDbg('[ptrWarp] ♥ 控えた位置へ' + (o.gate ? '(mGATE)' : '')); return; }
-    if (o.gate || r0 === undefined || r0 < 0 || r1 < 0 || r1 === r0) return;
-    const c = meosFenceCfg(doc), rowCss = meosTcwLineEm(doc) * (Number(c.get('fontSize')) || 14), dpr = Number(extensionContext.globalState.get('meosDpr', 0)) || 0, dy = (r1 - r0) * rowCss * (dpr > 0 ? dpr : Math.pow(1.2, meosFofWinZoom()));
+    if (!o.noHome && o.same && r0 === 0 && r1 === 0) { put({ home: 'set' }); meosDbg('[ptrWarp] ♥ 1段目の位置を控えた'); return; }
+    if (!o.noHome && r1 === 0 && fs.existsSync(path.join(dir, 'heart-home.json'))) { put({ home: 'go' }); meosDbg('[ptrWarp] ♥ 控えた位置へ' + (o.gate ? '(mGATE)' : '')); return; }
+    if (o.gate || r0 === undefined || r0 < 0 || r1 < 0 || (r1 === r0 && !o.dx)) return;
+    const c = meosFenceCfg(doc), rowCss = meosTcwLineEm(doc) * (Number(c.get('fontSize')) || 14), dpr = Number(extensionContext.globalState.get('meosDpr', 0)) || 0, _k = dpr > 0 ? dpr : Math.pow(1.2, meosFofWinZoom()), dy = (r1 - r0) * rowCss * _k, dx = (o.dx || 0) * _k;
     if (!isFinite(dy) || Math.abs(dy) > 8000) return;
-    put(Object.assign({ dy }, dpr > 0 ? {} : { pt: true })); meosDbg('[ptrWarp] ♥ 段 ' + r0 + '→' + r1 + ' dy=' + dy.toFixed(1) + ' dpr=' + dpr);
+    put(Object.assign({ dx, dy }, dpr > 0 ? {} : { pt: true })); meosDbg('[ptrWarp] ♥ dx=' + dx.toFixed(1) + ' 段 ' + r0 + '→' + r1 + ' dy=' + dy.toFixed(1) + ' dpr=' + dpr);
   } catch (_) { } }, 250);
 }
 // ★v5.1.1252(俊克 12.10 am10:31「パズルボタンで最後に居た場所に飛んだら、そこにも中継点を出しておけば別の場所に行くことに気づける・P5をクリックして開始膜、終了膜に飛んだ後、一番最近の中継点に戻れば Current Me と同じ操作感」
@@ -7962,7 +7963,27 @@ async function meosDiaSigMove(doc, L, ed) { try {
     if (up) { try { const m = getMeCursorMap(doc); for (const p of collectPairs(doc).filter(q => q.start < L && L < q.end)) { const pid = String(p.id || '').trim(); if (pid && pid !== '__col') m[pid] = L - p.start; } if (extensionContext) extensionContext.globalState.update(meCursorKey(doc), m); } catch (_) { } }   // 上の🚦を消した= 覚えた行の差を1つ詰める
     meosDbg('[diaSig] 今日の日記を出た→ 最後に居た場所に🚦 行' + (L + 2) + (old.length ? ' 前の🚦(' + old.map(i => i + 1).join(',') + ')は消した' : ''));
   } catch (e) { meosDbg('[diaSig] err ' + (e && e.message)); } }
-async function meosDiaSigHead(ed, ln) { try { const r = meosDiaTodayRange(ed.document); if (!r) return; meosDbg('[diaSig] Ⓣの札→ 今日の頭 ' + (ln + 1) + '→' + (r.line + 1)); await meosFofWarpTo(ed, ln, r.line); meosFofGuardSet(vscode.window.activeTextEditor || ed); } catch (_) { } }
+// ★★v5.1.1286(俊克 12.11 am10:41「🚦の右のⓉは、Current Me と同じように 今日の日記の先頭→今の位置→末尾 の巡回に」「今の位置を記憶しておく・先頭へ移動してもそこは今の位置ではない・先頭に居る時に他の膜へ移れば先頭が最後に居た場所」):
+//   Ⓣ は3か所= 今日の▼の行頭・🚦の右・▲の行頭。押すと ▼→🚦→▲→▼。ポインターも次のⓉへ運ぶ(縦= 段の差・横= 🚦の行のⓉは点線と🚦の分だけ右)。
+//   今の位置= 🚦。巡回で着いた所から動いていなければ🚦はそのまま・自分で動いた所から押せば、先に🚦をそこへ移す。先頭に居るまま他の膜へ移った時は、今までの「日記を出た= 🚦を書く」が先頭に書く
+let _meosDiaCyc = null;
+function meosDiaSigIn(doc, r) { for (let k = r.line + 1; k < r.end; k++) { const t = doc.lineAt(k).text; if (t.indexOf('🚦') >= 0 && MEOS_DIASIG_RE.test(t)) return k; } return -1; }
+async function meosDiaCycle(ed, ln, was) { try {
+    const doc = ed.document, u = doc.uri.toString(); let r = meosDiaTodayRange(doc); if (!r) { meosDbg('[diaSig] 今日の日記が見つからない'); return; }
+    const at0 = ln === r.line ? 'top' : ln === r.end ? 'end' : 'sig', r0 = meosFofRowOf(ed, ln), c = was && was.uri === u && was.b ? was.b.line : -1, cy = _meosDiaCyc;
+    const landed = !!cy && cy.u === u && cy.line === c && cy.ch === was.b.character && c < doc.lineCount && doc.lineAt(c).text === cy.tx; let sig = meosDiaSigIn(doc, r);
+    if (c > r.line && c < r.end && c !== ln && !landed && !(sig >= 0 && c === sig - 1) && !meosPzIsSigLine(doc, c) && !meosIsRuleAny(doc.lineAt(c).text)) { await meosDiaSigMove(doc, c, ed); r = meosDiaTodayRange(doc); if (!r) return; sig = meosDiaSigIn(doc, r); }
+    let to = at0 === 'top' ? (sig >= 0 ? 'sig' : 'end') : at0 === 'end' ? 'top' : (sig >= 0 ? 'end' : 'top'), target, k, shown;
+    const bad = (x) => meosIsRuleAny(doc.lineAt(x).text) || meosPzIsSigLine(doc, x);
+    if (to === 'top') { target = r.line; shown = await meosPuzzleLand(ed, r.line, true); }
+    else { if (to === 'sig') { target = sig; k = sig - 1 > r.line && !bad(sig - 1) ? sig - 1 : sig + 1 < r.end && !bad(sig + 1) ? sig + 1 : sig; } else { target = r.end; k = r.end - 1; while (k > r.line + 1 && bad(k)) k--; }
+      try { await vscode.commands.executeCommand('editor.unfold', { selectionLines: [k], levels: 20, direction: 'up' }); } catch (_) { }
+      const pos = new vscode.Position(k, k < target ? doc.lineAt(k).text.length : 0); shown = await vscode.window.showTextDocument(doc, { viewColumn: ed.viewColumn, preserveFocus: false, selection: new vscode.Selection(pos, pos) }); shown.revealRange(new vscode.Range(target, 0, target, 0), vscode.TextEditorRevealType.InCenter);
+      for (let i = 0; i < 25 && !(shown.visibleRanges || []).some(v => target >= v.start.line && target <= v.end.line); i++) await new Promise(q => setTimeout(q, 40)); }
+    const a = shown.selection.active; _meosDiaCyc = { u, line: a.line, ch: a.character, tx: doc.lineAt(a.line).text }; meosFofGuardSet(shown);
+    meosDbg('[diaSig] Ⓣ ' + at0 + '→' + to + ' 行' + (ln + 1) + '→' + (target + 1) + ' 🚦=' + (sig + 1) + ' カーソル=' + (a.line + 1));
+    const fs = Number(meosFenceCfg(doc).get('fontSize')) || 14, D = 8.06 * fs + 5.5; meosFofSettle(shown, target, { r0, noHome: true, dx: at0 === 'sig' && to !== 'sig' ? -D : at0 !== 'sig' && to === 'sig' ? D : 0 });
+  } catch (e) { meosDbg('[diaSig] err ' + (e && e.message)); } }
 function meosPzSigAt() { return false; }   // v5.1.1254: 🚦は表の線でなく🚥と同じ印になった(棚は使わない)
 function meosOneBtnLine(doc, i) { return meosTblBtnAt(doc, i); }
 function meosPzSigLine(doc, n) { try { const r = meosFofRange(doc, n); const h = meosPuzzleTagsOf(doc, n).find(x => (!r || (x.line > r.start && x.line < r.end)) && meosPzIsSigLine(doc, x.line)); return h ? h.line : -1; } catch (_) { return -1; } }   // 膜でない字= 本文のどこでも
@@ -10022,7 +10043,7 @@ function applyPrettyLabels(editor) {
   //     **橙に染まる行は、生データを見せる行**。
   //   ★膜(▼▲バッジ)の組だけは外す＝ そちらは隠し帯の作りが別なので、対の相手まで生にはしない。
   const _rawLines = meosRawLines(editor, docCursorLine < 0);  // v4.0.347: 物差しは1本 / v4.0.444: 着地抑止はカーソル行の特例だけを止める(Rawの膜はそのまま)
-  const _isRawLine = (ln) => _rawLines.has(ln);
+  const _isRawLine = (ln) => _rawLines.has(ln); let _diaT;
   const _pseudoLine = (ln) => meosModeAtLine(editor.document, ln) === 'pseudo';   // v4.0.444: Pseudoも行ごとの性質
   const _rawRangeTouched = (from, to) => _rawLines.touches(from, to);   // v4.0.441: 帯も一緒に見る
   // ★★v4.0.346(俊克 am01:24 バグ1「**見出しの修正が元に戻ってしまった**よ。前バージョンでも。つまり、
@@ -10110,6 +10131,8 @@ function applyPrettyLabels(editor) {
       refPointLabelItems.push({ range: new vscode.Range(line, _c6, line, _c6), renderOptions: { before: { contentText: '\ud83d\udea6', backgroundColor: '#ffffff', textDecoration: 'none; display: inline-block; font-size: 90%; padding: 0 0.12em; border: 2px solid #777; border-radius: 5px; line-height: 1.15;' } } });
       refPointLabelItems.push({ range: new vscode.Range(line, _c6 + 2, line, _c6 + 2), renderOptions: { before: { contentText: '\u24c9', color: '#2e9d3a', backgroundColor: '#ffffff', textDecoration: 'none; display: inline-block; font-size: 90%; font-weight: 700; padding: 0 0.2em; margin-left: 0.25em; border: 2px solid #777; border-radius: 5px; line-height: 1.15; cursor: ' + meosHandCursor() + ';' } } });
       if (_e6 > _x6) refPointLabelItems.push(meosSigBoomLabel(line, _x6)); } }
+    if (/[\u25bc\u25b2]/.test(text) && !_isRawLine(line)) { if (_diaT === undefined) _diaT = meosRule3Heads(editor.document).size ? meosDiaTodayRange(editor.document) : null;   /* v5.1.1286: 今日の日記の▼▲の行頭にⓉ */
+      if (_diaT && (line === _diaT.line || line === _diaT.end)) refPointLabelItems.push({ range: new vscode.Range(line, 0, line, 0), renderOptions: { before: { contentText: '\u24c9', color: '#2e9d3a', backgroundColor: '#ffffff', textDecoration: 'none; display: inline-block; font-size: 90%; font-weight: 700; padding: 0 0.2em; margin-right: 0.3em; border: 2px solid #777; border-radius: 5px; line-height: 1.15; cursor: ' + meosHandCursor() + ';' } } }); }
     if (text.indexOf('mP') >= 0 && (lineHasRefMark(text) || text.indexOf('\ud83d\udea5') >= 0 || text.indexOf('\ud83d\udea6') >= 0 || /[\u25bc\u25b2][ \t]*mP/.test(text))) {
       const _pzText = meosRefScanText(text); MEOS_PUZZLE_TAG_FULL_RE.lastIndex = 0; let mPz;
       while ((mPz = MEOS_PUZZLE_TAG_FULL_RE.exec(_pzText)) !== null) {

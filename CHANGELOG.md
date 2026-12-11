@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1286 (2026-12-11)
+- The Ⓣ beside the diary 🚦 now cycles like Current Me: top of today → where you were → bottom. The same Ⓣ also appears at today's ▼ and ▲, and the pointer follows it, so you can keep clicking in place. Landing on the top or the bottom does not count as where you were; the 🚦 moves only when you move the cursor yourself.
+- Fixed: the Ⓣ beside the 🚦 could do nothing when the cursor was already on that line.
+
 ### v5.1.1285 (2026-12-11)
 - The stop line menu can now make a diary too: choose Diary, and the line becomes a diary band you can write in.
 
