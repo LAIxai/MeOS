@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1283 (2026-12-11)
+- Fixed: clicking an enlarged seahorse (or the enlarged red-dot letter) while still holding Shift selected the text in between instead of jumping.
+
 ### v5.1.1282 (2026-12-11)
 - Hold Shift and the two seahorses on Anywhere Toolbar grow too, nose to nose.
 - After a Shift hold, the open book moves on sooner: 2.5 s to the other red page (was 4), then 2 s back to the date (was 3).

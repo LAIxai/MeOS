@@ -38,7 +38,7 @@ const origLoad = Module._load;
 Module._load = function (r) { if (r === 'vscode') return stub; return origLoad.apply(this, arguments); };
 const SRC = path.join(__dirname, 'extension.js');
 const TMP = path.join(require('os').tmpdir(), 'meos_check_pzm_' + process.pid + '.js');
-fs.writeFileSync(TMP, fs.readFileSync(SRC, 'utf8') + '\nmodule.exports.__t = { meosMemRecentlyFolded, _meosMemJustFolded, MEOS_RULE_LINE_RE, MEOS_RULE_OFF_RE, MEOS_STOP_OFF_URL, MEOS_STOP_SIGN_URL, meosStopLight, meosStopIsFaint, meosShelfBtns, meosIsRuleAny, meosStopOffText, meosStopNextLines, meosStopSignal, MEOS_STOP_YELLOW_URL, MEOS_STOP_YELLOW_OFF_URL, MEOS_STOP_NONE_URL, meosStopBtnSpots, meosStopSetNext, meosStopMenuItems, meosStopBandOf, meosOrganFromLine, meosOrganToPlain, meosHippoRange, meosOrganRRange, meosRule3Kind, meosStopToggleSelf, meosStopCycleNext, meosStopKindOf, meosMembraneRuleTarget, meosStopLineNear, makeDecorations, meosApplyTimerLineDecorations, setCtx: (c) => { extensionContext = c; } };\n', 'utf8');
+fs.writeFileSync(TMP, fs.readFileSync(SRC, 'utf8') + '\nmodule.exports.__t = { meosMemRecentlyFolded, _meosMemJustFolded, MEOS_RULE_LINE_RE, MEOS_RULE_OFF_RE, MEOS_STOP_OFF_URL, MEOS_STOP_SIGN_URL, meosStopLight, meosStopIsFaint, meosShelfBtns, meosIsRuleAny, meosStopOffText, meosStopNextLines, meosStopSignal, MEOS_STOP_YELLOW_URL, MEOS_STOP_YELLOW_OFF_URL, MEOS_STOP_NONE_URL, meosStopBtnSpots, meosStopSetNext, meosStopMenuItems, meosStopBandOf, meosOrganFromLine, meosOrganToPlain, meosHippoRange, meosOrganRRange, meosShelfClick, _meosArm, meosRule3Kind, meosStopToggleSelf, meosStopCycleNext, meosStopKindOf, meosMembraneRuleTarget, meosStopLineNear, makeDecorations, meosApplyTimerLineDecorations, setCtx: (c) => { extensionContext = c; } };\n', 'utf8');
 let T; try { T = require(TMP).__t; } finally { try { fs.unlinkSync(TMP); } catch (_) { } }
 let ng = 0;
 const ok = (cond, label, got) => { console.log((cond ? '  ok  ' : ' NG   ') + label + (cond ? '' : '   ← ' + JSON.stringify(got))); if (!cond) ng++; };
@@ -174,6 +174,9 @@ const R = '<!-- Mew!UFC --- -->', RO = '<!-- Mew!UFC --- 🚫 -->', W = '<!-- Me
     { const d = doc(['a', R, R, R, 'b']), E = mkEd(d); await T.meosOrganFromLine(E, 2, 'hip'); ok(T.meosRule3Kind(d, 3) === 11 && T.meosRule3Kind(d, 7) === 12 && d.L[1] === R && d.L[2] === '' && d.L[d.L.length - 2] === R, '★1277 上下の線とは空行で離す', [d.L]); } }
   { const d = doc(['a', R, 'b', R, 'c']), E = mkEd(d); await T.meosOrganFromLine(E, 1, 'hip'); await T.meosOrganFromLine(E, 9, 'hipR');
     const hr = T.meosHippoRange(d), rr = T.meosOrganRRange(d, 'hipR'); ok(hr && rr && hr.head === 1 && hr.e === 4 && rr.head === 9 && rr.e === 12, '★1280 左右の海馬は別々の範囲(左は今まで通り)', [hr, rr, d.L]);
-    const k = (r) => T.meosShelfBtns(d, r).map(b => b.key).join(','); d.L.push(R, R); d.version++; const h = d.L.length - 2; ok(/hipR,hip/.test(k(h + 1)), '★1280 ツールバーに左右の海馬が並ぶ', [k(h), k(h + 1)]); }
+    const k = (r) => T.meosShelfBtns(d, r).map(b => b.key).join(','); d.L.push(R, R); d.version++; const h = d.L.length - 2; ok(/hipR,hip/.test(k(h + 1)), '★1280 ツールバーに左右の海馬が並ぶ', [k(h), k(h + 1)]);
+    const bx = T.meosShelfBtns(d, h + 1).find(b => b.key === 'hipR'), A = { line: 0, character: 0 }, sh = { anchor: A, active: { line: h + 1, character: bx.col }, start: A, end: { line: h + 1, character: bx.col }, isEmpty: false }, ev = () => ({ textEditor: E, selections: [sh], kind: 2 });
+    T._meosArm.on = false; E.selection = sh; ok(T.meosShelfClick(ev(), null) === false, '★1283 長押ししていなければ Shift+クリックは普通の選択', 0);
+    T._meosArm.on = true; E.selection = sh; const rt = T.meosShelfClick(ev(), null); T._meosArm.on = false; ok(rt === true && E.selection.active.line === 0 && E.selection.anchor.line === 0, '★1283 長押しのまま拡大した海馬を押す= 選択せずに受ける', [rt, E.selection]); }
   console.log(ng ? 'NG ' + ng + '件' : 'ALL OK'); process.exit(ng ? 1 : 0);
 })();
