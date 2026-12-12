@@ -928,6 +928,7 @@ function run(argv) {
   const dockOutTile = (ch) => { if (ch === WYS) return dockOutWysTile(); const im = $.NSImage.alloc.initWithSize($.NSMakeSize(DO_TW, DO_TH)); im.lockFocus;
     const tf = $.NSAffineTransform.transform; tf.scaleXByYBy(DO_S, DO_S); tf.concat; drawPiece(1, 18, ch, ch !== pzl.ch); im.unlockFocus; return im; };
   // ★v5.1.1070: 書き方の札(広い)= どこでもツールバーの札と同じ形。板= 幅:高さ 2.2:1.4・字= 板の高さ÷1.4・字間 -0.1字。🩻 は大きく描き、✏️ の右端は 👁️✏️ / #️⃣✏️ と同じ所
+  const dockOutWysPic = (w) => { const k = w === 'xray' ? 'xray' : w === 'eye' ? 'eye' : 'raw'; dockOutWysPic.c = dockOutWysPic.c || {}; if (dockOutWysPic.c[k]) return dockOutWysPic.c[k]; try { const im = $.NSImage.alloc.initWithContentsOfFile($(handFile() + 'mgate-wys-' + k + '.png')); if (im && !im.isNil()) dockOutWysPic.c[k] = im; } catch (e) {} return dockOutWysPic.c[k] || null; };   // v5.1.1308
   const dockOutNib = () => { if (dockOutNib.im) return dockOutNib.im; try { const im = $.NSImage.alloc.initWithContentsOfFile($(handFile() + 'mgate-nib.png')); if (im && !im.isNil()) dockOutNib.im = im; } catch (e) {} return dockOutNib.im || null; };   // v5.1.1303: ペン先の絵(拡張が置き場へ写す)
   const dockOutWysTile = () => { const FW = DO_WW / DO_S, FH = DO_WH / DO_S, im = $.NSImage.alloc.initWithSize($.NSMakeSize(DO_WW, DO_WH)); im.lockFocus;
     try { const tf = $.NSAffineTransform.transform; tf.scaleXByYBy(DO_S, DO_S); tf.concat;
@@ -935,8 +936,9 @@ function run(argv) {
       $.NSColor.whiteColor.setFill; bp.fill; $.NSColor.colorWithWhiteAlpha(0, 0.55).setStroke; bp.lineWidth = 0.9; bp.stroke;
       const F0 = ph / 1.4, lim = pw - 1.6, mk = (t, f, kern) => { const b = $.NSMutableAttributedString.alloc.init; b.mutableString.setString($(t)); const r = $.NSMakeRange(0, b.length); b.addAttributeValueRange($.NSFontAttributeName, $.NSFont.systemFontOfSize(f), r); if (kern) b.addAttributeValueRange($.NSKernAttributeName, $(kern), r); return b; };
       const two = (g) => { let f = F0, a = mk(g + '✏️', f, -0.1 * f); const w0 = Number(a.size.width); if (w0 > lim) { f = F0 * lim / w0; a = mk(g + '✏️', f, -0.1 * f); } return { a, f, w: Number(a.size.width), h: Number(a.size.height) }; };
-      const cy = py + ph / 2, w = dockOut.wys, nib = dockOutNib();
-      if (nib) { const f = F0, a = mk(w === 'xray' ? '\u{1FA7B}' : w === 'eye' ? '\u{1F441}️' : '#️⃣', f, 0), aw = Number(a.size.width), ah = Number(a.size.height), nh = 1.36 * f, nw = nh * Number(nib.size.width) / Number(nib.size.height);   /* ★v5.1.1303(俊克 12.12「ペン先の絵を使おう」23_24_00): ✏️ の字をやめ、立てたペン先の絵を右に(拡張の札と同じ寸法= 高さ1.2字・右から0.3字)・頭の字は0.35字左へ */
+      const cy = py + ph / 2, w = dockOut.wys, nib = dockOutNib(), pic = dockOutWysPic(w);
+      if (pic) { const sd = Math.min(pw, ph * 1.15); pic.drawInRectFromRectOperationFraction($.NSMakeRect(px + (pw - sd) / 2, cy - sd / 2, sd, sd), $.NSMakeRect(0, 0, 0, 0), 2, 1); }   /* ★v5.1.1308(俊克 1307 改良1「同じ絵で統一」): タブバーと同じ俊克の絵を板いっぱいに(字なし) */
+      else if (nib) { const f = F0, a = mk(w === 'xray' ? '\u{1FA7B}' : w === 'eye' ? '\u{1F441}️' : '#️⃣', f, 0), aw = Number(a.size.width), ah = Number(a.size.height), nh = 1.36 * f, nw = nh * Number(nib.size.width) / Number(nib.size.height);   /* ★v5.1.1303(俊克 12.12「ペン先の絵を使おう」23_24_00): ✏️ の字をやめ、立てたペン先の絵を右に(拡張の札と同じ寸法= 高さ1.2字・右から0.3字)・頭の字は0.35字左へ */
         nib.drawInRectFromRectOperationFraction($.NSMakeRect(px + pw - 0.08 * f - nw, cy - nh / 2, nw, nh), $.NSMakeRect(0, 0, 0, 0), 2, 1); a.drawAtPoint($.NSMakePoint(px + pw / 2 - 0.45 * f - aw / 2, cy - ah / 2)); }   /* v5.1.1304: 拡張の札と同じ(ペン先1.36字・右から0.08字・頭の字は0.45字左) */
       else if (w === 'xray') { const ref = two('\u{1F441}️'), pr = px + (pw + ref.w) / 2 + 0.1 * ref.f,   /* 字間の最後の詰めは描かれない分 */ a2 = mk('✏️', ref.f, 0), w2 = Number(a2.size.width);
         let f1 = ref.f * 1.18, a1 = mk('\u{1FA7B}', f1, 0), w1 = Number(a1.size.width); const room = (pr - w2 + w2 * 0.2) - (px + 0.8); if (w1 > room) { f1 = f1 * room / w1; a1 = mk('\u{1FA7B}', f1, 0); w1 = Number(a1.size.width); }

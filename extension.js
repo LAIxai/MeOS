@@ -8371,8 +8371,11 @@ function meosNibUrl() { if (_meosNibUrl == null) { try { _meosNibUrl = 'data:ima
 // ★v5.1.1303(俊克 12.12 pm11:30「#️⃣✏️ボタンなどを、白い万年筆の絵を使おう」「ペン先の絵を使おう」「立てて左右均等にした図」23_24_00): ✏️ の字をやめ、MeOS✒️ の立てたペン先の絵(media/logo/mew-nib-64.png)を札の右に敷く
 //   字は頭の1つ(#️⃣ / 👁️ / 🩻)だけ。🩻 の手の絵がある時は手(左)＋ペン先(右)の2枚の絵で字なし。寸法は札の字の大きさ(em)で測る= どこでもツールバーと Me Dock で同じ値
 function meosWysHead(m) { m = m || meosWysMode(); return m === 'xray' ? '🩻' : m === 'wys' ? '👁️' : '#️⃣'; }
-function meosWysPenText(m) { return meosWysHandOn(m) ? '\u00a0' : meosWysHead(m); }
-function meosWysPenCss(m) { const hd = meosWysHandOn(m); return ' background-image: url(' + meosNibUrl() + ')' + (hd ? ', url(' + meosXrayHandUrl() + ')' : '') + '; background-repeat: no-repeat; background-position: right 0.08em center' + (hd ? ', 0.02em center' : '') + '; background-size: auto 1.36em' + (hd ? ', 1.3em 1.3em' : '') + '; text-indent: -0.9em;'; }   // ★v5.1.1304(俊克 1303 改良1「左の👁️などとの間がくっつき過ぎ」改良2「縦に余裕があるのでもう少し拡大」): ペン先 1.2→1.36字(板の高さいっぱい)・右へ寄せる(0.3→0.08字)・頭の字を左へ(字下げ -0.7→-0.9字)
+// ★v5.1.1308(俊克 1307 改良1「どこでもツールバーとMe Dockも同じ絵で統一」): タブバーと同じ俊克の絵(media/gate/wys_{raw,eye,xray}.png= Notoの印＋ペン先/手の骨＋ペン先)を札いっぱいに敷く・字なし
+const _meosWysPic = {};
+function meosWysPicUrl(m) { m = m || meosWysMode(); const k = m === 'xray' ? 'xray' : m === 'wys' ? 'eye' : 'raw'; if (_meosWysPic[k] == null) { try { _meosWysPic[k] = 'data:image/png;base64,' + require('fs').readFileSync(require('path').join(__dirname, 'media', 'gate', 'wys_' + k + '.png')).toString('base64'); } catch (_) { _meosWysPic[k] = ''; } } return _meosWysPic[k]; }
+function meosWysPenText(m) { if (meosWysPicUrl(m)) return '\u00a0'; return meosWysHandOn(m) ? '\u00a0' : meosWysHead(m); }
+function meosWysPenCss(m) { if (meosWysPicUrl(m)) return ' background-image: url(' + meosWysPicUrl(m) + '); background-repeat: no-repeat; background-position: center; background-size: auto 1.55em; text-indent: 0;'; const hd = meosWysHandOn(m); return ' background-image: url(' + meosNibUrl() + ')' + (hd ? ', url(' + meosXrayHandUrl() + ')' : '') + '; background-repeat: no-repeat; background-position: right 0.08em center' + (hd ? ', 0.02em center' : '') + '; background-size: auto 1.36em' + (hd ? ', 1.3em 1.3em' : '') + '; text-indent: -0.9em;'; }   // ★v5.1.1304(俊克 1303 改良1「左の👁️などとの間がくっつき過ぎ」改良2「縦に余裕があるのでもう少し拡大」): ペン先 1.2→1.36字(板の高さいっぱい)・右へ寄せる(0.3→0.08字)・頭の字を左へ(字下げ -0.7→-0.9字)
 function meosWysGlyph(m) { m = m || meosWysMode(); return m === 'xray' ? '🩻✏️' : m === 'wys' ? '👁️✏️' : '#️⃣✏️'; }
 const MEOS_XRAY_DAY_MS = 24 * 3600e3;
 // ★v5.1.1055(俊克 12.02 am09:46「ストアに公開した版ごとに、上げた後の24時間だけ3つのモードを巡るようにしよう」):
@@ -8442,7 +8445,9 @@ function meosWysPaint(ed) {
       // ★v5.1.950(俊克 949 改良2「背景の黒(ライトなら白)の四角を線に被せて…線が途切れたように見えて、見やすくなる」): 地= エディタの背景色(明暗とも)・左右に0.4字の余白
       // 絵= 停止線の箱(60字)の右の外。left は行の箱(view-line)から測る= 隠した字・箱の余白に左右されない。押すと桁 MEOS_WYS_STOP_COL に落ちる
       const css = 'none; position: absolute; left: ' + (MEOS_STOP_BOX_CH - 7) + 'ch; top: 50%; transform: translateY(-50%); z-index: 5; white-space: nowrap; line-height: 1.2; padding: 0 0.4ch; background-color: var(--vscode-editor-background); cursor: ' + meosHandCursor() + '; pointer-events: auto;';
-      if (meosNibUrl()) { const hd = meosWysHandOn(sp.eye);   // v5.1.1303: 頭の字＋右にペン先の絵(手の時は手＋ペン先)
+      if (meosWysPicUrl(sp.eye)) {   // v5.1.1308: タブバーと同じ絵
+        ed.setDecorations(_meosWysDeco, [{ range: new vscode.Range(sp.line, sp.col, sp.line, sp.col), renderOptions: { before: { contentText: '\u00a0', textDecoration: css + ' display: inline-block; width: 1.5em; background-image: url(' + meosWysPicUrl(sp.eye) + '); background-repeat: no-repeat; background-position: center; background-size: auto 1.5em;' } } }]);
+      } else if (meosNibUrl()) { const hd = meosWysHandOn(sp.eye);   // v5.1.1303: 頭の字＋右にペン先の絵(手の時は手＋ペン先)
         ed.setDecorations(_meosWysDeco, [{ range: new vscode.Range(sp.line, sp.col, sp.line, sp.col), renderOptions: { before: { contentText: meosWysPenText(sp.eye), textDecoration: css + ' background-image: url(' + meosNibUrl() + ')' + (hd ? ', url(' + meosXrayHandUrl() + ')' : '') + '; background-repeat: no-repeat; background-position: right 0.4ch center' + (hd ? ', 0.4ch center' : '') + '; background-size: auto 1.25em' + (hd ? ', 1.1em 1.1em' : '') + '; padding-right: calc(0.4ch + 0.95em);' + (hd ? ' padding-left: calc(0.4ch + 1.1em);' : '') } } }]);
       } else {
       const _hd62 = meosWysHandOn(sp.eye);   // v5.1.1062: 🩻= 手の絵を左に敷いて ✏️ だけを字で
@@ -16794,7 +16799,7 @@ function meosRealHost() { try { if (!(process.versions && process.versions.elect
 function meosGateLogoCopy(dir) {
   try { const fs = require('fs'), path = require('path'); fs.mkdirSync(dir, { recursive: true });
     try { fs.writeFileSync(path.join(dir, 'hand-name'), meosHandName()); } catch (_) { }   // v5.1.520: Me Dock のポインター設定を wGATE へ
-    for (const n of ['mgate-l.png', 'mgate-d.png', 'mgate-big.png', 'mgate-hand.png', 'mgate-hand22.png', 'mgate-arrow45.png', 'mgate-palm.png', 'mgate-grip.png', 'mgate-palm22.png', 'mgate-grip22.png', 'mgate-nib.png']) { const a = path.join(extensionContext.extensionPath, 'media', 'logo', n), b = path.join(dir, n); const x = fs.readFileSync(a); let y = null; try { y = fs.readFileSync(b); } catch (_) { } if (!y || !x.equals(y)) fs.writeFileSync(b, x); } } catch (_) { }
+    for (const n of ['mgate-l.png', 'mgate-d.png', 'mgate-big.png', 'mgate-hand.png', 'mgate-hand22.png', 'mgate-arrow45.png', 'mgate-palm.png', 'mgate-grip.png', 'mgate-palm22.png', 'mgate-grip22.png', 'mgate-nib.png', 'mgate-wys-raw.png', 'mgate-wys-eye.png', 'mgate-wys-xray.png']) { const a = path.join(extensionContext.extensionPath, 'media', 'logo', n), b = path.join(dir, n); const x = fs.readFileSync(a); let y = null; try { y = fs.readFileSync(b); } catch (_) { } if (!y || !x.equals(y)) fs.writeFileSync(b, x); } } catch (_) { }
 }
 // ★v5.1.473(俊克 11.04 am03:43「macOS上では、VSCmを起動直後に、デフォルトとして、自動で、メニューバーの下にmGATEを起動しよう」):
 //   V-helper が入っている= 起動のたびに Barman を出す(出しっぱなし・Shift クリックで閉じる)。入っていない= 初めての時に1度だけ訊く(黙ってログイン項目を足さない)→ はいなら入れて出す

@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1308 (2026-12-13)
+- The writing-mode button uses the same picture everywhere: the Anywhere Toolbar, Me Dock, beside the stop line and mGATE now show the tab-bar pictures (# / eye / X-ray hand with the fountain-pen nib).
+
 ### v5.1.1307 (2026-12-13)
 - The eye on the WYSIWYW tab-bar button is larger.
 
