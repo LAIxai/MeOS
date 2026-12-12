@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1303 (2026-12-12)
+- The writing-mode button (#️⃣ / 👁️ / 🩻) now shows the upright MeOS✒️ fountain-pen nib in place of ✏️: on the Anywhere Toolbar, in Me Dock, beside the stop line and in mGATE.
+
 ### v5.1.1302 (2026-12-12)
 - The extension icon is now the 256-pixel MeOS✒️ drawn by the author.
 
