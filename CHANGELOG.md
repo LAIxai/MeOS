@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1306 (2026-12-13)
+- The writing-mode button in the tab bar is now a picture: the fountain-pen nib with # (Raw), an eye (WYSIWYW) or the X-ray hand. The # and eye marks are from Noto Emoji (Apache 2.0); see media/gate/NOTICE-noto-emoji.txt.
+
 ### v5.1.1305 (2026-12-13)
 - In the tab bar the writing-mode button (#️⃣✏️ / 👁️✏️ / 🩻✏️) now comes before M, so it stays outside the … menu on narrow windows.
 

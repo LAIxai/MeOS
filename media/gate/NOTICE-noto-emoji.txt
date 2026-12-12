@@ -1,0 +1,4 @@
+The keycap (#), eye and X-ray marks in wys_raw*.png, wys_eye*.png and wys_xray_chest*.png
+are from Noto Emoji by Google (https://github.com/googlefonts/noto-emoji),
+licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+The fountain-pen nib and the X-ray hand are MeOS's own pictures.
