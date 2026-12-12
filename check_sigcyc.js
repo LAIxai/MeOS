@@ -130,5 +130,10 @@ const D = ed.document, lab = (x) => { const l = find(x); return T.meosSigLabels(
   { const p = new Position(find('C2'), 0); ed.selection = new stub.Selection(p, p); const seq = []; for (let k = 0; k < 3; k++) { await T.cycleCurrentMembrane(ed); await W(); seq.push(ed.selection.active.line); }
     const e1 = find('▲mCN=子C') - 2; ok(seq[0] === find('▼mCN=子C') + 2 && seq[1] === e1 && lines[seq[2] + 1].indexOf('🚦mC') >= 0, '★v5.1.1296: Current Me= 🚦と同じ巡回(途中→先頭→末尾→🚦)', [seq, e1, sigs()]); }
   await jump('頭'); ok(!/ C@/.test(sigs()), '★膜の外へ飛べば C は消える', sigs());
+  { const pz = () => T.meosSigList(D).filter(q => q.k === 'P').map(q => lines[q.line - 1]).join(',');   // ★v5.1.1297: 🚦が既にあっても、ワープで出た場所へ移す
+    await jump('P1行'); await jump('頭'); const a = pz(); await jump('P2行'); await jump('今日1'); const b = pz();
+    ok(a === 'P1行' && b === 'P2行', '★v5.1.1297: P の膜をワープで出る= 出た場所へ🚦(既にあっても移す)', [a, b]);
+    const sg = T.meosSigList(D).find(q => q.k === 'P'); fire(0, 0, 1); await jump('C1'); fire(sg.line, 0, 1); await tap(sg.line, sg.c6 + 2); const top = ed.selection.active.line; await jump('今日1');
+    ok(pz() === lines[find('🚦mP') - 1] && pz() !== lines[top] && T.meosSigList(D).filter(q => q.k === 'P').length === 1, '★v5.1.1297: 巡回で先頭に着いただけの所から出ても🚦は動かない', [pz(), lines[top]]); }
   console.log(ng ? 'NG ' + ng : '全項目 PASS'); process.exit(ng ? 1 : 0);
 })();

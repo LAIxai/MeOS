@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1297 (2026-12-12)
+- When you jump out of a puzzle membrane, its 🚦 now moves to the line you left, even if it already had one (like today's diary and the brain/hippocampus bands). Its button brings you back there. Leaving from a spot where a 🚦 cycle only landed (top or bottom) keeps the 🚦 where it was.
+
 ### v5.1.1296 (2026-12-12)
 - The buttons right of 🚦 (Ⓣ, P1–P6, CL/CR/HL/HR, C) and Current Me in Me Dock now cycle middle → top → bottom → middle: press in the middle to jump to the top, at the top to jump to the bottom, and at the bottom to come back to 🚦. One button still reaches all three places.
 
