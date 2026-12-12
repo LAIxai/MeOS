@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1309 (2026-12-13)
+- The writing-mode pictures are sharper when Me Dock enlarges them (made from 512-pixel originals).
+
 ### v5.1.1308 (2026-12-13)
 - The writing-mode button uses the same picture everywhere: the Anywhere Toolbar, Me Dock, beside the stop line and mGATE now show the tab-bar pictures (# / eye / X-ray hand with the fountain-pen nib).
 
