@@ -4,6 +4,11 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1290 (2026-12-12)
+- Only one 🚦 at a time per place: the 🚦 in the middle stays, and the top and bottom buttons appear only when you jump there. A place with no 🚦 shows its top button.
+- Deleting the 🚦 with × moves it to the line your cursor is on, so you can still jump to the top and bottom.
+- Fix: a 🚦 in the cortex or hippocampus band could be written below the closing band, so it stayed visible when the band was folded.
+
 ### v5.1.1289 (2026-12-11)
 - The 🚦 button now works everywhere, and its letter tells you where you are: **P1–P6** in a puzzle membrane, **Ⓣ** in today's diary, **CL / CR / HL / HR** in the left and right cortex and hippocampus bands, and a white-on-blue **C** (Current Me) in any other membrane. Nested places show two buttons, such as `P5 C`. Each one cycles top → where you were → bottom.
 - C keeps one 🚦 per file. It follows you into the membrane you jump to.

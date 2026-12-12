@@ -110,7 +110,7 @@ const press = async (w) => { if (w === 'sig') { const l = find('🚦'); fire(l, 
   T.makeDecorations(); T.applyPrettyLabels(ed); const tt = []; for (const c of ed.__calls) for (const it of c.items) if (it.renderOptions && it.renderOptions.before && it.renderOptions.before.contentText === 'Ⓣ') tt.push(it.range.start.line);
   ok(JSON.stringify(tt.sort((a, b) => a - b)) === JSON.stringify([find('🚦')]), '★▼▲の行にⓉは出さない', tt);
   { ed.__calls.length = 0; T.meosApplyTimerLineDecorations(ed); const g = {}; for (const c of ed.__calls) for (const it of c.items) { const b = it.renderOptions && it.renderOptions.before; if (b && (b.contentText === 'Ⓣ' || b.contentText === '🚦')) (g[it.range.start.line] = g[it.range.start.line] || []).push(it.range.start.character + b.contentText); }
-    ok(JSON.stringify(g) === JSON.stringify({ [tr.line + 1]: ['3🚦', '6Ⓣ'], [tr.end - 1]: ['3🚦', '6Ⓣ'] }) && !T.meosStopBtnSpots(ed.document, tr.end - 1, null), '★内側の線2本に🚦Ⓣ・STOPの札は無し', g); }
+    ok(JSON.stringify(g) === '{}', '★v5.1.1290: 🚦があれば頭と尻尾の札は出さない(飛んで着いた時だけ)', g); }
   fire(find('二'), 0, 1); await press('sig'); ok(ed.selection.active.line === find('▲') - 2 && S() === '二', '★🚦のⓉ→ 末尾', [cur(), lines]);
   ok(!lines.some(t => /\.\.\. ⚪/.test(t)), '★内側の線のツールバーの点線は消える', lines); await press('▲'); ok(cur() === '一' && S() === '二', '★▲のⓉ→ 先頭・🚦は動かない', [cur(), S()]);
   await press('▼'); ok(cur() === '二' && S() === '二', '★▼のⓉ→ 今の位置(🚦)', [cur(), S()]);

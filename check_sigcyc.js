@@ -62,7 +62,7 @@ Module._load = function (request) { if (request === 'vscode') return stub; retur
 
 const SRC = path.join(__dirname, 'extension.js');
 const TMP = path.join(require('os').tmpdir(), 'meos_check_sigcyc_' + process.pid + '.js');
-fs.writeFileSync(TMP, fs.readFileSync(SRC, 'utf8') + '\nmodule.exports.__t = { meosSigLabels, meosSigParse, meosSigOwn, meosSigList, meosPzSigWatch, meosPuzzleFSet, meosApplyTimerLineDecorations, meosStopBtnSpots, collectPairs, meosRule3Heads, meosFofChipClick, meosDiaTodayRange, makeDecorations, applyPrettyLabels, meosPuzzleFSet, meosSigBoomCol, setCtx: (c) => { extensionContext = c; } };\n', 'utf8');
+fs.writeFileSync(TMP, fs.readFileSync(SRC, 'utf8') + '\nmodule.exports.__t = { meosSigLabels, meosSigParse, meosSigOwn, meosSigList, meosPzSigWatch, meosPuzzleFSet, meosSigDelete, meosApplyTimerLineDecorations, meosStopBtnSpots, collectPairs, meosRule3Heads, meosFofChipClick, meosDiaTodayRange, makeDecorations, applyPrettyLabels, meosPuzzleFSet, meosSigBoomCol, setCtx: (c) => { extensionContext = c; } };\n', 'utf8');
 let T; try { T = require(TMP).__t; } finally { try { fs.unlinkSync(TMP); } catch (_) { } }
 const gs = new Map(); T.setCtx({ globalState: { get: (k, d) => gs.has(k) ? gs.get(k) : d, update: (k, v) => { gs.set(k, v); return Promise.resolve(); } }, globalStorageUri: { fsPath: '/tmp/x/y' } });
 // ---- 偽エディタ(範囲を無視しない=v4.0.214の教訓「試験装置that嘘をつく」) -------------------------
@@ -103,6 +103,7 @@ const lines = ['頭', U('==='), U('==='), U('-.-'), M('▼', id), U('---'), '今
   U('〜〜〜'), U('-.- // CerebralCortex_20261211F'), U('-.-'), '', '脳1', M('▼', '子B'), U('---'), 'B1', 'B2', '', U('---'), M('▲', '子B'), '脳2', '', U('-.-'), U('-.- // CerebralCortex_20261211F'), U('〜〜〜'),
   PM('▼', 1), U('---'), 'P1行', M('▼', '子C'), U('---'), 'C1', '', U('---'), M('▲', '子C'), 'P2行', '', U('---'), PM('▲', 2), '終'];
 const ed = makeEditor(lines); Object.defineProperty(ed.document, 'lineCount', { get: () => lines.length }); ed.revealRange = () => { };
+ed.edit = async (fn) => { const ops = []; fn({ delete: (r) => ops.push(r) }); for (const r of ops) lines.splice(r.start.line, r.end.line - r.start.line); ed.document.version++; return true; };
 stub.workspace.applyEdit = async (we) => { for (const o of we.ops) { if (o[0] === 'd') lines.splice(o[1].start.line, 1); else lines.splice(o[1].line, 0, ...o[2].replace(/\n$/, '').split('\n')); } ed.document.version++; return true; };
 const fire = (l, c, kind) => { const p = new Position(l, c), s = new stub.Selection(p, p); ed.selection = s; ed.selections = [s]; T.meosFofChipClick({ textEditor: ed, selections: [s], kind }); };
 stub.window.activeTextEditor = ed; stub.window.showTextDocument = async (d, o) => { const p = o.selection.active; fire(p.line, p.character, 3); return ed; };
@@ -119,9 +120,13 @@ const D = ed.document, lab = (x) => { const l = find(x); return T.meosSigLabels(
   fire(0, 0, 1); await jump('頭'); await jump('B1'); ok(sigs() === 'C@B1', '★膜へ飛んで入る= C の🚦', sigs());
   const tap = async (l, c) => { fire(l, c, 2); await W(); }, sl = () => { const q = T.meosSigList(D).find(q => q.k === 'C'); return [q.line, q.c6]; };
   { const [l, c] = sl(); await tap(l, c + 4); ok(cur() === '' && ed.selection.active.line === find('▲mCN=子B') - 2, '★C→ 末尾', [cur(), ed.selection.active.line]); }
+  { ed.__calls.length = 0; T.meosApplyTimerLineDecorations(ed); const g = []; for (const c of ed.__calls) for (const it of c.items) { const b = it.renderOptions && it.renderOptions.before; if (b && b.contentText === 'C') g.push(it.range.start.line); } ok(g.length === 1 && g[0] === find('▲mCN=子B') - 1, '★v5.1.1290: 着いた尻尾にだけ札(頭は出さない)', g); }
   await tap(find('▲mCN=子B') - 1, 9); ok(cur() === 'B1', '★末尾の線の C(2つ目の札)→ 先頭', cur());
   { const [l, c] = sl(); await tap(l, c + 2); ok(find('▲mCN=子B') < ed.selection.active.line && lines.filter(t => /⚪/.test(t)).length === 2, '★CL→ 左脳の末尾(内側に線が2本入る)', [cur(), ed.selection.active.line, lines]); }
   await jump('C1'); ok(sigs() === 'OCL@脳2 C@C1' || /^OCL@.* C@C1$/.test(sigs()), '★別の膜へ飛ぶと C は付いてくる・左脳には CL が残る', sigs());
+  { const sg = T.meosSigList(D).find(q => q.k === 'C'), w = find('▲mCN=子C') - 3; lines.splice(w + 1, 0, 'C2'); D.version++; const p = new Position(find('C2'), 1); ed.selection = new stub.Selection(p, p);
+    await T.meosSigDelete(ed, T.meosSigList(D).find(q => q.k === 'C').line, { uri: D.uri.toString(), a: p, b: p }); await W();
+    const n = T.meosSigList(D).filter(q => q.k === 'C'); ok(n.length === 1 && lines[n[0].line - 1] === 'C2', '★v5.1.1290: 途中の🚦を×= カーソルの行へ移る', sigs()); }
   await jump('頭'); ok(!/ C@/.test(sigs()), '★膜の外へ飛べば C は消える', sigs());
   console.log(ng ? 'NG ' + ng : '全項目 PASS'); process.exit(ng ? 1 : 0);
 })();
