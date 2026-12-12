@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1302 (2026-12-12)
+- The extension icon is now the 256-pixel MeOS✒️ drawn by the author.
+
 ### v5.1.1301 (2026-12-12)
 - The extension icon is MeOS✒️ (MeW written by a fountain pen) for the v5.1 revised release. The MeW icon is kept as media/logo/icon-mew-256-v5.1.png.
 
