@@ -1,4 +1,4 @@
-// 開発用ツール(vsix除外): v5.1.1286 今日の日記のⓉ(先頭→今の位置→末尾)。台= check_sigboom.js
+// 開発用ツール(vsix除外): v5.1.1286 今日の日記のⓉ(途中→先頭→末尾→今の位置・v5.1.1296)。台= check_sigboom.js
 //
 // v4.0.215(俊克 8/15「①表の整形が凸凹に見える」): 表の整形は「画面に見えている幅」でセルを詰める(v4.0.74)。
 // so **描く側(装飾)と幅を測る側(整形)that同じ形を見ていない**と、隠れる字の数が食い違い、`|` thatセルごとに
@@ -92,7 +92,7 @@ function makeEditor(lines) {
 }
 
 let ng = 0; const ok = (c, l, g) => { console.log((c ? '  ok  ' : ' NG   ') + l + (c ? '' : '   ← ' + JSON.stringify(g))); if (!c) ng++; };
-// ---- v5.1.1286: Ⓣ= 今日の▼ → 🚦 → ▲ → ▼。今の位置(🚦)は、巡回の着地では動かない・自分で動いた所から押せば動く
+// ---- v5.1.1296: Ⓣ= 途中(🚦) → 今日の▼(先頭) → ▲(末尾) → 🚦。今の位置(🚦)は、巡回の着地では動かない・自分で動いた所から押せば動く
 Object.assign(stub, { TextEditorSelectionChangeKind: { Keyboard: 1, Mouse: 2, Command: 3 }, TextEditorRevealType: { Default: 0, InCenter: 2, InCenterIfOutsideViewport: 1, AtTop: 3 },
   Selection: class { constructor(a, b) { this.anchor = this.start = a; this.active = this.end = b; this.isEmpty = a.line === b.line && a.character === b.character; } },
   WorkspaceEdit: class { constructor() { this.ops = []; } delete(u, r) { this.ops.push(['d', r]); } insert(u, p, t) { this.ops.push(['i', p, t]); } } });
@@ -111,10 +111,10 @@ const press = async (w) => { if (w === 'sig') { const l = find('🚦'); fire(l, 
   ok(JSON.stringify(tt.sort((a, b) => a - b)) === JSON.stringify([find('🚦')]), '★▼▲の行にⓉは出さない', tt);
   { ed.__calls.length = 0; T.meosApplyTimerLineDecorations(ed); const g = {}; for (const c of ed.__calls) for (const it of c.items) { const b = it.renderOptions && it.renderOptions.before; if (b && (b.contentText === 'Ⓣ' || b.contentText === '🚦')) (g[it.range.start.line] = g[it.range.start.line] || []).push(it.range.start.character + b.contentText); }
     ok(JSON.stringify(g) === '{}', '★v5.1.1290: 🚦があれば頭と尻尾の札は出さない(飛んで着いた時だけ)', g); }
-  fire(find('二'), 0, 1); await press('sig'); ok(ed.selection.active.line === find('▲') - 2 && S() === '二', '★🚦のⓉ→ 末尾', [cur(), lines]);
-  ok(!lines.some(t => /\.\.\. ⚪/.test(t)), '★内側の線のツールバーの点線は消える', lines); await press('▲'); ok(cur() === '一' && S() === '二', '★▲のⓉ→ 先頭・🚦は動かない', [cur(), S()]);
-  await press('▼'); ok(cur() === '二' && S() === '二', '★▼のⓉ→ 今の位置(🚦)', [cur(), S()]);
-  await press('sig'); await press('▲'); fire(find('四') - 1, 1, 1); await press('▼'); ok(cur() === '三' && S() === '三' && lines.filter(t => t.indexOf('🚦') >= 0).length === 1, '★自分で動いた所から押せば、そこが今の位置', [cur(), lines]);
-  { const l = find('🚦'); fire(l, 0, 1); await press('sig'); ok(ed.selection.active.line === find('▲') - 2, '★カーソルが前から🚦の行に居ても効く', cur()); }
+  fire(find('二'), 0, 1); await press('sig'); ok(cur() === '一' && S() === '二', '★🚦のⓉ→ 先頭', [cur(), lines]);
+  ok(!lines.some(t => /\.\.\. ⚪/.test(t)), '★内側の線のツールバーの点線は消える', lines); await press('▼'); ok(ed.selection.active.line === find('▲') - 2 && S() === '二', '★▼のⓉ→ 末尾・🚦は動かない', [cur(), S()]);
+  await press('▲'); ok(cur() === '二' && S() === '二', '★▲のⓉ→ 今の位置(🚦)', [cur(), S()]);
+  fire(find('四') - 1, 1, 1); await press('sig'); ok(cur() === '一' && S() === '三' && lines.filter(t => t.indexOf('🚦') >= 0).length === 1, '★自分で動いた所から押せば、そこが今の位置(先頭へ飛ぶ)', [cur(), lines]);
+  { const l = find('🚦'); fire(l, 0, 1); await press('sig'); ok(cur() === '一', '★カーソルが前から🚦の行に居ても効く', cur()); }
   console.log(ng ? 'NG ' + ng : '全項目 PASS'); process.exit(ng ? 1 : 0);
 })();

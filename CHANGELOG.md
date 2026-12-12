@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1296 (2026-12-12)
+- The buttons right of 🚦 (Ⓣ, P1–P6, CL/CR/HL/HR, C) and Current Me in Me Dock now cycle middle → top → bottom → middle: press in the middle to jump to the top, at the top to jump to the bottom, and at the bottom to come back to 🚦. One button still reaches all three places.
+
 ### v5.1.1295 (2026-12-12)
 - Fix: the toolbar's × stood about 9 characters to the right of the version button. The hippocampus button's name (hipR) was mistaken for the ☀️ button (R), so room for a ☀️ column was added that was never drawn.
 

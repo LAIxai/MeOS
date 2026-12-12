@@ -119,16 +119,16 @@ const D = ed.document, lab = (x) => { const l = find(x); return T.meosSigLabels(
   const sigs = () => T.meosSigList(D).map(q => q.k + (q.k === 'O' ? q.name.slice(0, 2) : '') + '@' + lines[q.line - 1]).join(' ');
   fire(0, 0, 1); await jump('頭'); await jump('B1'); ok(sigs() === 'C@B1', '★膜へ飛んで入る= C の🚦', sigs());
   const tap = async (l, c) => { fire(l, c, 2); await W(); }, sl = () => { const q = T.meosSigList(D).find(q => q.k === 'C'); return [q.line, q.c6]; };
-  { const [l, c] = sl(); await tap(l, c + 4); ok(cur() === '' && ed.selection.active.line === find('▲mCN=子B') - 2, '★C→ 末尾', [cur(), ed.selection.active.line]); }
-  { ed.__calls.length = 0; T.meosApplyTimerLineDecorations(ed); const g = []; for (const c of ed.__calls) for (const it of c.items) { const b = it.renderOptions && it.renderOptions.before; if (b && b.contentText === 'C') g.push(it.range.start.line); } ok(g.length === 1 && g[0] === find('▲mCN=子B') - 1, '★v5.1.1290: 着いた尻尾にだけ札(頭は出さない)', g); }
-  await tap(find('▲mCN=子B') - 1, 9); ok(cur() === 'B1', '★末尾の線の C(2つ目の札)→ 先頭', cur());
-  { const [l, c] = sl(); await tap(l, c + 2); ok(find('▲mCN=子B') < ed.selection.active.line && lines.filter(t => /⚪/.test(t)).length === 2, '★CL→ 左脳の末尾(内側に線が2本入る)', [cur(), ed.selection.active.line, lines]); }
+  { const [l, c] = sl(); await tap(l, c + 4); ok(cur() === 'B1', '★v5.1.1296: 途中の C→ 先頭', [cur(), ed.selection.active.line]); }
+  { ed.__calls.length = 0; T.meosApplyTimerLineDecorations(ed); const g = []; for (const c of ed.__calls) for (const it of c.items) { const b = it.renderOptions && it.renderOptions.before; if (b && b.contentText === 'C') g.push(it.range.start.line); } ok(g.length === 1 && g[0] === find('▼mCN=子B') + 1, '★v5.1.1290: 着いた頭にだけ札(尻尾は出さない)', g); }
+  await tap(find('▼mCN=子B') + 1, 9); ok(cur() === '' && ed.selection.active.line === find('▲mCN=子B') - 2, '★v5.1.1296: 先頭の線の C(2つ目の札)→ 末尾', cur());
+  { const [l, c] = sl(); await tap(l, c + 2); ok(ed.selection.active.line === find('⚪') + 1 && ed.selection.active.line < find('脳1') && lines.filter(t => /⚪/.test(t)).length === 2, '★v5.1.1296: 途中の CL→ 左脳の先頭(内側に線が2本入る)', [cur(), ed.selection.active.line, lines]); }
   await jump('C1'); ok(sigs() === 'OCL@脳2 C@C1' || /^OCL@.* C@C1$/.test(sigs()), '★別の膜へ飛ぶと C は付いてくる・左脳には CL が残る', sigs());
   { const sg = T.meosSigList(D).find(q => q.k === 'C'), w = find('▲mCN=子C') - 3; lines.splice(w + 1, 0, 'C2'); D.version++; const p = new Position(find('C2'), 1); ed.selection = new stub.Selection(p, p);
     await T.meosSigDelete(ed, T.meosSigList(D).find(q => q.k === 'C').line, { uri: D.uri.toString(), a: p, b: p }); await W();
     const n = T.meosSigList(D).filter(q => q.k === 'C'); ok(n.length === 1 && lines[n[0].line - 1] === 'C2', '★v5.1.1290: 途中の🚦を×= カーソルの行へ移る', sigs()); }
   { const p = new Position(find('C2'), 0); ed.selection = new stub.Selection(p, p); const seq = []; for (let k = 0; k < 3; k++) { await T.cycleCurrentMembrane(ed); await W(); seq.push(ed.selection.active.line); }
-    const e1 = find('▲mCN=子C') - 2; ok(seq[0] === e1 && seq[1] === find('▼mCN=子C') + 2 && lines[seq[2] + 1].indexOf('🚦mC') >= 0, '★v5.1.1291: Current Me= 🚦と同じ巡回(末尾→先頭→🚦)', [seq, e1, sigs()]); }
+    const e1 = find('▲mCN=子C') - 2; ok(seq[0] === find('▼mCN=子C') + 2 && seq[1] === e1 && lines[seq[2] + 1].indexOf('🚦mC') >= 0, '★v5.1.1296: Current Me= 🚦と同じ巡回(途中→先頭→末尾→🚦)', [seq, e1, sigs()]); }
   await jump('頭'); ok(!/ C@/.test(sigs()), '★膜の外へ飛べば C は消える', sigs());
   console.log(ng ? 'NG ' + ng : '全項目 PASS'); process.exit(ng ? 1 : 0);
 })();

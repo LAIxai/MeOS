@@ -7981,7 +7981,7 @@ function meosDiaTopLine(ed) { return ((ed.visibleRanges || [])[0] || { start: { 
 // ★v5.1.1287(俊克 1286 バグ1「先頭に行く時に膜が折畳まれ、先頭で押しても戻らない」= ▼▲の行の行頭は▼▲を押す所で、Ⓣ と一緒に畳み開きも動いていた。「膜の内側に実線があるので、そこに出せばいい・どこでもツールバーがあったら消して🚦を」):
 //   今日の日記の ▼ のすぐ下の線と ▲ のすぐ上の線に 🚦Ⓣ を描く(本文は変えない)。その線には STOP の札も棚も出さない
 // ★★v5.1.1289(俊克 12.11 pm06:26「🚦の右のⓉは今日の日記だけではもったいない。パズル系= P1〜P6・今日の日記= Ⓣ・その他の膜= C(Current Me= 水色の地に白抜き)・左右脳/左右海馬にも。パズル系の中の膜では『P5 C』の2つ= 今どこにいるかが手元で分かる」):
-//   居場所(sc)= T 今日の日記 / P パズルの膜 / O 脳・海馬(CL CR HL HR) / C その他の膜。どれも 先頭→🚦(今の位置)→末尾 を回る(meosDiaCycle)。
+//   居場所(sc)= T 今日の日記 / P パズルの膜 / O 脳・海馬(CL CR HL HR) / C その他の膜。どれも 途中(🚦)→先頭→末尾→🚦 を回る(meosDiaCycle・v5.1.1296)。
 //   🚦は T/P/O に1つずつ(出た後も残る)・C はファイルに1つ(飛んで入った膜に付いてくる= meosCurSigSoon)。先頭と末尾= 膜の内側の線に描くだけ
 const MEOS_SIG_ANY_RE = /(?:<!--[ \t]*|\/\*[ \t]*)?\{\*[ \t]*\ud83d\udea6[ \t]*m(T|C|O|P([1-7]))[ \t]*=[ \t]*([^\s*]+)[^\r\n]*?\*\}(?:[ \t]*-->|[ \t]*\*\/)?/;
 function meosSigParse(raw) { const m = MEOS_SIG_ANY_RE.exec(meosRefScanText(raw)); return m ? { a: m.index, e: m.index + m[0].length, c6: m.index + m[0].indexOf('\ud83d\udea6'), k: m[1].charAt(0), n: m[2] ? +m[2] : 0, name: m[3], src: m[0] } : null; }
@@ -8052,7 +8052,7 @@ async function meosDiaCycle(ed, ln, was, sc, slot) { try {
     const landed = !!cy && cy.u === u && cy.line === c && cy.ch === was.b.character && c < doc.lineCount && doc.lineAt(c).text === cy.tx; let sig = meosSigIn(doc, sc, r);
     if (c > r.line && c < r.end && c !== ln && !landed && !(sig >= 0 && c === sig - 1) && !meosPzIsSigLine(doc, c) && !meosIsRuleAny(doc.lineAt(c).text)) { if (sc.k === 'T') await meosDiaSigMove(doc, c, ed); else await meosSigPut(doc, sc.k, sc.k === 'P' ? sc.n : sc.key, c, ed); r = meosSigRange(doc, sc); if (!r) return; sig = meosSigIn(doc, sc, r); }
     { const v = doc.version; await meosDiaEdgeClean(ed, sc); if (doc.version !== v) { r = meosSigRange(doc, sc); if (!r) return; sig = meosSigIn(doc, sc, r); } } const E = meosSigEdgesOf(doc, r);
-    let to = at0 === 'top' ? (sig >= 0 ? 'sig' : 'end') : at0 === 'end' ? 'top' : (sig >= 0 ? 'end' : 'top'), target, k, shown;
+    let to = at0 === 'top' ? 'end' : at0 === 'end' ? (sig >= 0 ? 'sig' : 'top') : 'top', target, k, shown;   // ★v5.1.1296(俊克 pm02:12 改良1「途中で押すと先頭・先頭で押すと尻尾・尻尾で押すと途中= ボタンを増やさずに一発で」): 途中→先頭→尻尾→🚦(前は 先頭→🚦→尻尾→先頭)
     const bad = (x) => meosIsRuleAny(doc.lineAt(x).text) || meosPzIsSigLine(doc, x);
     if (to === 'top') { target = E.top >= 0 ? E.top : r.line; k = target + 1; while (k < r.end && bad(k)) k++; }
     else if (to === 'sig') { target = sig; k = sig - 1 > r.line && !bad(sig - 1) ? sig - 1 : sig + 1 < r.end && !bad(sig + 1) ? sig + 1 : sig; } else { target = E.end >= 0 ? E.end : r.end; k = r.end - 1; while (k > r.line + 1 && bad(k)) k--; }
