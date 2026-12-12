@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1293 (2026-12-12)
+- After Create, the cursor is on the first line inside the new membrane and the 🚦 is on the line below it, the same as when you land with a puzzle warp.
+- Fix: the toolbar's × still stood far to the right of the version button.
+
 ### v5.1.1292 (2026-12-12)
 - After Create, the cursor goes to the line below the new 🚦 and the editor gets focus, so you can start writing at once.
 - Clicking a stop line to open the toolbar keeps your cursor where it was. The toolbar is for moving, so the line you were on stays the current line.
