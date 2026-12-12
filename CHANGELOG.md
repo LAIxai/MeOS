@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1305 (2026-12-13)
+- In the tab bar the writing-mode button (#️⃣✏️ / 👁️✏️ / 🩻✏️) now comes before M, so it stays outside the … menu on narrow windows.
+
 ### v5.1.1304 (2026-12-12)
 - The fountain-pen nib on the writing-mode button is larger (the full height of the tile) and sits further from #️⃣ / 👁️ / 🩻.
 
