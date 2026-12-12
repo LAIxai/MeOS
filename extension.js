@@ -8047,7 +8047,7 @@ function meosCurSigSoon(ed, from) { try { if (Date.now() - _meosUndoAt < 400) re
     await meosSigPut(doc, 'C', '', l, ed); } catch (e) { meosDbg('[sig] C err ' + (e && e.message)); } }, 800); } catch (_) { } }
 async function meosDiaCycle(ed, ln, was, sc, slot) { try {
     const doc = ed.document, u = doc.uri.toString(); let r = meosSigRange(doc, sc); if (!r) { meosDbg('[diaSig] 膜の範囲が無い ' + JSON.stringify(sc)); const pr = sc.k === 'P' ? meosFofPair(doc, sc.n) : null, up = pr && pr.m && pr.m.line < pr.f.line ? pr.m : pr && pr.f; if (up) { await meosFofWarpTo(ed, ln, up.line); meosFofGuardSet(vscode.window.activeTextEditor || ed); } return; }
-    const E0 = meosSigEdgesOf(doc, r), pk = slot ? 'dia2' : 'dia', _ld = _meosDiaLand; _meosDiaLand = null; if (_ld && _ld.u === u && _ld.line === ln && _ld.top === meosDiaTopLine(ed)) meosDiaPtr({ home: 'set', key: pk });
+    const E0 = meosSigEdgesOf(doc, r), pk = slot ? 'dia2' : 'dia', dock = slot === -1, _ld = _meosDiaLand; _meosDiaLand = null; if (!dock && _ld && _ld.u === u && _ld.line === ln && _ld.top === meosDiaTopLine(ed)) meosDiaPtr({ home: 'set', key: pk });
     const at0 = ln === E0.top ? 'top' : ln === E0.end ? 'end' : 'sig', r0 = meosFofRowOf(ed, ln), c = was && was.uri === u && was.b ? was.b.line : -1, cy = _meosDiaCyc;
     const landed = !!cy && cy.u === u && cy.line === c && cy.ch === was.b.character && c < doc.lineCount && doc.lineAt(c).text === cy.tx; let sig = meosSigIn(doc, sc, r);
     if (c > r.line && c < r.end && c !== ln && !landed && !(sig >= 0 && c === sig - 1) && !meosPzIsSigLine(doc, c) && !meosIsRuleAny(doc.lineAt(c).text)) { if (sc.k === 'T') await meosDiaSigMove(doc, c, ed); else await meosSigPut(doc, sc.k, sc.k === 'P' ? sc.n : sc.key, c, ed); r = meosSigRange(doc, sc); if (!r) return; sig = meosSigIn(doc, sc, r); }
@@ -8061,7 +8061,7 @@ async function meosDiaCycle(ed, ln, was, sc, slot) { try {
       for (let i = 0; i < 25 && !(shown.visibleRanges || []).some(v => target >= v.start.line && target <= v.end.line); i++) await new Promise(q => setTimeout(q, 40)); }
     const a = shown.selection.active; _meosSigEdgeOn = to === 'sig' ? null : { u, edge: target, a: Math.min(target, a.line) - 1, b: Math.max(target, a.line) + 1 }; _meosSigEdgeLast = ''; meosSigEdgeRepaint(shown); _meosDiaCyc = { u, line: a.line, ch: a.character, tx: doc.lineAt(a.line).text }; meosFofGuardSet(shown);
     meosDbg('[diaSig] ' + (sc.k + (sc.n || sc.key || '')) + ' ' + at0 + '→' + to + ' 行' + (ln + 1) + '→' + (target + 1) + ' 🚦=' + (sig + 1) + ' カーソル=' + (a.line + 1));
-    const _go = meosDiaPtr({ home: 'go', key: pk }); if (!_go) meosFofSettle(shown, target, { r0, noHome: true });
+    const _go = !dock && meosDiaPtr({ home: 'go', key: pk }); if (!_go && !dock) meosFofSettle(shown, target, { r0, noHome: true });
     setTimeout(() => { try { if (shown.document !== doc || shown.selection.active.line !== a.line) return; shown.revealRange(new vscode.Range(target, 0, target, 0), vscode.TextEditorRevealType.InCenter);   // 飾りが落ち着いてから、もう一度真ん中へ
         setTimeout(() => { try { if (shown.selection.active.line === a.line) _meosDiaLand = { u, line: target, top: meosDiaTopLine(shown) }; } catch (_) { } }, 120); } catch (_) { } }, 150);
   } catch (e) { meosDbg('[diaSig] err ' + (e && e.message)); } }
@@ -8999,7 +8999,7 @@ function meosShelfOnRuleClick(e) { try {
       const seen = meosShelfHeads(doc).some(h => vis.some(v => h >= v.start.line && h <= v.end.line) && !meosRule3At(doc, h) && inDay(h));
       if (seen) { meosDbg('[shelf] 停止線 行' + (i + 1) + ' を押した→ ' + (day ? 'この日' : '画面') + 'に棚が見えている→ 足さない'); return; }
       const ind = (doc.lineAt(i).text.match(/^\s*/) || [''])[0], last = i + 1 >= doc.lineCount;
-      await meosShelfEditNoHist(ed, () => ed.edit(eb => { if (last) eb.insert(doc.lineAt(i).range.end, '\n' + ind + MEOS_SHELF_ADD_LINE); else eb.insert(new vscode.Position(i + 1, 0), ind + MEOS_SHELF_ADD_LINE + '\n'); }), i + 1, last ? 0 : 1); meosShelfPaint(ed);
+      await meosShelfEditNoHist(ed, () => ed.edit(eb => { if (last) eb.insert(doc.lineAt(i).range.end, '\n' + ind + MEOS_SHELF_ADD_LINE); else eb.insert(new vscode.Position(i + 1, 0), ind + MEOS_SHELF_ADD_LINE + '\n'); }), i + 1, last ? 0 : 1); setRefNoRaw(doc, i); meosShelfPaint(ed); try { meosApplyTimerLineDecorations(ed); refresh(ed); } catch (_) { }   /* ★v5.1.1291(俊克 1290 別件改良1「クリックした行が Raw になって、2行目のボタンだけが並んで見える」) */
       meosDbg('[shelf] 停止線 行' + (i + 1) + ' を押した→ 棚が見えていない→ 2本目を足した'); meosShelfTidySoon(ed);
     } catch (_) { } }, 350);
   } catch (_) { } }
@@ -25834,6 +25834,10 @@ async function cycleCurrentMembrane(editor = getMeDockTargetEditor() || vscode.w
   if (openLine < 0) {
     const cur = findCurrentPair(editor); // default → the membrane the cursor is in
     if (!cur) return false;
+    // ★v5.1.1291(俊克 1290 改良1「Me Dock の Current Me ボタンを押した時も、見せ方を同じに」): 🚦の札と同じ巡回(先頭→🚦→末尾・真ん中に着地・頭と尻尾は着いた時だけ)
+    try { const doc = editor.document; if (doc.languageId === 'markdown') { const cl = editor.selection.active.line, sc = meosSigScopes(doc, cl, null).pop();
+        if (sc) { const o = _meosSigEdgeOn, onE = o && o.u === doc.uri.toString() && cl >= o.a && cl <= o.b ? o.edge : -1, a = editor.selection.active;
+          await meosDiaCycle(editor, onE, { uri: doc.uri.toString(), a, b: a }, sc, -1); return true; } } } catch (_) { }
     openLine = cur.start; closeLine = cur.end;
   }
   const cursorLine = editor.selection && editor.selection.active ? editor.selection.active.line : openLine;
@@ -33155,6 +33159,7 @@ async function addMembraneWithName(nameInput, colorCode = '') {
     //     「Do not guess with +1 only」と書いて用意したもの)。**一度も呼ばれていなかった**。
     //     数えるのをやめて、**書いた物を探す**。→ [[feedback_one_source_for_mark_count_action]]
     const openerLineNo = findNewMembraneOpenerLineAfterInsert(editor.document, name, startLine);
+    if (template.markdown && !hasSelection && openerLineNo >= 0 && openerLineNo + 1 < editor.document.lineCount && meosShelfIsRule(editor.document, openerLineNo + 1)) { try { await meosSigPut(editor.document, 'C', '', openerLineNo + 1, editor); } catch (_) { } }   // ★v5.1.1291(俊克 1290 改良2「新規の膜を作った時、最初のカーソルに🚦を」): 内側の線の下= 書き始める行の上(書き進めても🚦は動かない= 目印)
     editor.selection = new vscode.Selection(openerLineNo, indent.length, openerLineNo, indent.length);
     editor.revealRange(new vscode.Range(openerLineNo, 0, openerLineNo, 0), vscode.TextEditorRevealType.InCenterIfOutsideViewport);
     if (meDockPanel) meDockPanel.webview.postMessage({ type: 'setLineValue', value: String(openerLineNo + 1) });

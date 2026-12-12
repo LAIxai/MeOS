@@ -62,7 +62,7 @@ Module._load = function (request) { if (request === 'vscode') return stub; retur
 
 const SRC = path.join(__dirname, 'extension.js');
 const TMP = path.join(require('os').tmpdir(), 'meos_check_sigcyc_' + process.pid + '.js');
-fs.writeFileSync(TMP, fs.readFileSync(SRC, 'utf8') + '\nmodule.exports.__t = { meosSigLabels, meosSigParse, meosSigOwn, meosSigList, meosPzSigWatch, meosPuzzleFSet, meosSigDelete, meosApplyTimerLineDecorations, meosStopBtnSpots, collectPairs, meosRule3Heads, meosFofChipClick, meosDiaTodayRange, makeDecorations, applyPrettyLabels, meosPuzzleFSet, meosSigBoomCol, setCtx: (c) => { extensionContext = c; } };\n', 'utf8');
+fs.writeFileSync(TMP, fs.readFileSync(SRC, 'utf8') + '\nmodule.exports.__t = { meosSigLabels, meosSigParse, meosSigOwn, meosSigList, meosPzSigWatch, meosPuzzleFSet, meosSigDelete, cycleCurrentMembrane, meosApplyTimerLineDecorations, meosStopBtnSpots, collectPairs, meosRule3Heads, meosFofChipClick, meosDiaTodayRange, makeDecorations, applyPrettyLabels, meosPuzzleFSet, meosSigBoomCol, setCtx: (c) => { extensionContext = c; } };\n', 'utf8');
 let T; try { T = require(TMP).__t; } finally { try { fs.unlinkSync(TMP); } catch (_) { } }
 const gs = new Map(); T.setCtx({ globalState: { get: (k, d) => gs.has(k) ? gs.get(k) : d, update: (k, v) => { gs.set(k, v); return Promise.resolve(); } }, globalStorageUri: { fsPath: '/tmp/x/y' } });
 // ---- 偽エディタ(範囲を無視しない=v4.0.214の教訓「試験装置that嘘をつく」) -------------------------
@@ -127,6 +127,8 @@ const D = ed.document, lab = (x) => { const l = find(x); return T.meosSigLabels(
   { const sg = T.meosSigList(D).find(q => q.k === 'C'), w = find('▲mCN=子C') - 3; lines.splice(w + 1, 0, 'C2'); D.version++; const p = new Position(find('C2'), 1); ed.selection = new stub.Selection(p, p);
     await T.meosSigDelete(ed, T.meosSigList(D).find(q => q.k === 'C').line, { uri: D.uri.toString(), a: p, b: p }); await W();
     const n = T.meosSigList(D).filter(q => q.k === 'C'); ok(n.length === 1 && lines[n[0].line - 1] === 'C2', '★v5.1.1290: 途中の🚦を×= カーソルの行へ移る', sigs()); }
+  { const p = new Position(find('C2'), 0); ed.selection = new stub.Selection(p, p); const seq = []; for (let k = 0; k < 3; k++) { await T.cycleCurrentMembrane(ed); await W(); seq.push(ed.selection.active.line); }
+    const e1 = find('▲mCN=子C') - 2; ok(seq[0] === e1 && seq[1] === find('▼mCN=子C') + 2 && lines[seq[2] + 1].indexOf('🚦mC') >= 0, '★v5.1.1291: Current Me= 🚦と同じ巡回(末尾→先頭→🚦)', [seq, e1, sigs()]); }
   await jump('頭'); ok(!/ C@/.test(sigs()), '★膜の外へ飛べば C は消える', sigs());
   console.log(ng ? 'NG ' + ng : '全項目 PASS'); process.exit(ng ? 1 : 0);
 })();

@@ -4,6 +4,11 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1291 (2026-12-12)
+- The Current Me button in Me Dock now works like the 🚦 buttons: it cycles bottom → top → 🚦, lands in the middle of the screen, and shows the top and bottom buttons only when you are there.
+- A new membrane made with Create gets a 🚦 where you start writing, so you can always find your starting point.
+- Clicking a single stop line to open the toolbar no longer turns that line into raw text, so both rows of buttons show.
+
 ### v5.1.1290 (2026-12-12)
 - Only one 🚦 at a time per place: the 🚦 in the middle stays, and the top and bottom buttons appear only when you jump there. A place with no 🚦 shows its top button.
 - Deleting the 🚦 with × moves it to the line your cursor is on, so you can still jump to the top and bottom.
