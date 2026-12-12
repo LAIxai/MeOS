@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1295 (2026-12-12)
+- Fix: the toolbar's × stood about 9 characters to the right of the version button. The hippocampus button's name (hipR) was mistaken for the ☀️ button (R), so room for a ☀️ column was added that was never drawn.
+
 ### v5.1.1294 (2026-12-12)
 - After Create, the keyboard focus stays in the editor (the Edit Me name field no longer takes it back). Rename still returns focus to the name field.
 

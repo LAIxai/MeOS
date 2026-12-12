@@ -38,7 +38,7 @@ const origLoad = Module._load;
 Module._load = function (r) { if (r === 'vscode') return stub; return origLoad.apply(this, arguments); };
 const SRC = path.join(__dirname, 'extension.js');
 const TMP = path.join(require('os').tmpdir(), 'meos_check_pzm_' + process.pid + '.js');
-fs.writeFileSync(TMP, fs.readFileSync(SRC, 'utf8') + '\nmodule.exports.__t = { meosMemRecentlyFolded, _meosMemJustFolded, MEOS_RULE_LINE_RE, MEOS_RULE_OFF_RE, MEOS_STOP_OFF_URL, MEOS_STOP_SIGN_URL, meosStopLight, meosStopIsFaint, meosShelfBtns, meosIsRuleAny, meosStopOffText, meosStopNextLines, meosStopSignal, MEOS_STOP_YELLOW_URL, MEOS_STOP_YELLOW_OFF_URL, MEOS_STOP_NONE_URL, meosStopBtnSpots, meosStopSetNext, meosStopMenuItems, meosStopBandOf, meosOrganFromLine, meosOrganToPlain, meosHippoRange, meosOrganRRange, meosShelfClick, _meosArm, meosRule3Kind, meosStopToggleSelf, meosStopCycleNext, meosStopKindOf, meosMembraneRuleTarget, meosStopLineNear, makeDecorations, meosApplyTimerLineDecorations, setCtx: (c) => { extensionContext = c; } };\n', 'utf8');
+fs.writeFileSync(TMP, fs.readFileSync(SRC, 'utf8') + '\nmodule.exports.__t = { meosMemRecentlyFolded, _meosMemJustFolded, MEOS_RULE_LINE_RE, MEOS_RULE_OFF_RE, MEOS_STOP_OFF_URL, MEOS_STOP_SIGN_URL, meosStopLight, meosStopIsFaint, meosShelfBtns, meosIsRuleAny, meosStopOffText, meosStopNextLines, meosStopSignal, MEOS_STOP_YELLOW_URL, MEOS_STOP_YELLOW_OFF_URL, MEOS_STOP_NONE_URL, meosStopBtnSpots, meosStopSetNext, meosStopMenuItems, meosStopBandOf, meosOrganFromLine, meosOrganToPlain, meosHippoRange, meosOrganRRange, meosShelfClick, _meosArm, meosRule3Kind, meosStopToggleSelf, meosStopCycleNext, meosStopKindOf, meosMembraneRuleTarget, meosStopLineNear, makeDecorations, meosApplyTimerLineDecorations, meosShelfDelX, setCtx: (c) => { extensionContext = c; } };\n', 'utf8');
 let T; try { T = require(TMP).__t; } finally { try { fs.unlinkSync(TMP); } catch (_) { } }
 let ng = 0;
 const ok = (cond, label, got) => { console.log((cond ? '  ok  ' : ' NG   ') + label + (cond ? '' : '   ← ' + JSON.stringify(got))); if (!cond) ng++; };
@@ -159,6 +159,7 @@ const R = '<!-- Mew!UFC --- -->', RO = '<!-- Mew!UFC --- 🚫 -->', W = '<!-- Me
     ok(a4 && a4.del === -1, '★ふつうの線は濃く出ていない時は×なし', a4 && a4.del);
     T.meosStopLight({ document: dS }, 4); const l4 = T.meosStopBtnSpots(dS, 4, null); ok(l4 && l4.del === 4 && l4.gap === 5 && l4.pad === 6 && l4.bulk === 7 && l4.dot === 3, '★v5.1.1268 濃い間= ×の札は桁4・詰め物5・箱6・右の札7', l4 && [l4.del, l4.gap, l4.pad, l4.bulk]);
     T.meosStopLight({ document: dS }, -1); const u4 = T.meosStopBtnSpots(dS, 4, null); ok(u4 && u4.del === -1 && u4.pad === 5 && u4.bulk === 6, '★薄く戻れば元の桁', u4 && [u4.del, u4.pad, u4.bulk]); }
+  { const n = (a, b) => Math.abs(a - b) < 1e-6; ok(n(T.meosShelfDelX([{ key: 'hipR' }, { key: 'hip' }, { key: 'v' }], 40), 40.4) && n(T.meosShelfDelX([{ key: 'R' }], 40), 49.6) && n(T.meosShelfDelX([{ key: '(' }], 40), 45), '★1295 ×の位置= 海馬の札 hipR の R を☀️と取り違えない(1294 で9.2字右へ孤立)', 0); }
   { // v5.1.1277 Me Dock のメニュー: 帯を作る・戻す
     const keys = (d, i) => T.meosStopMenuItems(d, i).map(x => x.key + (x.off ? '×' : '')).join(',');
     const one = doc(['a', R, 'b']); ok(keys(one, 1) === 'dia,ctx,ctxR,hip,hipR', '★1277 線が1本でも🧠/海馬を選べる', keys(one, 1)); ok(T.meosStopBtnSpots(one, 1, null).bulk === 6, '★1277 下に線が無くても右端のボタンが出る', 0);
