@@ -4,6 +4,11 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1292 (2026-12-12)
+- After Create, the cursor goes to the line below the new 🚦 and the editor gets focus, so you can start writing at once.
+- Clicking a stop line to open the toolbar keeps your cursor where it was. The toolbar is for moving, so the line you were on stays the current line.
+- The toolbar's × sits right after the version button when the 🌔/☀️ buttons are not shown.
+
 ### v5.1.1291 (2026-12-12)
 - The Current Me button in Me Dock now works like the 🚦 buttons: it cycles bottom → top → 🚦, lands in the middle of the screen, and shows the top and bottom buttons only when you are there.
 - A new membrane made with Create gets a 🚦 where you start writing, so you can always find your starting point.
