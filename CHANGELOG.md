@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1300 (2026-12-12)
+- README header: a fourth face joins the logo row — MeOS✒️, a fountain pen writing the last stroke of MeW, for one-file writers.
+
 ### v5.1.1299 (2026-12-12)
 - New tagline: "MeOS✒️ — a fountain pen for one-file writers", at the top of the README and the Open VSX description.
 
