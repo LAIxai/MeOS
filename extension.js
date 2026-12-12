@@ -41573,9 +41573,9 @@ function toggleMeDock(editorOverride) {
       }
 
       updateMeDockMode();
-      if (meDockPanel && !(message.day && modeToRun !== 'rename')) {   // ★v5.1.1049: 日付で作った時は本文で書き続ける(焦点を Edit Me へ戻さない)
+      if (meDockPanel && modeToRun === 'rename') {   // ★v5.1.1294(俊克 1293 改良1「Create で膜を作った時、焦点がエディタに移らない」): 70ms 後の focusName が焦点を Edit Me へ取り返していた→ Create は本文で書き続ける(Rename だけ戻す)   // ★v5.1.1049: 日付で作った時は本文で書き続ける
         setTimeout(() => meDockPanel && meDockPanel.webview.postMessage({ type: 'focusName', select: true }), 70);
-      }
+      } else if (editorAfter) { for (const ms of [0, 120]) setTimeout(async () => { try { const _fr = vscode.window.activeTextEditor; if (_fr && _fr.document === editorAfter.document) await vscode.commands.executeCommand('workbench.action.focusActiveEditorGroup'); else await vscode.window.showTextDocument(editorAfter.document, { viewColumn: editorAfter.viewColumn, preserveFocus: false }); } catch (_) { } }, ms); }
       return;
     }
     if (message && message.type === 'newOrRenameMe') {
