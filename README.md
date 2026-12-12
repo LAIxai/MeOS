@@ -8,6 +8,8 @@
   <img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/logo/mew-header-6.png" alt="Three faces of MeOS: MeW - Membrane Warpspace / M↓Ⓦ↗ - Markdown Warpup / MW-GATE - the Warpgate on the macOS menu bar" width="776">
 </p>
 
+<p align="center"><b>MeOS✒️ — a fountain pen for one-file writers</b></p>
+
 <p align="center"><b>MeOS : 100-Year Diary, One File, One Stop</b><br>
 Markdown Warpup: Cell Merge &amp; Wrap, Sticky Notes Anywhere, ⏰DB</p>
 
