@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1298 (2026-12-12)
+- README: a new section on 🚦 — the Ⓣ / P / CL CR HL HR / C labels, the middle → top → bottom round, and how the 🚦 follows you when you warp away.
+
 ### v5.1.1297 (2026-12-12)
 - When you jump out of a puzzle membrane, its 🚦 now moves to the line you left, even if it already had one (like today's diary and the brain/hippocampus bands). Its button brings you back there. Leaving from a spot where a 🚦 cycle only landed (top or bottom) keeps the 🚦 where it was.
 

@@ -274,10 +274,33 @@ and the chips wear the letter's colour from Me Dock.
 and shown as 🚥 P1 (`♥️🚥mP7=` and 🚥 ♥ for ♥). Click 🚥 to go round the relay points; click P1 or ♥ beside it to go
 back into the membrane. Copy a mark and paste it elsewhere to make one. Warp away from inside a membrane and a 🚦 is left at
 the last place you were, on a short dotted line. It stays put — the letter brings you back to just above it, so as
-you write on, the 🚦 moves down ahead of you; clicking it goes round the relay points. The P label on ▼ takes you to ▲, and on ▲ back to the 🚦 —
-the same round as Current Me. Click the boxed × beside a 🚦 to remove it (a lit stop line has the same × right after ⚫⚪, and a toolbar on dotted lines after its version label); the next warp away leaves a new one.
+you write on, the 🚦 moves down ahead of you; clicking it goes round the relay points. The P label beside it goes round the
+membrane (see **🚦 Every place has a top, a bottom and a middle** below). Click the boxed × beside a 🚦 to remove it (a lit stop line has the same × right after ⚫⚪, and a toolbar on dotted lines after its version label); the next warp away leaves a new one.
 Today's diary gets a 🚦 too, meaning only "the last place you were": warp away from today and it moves there
 (there is only one), so after editing a copy of yesterday you can still see where you stopped. Click Ⓣ beside it for the top of today.
+
+**🚦 Every place has a top, a bottom and a middle.** Wherever you are, a 🚦 marks the last place you were, and the
+label beside it says which place it belongs to:
+
+- **Ⓣ** today's diary;
+- **P1–P6** a letter membrane (in its colour);
+- **CL / CR** the left / right cerebral cortex, **HL / HR** the left / right hippocampus;
+- **C** any other membrane — *Current Me*, white on blue. There is one C per file, and it follows you into the membrane
+  you warp into.
+
+Inside a membrane that sits in another place you get two labels, such as `P5 C` or `CL C`. Each label goes round the
+same three points with one button: **in the middle it takes you to the top, at the top to the bottom, and at the
+bottom back to the 🚦**. Where there is no middle yet, it just goes top ⇄ bottom. You land in the middle of the screen,
+and the top or bottom gets its own label only while you stand there, so only one of the three is ever shown. Current
+Me in Me Dock goes the same round.
+
+The 🚦 keeps up with you without being told. Warp away — with Ⓣ, a letter, 🧠 or the seahorse, a link — and the 🚦 of
+the place you left moves to where you were, so its label brings you straight back. A top or bottom you only landed on
+in the round does not count, so the middle is never lost. Click the boxed × beside a 🚦 and it moves to the caret's
+line, if the caret is in the same place. A new membrane from Edit Me starts with the caret on its first line and the 🚦
+on the second, so as you write the 🚦 stays one line ahead.
+
+You can see how a long passage ends, and come back, without folding anything.
 
 **♥ A membrane with a one-day fuse.** A new ♥ membrane starts a one-shot ⏰ for 24 hours, written `↺↻(0y1d0h0m0s)×1` — change the digits for another length. The ⏰ list shows the moment it ends, and takes you back there. Delete the ⏰ line if you don't want it. Five seconds before the end a fuse starts to hiss. On the final *pssh* the closing ♥, the ⏰ and the stop lines go, and the opening ♥ and all your text stay, so the ♥ on the menu bar still takes you there.
 
@@ -1032,7 +1055,7 @@ MeOS stands on the shoulders of:
   screen by screen, at your pace. Marks are off by default; ↻ shows them for five seconds.
 - **Membranes** — comment-based structure that leaves your source untouched (decoration-only). **Fold** a huge file into a clean skeleton in one keystroke.
 - **Hyper TOC (H-TOC)** — jump anywhere from an outline panel. *One structure: read by AI (in-source, grep-able) and navigated by you (the panel).*
-- **Current Me** — always know which membrane the cursor is in; 3-point jump (open ⇔ close ⇔ cursor).
+- **Current Me** — always know which membrane the cursor is in; 3-point jump with one button (middle → top → bottom → middle).
 - **Zoom Me!** — focus into a sub-region, then return.
 - **Writer formatting** — highlight / strikethrough / headings with text & background colors and `//comments` (editor⇄author notes), via one-tap buttons.
 - **🔖 Bookmarks — leap there, and back** — up to 3 "place" bookmarks with a one-click **Front Anchor** (the line you're writing right now). Two bookmarks make a **bidirectional jump**: there, and back, again and again. A safety net so you never lose your home.
