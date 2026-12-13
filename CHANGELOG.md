@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1316 (2026-12-13)
+- README: the summary line is now "MeOS : Your lifelong Diary — One File, One Stop, Me Writer" with the fountain-pen nib.
+
 ### v5.1.1315 (2026-12-13)
 - README: "mGATE (Anywhere Toolbar, Tab bar, Me Dock), 🚦 — One Stop" and "MeOS : 100-Year Diary — One File, One Stop, Me Writer" (the heading lines now widen line by line).
 

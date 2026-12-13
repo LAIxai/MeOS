@@ -18,7 +18,7 @@
 <b><img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/logo/mgate-big.png" alt="mGATE" height="26"> (Anywhere Toolbar, Tab bar, Me Dock), 🚦 — One Stop</b></p>
 
 <!-- 2026.12.13 pm00:23 俊克「富士山型」= mGATE の分身3つを括弧に・🚦は性質が違うので外へ／まとめの行は Me Writer で締める -->
-<p align="center"><b>MeOS : 100-Year Diary — One File, One Stop, Me Writer</b><br>
+<p align="center"><b>MeOS : Your lifelong Diary — One File, One Stop, Me Writer<img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/logo/mew-nib.png" alt="(fountain-pen nib)" height="26"></b><br>
 Markdown Warpup: Cell Merge &amp; Wrap, Sticky Notes Anywhere, ⏰DB</p>
 
 <p align="center"><sub>MeOS : 1ファイル100年日記、ワンストップ操作<br>
