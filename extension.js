@@ -7940,6 +7940,10 @@ function meosFofSettle(shown, to, o) {
 // ★v5.1.1328(俊克 1327 バグ1「D1 で日記の先頭へ飛ぶ事もあるが、何度も試すと🚦の行や 596 の行末に移る・なぜこんなに不安定か」):
 //   実測= [fcFold]「カーソルを動かされた 598→9 → 覚えた行へ戻す」。ハイライトの FC 行を畳む係が、畳んでいる最中に D1 で飛んだのを『畳みが隠れたカーソルを外の膜の頭へ送った』と取り違え、🚦の行へ引き戻していた
 let _meosOwnJumpAt = 0;
+// ★v5.1.1329(俊克 12.13 pm06:21「移動の時は Raw に展開しない・👁️✒️モードのように処理し、3秒くらい待ってそこが Raw にすべき所なら Raw に。着地した瞬間に Raw にしようとするから駄目」):
+//   着いた行(setRefNoRaw の行)は、着地から MEOS_LAND_QUIET_MS の間は生にせず FC 行も開かない= 行がずれず、畳む係とカーソルを取り合わない。過ぎてもそこに居れば生に戻す
+const MEOS_LAND_QUIET_MS = 3000;
+function meosLandQuiet(ed, ln) { try { return Date.now() - _meosOwnJumpAt < MEOS_LAND_QUIET_MS && _refNoRawLine === ln && _refNoRawUri === ed.document.uri.toString(); } catch (_) { return false; } }
 let _meosFofGuard = null, _meosPzPrev = null, _meosPzCur = null;
 function meosPzIsSigLine(doc, i) { try { return /🚦[ \t]*m(?:P[1-7]|[TCOD])[ \t]*=/.test(doc.lineAt(i).text); } catch (_) { return false; } }   // v5.1.1263: 日記の🚦(mT)も同じ= Cmd/Opt ジャンプが止まる・最後の場所に数えない
 // ★v5.1.1263(俊克 12.10 pm04:45 改良1「🚦の右端に削除ボタン💥・日記でも🚦を立てよう= 意味は従来の最後に居た場所・前日の日記のコピーを修正しているとどこが最前線か分からなくなる」):
@@ -8072,7 +8076,7 @@ async function meosDiaCycle(ed, ln, was, sc, slot) { try {
     { _meosOwnJumpAt = Date.now(); try { await vscode.commands.executeCommand('editor.unfold', { selectionLines: [k], levels: 20, direction: 'up' }); } catch (_) { }
       const pos = new vscode.Position(k, k < target ? doc.lineAt(k).text.length : 0); setRefNoRaw(doc, k); shown = await vscode.window.showTextDocument(doc, { viewColumn: ed.viewColumn, preserveFocus: false, selection: new vscode.Selection(pos, pos) }); shown.revealRange(new vscode.Range(target, 0, target, 0), vscode.TextEditorRevealType.InCenter);
       for (let i = 0; i < 25 && !(shown.visibleRanges || []).some(v => target >= v.start.line && target <= v.end.line); i++) await new Promise(q => setTimeout(q, 40)); }
-    const a = shown.selection.active; _meosSigEdgeOn = to === 'sig' ? null : { u, edge: target, a: Math.min(target, a.line) - 1, b: Math.max(target, a.line) + 1 }; _meosSigEdgeLast = ''; meosSigEdgeRepaint(shown); _meosDiaCyc = { u, line: a.line, ch: a.character, tx: doc.lineAt(a.line).text }; meosFofGuardSet(shown);
+    const a = shown.selection.active; _meosOwnJumpAt = Date.now(); setTimeout(() => { try { if (vscode.window.activeTextEditor !== shown || shown.selection.active.line !== a.line || _refNoRawLine !== k) return; _refNoRawLine = -1; _refNoRawUri = ''; refresh(shown); meosAutoFoldSpecLines(shown, false); meosDbg('[diaSig] 着地から3秒= 行' + (a.line + 1) + ' をふつうに戻した'); } catch (_) { } }, MEOS_LAND_QUIET_MS + 50);   /* v5.1.1329 */ _meosSigEdgeOn = to === 'sig' ? null : { u, edge: target, a: Math.min(target, a.line) - 1, b: Math.max(target, a.line) + 1 }; _meosSigEdgeLast = ''; meosSigEdgeRepaint(shown); _meosDiaCyc = { u, line: a.line, ch: a.character, tx: doc.lineAt(a.line).text }; meosFofGuardSet(shown);
     meosDbg('[diaSig] ' + (sc.k + (sc.n || sc.key || '')) + ' ' + at0 + '→' + to + ' 行' + (ln + 1) + '→' + (target + 1) + ' 🚦=' + (sig + 1) + ' カーソル=' + (a.line + 1));
     const _go = !dock && meosDiaPtr({ home: 'go', key: pk + to }); if (!_go && !dock) meosFofSettle(shown, target, { r0, noHome: true });
     setTimeout(() => { try { if (shown.document !== doc || shown.selection.active.line !== a.line) return; shown.revealRange(new vscode.Range(target, 0, target, 0), vscode.TextEditorRevealType.InCenter);   // 飾りが落ち着いてから、もう一度真ん中へ
@@ -46332,7 +46336,8 @@ async function meosAutoFoldSpecLines(editor, force) {
     //   ★俊克の問い「従来から時々発生するカーソルthat飛ぶ原因と同根じゃないのか?」への答え= **同根**。
     //     私の先読みは、その稀な飛びを**毎回起こす形**にしただけ= 仕掛けthatが同じ事の証拠になった。
     const _vis = (ln) => { try { return (editor.visibleRanges || []).some(r => ln >= r.start.line && ln <= r.end.line); } catch (_) { return false; } };
-    const _cur = editor.selection.active.line;
+    let _cur = editor.selection.active.line;
+    if (meosLandQuiet(editor, _cur)) _cur = -1;   /* ★v5.1.1329: 巡回の着地から3秒は、着いた行の FC を開かない(👁️ と同じに静かに着く) */
     // v4.0.440: 読書モードでは**カーソルの塊も畳む相手**(除ける理由=「そこは生データを見せている」が消えるので)
     // ★★v4.0.443/444: **開いているべき塊は、一括の道も触らない**＝ 開けているのは偶然ではなく約束だから
     //   (v4.0.328「カーソルの居る群は触らない」を、Rawの膜にもそのまま当てる)。判定は1つ(meosFcWantsOpen)。

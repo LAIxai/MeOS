@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1329 (2026-12-13)
+- 🚦: landing quietly. For 3 seconds after a D1 / Ⓣ / 🚦 cycle lands, the landing line is not turned Raw and its FC comment line is not unfolded, as in 👁️ mode, so lines don't shift under the pointer and the FC-folding step doesn't fight the jump. If the cursor is still there after 3 seconds, the line turns Raw as usual.
+
 ### v5.1.1328 (2026-12-13)
 - 🚦: D1 / Ⓣ cycling (and the diary start/end buttons) no longer gets pulled back to the 🚦 line. The highlight-FC folding step mistook MeOS's own jump, made while it was folding, for a cursor moved by the fold, and restored the old line.
 
