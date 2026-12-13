@@ -8052,7 +8052,9 @@ function meosCurSigSoon(ed, from) { try { if (Date.now() - _meosUndoAt < 400) re
     await meosSigPut(doc, 'C', '', l, ed); } catch (e) { meosDbg('[sig] C err ' + (e && e.message)); } }, 800); } catch (_) { } }
 async function meosDiaCycle(ed, ln, was, sc, slot) { try {
     const doc = ed.document, u = doc.uri.toString(); let r = meosSigRange(doc, sc); if (!r) { meosDbg('[diaSig] 膜の範囲が無い ' + JSON.stringify(sc)); const pr = sc.k === 'P' ? meosFofPair(doc, sc.n) : null, up = pr && pr.m && pr.m.line < pr.f.line ? pr.m : pr && pr.f; if (up) { await meosFofWarpTo(ed, ln, up.line); meosFofGuardSet(vscode.window.activeTextEditor || ed); } return; }
-    const E0 = meosSigEdgesOf(doc, r), pk = slot ? 'dia2' : 'dia', dock = slot === -1, _ld = _meosDiaLand; _meosDiaLand = null; if (!dock && _ld && _ld.u === u && _ld.line === ln && _ld.top === meosDiaTopLine(ed)) meosDiaPtr({ home: 'set', key: pk });
+    // ★v5.1.1323(俊克 1322 改良1「🚦もD1もポインターが追従しない」): 実測(events.log)= 運んではいたが、日記の先頭はファイルの頭(8行目)で真ん中に着けず y=371、末尾と途中は y=661。
+    //   控えが1つだったので押すたびに上書きされ、次の行き先と違う高さへ運んでいた→ 控えを行き先ごとに分ける(diatop/diaend/diasig・2つ目の札は dia2…)
+    const E0 = meosSigEdgesOf(doc, r), pk = slot === 2 ? 'dia3' : slot ? 'dia2' : 'dia', dock = slot === -1, _ld = _meosDiaLand; _meosDiaLand = null; if (!dock && _ld && _ld.u === u && _ld.line === ln && _ld.top === meosDiaTopLine(ed)) meosDiaPtr({ home: 'set', key: pk + (_ld.to || '') });   /* ★v5.1.1323: 控えは行き先(top/end/sig)ごと */
     const at0 = ln === E0.top ? 'top' : ln === E0.end ? 'end' : 'sig', r0 = meosFofRowOf(ed, ln), c = was && was.uri === u && was.b ? was.b.line : -1, cy = _meosDiaCyc;
     const landed = !!cy && cy.u === u && cy.line === c && cy.ch === was.b.character && c < doc.lineCount && doc.lineAt(c).text === cy.tx; let sig = meosSigIn(doc, sc, r);
     if (c > r.line && c < r.end && c !== ln && !landed && !(sig >= 0 && c === sig - 1) && !meosPzIsSigLine(doc, c) && !meosIsRuleAny(doc.lineAt(c).text)) { await meosSigPutSc(doc, sc, c, ed); r = meosSigRange(doc, sc); if (!r) return; sig = meosSigIn(doc, sc, r); }
@@ -8066,9 +8068,9 @@ async function meosDiaCycle(ed, ln, was, sc, slot) { try {
       for (let i = 0; i < 25 && !(shown.visibleRanges || []).some(v => target >= v.start.line && target <= v.end.line); i++) await new Promise(q => setTimeout(q, 40)); }
     const a = shown.selection.active; _meosSigEdgeOn = to === 'sig' ? null : { u, edge: target, a: Math.min(target, a.line) - 1, b: Math.max(target, a.line) + 1 }; _meosSigEdgeLast = ''; meosSigEdgeRepaint(shown); _meosDiaCyc = { u, line: a.line, ch: a.character, tx: doc.lineAt(a.line).text }; meosFofGuardSet(shown);
     meosDbg('[diaSig] ' + (sc.k + (sc.n || sc.key || '')) + ' ' + at0 + '→' + to + ' 行' + (ln + 1) + '→' + (target + 1) + ' 🚦=' + (sig + 1) + ' カーソル=' + (a.line + 1));
-    const _go = !dock && meosDiaPtr({ home: 'go', key: pk }); if (!_go && !dock) meosFofSettle(shown, target, { r0, noHome: true });
+    const _go = !dock && meosDiaPtr({ home: 'go', key: pk + to }); if (!_go && !dock) meosFofSettle(shown, target, { r0, noHome: true });
     setTimeout(() => { try { if (shown.document !== doc || shown.selection.active.line !== a.line) return; shown.revealRange(new vscode.Range(target, 0, target, 0), vscode.TextEditorRevealType.InCenter);   // 飾りが落ち着いてから、もう一度真ん中へ
-        setTimeout(() => { try { if (shown.selection.active.line === a.line) _meosDiaLand = { u, line: target, top: meosDiaTopLine(shown) }; } catch (_) { } }, 120); } catch (_) { } }, 150);
+        setTimeout(() => { try { if (shown.selection.active.line === a.line) _meosDiaLand = { u, line: target, top: meosDiaTopLine(shown), to }; } catch (_) { } }, 120); } catch (_) { } }, 150);
   } catch (e) { meosDbg('[diaSig] err ' + (e && e.message)); } }
 function meosPzSigAt() { return false; }   // v5.1.1254: 🚦は表の線でなく🚥と同じ印になった(棚は使わない)
 function meosOneBtnLine(doc, i) { return meosTblBtnAt(doc, i); }

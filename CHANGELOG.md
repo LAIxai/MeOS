@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1323 (2026-12-13)
+- 🚦: the pointer now follows the D1 / 🚦 / Ⓣ labels when cycling. The remembered pointer spot is kept per destination (start / end / middle) and per label slot; before, one shared spot was overwritten each press, and the diary start (near the top of the file, so it can't be centred) landed at a different height.
+
 ### v5.1.1322 (2026-12-13)
 - 🚦: the 🚦 icon on a 🚦 line is now pressable everywhere (pointer hand) and acts like the first label, matching the 🚦 on a membrane's inner line.
 - 🚦: fixed two 🚦 lines standing side by side in today's diary (a D1 one and a D1 Ⓣ one). Inside today's diary the Ⓣ 🚦 also serves as D1's current place, so no separate D1 🚦 is written there.
