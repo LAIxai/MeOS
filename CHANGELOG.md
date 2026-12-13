@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1311 (2026-12-13)
+- Open VSX description: the ✒️ emoji is removed from the tagline ("MeOS — a fountain pen for one-file writers"); the emoji pen is dark and hard to see on dark pages.
+
 ### v5.1.1310 (2026-12-13)
 - README tagline: the ✒️ emoji after MeOS is now the upright white fountain-pen nib, which stays visible on dark backgrounds.
 
