@@ -7939,7 +7939,7 @@ function meosFofSettle(shown, to, o) {
 //   🚦が無い膜から別の所へワープした時(ワープ= マウス/キー以外の動き)、その膜の最後に居た場所に🚦の線を書く。最初に字で飛んだ着地にも書く
 // ★v5.1.1328(俊克 1327 バグ1「D1 で日記の先頭へ飛ぶ事もあるが、何度も試すと🚦の行や 596 の行末に移る・なぜこんなに不安定か」):
 //   実測= [fcFold]「カーソルを動かされた 598→9 → 覚えた行へ戻す」。ハイライトの FC 行を畳む係が、畳んでいる最中に D1 で飛んだのを『畳みが隠れたカーソルを外の膜の頭へ送った』と取り違え、🚦の行へ引き戻していた
-let _meosOwnJumpAt = 0;
+let _meosOwnJumpAt = 0, _meosCycHome = null;
 // ★v5.1.1329(俊克 12.13 pm06:21「移動の時は Raw に展開しない・👁️✒️モードのように処理し、3秒くらい待ってそこが Raw にすべき所なら Raw に。着地した瞬間に Raw にしようとするから駄目」):
 //   着いた行(setRefNoRaw の行)は、着地から MEOS_LAND_QUIET_MS の間は生にせず FC 行も開かない= 行がずれず、畳む係とカーソルを取り合わない。過ぎてもそこに居れば生に戻す
 const MEOS_LAND_QUIET_MS = 3000;
@@ -8066,6 +8066,7 @@ async function meosDiaCycle(ed, ln, was, sc, slot) { try {
     const E0 = meosSigEdgesOf(doc, r), pk = slot === 9 ? 'dia9' : slot === 2 ? 'dia3' : slot ? 'dia2' : 'dia',   /* v5.1.1324: 🚦(9)は D1 と別の控え */ dock = slot === -1, _ld = _meosDiaLand; _meosDiaLand = null; if (!dock && _ld && _ld.u === u && _ld.line === ln && _ld.top === meosDiaTopLine(ed)) meosDiaPtr({ home: 'set', key: pk + (_ld.to || '') });   /* ★v5.1.1323: 控えは行き先(top/end/sig)ごと */
     const at0 = ln === E0.top ? 'top' : ln === E0.end ? 'end' : 'sig', r0 = meosFofRowOf(ed, ln), c = was && was.uri === u && was.b ? was.b.line : -1, cy = _meosDiaCyc;
     const landed = !!cy && cy.u === u && cy.line === c && cy.ch === was.b.character && c < doc.lineCount && doc.lineAt(c).text === cy.tx; let sig = meosSigIn(doc, sc, r);
+    if (c > r.line && c < r.end && !landed && was && was.b && !meosPzIsSigLine(doc, c) && !meosIsRuleAny(doc.lineAt(c).text)) _meosCycHome = { u, line: c, ch: was.b.character, tx: doc.lineAt(c).text };   /* ★v5.1.1330(俊克 1329 改良1「一巡すると文字カーソルが行末に変わる」): 巡回を始めた時の桁を覚え、🚦へ戻る時はそこへ */
     const _fcUp = (x) => { while (x > r.line + 1 && /^\s*<!--\s*Mew!FC\b/.test(doc.lineAt(x).text)) x--; return x; };   /* ★v5.1.1327(俊克 1326 バグ1「1巡するたびに最初の文字カーソルの位置が動く」= ハイライトの行の下に FC の行があると🚦は FC の下に置く(meosSigPut)のに、戻りは🚦の1つ上= FC の行に着いていた): 🚦の上の FC の行は飛ばす */
     if (c > r.line && c < r.end && c !== ln && !landed && !(sig >= 0 && c === _fcUp(sig - 1)) && !meosPzIsSigLine(doc, c) && !meosIsRuleAny(doc.lineAt(c).text)) { await meosSigPutSc(doc, sc, c, ed); r = meosSigRange(doc, sc); if (!r) return; sig = meosSigIn(doc, sc, r); }
     { const v = doc.version; await meosDiaEdgeClean(ed, sc); if (doc.version !== v) { r = meosSigRange(doc, sc); if (!r) return; sig = meosSigIn(doc, sc, r); } } const E = meosSigEdgesOf(doc, r);
@@ -8074,7 +8075,7 @@ async function meosDiaCycle(ed, ln, was, sc, slot) { try {
     if (to === 'top') { target = E.top >= 0 ? E.top : r.line; k = target + 1; while (k < r.end && bad(k)) k++; }
     else if (to === 'sig') { target = sig; const _u = _fcUp(sig - 1); k = _u > r.line && !bad(_u) && !/^\s*<!--\s*Mew!FC\b/.test(doc.lineAt(_u).text) ? _u : sig - 1 > r.line && !bad(sig - 1) ? sig - 1 : sig + 1 < r.end && !bad(sig + 1) ? sig + 1 : sig; } else { target = E.end >= 0 ? E.end : r.end; k = r.end - 1; while (k > r.line + 1 && bad(k)) k--; }
     { _meosOwnJumpAt = Date.now(); try { await vscode.commands.executeCommand('editor.unfold', { selectionLines: [k], levels: 20, direction: 'up' }); } catch (_) { }
-      const pos = new vscode.Position(k, k < target ? doc.lineAt(k).text.length : 0); setRefNoRaw(doc, k); shown = await vscode.window.showTextDocument(doc, { viewColumn: ed.viewColumn, preserveFocus: false, selection: new vscode.Selection(pos, pos) }); shown.revealRange(new vscode.Range(target, 0, target, 0), vscode.TextEditorRevealType.InCenter);
+      const _h = _meosCycHome, pos = (to === 'sig' && _h && _h.u === u && _h.line === k && doc.lineAt(k).text === _h.tx) ? new vscode.Position(k, Math.min(_h.ch, doc.lineAt(k).text.length)) : new vscode.Position(k, k < target ? doc.lineAt(k).text.length : 0); setRefNoRaw(doc, k); shown = await vscode.window.showTextDocument(doc, { viewColumn: ed.viewColumn, preserveFocus: false, selection: new vscode.Selection(pos, pos) }); shown.revealRange(new vscode.Range(target, 0, target, 0), vscode.TextEditorRevealType.InCenter);
       for (let i = 0; i < 25 && !(shown.visibleRanges || []).some(v => target >= v.start.line && target <= v.end.line); i++) await new Promise(q => setTimeout(q, 40)); }
     const a = shown.selection.active; _meosOwnJumpAt = Date.now(); setTimeout(() => { try { if (vscode.window.activeTextEditor !== shown || shown.selection.active.line !== a.line || _refNoRawLine !== k) return; _refNoRawLine = -1; _refNoRawUri = ''; refresh(shown); meosAutoFoldSpecLines(shown, false); meosDbg('[diaSig] 着地から3秒= 行' + (a.line + 1) + ' をふつうに戻した'); } catch (_) { } }, MEOS_LAND_QUIET_MS + 50);   /* v5.1.1329 */ _meosSigEdgeOn = to === 'sig' ? null : { u, edge: target, a: Math.min(target, a.line) - 1, b: Math.max(target, a.line) + 1 }; _meosSigEdgeLast = ''; meosSigEdgeRepaint(shown); _meosDiaCyc = { u, line: a.line, ch: a.character, tx: doc.lineAt(a.line).text }; meosFofGuardSet(shown);
     meosDbg('[diaSig] ' + (sc.k + (sc.n || sc.key || '')) + ' ' + at0 + '→' + to + ' 行' + (ln + 1) + '→' + (target + 1) + ' 🚦=' + (sig + 1) + ' カーソル=' + (a.line + 1));

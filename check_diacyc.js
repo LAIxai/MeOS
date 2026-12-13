@@ -122,5 +122,7 @@ const press = async (w) => { if (w === 'sig') { const l = find('🚦'); fire(l, 
     ok(L > 0 && L <= lv && lines.some(t => /🚦/.test(t)), '★v5.1.1321 D1 を押す= 日記線膜の先頭へ', [L, lv, lines]); }
   { lines.splice(find('二') + 1, 0, '<!-- Mew!FC **not (白/黄) -->'); ed.document.version++; const L2 = find('二'); fire(L2, 1, 1); fire(L2, 1, 1); await press('sig'); await press('▼'); await press('▲');
     ok(cur() === '二', '★v5.1.1327 ハイライトの FC の行が🚦の上にあっても、1巡して元の行へ戻る', [cur(), lines]); }
+  { const L2 = find('二'); fire(L2, 0, 1); fire(L2, 0, 1); await press('sig'); await press('▼'); await press('▲');
+    ok(cur() === '二' && ed.selection.active.character === 0, '★v5.1.1330 1巡して元の桁へ戻る(行末でなく)', [cur(), ed.selection.active.character]); }
   console.log(ng ? 'NG ' + ng : '全項目 PASS'); process.exit(ng ? 1 : 0);
 })();
