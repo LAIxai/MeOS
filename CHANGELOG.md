@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1327 (2026-12-13)
+- 🚦: after a full cycle the text cursor comes back to the line it started on, even when that line carries a highlight (its FC comment line sits between the text and the 🚦). Before, each cycle moved it down one line.
+
 ### v5.1.1326 (2026-12-13)
 - 🚦: the pointer is carried to the label once more after the screen has settled, so it also lands right at the diary start (the top of the file, which draws last).
 
