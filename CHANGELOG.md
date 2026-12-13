@@ -4,6 +4,11 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1324 (2026-12-13)
+- 🚦: pressing the left half of the middle 🚦 no longer drops into Raw (it landed one column early and did nothing).
+- 🚦: the 🚦 icon keeps its own remembered pointer spot, separate from D1, so pressing D1 after cycling with 🚦 no longer brings the pointer over the 🚦.
+- 🚦: after the pointer is carried to a label it shows the hand at once (a mouse-moved event is sent), instead of the text-cursor shape.
+
 ### v5.1.1323 (2026-12-13)
 - 🚦: the pointer now follows the D1 / 🚦 / Ⓣ labels when cycling. The remembered pointer spot is kept per destination (start / end / middle) and per label slot; before, one shared spot was overwritten each press, and the diary start (near the top of the file, so it can't be centred) landed at a different height.
 
