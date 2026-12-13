@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1319 (2026-12-13)
+- 🚦: the left-red and right-red diary buttons (diary start / diary end) now sit right of the 🚦 Ⓣ / C labels, on the 🚦 line and on the inner lines of a membrane, in files with a diary band. Same targets as the tab bar's left and right red; no need to go up to the tab bar or hold Shift.
+
 ### v5.1.1318 (2026-12-13)
 - README: "⏰DB" → "⏰Database" in the Markdown Warpup line, so the bottom line is the widest.
 
