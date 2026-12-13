@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1317 (2026-12-13)
+- README: "Your lifelong Diary" → "My lifelong Diary" (it is a diary for yourself, and it goes with Me).
+
 ### v5.1.1316 (2026-12-13)
 - README: the summary line is now "MeOS : Your lifelong Diary — One File, One Stop, Me Writer" with the fountain-pen nib.
 
