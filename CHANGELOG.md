@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1328 (2026-12-13)
+- 🚦: D1 / Ⓣ cycling (and the diary start/end buttons) no longer gets pulled back to the 🚦 line. The highlight-FC folding step mistook MeOS's own jump, made while it was folding, for a cursor moved by the fold, and restored the old line.
+
 ### v5.1.1327 (2026-12-13)
 - 🚦: after a full cycle the text cursor comes back to the line it started on, even when that line carries a highlight (its FC comment line sits between the text and the 🚦). Before, each cycle moved it down one line.
 

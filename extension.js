@@ -7937,6 +7937,9 @@ function meosFofSettle(shown, to, o) {
 //   ★v5.1.1253(俊克 am10:59「🚦は勝手に移動しない方が使い易い・移動したい時は直接その点線を消す・別の場所にワープした時に最後に居た場所に点線を書き込む」):
 //   🚦の線は残す(膜を出ても消さない・カーソルが動いても動かない)= 膜ごとの栞。字(c 等)と▲の札はその🚦へ戻る。消したい時は俊克がその点線を消す。
 //   🚦が無い膜から別の所へワープした時(ワープ= マウス/キー以外の動き)、その膜の最後に居た場所に🚦の線を書く。最初に字で飛んだ着地にも書く
+// ★v5.1.1328(俊克 1327 バグ1「D1 で日記の先頭へ飛ぶ事もあるが、何度も試すと🚦の行や 596 の行末に移る・なぜこんなに不安定か」):
+//   実測= [fcFold]「カーソルを動かされた 598→9 → 覚えた行へ戻す」。ハイライトの FC 行を畳む係が、畳んでいる最中に D1 で飛んだのを『畳みが隠れたカーソルを外の膜の頭へ送った』と取り違え、🚦の行へ引き戻していた
+let _meosOwnJumpAt = 0;
 let _meosFofGuard = null, _meosPzPrev = null, _meosPzCur = null;
 function meosPzIsSigLine(doc, i) { try { return /🚦[ \t]*m(?:P[1-7]|[TCOD])[ \t]*=/.test(doc.lineAt(i).text); } catch (_) { return false; } }   // v5.1.1263: 日記の🚦(mT)も同じ= Cmd/Opt ジャンプが止まる・最後の場所に数えない
 // ★v5.1.1263(俊克 12.10 pm04:45 改良1「🚦の右端に削除ボタン💥・日記でも🚦を立てよう= 意味は従来の最後に居た場所・前日の日記のコピーを修正しているとどこが最前線か分からなくなる」):
@@ -8066,7 +8069,7 @@ async function meosDiaCycle(ed, ln, was, sc, slot) { try {
     const bad = (x) => meosIsRuleAny(doc.lineAt(x).text) || meosPzIsSigLine(doc, x);
     if (to === 'top') { target = E.top >= 0 ? E.top : r.line; k = target + 1; while (k < r.end && bad(k)) k++; }
     else if (to === 'sig') { target = sig; const _u = _fcUp(sig - 1); k = _u > r.line && !bad(_u) && !/^\s*<!--\s*Mew!FC\b/.test(doc.lineAt(_u).text) ? _u : sig - 1 > r.line && !bad(sig - 1) ? sig - 1 : sig + 1 < r.end && !bad(sig + 1) ? sig + 1 : sig; } else { target = E.end >= 0 ? E.end : r.end; k = r.end - 1; while (k > r.line + 1 && bad(k)) k--; }
-    { try { await vscode.commands.executeCommand('editor.unfold', { selectionLines: [k], levels: 20, direction: 'up' }); } catch (_) { }
+    { _meosOwnJumpAt = Date.now(); try { await vscode.commands.executeCommand('editor.unfold', { selectionLines: [k], levels: 20, direction: 'up' }); } catch (_) { }
       const pos = new vscode.Position(k, k < target ? doc.lineAt(k).text.length : 0); setRefNoRaw(doc, k); shown = await vscode.window.showTextDocument(doc, { viewColumn: ed.viewColumn, preserveFocus: false, selection: new vscode.Selection(pos, pos) }); shown.revealRange(new vscode.Range(target, 0, target, 0), vscode.TextEditorRevealType.InCenter);
       for (let i = 0; i < 25 && !(shown.visibleRanges || []).some(v => target >= v.start.line && target <= v.end.line); i++) await new Promise(q => setTimeout(q, 40)); }
     const a = shown.selection.active; _meosSigEdgeOn = to === 'sig' ? null : { u, edge: target, a: Math.min(target, a.line) - 1, b: Math.max(target, a.line) + 1 }; _meosSigEdgeLast = ''; meosSigEdgeRepaint(shown); _meosDiaCyc = { u, line: a.line, ch: a.character, tx: doc.lineAt(a.line).text }; meosFofGuardSet(shown);
@@ -8696,7 +8699,7 @@ function meosOrganSkipPast(doc, r3, down) { try { const S = meosRule3Heads(doc),
     if (!down && (r === 10 || r === 12 || r === 14 || r === 16 || r === 18)) { let h = -1; for (const x of S) if (x < r3 && R.get(x) === r - 1 && x > h) h = x; if (h >= 0 && endOf(h, r - 1) === r3) return h; }
   } catch (_) { } return -1; }
 // ★v5.1.1124: 海馬(最後に居た場所)/大脳皮質(先頭)へ行く= 閉じていれば開いてから飛ぶ(閉じた帯の中は畳まれていて見えない)
-async function meosOrganGo(ed, which, part) { try { const doc = ed.document; let h = -1, line = -1, ch = 0;
+async function meosOrganGo(ed, which, part) { try { _meosOwnJumpAt = Date.now(); const doc = ed.document; let h = -1, line = -1, ch = 0;
     if (which === 'hip') { const r = meosHippoRange(doc); if (!r) return; h = r.head; const t = meosHippoTarget(doc); line = t ? t.line : r.s; ch = t ? (t.ch || 0) : 0; }
     else if (which === 'dia') { const r = meosDiaryRange(doc); if (!r) return; h = r.head; const t = meosDiaryTarget(doc, part === 'O' ? 'meosDiaryLastOther' : part === 'P' ? 'meosDiaryPrevOther' : part === 'Q' ? 'meosDiaryPrev2Other' : undefined); line = t ? t.line : r.s; ch = t ? (t.ch || 0) : 0; if (part === 'A') { line = r.s; ch = 0; } else if (part === 'Z') { line = r.e; ch = 0; } if (part === 'A' || part === 'Z') { let H = 60; try { const v = (ed.visibleRanges || [])[0]; if (v) H = Math.max(20, v.end.line - v.start.line + 1); } catch (_) { } meosDiaGuardSet({ u: doc.uri.toString(), a: Math.max(0, line - H), b: line + H }); } else meosDiaGuardSet(null); }   // ★v5.1.1152(俊克 1144 改良2→ 12.05 pm08:01「Me Dockで」): 見開き日記の左頁 A= 日記開始線の次の行・右頁 Z= 閉じ線の直ぐ手前・真中 M= 最後に居た場所   // v5.1.1141: 日記の最後に居た場所
     else if (MEOS_ORGAN_R[which]) { const r = meosOrganRRange(doc, which); if (!r) return; h = r.head; const t = meosOrganRTarget(doc, which); line = t ? t.line : r.s; ch = t ? (t.ch || 0) : 0; }
@@ -46478,7 +46481,7 @@ async function meosAutoFoldSpecLines(editor, force) {
       const _selB218 = editor.selection, _topB218 = (editor.visibleRanges && editor.visibleRanges.length) ? editor.visibleRanges[0].start.line : -1;
       if (heads.length) await vscode.commands.executeCommand('editor.fold', { selectionLines: heads });
       try { const _cNow = editor.selection.active.line, _cWas = _selB218 ? _selB218.active.line : -1;
-        if (_cWas >= 0 && _cNow !== _cWas && !heads.some(h => h === _cWas || h === _cWas - 1)) {
+        if (_cWas >= 0 && _cNow !== _cWas && !heads.some(h => h === _cWas || h === _cWas - 1) && Date.now() - _meosOwnJumpAt > 2500) {   /* ★v5.1.1328: MeOS が自分で飛ばした直後(🚦/D1/Ⓣ の巡回・見開き)は畳みのせいでない */
           meosDbg('[fcFold] カーソルを動かされた ' + (_cWas + 1) + '→' + (_cNow + 1) + ' → 外の膜を開き、覚えた行へ戻す 上端=' + (_topB218 + 1));
           try { await vscode.commands.executeCommand('editor.unfold', { selectionLines: [_cNow] }); } catch (_) { }
           editor.selection = _selB218;
