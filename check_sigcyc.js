@@ -112,7 +112,7 @@ const press = async (w) => { if (w === 'sig') { const l = find('🚦'); fire(l, 
 const D = ed.document, lab = (x) => { const l = find(x); return T.meosSigLabels(D, l, null).map(q => q.t).join(' '); };
 (async () => {
   T.meosPuzzleFSet(D, 5, 'c_20261211F100000JST');
-  ok(lab('今日1') === 'Ⓣ' && lab('子1') === 'Ⓣ C', '★今日の日記= Ⓣ・その中の膜= Ⓣ C', [lab('今日1'), lab('子1')]);
+  ok(lab('今日1') === 'D1 Ⓣ' && lab('子1') === 'D1 Ⓣ C', '★v5.1.1321 今日の日記= D1 Ⓣ・その中の膜= D1 Ⓣ C', [lab('今日1'), lab('子1')]);
   ok(lab('脳1') === 'CL' && lab('B1') === 'CL C', '★左脳= CL・その中の膜= CL C', [lab('脳1'), lab('B1')]);
   ok(lab('P1行') === 'P5' && lab('C1') === 'P5 C' && lab('頭') === '', '★パズル= P5・その中の膜= P5 C・膜の外= 無し', [lab('P1行'), lab('C1')]);
   const jump = async (x) => { T.meosPzSigWatch({ textEditor: ed, selections: [ed.selection], kind: 2 }); const put = () => { const p = new Position(find(x), 0), s = new stub.Selection(p, p); ed.selection = s; ed.selections = [s]; }; put(); T.meosPzSigWatch({ textEditor: ed, selections: [ed.selection], kind: undefined }); await new Promise(r => setTimeout(r, 200)); put(); await new Promise(r => setTimeout(r, 1200)); };

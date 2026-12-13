@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1321 (2026-12-13)
+- 🚦: the diary band gets its own label, red **D1**, like P1–P6 for puzzles. Press it to cycle middle (🚦) → diary start → diary end → 🚦. Labels read 🚦 D1 C, or 🚦 D1 Ⓣ C inside today's diary. The left-red / right-red buttons added to the 🚦 line in 1319–1320 are removed (they stay on the tab bar and in Navigate Me).
+
 ### v5.1.1320 (2026-12-13)
 - 🚦: the diary buttons now frame the label — 🚦 left-red Ⓣ right-red / 🚦 left-red C right-red (Ⓣ and C play the bookmark-red role). They appear only on lines inside the diary band; a 🚦 outside it (e.g. a puzzle P5 elsewhere) shows no diary buttons.
 
