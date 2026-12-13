@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1326 (2026-12-13)
+- 🚦: the pointer is carried to the label once more after the screen has settled, so it also lands right at the diary start (the top of the file, which draws last).
+
 ### v5.1.1325 (2026-12-13)
 - 🚦: a wider gap between the 🚦 icon and the first label (D1 / P5 / Ⓣ …), so a press near their border no longer hits the wrong one.
 

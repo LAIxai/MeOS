@@ -8072,6 +8072,7 @@ async function meosDiaCycle(ed, ln, was, sc, slot) { try {
     meosDbg('[diaSig] ' + (sc.k + (sc.n || sc.key || '')) + ' ' + at0 + '→' + to + ' 行' + (ln + 1) + '→' + (target + 1) + ' 🚦=' + (sig + 1) + ' カーソル=' + (a.line + 1));
     const _go = !dock && meosDiaPtr({ home: 'go', key: pk + to }); if (!_go && !dock) meosFofSettle(shown, target, { r0, noHome: true });
     setTimeout(() => { try { if (shown.document !== doc || shown.selection.active.line !== a.line) return; shown.revealRange(new vscode.Range(target, 0, target, 0), vscode.TextEditorRevealType.InCenter);   // 飾りが落ち着いてから、もう一度真ん中へ
+        if (_go) setTimeout(() => { try { if (vscode.window.activeTextEditor === shown && shown.selection.active.line === a.line) meosDiaPtr({ home: 'go', key: pk + to }); } catch (_) { } }, 250);   /* ★v5.1.1326(俊克 1325 バグ1「日記膜の先頭だけ大きく外れる・ポインターを動かさないと移動しない」= 実測 先頭だけ着いてから押すまで5〜24秒(末尾/途中は1〜2秒)。運ぶ合図は画面が飛んだ直後の1回だけ→ ファイルの頭(日記の帯の大きな絵)は描き終わりが遲い): 落ち着いてからもう1回運ぶ */
         setTimeout(() => { try { if (shown.selection.active.line === a.line) _meosDiaLand = { u, line: target, top: meosDiaTopLine(shown), to }; } catch (_) { } }, 120); } catch (_) { } }, 150);
   } catch (e) { meosDbg('[diaSig] err ' + (e && e.message)); } }
 function meosPzSigAt() { return false; }   // v5.1.1254: 🚦は表の線でなく🚥と同じ印になった(棚は使わない)
