@@ -8003,13 +8003,20 @@ function meosSigBase(doc) { const k = doc.uri.toString(); if (_meosSigBase.uri =
   if (doc.languageId === 'markdown') for (const sc of [{ k: 'T' }, { k: 'D', key: 'D1' }].concat([1, 2, 3, 4, 5, 6].map(n => ({ k: 'P', n })), MEOS_SIG_ORGANS.map(key => ({ k: 'O', key })))) { if (sc.k !== 'P' && !meosRule3Heads(doc).size) continue; const r = meosSigRange(doc, sc); if (r) list.push({ sc, r }); }
   return _meosSigBase = { uri: k, ver: doc.version, list, edges: null }; }
 // その行の居場所= [外側の特別な場所(own があればそれ), その中の膜 C]
-function meosSigScopes(doc, ln, own) { const B = meosSigBase(doc).list, T = B.find(b => b.sc.k === 'T'); let sp = null;
-  if (own && own.k !== 'C') { const b = B.find(q => q.sc.k === own.k && q.sc.n === own.n && q.sc.key === own.key); sp = { sc: own, r: b ? b.r : null }; }
-  else for (const b of B) if (b.sc.k !== 'D' && b.r.line < ln && ln < b.r.end && (!sp || b.r.end - b.r.line < sp.r.end - sp.r.line)) sp = b;
-  const dz = (!sp || sp.sc.k === 'T') ? B.find(b => b.sc.k === 'D' && b.r.line < ln && ln < b.r.end) : null;   /* ★v5.1.1321: 日記線膜= 一番外の枠 D1(P5 と同じ役)。今日の日記はその中の Ⓣ */
+function meosSigScopes(doc, ln, own) { const B = meosSigBase(doc).list, T = B.find(b => b.sc.k === 'T');
+  // ★v5.1.1331(俊克 12.14 am08:44 改良1「パズルcで飛んできたら🚦が2つ並ぶ= CR C と P5。1本化して 🚦CR C P5 × に」): 札は、その行を囲む枠を外から内へ全部(D1/CR…/P/Ⓣ/C)。1つの🚦が全部の枠の「最後の場所」を兼ねる
+  const fr = B.filter(b => b.r.line < ln && ln < b.r.end); if (own && own.k !== 'C' && !fr.some(b => b.sc.k === own.k && b.sc.n === own.n && b.sc.key === own.key)) { const b = B.find(q => q.sc.k === own.k && q.sc.n === own.n && q.sc.key === own.key); fr.push({ sc: own, r: b ? b.r : { line: -1, end: Infinity } }); }
   let inn = null; if (doc.languageId === 'markdown') for (const p of collectPairs(doc, { excludeIndex: false })) if (p.start < ln && ln < p.end && (!inn || p.end - p.start < inn.end - inn.start)) inn = p;
-  if (inn && ((T && inn.start === T.r.line) || isMetaMembraneId(inn.id) || (sp && sp.r && inn.start < sp.r.line && inn.end > sp.r.end))) inn = null;
-  return [dz ? dz.sc : null, sp ? sp.sc : null, inn ? { k: 'C', id: inn.id, at: inn.start } : null].filter(Boolean); }
+  if (inn && ((T && inn.start === T.r.line) || isMetaMembraneId(inn.id) || fr.some(b => Math.abs(b.r.line - inn.start) <= 1 && Math.abs(b.r.end - inn.end) <= 1))) inn = null;
+  const all = fr.map(b => ({ sc: b.sc, w: b.r.end - b.r.line })); if (inn) all.push({ sc: { k: 'C', id: inn.id, at: inn.start }, w: inn.end - inn.start });
+  return all.sort((a, b) => b.w - a.w).map(x => x.sc); }
+// ★v5.1.1331: 隣り合う🚦(2行以内)は1本に= 内側の🚦の札が外側の🚦の枠も持っていれば、外側の🚦を消す
+async function meosSigMerge(doc, ed) { try { for (let guard = 0; guard < 6; guard++) { const L = meosSigList(doc); let del = -1;
+      for (const a of L) { const oa = meosSigOwn(a), ra = oa && (oa.k === 'O' || oa.k === 'D') ? meosSigRange(doc, oa) : null; if (!ra) continue;   /* 消すのは器官(CR…)と D1 の🚦だけ= P/Ⓣ/C の🚦はそれぞれの仕組みが探すので残す */
+        for (const b of L) { if (b === a || Math.abs(b.line - a.line) > 2) continue; const ob = meosSigOwn(b) || meosSigScopes(doc, b.line, null).find(q => q.k === 'C'), rb = ob ? meosSigRange(doc, ob) : null; if (!rb || rb.end - rb.line >= ra.end - ra.line) continue;
+          if (meosSigScopes(doc, b.line, meosSigOwn(b)).some(q => q.k === oa.k && q.n === oa.n && q.key === oa.key)) { del = a.line; break; } } if (del >= 0) break; }
+      if (del < 0) return; const we = new vscode.WorkspaceEdit(); we.delete(doc.uri, new vscode.Range(del, 0, Math.min(del + 1, doc.lineCount), 0));
+      if (ed && ed.document === doc) await meosShelfEditNoHist(ed, () => vscode.workspace.applyEdit(we), del, -1); else await vscode.workspace.applyEdit(we); meosDbg('[sig] 隣の🚦を1本に= 行' + (del + 1) + ' を消した'); } } catch (e) { meosDbg('[sig] merge err ' + (e && e.message)); } }
 function meosSigLabels(doc, ln, own) { return meosSigScopes(doc, ln, own).map(sc => { if (sc.k === 'T') return { sc, t: '\u24c9', c: '#2e9d3a' }; if (sc.k === 'D') return { sc, t: 'D1', c: '#d0392b' }; if (sc.k === 'C') return { sc, t: 'C', c: '#ffffff', b: '#3794ff' }; if (sc.k === 'O') return { sc, t: sc.key, c: sc.key.charAt(0) === 'C' ? '#d6498a' : '#c77700' };
     return sc.n === 7 ? { sc, t: '\u2665', c: '#e53935' } : { sc, t: 'P' + sc.n, c: meosPuzzleColor(MEOS_PUZZLE_LETTERS.charAt(sc.n - 1), 0.95) }; }); }
 function meosSigOwn(sg) { return sg.k === 'P' ? { k: 'P', n: sg.n } : sg.k === 'O' ? { k: 'O', key: sg.name.slice(0, 2) } : sg.k === 'T' ? { k: 'T' } : sg.k === 'D' ? { k: 'D', key: 'D1' } : null; }
@@ -8048,7 +8055,7 @@ async function meosSigPut(doc, k, key, L, ed) { try {
     const old = meosSigList(doc).filter(q => q.k === k && (k === 'C' || (k === 'P' ? q.n === key : q.name.slice(0, 2) === key))).map(q => q.line); if (L >= 0 && old.length === 1 && old[0] === L + 1) return;
     for (let q = old.length - 1; q >= 0; q--) { const i = old[q], we = new vscode.WorkspaceEdit(); we.delete(doc.uri, new vscode.Range(i, 0, Math.min(i + 1, doc.lineCount), 0)); await run(we, i, -1); if (i <= L) L--; }
     if (L < 0) { if (old.length) meosDbg('[sig] 前の🚦' + k + ' を消した'); return; } if (k === 'P') { await meosPzSigWrite(doc, key, L, ed); return; }
-    const ind = (doc.lineAt(L).text.match(/^\s*/) || [''])[0], we = new vscode.WorkspaceEdit(); we.insert(doc.uri, new vscode.Position(L + 1, 0), (L + 1 >= doc.lineCount ? '\n' : '') + ind + wrapRefMark(doc, '{* \ud83d\udea6m' + k + '=' + (k === 'C' ? 'C' : key) + '_' + meosMembraneStamp(new Date()) + ' // Last place ' + (k === 'C' ? 'in this membrane' : 'here') + ' *}') + '\n'); await run(we, L + 1, 1); meosDbg('[sig] 🚦' + (k === 'C' ? 'C' : key) + ' を書いた 行' + (L + 2));
+    const ind = (doc.lineAt(L).text.match(/^\s*/) || [''])[0], we = new vscode.WorkspaceEdit(); we.insert(doc.uri, new vscode.Position(L + 1, 0), (L + 1 >= doc.lineCount ? '\n' : '') + ind + wrapRefMark(doc, '{* \ud83d\udea6m' + k + '=' + (k === 'C' ? 'C' : key) + '_' + meosMembraneStamp(new Date()) + ' // Last place ' + (k === 'C' ? 'in this membrane' : 'here') + ' *}') + '\n'); await run(we, L + 1, 1); meosDbg('[sig] 🚦' + (k === 'C' ? 'C' : key) + ' を書いた 行' + (L + 2)); await meosSigMerge(doc, ed);
   } catch (e) { meosDbg('[sig] err ' + (e && e.message)); } }
 // 膜へ飛んで入った(マウス/キー以外)= C の🚦をその膜へ。落ち着いてから(0.8秒)・1つだけ
 let _meosCurSigT = null, _meosCurSigFrom = null, _meosUndoAt = 0;
@@ -8104,7 +8111,7 @@ async function meosPzSigWrite(doc, n, L, ed) { try {
     const ind = (doc.lineAt(L).text.match(/^\s*/) || [''])[0], tx = ind + wrapRefMark(doc, '{* 🚦mP' + n + '=' + ch + '_' + meosMembraneStamp(new Date()) + ' // ' + (tip ? tip + ' ' : ' ') + '*}') + '\n';   /* v5.1.1254: 🚥と同じ形(名前+時刻・膜の tip) */
     const at = L + 1, we = new vscode.WorkspaceEdit(); we.insert(doc.uri, new vscode.Position(at, 0), tx);   /* v5.1.1261: 最後に居た行のすぐ下(書き足すと🚦が押し下がる) */
     if (ed && ed.document === doc) await meosShelfEditNoHist(ed, () => vscode.workspace.applyEdit(we), at, 1); else await vscode.workspace.applyEdit(we);
-    meosDbg('[pzSig] 🚦 P' + n + ' を書いた 行' + (at + 1)); return at;
+    meosDbg('[pzSig] 🚦 P' + n + ' を書いた 行' + (at + 1)); { const v = doc.version; await meosSigMerge(doc, ed); if (doc.version !== v) { const z = meosPzSigLine(doc, n); return z >= 0 ? z : at; } } return at;
   } catch (e) { meosDbg('[pzSig] err ' + (e && e.message)); return -1; } }
 // 字で最後に居た場所へ着いた= 🚦が無ければその行に書く(カーソルは元の字の行のまま)
 async function meosPzSigShow(ed, n) { try {
