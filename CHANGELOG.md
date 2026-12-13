@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1310 (2026-12-13)
+- README tagline: the ✒️ emoji after MeOS is now the upright white fountain-pen nib, which stays visible on dark backgrounds.
+
 ### v5.1.1309 (2026-12-13)
 - The writing-mode pictures are sharper when Me Dock enlarges them (made from 512-pixel originals).
 

@@ -9,7 +9,8 @@
   <img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/logo/mew-header-7.png" alt="Four faces of MeOS: MeW - Membrane Warpspace / M↓Ⓦ↗ - Markdown Warpup / MW-GATE - the Warpgate on the macOS menu bar / MeOS✒️ - a fountain pen writing the last stroke of MeW, for one-file writers" width="100%">
 </p>
 
-<p align="center"><b>MeOS✒️ — a fountain pen for one-file writers</b></p>
+<!-- 2026.12.13 am11:15 俊克「Readmeの✒️を白い立てた万年筆の絵に」= 絵文字の✒️(黒・斜め)は暗い画面で沈む→ 立てたペン先(media/logo/mew-nib.png)。下端= 字の並びの線(ペン先が行に立つ) -->
+<p align="center"><b>MeOS<img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/logo/mew-nib.png" alt="(fountain-pen nib)" height="26"> — a fountain pen for one-file writers</b></p>
 
 <p align="center"><b>MeOS : 100-Year Diary, One File, One Stop</b><br>
 Markdown Warpup: Cell Merge &amp; Wrap, Sticky Notes Anywhere, ⏰DB</p>
