@@ -13,7 +13,9 @@
 <!-- 2026.12.13 am11:24〜28 俊克「MeWのWは Warp に加えて Writer も兼ねる」「最初の所で (以降、Me＋白い立てたペン先の絵) と書き、以降は Me＋絵」 -->
 <p align="center"><b>MeW — Membrane Warpspace</b><br><b>MeW — Me Writer</b> (hereafter <b>Me<img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/logo/mew-nib.png" alt="(fountain-pen nib)" height="26"></b>)</p>
 
-<p align="center"><b>MeOS<img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/logo/mew-nib.png" alt="(fountain-pen nib)" height="26"> — a fountain pen for one-file writers</b></p>
+<p align="center"><b>Me<img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/logo/mew-nib.png" alt="(fountain-pen nib)" height="26"> — a fountain pen for one-file writers</b><br>
+<!-- 2026.12.13 am11:51 俊克 1313 改良1「Me＋白いペン先 - a fountain ...」「その下に mGATEの絵(Anywhere Toolbar, 🚦) - One Stop」 -->
+<b><img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/logo/mgate-big.png" alt="mGATE" height="26"> (Anywhere Toolbar, 🚦) — One Stop</b></p>
 
 <p align="center"><b>MeOS : 100-Year Diary, One File, One Stop</b><br>
 Markdown Warpup: Cell Merge &amp; Wrap, Sticky Notes Anywhere, ⏰DB</p>

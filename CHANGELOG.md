@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1314 (2026-12-13)
+- README: the tagline now reads "Me + nib — a fountain pen for one-file writers", followed by "mGATE (Anywhere Toolbar, 🚦) — One Stop".
+
 ### v5.1.1313 (2026-12-13)
 - README: "MeW — Membrane Warpspace" and "MeW — Me Writer" on two lines.
 - The description now starts with "MeW — Me Writer: a fountain pen for one-file writers." instead of repeating the name "MeOS — Membrane OS" (shown in the Extensions list after the next release).
