@@ -11,7 +11,7 @@
 
 <!-- 2026.12.13 am11:15 俊克「Readmeの✒️を白い立てた万年筆の絵に」= 絵文字の✒️(黒・斜め)は暗い画面で沈む→ 立てたペン先(media/logo/mew-nib.png)。下端= 字の並びの線(ペン先が行に立つ) -->
 <!-- 2026.12.13 am11:24〜28 俊克「MeWのWは Warp に加えて Writer も兼ねる」「最初の所で (以降、Me＋白い立てたペン先の絵) と書き、以降は Me＋絵」 -->
-<p align="center"><b>MeW — Me Writer</b> (hereafter <b>Me<img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/logo/mew-nib.png" alt="(fountain-pen nib)" height="26"></b>)</p>
+<p align="center"><b>MeW — Membrane Warpspace</b><br><b>MeW — Me Writer</b> (hereafter <b>Me<img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/logo/mew-nib.png" alt="(fountain-pen nib)" height="26"></b>)</p>
 
 <p align="center"><b>MeOS<img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/logo/mew-nib.png" alt="(fountain-pen nib)" height="26"> — a fountain pen for one-file writers</b></p>
 
