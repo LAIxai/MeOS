@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1318 (2026-12-13)
+- README: "⏰DB" → "⏰Database" in the Markdown Warpup line, so the bottom line is the widest.
+
 ### v5.1.1317 (2026-12-13)
 - README: "Your lifelong Diary" → "My lifelong Diary" (it is a diary for yourself, and it goes with Me).
 

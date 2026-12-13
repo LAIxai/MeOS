@@ -19,7 +19,7 @@
 
 <!-- 2026.12.13 pm00:23 俊克「富士山型」= mGATE の分身3つを括弧に・🚦は性質が違うので外へ／まとめの行は Me Writer で締める -->
 <p align="center"><b>MeOS : My lifelong Diary — One File, One Stop, Me Writer<img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/logo/mew-nib.png" alt="(fountain-pen nib)" height="26"></b><br>
-Markdown Warpup: Cell Merge &amp; Wrap, Sticky Notes Anywhere, ⏰DB</p>
+Markdown Warpup: Cell Merge &amp; Wrap, Sticky Notes Anywhere, ⏰Database</p>
 
 <p align="center"><sub>MeOS : 1ファイル100年日記、ワンストップ操作<br>
 シン・Markdown セル結合/折返、どこでも付箋、⏰DB</sub></p>
