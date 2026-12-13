@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1320 (2026-12-13)
+- 🚦: the diary buttons now frame the label — 🚦 left-red Ⓣ right-red / 🚦 left-red C right-red (Ⓣ and C play the bookmark-red role). They appear only on lines inside the diary band; a 🚦 outside it (e.g. a puzzle P5 elsewhere) shows no diary buttons.
+
 ### v5.1.1319 (2026-12-13)
 - 🚦: the left-red and right-red diary buttons (diary start / diary end) now sit right of the 🚦 Ⓣ / C labels, on the 🚦 line and on the inner lines of a membrane, in files with a diary band. Same targets as the tab bar's left and right red; no need to go up to the tab bar or hold Shift.
 

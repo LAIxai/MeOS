@@ -104,11 +104,13 @@ stub.workspace.applyEdit = async (we) => { for (const o of we.ops) { if (o[0] ==
 const fire = (l, c, kind) => { const p = new Position(l, c), s = new stub.Selection(p, p); ed.selection = s; ed.selections = [s]; T.meosFofChipClick({ textEditor: ed, selections: [s], kind }); };
 stub.window.activeTextEditor = ed; stub.window.showTextDocument = async (d, o) => { const p = o.selection.active; fire(p.line, p.character, 3); return ed; };
 const W = () => new Promise(r => setTimeout(r, 450)), find = (x) => lines.findIndex(t => t.indexOf(x) >= 0), cur = () => lines[ed.selection.active.line], S = () => lines[find('🚦') - 1];
-const press = async (w) => { if (w === 'sig') { const l = find('🚦'); fire(l, lines[l].indexOf('🚦') + 2, 2); } else { const b = find(w) + (w === '▼' ? 1 : -1); fire(b, 6, 2); } await W(); };
+const press = async (w) => { if (w === 'sig') { const l = find('🚦'); fire(l, lines[l].indexOf('🚦') + 4, 2); } else { const b = find(w) + (w === '▼' ? 1 : -1); fire(b, 9, 2); }   /* v5.1.1320: 日記線膜の中= 🚦 左赤 Ⓣ 右赤 */ await W(); };
 (async () => {
   const tr = T.meosDiaTodayRange(ed.document); ok(!!tr && lines[tr.line].indexOf('▼') >= 0 && lines[tr.end].indexOf('▲') >= 0, '今日の日記を見つける', [tr, T.collectPairs(ed.document), [...T.meosRule3Heads(ed.document).role]]); if (!tr) process.exit(1);
   T.makeDecorations(); T.applyPrettyLabels(ed); const tt = []; for (const c of ed.__calls) for (const it of c.items) if (it.renderOptions && it.renderOptions.before && it.renderOptions.before.contentText === 'Ⓣ') tt.push(it.range.start.line);
   ok(JSON.stringify(tt.sort((a, b) => a - b)) === JSON.stringify([find('🚦')]), '★▼▲の行にⓉは出さない', tt);
+  { const L = find('🚦'), o = []; for (const c of ed.__calls) for (const it of c.items) { const b = it.renderOptions && it.renderOptions.before; if (it.range.start.line !== L || !b) continue; if (it.hoverMessage === 'Diary start') o.push([it.range.start.character, 'A']); else if (it.hoverMessage === 'Diary end') o.push([it.range.start.character, 'Z']); else if (b.contentText === 'Ⓣ') o.push([it.range.start.character, 'T']); }
+    ok(o.sort((a, b) => a[0] - b[0]).map(x => x[1]).join('') === 'ATZ', '★v5.1.1320 日記線膜の中の🚦= 左赤 Ⓣ 右赤', o); }
   { ed.__calls.length = 0; T.meosApplyTimerLineDecorations(ed); const g = {}; for (const c of ed.__calls) for (const it of c.items) { const b = it.renderOptions && it.renderOptions.before; if (b && (b.contentText === 'Ⓣ' || b.contentText === '🚦')) (g[it.range.start.line] = g[it.range.start.line] || []).push(it.range.start.character + b.contentText); }
     ok(JSON.stringify(g) === '{}', '★v5.1.1290: 🚦があれば頭と尻尾の札は出さない(飛んで着いた時だけ)', g); }
   fire(find('二'), 0, 1); await press('sig'); ok(cur() === '一' && S() === '二', '★🚦のⓉ→ 先頭', [cur(), lines]);
