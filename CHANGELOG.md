@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1325 (2026-12-13)
+- 🚦: a wider gap between the 🚦 icon and the first label (D1 / P5 / Ⓣ …), so a press near their border no longer hits the wrong one.
+
 ### v5.1.1324 (2026-12-13)
 - 🚦: pressing the left half of the middle 🚦 no longer drops into Raw (it landed one column early and did nothing).
 - 🚦: the 🚦 icon keeps its own remembered pointer spot, separate from D1, so pressing D1 after cycling with 🚦 no longer brings the pointer over the 🚦.
