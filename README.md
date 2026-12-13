@@ -15,9 +15,10 @@
 
 <p align="center"><b>Me<img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/logo/mew-nib.png" alt="(fountain-pen nib)" height="26"> — a fountain pen for one-file writers</b><br>
 <!-- 2026.12.13 am11:51 俊克 1313 改良1「Me＋白いペン先 - a fountain ...」「その下に mGATEの絵(Anywhere Toolbar, 🚦) - One Stop」 -->
-<b><img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/logo/mgate-big.png" alt="mGATE" height="26"> (Anywhere Toolbar, 🚦) — One Stop</b></p>
+<b><img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/logo/mgate-big.png" alt="mGATE" height="26"> (Anywhere Toolbar, Tab bar, Me Dock), 🚦 — One Stop</b></p>
 
-<p align="center"><b>MeOS : 100-Year Diary, One File, One Stop</b><br>
+<!-- 2026.12.13 pm00:23 俊克「富士山型」= mGATE の分身3つを括弧に・🚦は性質が違うので外へ／まとめの行は Me Writer で締める -->
+<p align="center"><b>MeOS : 100-Year Diary — One File, One Stop, Me Writer</b><br>
 Markdown Warpup: Cell Merge &amp; Wrap, Sticky Notes Anywhere, ⏰DB</p>
 
 <p align="center"><sub>MeOS : 1ファイル100年日記、ワンストップ操作<br>

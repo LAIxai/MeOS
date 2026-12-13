@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1315 (2026-12-13)
+- README: "mGATE (Anywhere Toolbar, Tab bar, Me Dock), 🚦 — One Stop" and "MeOS : 100-Year Diary — One File, One Stop, Me Writer" (the heading lines now widen line by line).
+
 ### v5.1.1314 (2026-12-13)
 - README: the tagline now reads "Me + nib — a fountain pen for one-file writers", followed by "mGATE (Anywhere Toolbar, 🚦) — One Stop".
 
