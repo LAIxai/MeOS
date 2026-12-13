@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1322 (2026-12-13)
+- 🚦: the 🚦 icon on a 🚦 line is now pressable everywhere (pointer hand) and acts like the first label, matching the 🚦 on a membrane's inner line.
+- 🚦: fixed two 🚦 lines standing side by side in today's diary (a D1 one and a D1 Ⓣ one). Inside today's diary the Ⓣ 🚦 also serves as D1's current place, so no separate D1 🚦 is written there.
+
 ### v5.1.1321 (2026-12-13)
 - 🚦: the diary band gets its own label, red **D1**, like P1–P6 for puzzles. Press it to cycle middle (🚦) → diary start → diary end → 🚦. Labels read 🚦 D1 C, or 🚦 D1 Ⓣ C inside today's diary. The left-red / right-red buttons added to the 🚦 line in 1319–1320 are removed (they stay on the tab bar and in Navigate Me).
 
