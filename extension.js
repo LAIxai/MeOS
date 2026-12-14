@@ -21122,12 +21122,16 @@ async function meosNewMdAddTimerDb(editor) {
     const doc = editor.document, all = doc.getText();
     if (all.indexOf(MEOS_TIMER_DB_PREFIX) >= 0) return;
     const eol = _vaultEol(all), db = meosTimerDbText(eol, meosLaunchDWanted()), sel = editor.selection;
-    const we = new vscode.WorkspaceEdit(), where = meosTimerDbHomeInsert(doc, we, db.text, eol);   // v5.1.1065: 海馬が在れば海馬の先頭
+    const we = new vscode.WorkspaceEdit(), hr = meosOrganRRange(doc, 'hipR'), where = hr ? (we.insert(doc.uri, new vscode.Position(hr.s, 0), eol + db.text + eol), 'hipR行=' + (hr.s + 1)) : meosTimerDbHomeInsert(doc, we, db.text, eol);   // ★v5.1.1338(俊克 12.14 am10:54「⏰DBは一番最後の海馬右に。全部の見本で共通」) / v5.1.1065: 海馬が在れば海馬の先頭
     await vscode.workspace.applyEdit(we);
     editor.selection = sel;
     meosDbg('[newMd] ⏰DB ' + db.id + ' ' + where);
   } catch (e) { meosDbg('[newMd] ⏰DB err ' + (e && e.message)); }
 }
+// ★v5.1.1338(俊克 12.14 am10:35〜10:57「New.mdで日記の形式もデフォルトで・⑨は日記も含めたフルスペック(左右の大脳皮質と左右の海馬)・⏰DBは右の海馬」):
+//   ①②③= 日記線膜(帯)の中に日記＋右の海馬(⏰DB) / ⑨= 日記線膜＋左脳(見本の膜)＋右脳＋左海馬＋右海馬(⏰DB)
+function meosNewMdBand(key, inner) { const O = MEOS_STOP_ORGANS[key], L = (key === 'dia' ? meosDiaryBlock() : meosOrganBlock(O.name, O.w)).slice(1, -1); return L.slice(0, 3).concat(inner && inner.length ? ['', ...inner, ''] : [''], L.slice(4)); }
+function meosNewMdOpenBands(editor) { try { const doc = editor.document, S = meosRule3Heads(doc), R = S.role || new Map(); for (const h of S) { const r = R.get(h); if (r !== 11 && r !== 13 && r !== 15 && r !== 17) continue; const k = meosOrganKey(doc, h); if (k) _meosOrganOpen.add(k); } try { if (membraneFoldingProviderInstance) membraneFoldingProviderInstance.notifyRangesChanged(); } catch (_) { } } catch (_) { } }
 async function meosNewMdDiarySample(editor, lv) {
   const doc = editor.document, now = new Date(), y = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
   const day = (d, body, color) => {
@@ -21141,7 +21145,7 @@ async function meosNewMdDiarySample(editor, lv) {
   const yBody = ['Today: Started a diary in MeOS.', 'Done: Pressed 📝 New .md.', 'Tomorrow: Press Ⓣ to jump back to today.'];
   // ★v5.1.255(俊克 pm07:08「New.md②: 日記リストからワープしてみよう、と書いておこう。表は空で出す時の結合をベースに、行折り返し50でセルの折り返しが分かる長い文字列。表ボタンを押して整形してみよう」):
   //   表はわざと整形前(生)の姿= 押すと揃う。結合は表ボタンの空の表と同じ(→2 と ↓2)
-  if (lv >= 2) yBody.push('', '## Try these', '',
+  if (lv >= 2 && lv !== 9) yBody.push('', '## Try these', '',
     '1. Press the green date button (like 27T) in Me Dock, pick a day from the diary list, and warp there.',
     '2. Put the caret in the table below and press the table button ▦ to tidy it up.',
     ...(lv === 3 ? ['3. Select a word, then press A in Format Me to make it superscript or subscript.', '4. With the caret in today, press Add to Hyper TOC — today joins the Hyper TOC at the bottom of Me Dock.', '5. Press TOP in Navigate Me to jump to the top of the file, and E to jump to the end.'] : []), '',
@@ -21151,9 +21155,11 @@ async function meosNewMdDiarySample(editor, lv) {
   const yesterday = day(y, yBody, 'N');
   // v5.1.423: 見本は日記帳= 全体を包む膜のコメントに 🄳iary(Ⓣが明日からも今日の膜を作れるように)
   const dName = 'Diary_' + meosMembraneStamp(now), dOpen = buildMembraneOpenLine(doc, '', dName, '#' + MEOS_DIARY_MARK, ''), dClose = meosNewMembraneCloseBlock(doc, '', dName, '', '(📊⊕0+0D0B)');
-  await editor.edit(eb => { eb.insert(new vscode.Position(0, 0), dOpen + '\n' + today.join('\n') + '\n\n' + yesterday.join('\n') + '\n' + dClose + '\n'); });
+  const all = meosNewMdBand('dia', [dOpen, ...today, '', ...yesterday, dClose]).concat([''], meosNewMdBand('hipR', []));   // v5.1.1338: 日記線膜＋右の海馬
+  if (lv === 9) return all;   // ⑨= 日記の行だけ返す(組み立ては createNewMdFile)
+  await editor.edit(eb => { eb.insert(new vscode.Position(0, 0), all.join('\n') + '\n'); }); meosNewMdOpenBands(editor);
   await meosNewMdAddTimerDb(editor);   // v5.1.491
-  const pos = new vscode.Position(2, 'Today: '.length);
+  const _tr = Math.max(0, editor.document.getText().split('\n').findIndex(t => t.indexOf('Today: ') === 0)), pos = new vscode.Position(_tr, 'Today: '.length);
   editor.selection = new vscode.Selection(pos, pos);
   try { refresh(editor); } catch (_) { }
   vscode.window.setStatusBarMessage('MeOS: a diary with yesterday and today — write today’s line, then Cmd+S to save', 5000);
@@ -21197,9 +21203,11 @@ async function createNewMdFile(lv) {
     const tocComment = '今日の課題#1';        // H-TOCのコメント=膜コメントと別の編集可能プレースホルダ(緑部分は編集できると伝える)
     const openLine = buildMembraneOpenLine(doc, '', name, comment, '');      // v4.0.331: バッジは閉じ膜の次の行へ
     const closeLine = meosNewMembraneCloseBlock(doc, '', name, '', '(📊⊕0+0D0B)');
-    await editor.edit(eb => { eb.insert(new vscode.Position(0, 0), openLine + '\n\n' + closeLine + '\n'); });
+    const _dia = await meosNewMdDiarySample(editor, 9), _full = _dia.slice(0, _dia.length - meosNewMdBand('hipR', []).length - 1).concat([''], meosNewMdBand('ctx', [openLine, '', closeLine]), [''], meosNewMdBand('ctxR', []), [''], meosNewMdBand('hip', []), [''], meosNewMdBand('hipR', []));   /* ★v5.1.1338: ⑨= フルスペック(日記＋左右の脳＋左右の海馬)・見本の膜は左脳の中 */
+    const _m9 = _full.indexOf(openLine);
+    await editor.edit(eb => { eb.insert(new vscode.Position(0, 0), _full.join('\n') + '\n'); }); meosNewMdOpenBands(editor);
     // 開始膜行にカーソルを置き、手動の「Add to Hyper TOC」と同じ経路で目次へ登録。
-    editor.selection = new vscode.Selection(0, 0, 0, 0);
+    editor.selection = new vscode.Selection(_m9, 0, _m9, 0);
     if (typeof addCurrentMembraneToWorkingToc === 'function') { await addCurrentMembraneToWorkingToc(); }
     await meosNewMdAddTimerDb(editor);   // v5.1.491: mMETA が出来た後= その手前へ
     // v0.9.995: 登録された項目のコメントだけを別文言に上書き=「H-TOCの緑コメントは膜と独立に編集できる」と一目で伝える。
@@ -21214,7 +21222,7 @@ async function createNewMdFile(lv) {
     if (typeof updateMeDockMode === 'function') { try { updateMeDockMode(); } catch (_) {} }
     // 書き始められるよう、膜の中(2行目=空行)へカーソルを置く。
     {
-      const writeLine0 = Math.min(1, editor.document.lineCount - 1);
+      const writeLine0 = Math.min(_m9 + 1, editor.document.lineCount - 1);
       const wpos0 = new vscode.Position(writeLine0, 0);
       editor.selection = new vscode.Selection(wpos0, wpos0);
     }
@@ -21241,7 +21249,7 @@ async function createNewMdFile(lv) {
         let ok = await _ensureMetaFolded();
         if (!ok) { await new Promise(r => setTimeout(r, 400)); ok = await _ensureMetaFolded(); } // provider準備待ちで1回リトライ
         // 書き出し位置(2行目=膜の中)へフォーカス+カーソルを戻す。
-        const wln = Math.min(1, editor.document.lineCount - 1);
+        const wln = Math.min(_m9 + 1, editor.document.lineCount - 1);   // v5.1.1338: 見本の膜は左脳の中
         const wpos = new vscode.Position(wln, 0);
         try { await vscode.window.showTextDocument(editor.document, { viewColumn: editor.viewColumn, preserveFocus: false, selection: new vscode.Range(wpos, wpos) }); } catch (_) {}
         try { refresh(vscode.window.activeTextEditor || editor); } catch (_) {}
