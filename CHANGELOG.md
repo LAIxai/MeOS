@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1337 (2026-12-14)
+- Brain / hippocampus / diary bands: jumping into a closed band (warp, puzzle letter, 🚦 cycle, bookmark…) now counts as opening it and writes ⊕ on its closing band, the same as its own ▼ button.
+
 ### v5.1.1336 (2026-12-14)
 - Brain / hippocampus / diary bands: the "contents are visible" check from 5.1.1335 now works with the band's hidden second line, so an open band shows ▼ only.
 

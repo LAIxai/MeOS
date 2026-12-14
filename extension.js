@@ -8157,6 +8157,7 @@ function meosPzSigWatch(e) { try {
     if (_meosSigEdgeOn || _meosSigEdgeLast) meosSigEdgeRepaint(ed);
     { const t = _meosSigTmp; if (t && (t.u !== u || L < t.line - 1 || L > t.line)) { _meosSigTmp = null; const te = t.u === u ? ed : vscode.window.visibleTextEditors.find(x => x.document.uri.toString() === t.u); if (te) setTimeout(() => { meosSigTmpClear(te); }, 0); } }   /* v5.1.1333: 仮の🚦はカーソルが離れたら消す */
     if (!prev) return; const K = vscode.TextEditorSelectionChangeKind; if (e.kind === K.Mouse || e.kind === K.Keyboard) return;
+    setTimeout(() => { try { if (vscode.window.activeTextEditor === ed) meosBandMarkOpenAt(ed); } catch (_) { } }, 400);   /* v5.1.1337 */
     const pd = prev.doc; if (!pd || pd.isClosed) return; const sameDoc = prev.uri === u;
     const _cy = _meosDiaCyc, _onLand = !!_cy && _cy.u === prev.uri && _cy.line === prev.line && prev.line < pd.lineCount && pd.lineAt(prev.line).text === _cy.tx;   // ★v5.1.1297: 巡回で着いただけの所(先頭/尻尾)から出ても🚦は動かさない= 途中の場所を守る
     const _plain = prev.line < pd.lineCount && !meosPzIsSigLine(pd, prev.line) && !meosIsRuleAny(pd.lineAt(prev.line).text), _here = _plain && !_onLand, _own = (sc, r) => { const l = meosSigIn(pd, sc, r); if (l < 0) return false; const q = meosSigParse(pd.lineAt(l).text); return !!q && q.k === sc.k; };   // 🚦がまだ無い所(中の膜の C を借りているだけの所も)は、着いた所でも置く
@@ -8682,6 +8683,10 @@ async function meosBandBadgeWrite(doc, h, open) { try { const strip = (t) => t.r
     const ed = (vscode.window.visibleTextEditors || []).find(x => x.document === doc);
     if (ed) await meosShelfEditNoHist(ed, () => vscode.workspace.applyEdit(we), Math.max(0, s0), 0); else await vscode.workspace.applyEdit(we);
     meosDbg('[organ] ' + (open ? '閉じ線の名前に ⊕' : '開始線の名前に ⊖') + ' を書いた 開始=' + (s0 + 1) + ' 閉じ=' + (e0 + 1)); } catch (_) { } }
+// ★v5.1.1337(俊克 12.14 am10:12「パズルcで飛んだ時に、CRの閉じ膜に⊕を書き込むべき。そうすれば ▼▲ は出ないはず」): 帯のボタン以外(ワープ/巡回/栞…)で畳んだ帯の中へ入った= 開いた事にして閉じ膜へ ⊕
+function meosBandMarkOpenAt(ed) { try { const doc = ed.document; if (!doc || doc.languageId !== 'markdown' || !meosRule3Heads(doc).size) return; const L = ed.selection.active.line, S = meosRule3Heads(doc), R = S.role || new Map();
+    for (const h of S) { const r = R.get(h); if (r !== 9 && r !== 11 && r !== 13 && r !== 15 && r !== 17) continue; const e = meosOrganEndOf(doc, h); if (!(h < L && L < e)) continue; if (meosOrganIsOpen(doc, h)) continue;
+      const k = meosOrganKey(doc, h); if (!k) continue; if (meosOrganIsDiary(doc, h)) _meosDiaryShut.delete(k); else _meosOrganOpen.add(k); meosBandBadgeWrite(doc, h, true); meosDbg('[organ] 飛んで帯の中へ入った= 開いた事に 行' + (h + 1)); } } catch (_) { } }
 function meosOrganToggleState(doc, h) { const k = meosOrganKey(doc, h); if (!k) return false; const nx = !meosOrganIsOpen(doc, h);
   if (meosOrganIsDiary(doc, h)) { if (nx) _meosDiaryShut.delete(k); else _meosDiaryShut.add(k); } else { if (nx) _meosOrganOpen.add(k); else _meosOrganOpen.delete(k); }
   _meosBandWant.set(k, nx); meosBandBadgeWrite(doc, h, nx); return nx; }
