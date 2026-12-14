@@ -17596,6 +17596,14 @@ function meosMeLinkPasteLines(lines, L, c0, body, fc) {
   out.splice(at, 0, fc);
   return { from: L, to: G, lines: out, caret: c0 + body.length };
 }
+// v5.1.1348: 表に貼った時の挿し場所(切り取った後の行番号)= 表の下に続く FC 行(▦ などの罫線で止まる)の中で、表の中の前のリンクの数 k 番目の箱の行の前・無ければ FC 行の最後の後ろ
+function meosMeLinkTableAt(ls, L, c0) { try {
+    const tb = meosTableBlockFor(ls, L); if (!tb) return -1;
+    let k = 0; for (let r = tb.start; r <= L; r++) { const t = String(ls[r] || ''); MEOS_EMPTY_LINK_RE.lastIndex = 0; let m; while ((m = MEOS_EMPTY_LINK_RE.exec(t)) !== null) { if (r === L && m.index >= c0) break; k++; } }
+    const boxRe = /\[[^\]\n]*\]\((?:[^()<\n]|\([^()<\n]*\))*\)/g; let n = 0, j = tb.end + 1;
+    for (; j < ls.length && /^\s*<!--\s*Mew!FC\b/.test(String(ls[j] || '')); j++) { boxRe.lastIndex = 0; while (boxRe.exec(String(ls[j]))) { if (n === k) return j; n++; } }
+    return j;
+  } catch (_) { return -1; } }
 async function meosMeLinkPasteFix(e) { try {
     if (!e || !e.contentChanges || e.contentChanges.length !== 1) return;
     // ★v5.1.1347(俊克 1346「やはりリンクが消える」= 起動し直した後はコピーの控え(メモリ)が空で、組み直しが動かなかった): 控えに頼らず、貼られた字の形で見分ける
@@ -17610,15 +17618,19 @@ async function meosMeLinkPasteFix(e) { try {
       if (ta.substr(c0, body.length) === body && tf.indexOf(fc) === 0) {
         let inTbl = false; try { const ls = meosDocLines(doc).slice(); ls.splice(L, 2, ta + tf.slice(fc.length)); inTbl = !!meosTableBlockFor(ls, L); } catch (_) { }
         if (inTbl) {
-          _meosMeLinkWatch = { uri: doc.uri.toString(), until: Date.now() + 6000 };
-          const we0 = new vscode.WorkspaceEdit(); we0.delete(doc.uri, new vscode.Range(L, c0 + body.length, L + 1, fc.length));
+          // ★★v5.1.1348(俊克 pm06:44「リンク部分を切り取って、表の下に FC として書き足すだけなのに」→「その形で作って」):
+          //   1344〜1347 は FC 群を丸ごと作り直す口(meosWriteMarkAndSpec)を使い、置き石 not・▦ の巻き込み・箱の行の消失を招いた。
+          //   → 切り取って1行足すだけ= FC 行を表の中から外して行を戻し、表の下の FC 行の中の「前のリンクの箱の数」番目の所へ1行挿す。ほかの行は触らない
+          const ls = meosDocLines(doc).slice(); ls.splice(L, 2, ta + tf.slice(fc.length));
+          const at = meosMeLinkTableAt(ls, L, c0); if (at < 0) return;
+          const eol = (doc.eol === vscode.EndOfLine.CRLF) ? '\r\n' : '\n';
+          const we0 = new vscode.WorkspaceEdit();
+          we0.delete(doc.uri, new vscode.Range(L, c0 + body.length, L + 1, fc.length));   // 切り取る(行は1行に戻る)
+          we0.insert(doc.uri, new vscode.Position(at + 1, 0), fc + eol);                   // 1行足す(at は切り取った後の行番号= 元の文書では +1)
           if (!(await vscode.workspace.applyEdit(we0))) return;
-          const ed = (vscode.window.visibleTextEditors || []).find(x => x.document === doc); if (!ed) return;
-          const z = c0 + body.length, pay = fc.replace(/^<!--\s*Mew!FC\s*/, '').replace(/\s*-->\s*$/, '');
-          try { await meosWriteMarkAndSpec(ed, new vscode.Selection(L, z - 3, L, z), '\u{1F47B})', 'link', pay); } catch (er) { meosDbg('[meLink] 表の箱を書けない ' + (er && er.message)); }
-          try { const P = new vscode.Position(L, z); ed.selection = new vscode.Selection(P, P); } catch (_) { }
-          meosDbg('[meLink] 表のセルに貼った→ 箱は表の後ろの FC 群へ 行=' + (L + 1)); const _snap = (tag) => { try { const out = []; for (let k = L - 1; k <= L + 8 && k < doc.lineCount; k++) out.push((k + 1) + ':' + doc.lineAt(k).text.slice(0, 90)); meosDbg('[meLinkTbl] ' + tag + ' 版=' + doc.version + ' ' + JSON.stringify(out)); } catch (_) { } };   /* ★v5.1.1346: 測る口(1345 で直らず= 箱の行が後で消える)= 貼った後の表の下の行を時間ごとに */
-          _snap('0ms'); for (const ms of [500, 1500, 4000]) setTimeout(() => _snap(ms + 'ms'), ms); return;
+          const ed = (vscode.window.visibleTextEditors || []).find(x => x.document === doc);
+          try { if (ed) { const P = new vscode.Position(L, c0 + body.length); ed.selection = new vscode.Selection(P, P); } } catch (_) { }
+          meosDbg('[meLink] 表のセルに貼った→ FC を切り取り、表の下の行' + (at + 1) + 'へ1行足した'); return;
         } } }
     const lines = []; for (let i = L, j = 0; i < doc.lineCount && j < 400; i++, j++) { const t = doc.lineAt(i).text; if (j >= 2 && !meosIsSpecLine(t)) { lines.push(t); break; } lines.push(t); }
     const r = meosMeLinkPasteLines(lines, 0, c0, body, fc); if (!r) return;

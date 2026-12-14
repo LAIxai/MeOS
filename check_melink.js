@@ -62,7 +62,7 @@ Module._load = function (request) { if (request === 'vscode') return stub; retur
 
 const SRC = path.join(__dirname, 'extension.js');
 const TMP = path.join(require('os').tmpdir(), 'meos_check_melink_' + process.pid + '.js');
-fs.writeFileSync(TMP, fs.readFileSync(SRC, 'utf8') + '\nmodule.exports.__t = { MEOS_TBL_BTN_LINE, setDbg: (f) => { meosDbg = f; }, meosMeLinkPasteFix, setCopied: (v) => { _meosMeLinkCopied = v; }, meosMeLinkPasteLines, meosLineEndLinks, _fcLinksFor, meosStopLinkSpot, MEOS_LINK_STOP_COL, meosStopLinkName, meosMeLinkText, meosFileMeParse, meosLinkTargetIsFile, meosStopBtnSpots, buildMembraneOpenLine, meosNewMembraneCloseBlock, setLit: (v) => { _meosStopLit = v; }, meosOrganAutoInsert, meosTimerDbMovePlan, meosTimerDbLineOf, meosNewMdAddTimerDb, createNewMdFile, meosNewMdDiarySample, meosNewMdBand, meosDiaryRange, meosOrganRRange, meosOrganHeads, meosDiaTodayRange, meosSigLabels, MEOS_TIMER_DB_PREFIX, meosSigPut, meosSigLabels, meosSigParse, meosSigOwn, meosSigList, meosPzSigWatch, meosPuzzleFSet, meosSigDelete, cycleCurrentMembrane, meosApplyTimerLineDecorations, meosStopBtnSpots, collectPairs, meosRule3Heads, meosFofChipClick, meosDiaTodayRange, makeDecorations, applyPrettyLabels, meosPuzzleFSet, meosSigBoomCol, setCtx: (c) => { extensionContext = c; } };\n', 'utf8');
+fs.writeFileSync(TMP, fs.readFileSync(SRC, 'utf8') + '\nmodule.exports.__t = { meosMeLinkTableAt, MEOS_TBL_BTN_LINE, setDbg: (f) => { meosDbg = f; }, meosMeLinkPasteFix, setCopied: (v) => { _meosMeLinkCopied = v; }, meosMeLinkPasteLines, meosLineEndLinks, _fcLinksFor, meosStopLinkSpot, MEOS_LINK_STOP_COL, meosStopLinkName, meosMeLinkText, meosFileMeParse, meosLinkTargetIsFile, meosStopBtnSpots, buildMembraneOpenLine, meosNewMembraneCloseBlock, setLit: (v) => { _meosStopLit = v; }, meosOrganAutoInsert, meosTimerDbMovePlan, meosTimerDbLineOf, meosNewMdAddTimerDb, createNewMdFile, meosNewMdDiarySample, meosNewMdBand, meosDiaryRange, meosOrganRRange, meosOrganHeads, meosDiaTodayRange, meosSigLabels, MEOS_TIMER_DB_PREFIX, meosSigPut, meosSigLabels, meosSigParse, meosSigOwn, meosSigList, meosPzSigWatch, meosPuzzleFSet, meosSigDelete, cycleCurrentMembrane, meosApplyTimerLineDecorations, meosStopBtnSpots, collectPairs, meosRule3Heads, meosFofChipClick, meosDiaTodayRange, makeDecorations, applyPrettyLabels, meosPuzzleFSet, meosSigBoomCol, setCtx: (c) => { extensionContext = c; } };\n', 'utf8');
 let T; try { T = require(TMP).__t; } finally { try { fs.unlinkSync(TMP); } catch (_) { } }
 const gs = new Map(); T.setCtx({ globalState: { get: (k, d) => gs.has(k) ? gs.get(k) : d, update: (k, v) => { gs.set(k, v); return Promise.resolve(); } }, globalStorageUri: { fsPath: '/tmp/x/y' } });
 // ---- 偽エディタ(範囲を無視しない=v4.0.214の教訓「試験装置that嘘をつく」) -------------------------
@@ -137,13 +137,19 @@ Object.assign(stub, { TextEditorSelectionChangeKind: { Keyboard: 1, Mouse: 2, Co
     stub.workspace.applyEdit = (we) => { apply(we.E); return Promise.resolve(true); };
     stub.window.visibleTextEditors = [ed];
     // 4行目(| 2 | 3 |)の「2」の後ろに貼った
-    const c0 = 3; const row = cur[4]; cur.splice(4, 1, row.slice(0, c0) + B, F + row.slice(c0)); doc.lineCount = cur.length; doc.version++;
+    const before = cur.slice(); const c0 = 3; const row = cur[4]; cur.splice(4, 1, row.slice(0, c0) + B, F + row.slice(c0)); doc.lineCount = cur.length; doc.version++;
     T.setCopied(tbl === 2 ? '' : CP);   /* v5.1.1347: 3つ目は控え無し(起動し直した後)でも形で見分ける */ if (process.env.DBG) T.setDbg((m) => console.log('DBG', m));
     await T.meosMeLinkPasteFix({ document: doc, contentChanges: [{ text: CP, range: new Range(4, c0, 4, c0) }] });
     const want = cur.slice(0, 4).concat([row.slice(0, c0) + B + row.slice(c0)]);
     ok(cur.slice(0, 5).join('|') === want.join('|'), '★v5.1.1344 表に貼った= 行は1行に戻る(表は割れない)', cur);
     const fcs = cur.slice(5).filter(t => /Mew!FC/.test(t)).join('');
+    { const exp = before.slice(); exp[4] = row.slice(0, c0) + B + row.slice(c0); let at = 5; while (/^<!-- Mew!FC/.test(exp[at] || '') && !/\[\]\(/.test('')) { if (/\[\]\(/.test(exp[at])) { at++; continue; } at++; } exp.splice(at, 0, F);
+      ok(cur.join('|') === exp.join('|') && !cur.some(t => / not /.test(t)), '★v5.1.1348 切り取って1行足すだけ(not を作らない・ほかの行は触らない)' + (tbl === 2 ? '(▦の手前)' : ''), cur); }
     ok((tbl === 2 ? cur.slice(5).some(t => t === F) && cur.indexOf(T.MEOS_TBL_BTN_LINE) > cur.indexOf(F) : fcs.indexOf('X_9') >= 0 && fcs.indexOf('#M_1') > fcs.indexOf('X_9')) && !cur.slice(0, 5).some(t => /Mew!FC/.test(t)) && (!tbl || cur.indexOf(T.MEOS_TBL_BTN_LINE) >= 0), '★v5.1.1344 箱は表の後ろの FC 群の2番目' + (tbl === 2 ? '(🤝の表＋▦の線= 箱は自分の行・▦は別の行で残る)' : tbl ? '(▦の線と🤝のある表)' : ''), cur.slice(5));
   } }
+  { const g = '\u{1F47B}', ls = ['x', '| a | b |', '|-|-|', '| [p](' + g + ') | [M](' + g + ') [q](' + g + ') |', '<!-- Mew!FC [](P_1)(0)(/)//[]tip= -->', '<!-- Mew!FC == (白/黄) -->', '<!-- Mew!FC [](Q_1)(0)(/)//[]tip= -->', '<!-- Mew!UFC ... 🚫 -->', 'end'];
+    const c0 = ls[3].indexOf('[M]');
+    ok(T.meosMeLinkTableAt(ls, 3, c0) === 6, '★v5.1.1348 前のリンク(p)の箱の後ろ・後ろのリンク(q)の箱の前へ', T.meosMeLinkTableAt(ls, 3, c0));
+    ok(T.meosMeLinkTableAt(ls, 3, ls[3].length) === 7, '★v5.1.1348 一番後ろ= FC 行の最後の後ろ(▦の手前)', T.meosMeLinkTableAt(ls, 3, ls[3].length)); }
   console.log(ng ? 'NG ' + ng : '全項目 PASS'); process.exit(ng ? 1 : 0);
 })();

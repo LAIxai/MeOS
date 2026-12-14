@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1348 (2026-12-14)
+- 🔗 Pasting a membrane link into a table cell is now simple: the FC line is cut out of the table and added as one line to the table's FC lines below (in link order). Nothing else is rewritten — no extra `not` lines, and the ▦ dotted line is left alone.
+
 ### v5.1.1347 (2026-12-14)
 - 🔗 A pasted membrane link is now recognised by its shape, so it is tidied up (FC line moved out of the sentence or the table) even after VSCodium has been restarted since you copied it.
 
