@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1347 (2026-12-14)
+- 🔗 A pasted membrane link is now recognised by its shape, so it is tidied up (FC line moved out of the sentence or the table) even after VSCodium has been restarted since you copied it.
+
 ### v5.1.1346 (2026-12-14)
 - 🔍 Debug log only: records what happens to the lines below a table for a few seconds after a membrane link is pasted into it.
 

@@ -17579,7 +17579,9 @@ function meosStopLinkClick(e, prevSel) { try { if (!e || e.kind !== vscode.TextE
     meosStopCopyLink(ed, sp.line); return true; } catch (_) { return false; } }
 // ★★v5.1.1342(俊克 1341 改良1「文章の途中にペーストすると FC の後ろに行の残りが付く→このときも次の行に FC を移そう」):
 //   コピーした2行がそのまま貼られた時だけ組み直す= 本文 [膜名](👻) の後ろへ行の残りを戻し、FC 行はその行の FC 群の中の、リンクの順の所へ(👻 で URL をしまう時と同じ並べ方)
-let _meosMeLinkCopied = ''; let _meosMeLinkWatch = null;   // v5.1.1346: 表に貼った後6秒の書き換えを記録
+let _meosMeLinkCopied = '';
+const MEOS_MELINK_PASTE_RE = /^\[([^\]\n]+)\]\(\u{1F47B}\)\n<!-- Mew!FC \[\]\([^\n]+?\.(?:md|markdown)#\1\)\(\d\)\(\/\)\/\/\[\]tip= -->$/u;   // v5.1.1347: 🔗でコピーした2行の形
+let _meosMeLinkWatch = null;   // v5.1.1346: 表に貼った後6秒の書き換えを記録
 function meosMeLinkPasteLines(lines, L, c0, body, fc) {
   const a = lines[L] || '', f = lines[L + 1] || '';
   if (a.substr(c0, body.length) !== body || f.indexOf(fc) !== 0) return null;
@@ -17595,10 +17597,13 @@ function meosMeLinkPasteLines(lines, L, c0, body, fc) {
   return { from: L, to: G, lines: out, caret: c0 + body.length };
 }
 async function meosMeLinkPasteFix(e) { try {
-    if (!_meosMeLinkCopied || !e || !e.contentChanges || e.contentChanges.length !== 1) return;
-    const ch = e.contentChanges[0]; if (String(ch.text || '').replace(/\r\n/g, '\n') !== _meosMeLinkCopied) return;
+    if (!e || !e.contentChanges || e.contentChanges.length !== 1) return;
+    // ★v5.1.1347(俊克 1346「やはりリンクが消える」= 起動し直した後はコピーの控え(メモリ)が空で、組み直しが動かなかった): 控えに頼らず、貼られた字の形で見分ける
+    const ch = e.contentChanges[0], _pt = String(ch.text || '').replace(/\r\n/g, '\n');
+    if (_pt !== _meosMeLinkCopied && !MEOS_MELINK_PASTE_RE.test(_pt)) return;
+    const _meosMeLinkCopied_ = _pt;
     const doc = e.document, L = ch.range.start.line, c0 = ch.range.start.character; if (L + 1 >= doc.lineCount) return;
-    const nl = _meosMeLinkCopied.indexOf('\n'), body = _meosMeLinkCopied.slice(0, nl), fc = _meosMeLinkCopied.slice(nl + 1);
+    const nl = _meosMeLinkCopied_.indexOf('\n'), body = _meosMeLinkCopied_.slice(0, nl), fc = _meosMeLinkCopied_.slice(nl + 1);
     // ★v5.1.1344(俊克 pm06:02「表の中にリンクを貼った時、FC行を表の下に出すようにしたよね?」→「表も直して」): 表のセルに貼った=
     //   FC 行を外して行の残りを戻し、箱は v5.1.918 と同じ口(meosWriteMarkAndSpec)で表の後ろの FC 群の通し番号の所へ
     { const ta = doc.lineAt(L).text, tf = doc.lineAt(L + 1).text;

@@ -138,7 +138,7 @@ Object.assign(stub, { TextEditorSelectionChangeKind: { Keyboard: 1, Mouse: 2, Co
     stub.window.visibleTextEditors = [ed];
     // 4行目(| 2 | 3 |)の「2」の後ろに貼った
     const c0 = 3; const row = cur[4]; cur.splice(4, 1, row.slice(0, c0) + B, F + row.slice(c0)); doc.lineCount = cur.length; doc.version++;
-    T.setCopied(CP); if (process.env.DBG) T.setDbg((m) => console.log('DBG', m));
+    T.setCopied(tbl === 2 ? '' : CP);   /* v5.1.1347: 3つ目は控え無し(起動し直した後)でも形で見分ける */ if (process.env.DBG) T.setDbg((m) => console.log('DBG', m));
     await T.meosMeLinkPasteFix({ document: doc, contentChanges: [{ text: CP, range: new Range(4, c0, 4, c0) }] });
     const want = cur.slice(0, 4).concat([row.slice(0, c0) + B + row.slice(c0)]);
     ok(cur.slice(0, 5).join('|') === want.join('|'), '★v5.1.1344 表に貼った= 行は1行に戻る(表は割れない)', cur);
