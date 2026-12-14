@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1360 (2026-12-15)
+- 🐛 The feature that keeps a membrane's start and end names in step could rename the wrong membrane. It remembered line numbers when the caret landed on a name line; if MeOS then added or removed lines nearby (for example the dotted lines of the shelf), it later read the neighbouring membrane's line and copied that name over. The remembered lines now move with every edit, the watch is dropped when an edit crosses the watched membrane, and a name is never copied when a whole membrane with that name already exists.
+
 ### v5.1.1359 (2026-12-15)
 - 🐛 A 🚦 placed inside a locked (🔐/🛡️) membrane made saving fail with "the membrane … is locked, but this editor still holds its plain text". A locked membrane holds only its one encrypted line, so the extra 🚦 line looked like leftover plain text. MeOS no longer places a 🚦 inside a locked membrane.
 

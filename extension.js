@@ -30390,6 +30390,17 @@ function membraneNameRangeForRenameOnLine(document, line, expectedKind, expected
 //   見張る行を閉じ膜にも広げる= side:'close' なら、閉じ行の名前を打ち替えて離れた時に、開始行(控えた名前のまま)を揃える。
 //   作法は開始膜の側と同じ1つ(入った時に控える・離れた時に1回だけ・相手が控えた名前のままの時だけ書く)。
 let _meosNameWatch = null;   // { uri, openLine, closeLine, oldName, side?, line? }(side 無し= 開始膜の側)
+// ★v5.1.1360(俊克 12.15 am03:11 の保存失敗の真因): 控えた行番号が、見ている間に MeOS が足した/消した行(棚の点線2本)でずれたまま使われ、
+//   伝達 eBANK の開始膜が外側の「(伝達)楽天」の名前に書き換えられた(ログ 18:06:29「名前を引き継ぎ 伝達 eBANK → (伝達)楽天」)。
+//   ①文書が変わるたびに控えの行番号を動かす(上で増減した行の分)・見ている行そのものを跨ぐ変更なら控えを捨てる(書かない)
+//   ②書く前に: 新しい名前が別の膜の名前として既に揃っている(対がある)なら書かない= 隣の膜の名前を写さない
+function meosNameWatchShift(e) { try { const w = _meosNameWatch; if (!w || !e || !e.document || String(e.document.uri) !== w.uri) return;
+    const keys = ['openLine', 'closeLine', 'line'].filter(k => typeof w[k] === 'number'), watched = typeof w.line === 'number' ? w.line : w.openLine;
+    const chs = (e.contentChanges || []).slice().sort((a, b) => b.range.start.line - a.range.start.line);
+    for (const c of chs) { const s0 = c.range.start.line, e0 = c.range.end.line, nl = (String(c.text).match(/\n/g) || []).length, d = nl - (e0 - s0);
+      if (s0 === e0 && nl === 0) { if (s0 === watched) continue; }   // 1行の中の打ち替え(見ている行なら名前の打ち替えそのもの)
+      for (const k of keys) { const L = w[k]; if (e0 < L || (e0 === L && c.range.end.character === 0)) w[k] = L + d;   /* 行頭(L,0)まで= 上で足した/消した行(行頭への挿入も含む) */ else if (s0 > L) { } else if (s0 === e0 && nl === 0) { } else { meosDbg('[nameWatch] 見ている膜の行を跨ぐ変更→ 控えを捨てる 行=' + (L + 1)); _meosNameWatch = null; return; } } }
+  } catch (_) { } }
 function meosNoteMembraneNameEdit(editor) {
   try {
     if (!editor || !editor.document || !editor.selection) return;
@@ -30419,6 +30430,7 @@ function meosNoteMembraneNameEdit(editor) {
   } catch (_) { }
 }
 // 控えと今の文書を見て、閉じ行に必要な1つの書き換えを返す(無ければ null)。判定はここ1つだけ。
+function meosNameIsWholePair(doc, id) { try { return collectPairs(doc, { excludeIndex: false }).some(p => p.id === id && p.end > p.start); } catch (_) { return false; } }
 function meosMembraneNameEditFor(doc, w) {
   if (!doc || !w) return null;
   if (w.openLine < 0 || w.openLine >= doc.lineCount) return null;
@@ -30427,6 +30439,7 @@ function meosMembraneNameEditFor(doc, w) {
     const nowC = membraneNameRangeForRenameOnLine(doc, w.closeLine, 'close');
     if (!nowC || !nowC.id) return null;          // 閉じ行の形が壊れている = 触らない
     if (nowC.id === w.oldName) return null;      // 名前は変わっていない
+    if (meosNameIsWholePair(doc, nowC.id)) return null;   // ★v5.1.1360
     const op = membraneNameRangeForRenameOnLine(doc, w.openLine, 'open', w.oldName);
     if (!op || op.id !== w.oldName) return null; // 開始行が控えた名前でない = 触らない
     return { range: op.range, text: nowC.id, side: 'close' };
@@ -30434,6 +30447,7 @@ function meosMembraneNameEditFor(doc, w) {
   const now = membraneNameRangeForRenameOnLine(doc, w.openLine, 'open');
   if (!now || !now.id) return null;              // 開始行の形が壊れている = 触らない
   if (now.id === w.oldName) return null;         // 名前は変わっていない
+  if (meosNameIsWholePair(doc, now.id)) return null;   // ★v5.1.1360: 新しい名前の膜が既に対で在る= 別の膜を見ている(写さない)
   const cl = membraneNameRangeForRenameOnLine(doc, w.closeLine, 'close', w.oldName);
   if (!cl) return null;                          // 閉じ行が控えた名前でない = 触らない
   return { range: cl.range, text: now.id };
@@ -50350,6 +50364,7 @@ function activate(context) {
     for (const c of e.contentChanges) { const add = (c.text.match(/\n/g) || []).length, del = c.range.end.line - c.range.start.line; if (add || del) { st.ch.push({ at: c.range.start.line, add, del }); _meosGhostChAt = Date.now(); } } } } catch (_) { } }));   // v5.1.882: 範囲の後の行の増減   // ★v5.1.874: 身代りの👻= 押すと字を見せる/隠す(Raw にしない)。他の選択の口より先に抑止を張る
   context.subscriptions.push(vscode.window.onDidChangeTextEditorSelection(() => { if (_meosCaretProbing) return; meosPostCaretDay(false); }));
   context.subscriptions.push(vscode.workspace.onDidChangeTextDocument(e => { try { if (e && e.contentChanges && e.contentChanges.length) meosDdCycleSyncSoon(e.document); } catch (_) { } }));
+  context.subscriptions.push(vscode.workspace.onDidChangeTextDocument(e => meosNameWatchShift(e)));   // v5.1.1360
   // v5.1.781 計測: Shift+↓ の選択が膜の所で外れる真因探し= 選択が「範囲あり→空」になった瞬間を、kind と行で記録(前後の他の札と並べて読む)
   { const _selW = new WeakMap(); context.subscriptions.push(vscode.window.onDidChangeTextEditorSelection(e => { try { const s0 = e.selections && e.selections[0], p = _selW.get(e.textEditor); _selW.set(e.textEditor, s0);
     if (p && !p.isEmpty && s0 && s0.isEmpty && e.kind !== vscode.TextEditorSelectionChangeKind.Mouse) meosDbg('[selLost] kind=' + e.kind + ' 前=' + (p.anchor.line + 1) + '→' + (p.active.line + 1) + ' 今=' + (s0.active.line + 1) + ':' + s0.active.character + ' 行=' + JSON.stringify(e.textEditor.document.lineAt(s0.active.line).text.slice(0, 60)));

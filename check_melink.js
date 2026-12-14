@@ -62,7 +62,7 @@ Module._load = function (request) { if (request === 'vscode') return stub; retur
 
 const SRC = path.join(__dirname, 'extension.js');
 const TMP = path.join(require('os').tmpdir(), 'meos_check_melink_' + process.pid + '.js');
-fs.writeFileSync(TMP, fs.readFileSync(SRC, 'utf8') + '\nmodule.exports.__t = { meosSigInLocked, meosAccessRename, meosApplyMembraneNameEdit, getMeAccessMap, meosApplyMeLinkDecorations, meosWeightAtStop, meosWeightSvgUrl, meosAccessToBadgeNP, meosBadgeExpTokens, parseMstatBadgeFromText, formatMstatBadge, meosAccessBadgeEdits, bumpMeAccess, desiredMstatForFoldState, meosMeLinkTableAt, MEOS_TBL_BTN_LINE, setDbg: (f) => { meosDbg = f; }, meosMeLinkPasteFix, setCopied: (v) => { _meosMeLinkCopied = v; }, meosMeLinkPasteLines, meosLineEndLinks, _fcLinksFor, meosStopLinkSpot, MEOS_LINK_STOP_COL, meosStopLinkName, meosMeLinkText, meosFileMeParse, meosLinkTargetIsFile, meosStopBtnSpots, buildMembraneOpenLine, meosNewMembraneCloseBlock, setLit: (v) => { _meosStopLit = v; }, meosOrganAutoInsert, meosTimerDbMovePlan, meosTimerDbLineOf, meosNewMdAddTimerDb, createNewMdFile, meosNewMdDiarySample, meosNewMdBand, meosDiaryRange, meosOrganRRange, meosOrganHeads, meosDiaTodayRange, meosSigLabels, MEOS_TIMER_DB_PREFIX, meosSigPut, meosSigLabels, meosSigParse, meosSigOwn, meosSigList, meosPzSigWatch, meosPuzzleFSet, meosSigDelete, cycleCurrentMembrane, meosApplyTimerLineDecorations, meosStopBtnSpots, collectPairs, meosRule3Heads, meosFofChipClick, meosDiaTodayRange, makeDecorations, applyPrettyLabels, meosPuzzleFSet, meosSigBoomCol, setCtx: (c) => { extensionContext = c; } };\n', 'utf8');
+fs.writeFileSync(TMP, fs.readFileSync(SRC, 'utf8') + '\nmodule.exports.__t = { meosNoteMembraneNameEdit, meosNameWatchShift, getNameWatch: () => _meosNameWatch, setNameWatch: (v) => { _meosNameWatch = v; }, meosSigInLocked, meosAccessRename, meosApplyMembraneNameEdit, getMeAccessMap, meosApplyMeLinkDecorations, meosWeightAtStop, meosWeightSvgUrl, meosAccessToBadgeNP, meosBadgeExpTokens, parseMstatBadgeFromText, formatMstatBadge, meosAccessBadgeEdits, bumpMeAccess, desiredMstatForFoldState, meosMeLinkTableAt, MEOS_TBL_BTN_LINE, setDbg: (f) => { meosDbg = f; }, meosMeLinkPasteFix, setCopied: (v) => { _meosMeLinkCopied = v; }, meosMeLinkPasteLines, meosLineEndLinks, _fcLinksFor, meosStopLinkSpot, MEOS_LINK_STOP_COL, meosStopLinkName, meosMeLinkText, meosFileMeParse, meosLinkTargetIsFile, meosStopBtnSpots, buildMembraneOpenLine, meosNewMembraneCloseBlock, setLit: (v) => { _meosStopLit = v; }, meosOrganAutoInsert, meosTimerDbMovePlan, meosTimerDbLineOf, meosNewMdAddTimerDb, createNewMdFile, meosNewMdDiarySample, meosNewMdBand, meosDiaryRange, meosOrganRRange, meosOrganHeads, meosDiaTodayRange, meosSigLabels, MEOS_TIMER_DB_PREFIX, meosSigPut, meosSigLabels, meosSigParse, meosSigOwn, meosSigList, meosPzSigWatch, meosPuzzleFSet, meosSigDelete, cycleCurrentMembrane, meosApplyTimerLineDecorations, meosStopBtnSpots, collectPairs, meosRule3Heads, meosFofChipClick, meosDiaTodayRange, makeDecorations, applyPrettyLabels, meosPuzzleFSet, meosSigBoomCol, setCtx: (c) => { extensionContext = c; } };\n', 'utf8');
 let T; try { T = require(TMP).__t; } finally { try { fs.unlinkSync(TMP); } catch (_) { } }
 const gs = new Map(); T.setCtx({ globalState: { get: (k, d) => gs.has(k) ? gs.get(k) : d, update: (k, v) => { gs.set(k, v); return Promise.resolve(); } }, globalStorageUri: { fsPath: '/tmp/x/y' } });
 // ---- 偽エディタ(範囲を無視しない=v4.0.214の教訓「試験装置that嘘をつく」) -------------------------
@@ -212,5 +212,29 @@ Object.assign(stub, { TextEditorSelectionChangeKind: { Keyboard: 1, Mouse: 2, Co
     ok(T.meosSigInLocked(doc, 1) && T.meosSigInLocked(doc, 2) && !T.meosSigInLocked(doc, 3) && !T.meosSigInLocked(doc, 5) && !T.meosSigInLocked(doc, 6), '★v5.1.1359 鍵の膜の▼と暗号の行=中・▲と素の膜=外', 0);
     await T.meosSigPut(doc, 'C', '', 1, ed); ok(n === 0, '★v5.1.1359 鍵の膜の中へは🚦を書かない', n);
     await T.meosSigPut(doc, 'C', '', 6, ed); ok(n > 0, '★v5.1.1359 素の膜の中へは今まで通り書く(対照)', n); }
+  { // ★v5.1.1360: 名前を揃える控えの行番号が、MeOS の足した/消した行でずれない・隣の膜の名前を写さない
+    const R = '(伝達)楽天_20261030F005459JST', E = '伝達 eBANK_20261030F005459JST';
+    const cur = ['x', '<!-- {* ▼mCN=' + R + ' // c1 *} -->', 'a', '<!-- {* ▼mCN=' + E + ' // c1 *} -->', '🔒MeOS-enc:v1 abc', '<!-- {* ▲mCN=' + E + ' // c2 *} -->', 'b', '<!-- {* ▲mCN=' + R + ' // c2 *} -->', 'end'];
+    const ed = makeEditor(cur), doc = ed.document; doc.lineCount = cur.length;
+    const before = cur.join('|');
+    ed.edit = async (f) => { const Q = []; f({ replace: (r, t) => Q.push([r, t]) }); for (const [r, t] of Q) { const L = cur[r.start.line]; cur[r.start.line] = L.slice(0, r.start.character) + t + L.slice(r.end.character); } return true; };
+    stub.window.visibleTextEditors = [ed];
+    const at = (l) => { const p = new Position(l, 0); ed.selection = { active: p, anchor: p, start: p, end: p, isEmpty: true }; ed.selections = [ed.selection]; };
+    at(3); T.setNameWatch(null); T.meosNoteMembraneNameEdit(ed); const w0 = T.getNameWatch();
+    ok(w0 && w0.openLine === 3 && w0.closeLine === 5, '★v5.1.1360 eBANK の開始行で控える', w0);
+    // MeOS が閉じ膜の上(行5の頭)に点線を2本足す→ 消す
+    cur.splice(5, 0, '<!-- Mew!UFC ... -->', '<!-- Mew!UFC ... -->'); doc.lineCount = cur.length; T.meosNameWatchShift({ document: doc, contentChanges: [{ range: new Range(5, 0, 5, 0), text: 'p\nq\n' }] });
+    ok(T.getNameWatch().closeLine === 7, '★v5.1.1360 上(行頭)に2行足した→ 控えの閉じ行も 5→7', T.getNameWatch());
+    cur.splice(5, 2); doc.lineCount = cur.length; T.meosNameWatchShift({ document: doc, contentChanges: [{ range: new Range(5, 0, 7, 0), text: '' }] });
+    ok(T.getNameWatch().closeLine === 5, '★v5.1.1360 消した→ 7→5', T.getNameWatch());
+    await T.meosApplyMembraneNameEdit(T.getNameWatch());
+    ok(cur.join('|') === before, '★v5.1.1360 名前を打ち替えていない= 何も書かない', cur);
+    // 古い控え(ずれたまま)でも、隣の膜の名前は写さない
+    await T.meosApplyMembraneNameEdit({ uri: String(doc.uri), openLine: 3, closeLine: 7, oldName: E, side: 'close', line: 7 });   /* 今夜の形= 閉じ行の控えが2行ずれて ▲楽天 を指す */
+    await T.meosApplyMembraneNameEdit({ uri: String(doc.uri), openLine: 1, closeLine: 5, oldName: E });
+    ok(cur.join('|') === before, '★v5.1.1360 ずれた控えでも、対で在る(伝達)楽天の名前を eBANK へ写さない', cur);
+    // 本物の打ち替えは今まで通り揃う
+    at(3); T.setNameWatch(null); T.meosNoteMembraneNameEdit(ed); cur[3] = cur[3].replace(E, '伝達 eBANK2_20261030F005459JST'); await T.meosApplyMembraneNameEdit(T.getNameWatch());
+    ok(cur[5].indexOf('伝達 eBANK2_') >= 0, '★v5.1.1360 本物の打ち替えは閉じ行も揃う', cur[5]); }
   console.log(ng ? 'NG ' + ng : '全項目 PASS'); process.exit(ng ? 1 : 0);
 })();
