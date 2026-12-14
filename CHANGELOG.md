@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1346 (2026-12-14)
+- 🔍 Debug log only: records what happens to the lines below a table for a few seconds after a membrane link is pasted into it.
+
 ### v5.1.1345 (2026-12-14)
 - 🐛 Links (and other FC boxes) written into a table that has the ▦ dotted line right below it were merged onto that dotted line, and vanished when the dotted line was tidied away. The FC lines of a table now stop at the dotted line.
 

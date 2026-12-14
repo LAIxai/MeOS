@@ -17579,7 +17579,7 @@ function meosStopLinkClick(e, prevSel) { try { if (!e || e.kind !== vscode.TextE
     meosStopCopyLink(ed, sp.line); return true; } catch (_) { return false; } }
 // ★★v5.1.1342(俊克 1341 改良1「文章の途中にペーストすると FC の後ろに行の残りが付く→このときも次の行に FC を移そう」):
 //   コピーした2行がそのまま貼られた時だけ組み直す= 本文 [膜名](👻) の後ろへ行の残りを戻し、FC 行はその行の FC 群の中の、リンクの順の所へ(👻 で URL をしまう時と同じ並べ方)
-let _meosMeLinkCopied = '';
+let _meosMeLinkCopied = ''; let _meosMeLinkWatch = null;   // v5.1.1346: 表に貼った後6秒の書き換えを記録
 function meosMeLinkPasteLines(lines, L, c0, body, fc) {
   const a = lines[L] || '', f = lines[L + 1] || '';
   if (a.substr(c0, body.length) !== body || f.indexOf(fc) !== 0) return null;
@@ -17605,13 +17605,15 @@ async function meosMeLinkPasteFix(e) { try {
       if (ta.substr(c0, body.length) === body && tf.indexOf(fc) === 0) {
         let inTbl = false; try { const ls = meosDocLines(doc).slice(); ls.splice(L, 2, ta + tf.slice(fc.length)); inTbl = !!meosTableBlockFor(ls, L); } catch (_) { }
         if (inTbl) {
+          _meosMeLinkWatch = { uri: doc.uri.toString(), until: Date.now() + 6000 };
           const we0 = new vscode.WorkspaceEdit(); we0.delete(doc.uri, new vscode.Range(L, c0 + body.length, L + 1, fc.length));
           if (!(await vscode.workspace.applyEdit(we0))) return;
           const ed = (vscode.window.visibleTextEditors || []).find(x => x.document === doc); if (!ed) return;
           const z = c0 + body.length, pay = fc.replace(/^<!--\s*Mew!FC\s*/, '').replace(/\s*-->\s*$/, '');
           try { await meosWriteMarkAndSpec(ed, new vscode.Selection(L, z - 3, L, z), '\u{1F47B})', 'link', pay); } catch (er) { meosDbg('[meLink] 表の箱を書けない ' + (er && er.message)); }
           try { const P = new vscode.Position(L, z); ed.selection = new vscode.Selection(P, P); } catch (_) { }
-          meosDbg('[meLink] 表のセルに貼った→ 箱は表の後ろの FC 群へ 行=' + (L + 1)); return;
+          meosDbg('[meLink] 表のセルに貼った→ 箱は表の後ろの FC 群へ 行=' + (L + 1)); const _snap = (tag) => { try { const out = []; for (let k = L - 1; k <= L + 8 && k < doc.lineCount; k++) out.push((k + 1) + ':' + doc.lineAt(k).text.slice(0, 90)); meosDbg('[meLinkTbl] ' + tag + ' 版=' + doc.version + ' ' + JSON.stringify(out)); } catch (_) { } };   /* ★v5.1.1346: 測る口(1345 で直らず= 箱の行が後で消える)= 貼った後の表の下の行を時間ごとに */
+          _snap('0ms'); for (const ms of [500, 1500, 4000]) setTimeout(() => _snap(ms + 'ms'), ms); return;
         } } }
     const lines = []; for (let i = L, j = 0; i < doc.lineCount && j < 400; i++, j++) { const t = doc.lineAt(i).text; if (j >= 2 && !meosIsSpecLine(t)) { lines.push(t); break; } lines.push(t); }
     const r = meosMeLinkPasteLines(lines, 0, c0, body, fc); if (!r) return;
@@ -50238,7 +50240,7 @@ function activate(context) {
   try { const _ae61 = vscode.window.activeTextEditor; if (_ae61) setTimeout(() => meosOrganAutoInsert(_ae61), 2500); } catch (_) { }
   context.subscriptions.push(vscode.window.onDidChangeTextEditorSelection(e => { meosShelfOnRuleClick(e); try { const te = e && e.textEditor; const kd = e && e.kind; setTimeout(() => { meosTblBtnSync(te, kd).catch(() => { }); }, 0); } catch (_) { } }));   // v5.1.1097: 表の札の線   // v5.1.1089: 1本の停止線を押す→ 棚
   context.subscriptions.push(vscode.window.onDidChangeTextEditorVisibleRanges(e => { try { if (e.textEditor === vscode.window.activeTextEditor) { meosWysPaintSoon(e.textEditor, 200); meosShelfTidySoon(e.textEditor); } } catch (_) { } }));   // v5.1.948: 巻いたら近場の停止線を選び直す
-  context.subscriptions.push(vscode.workspace.onDidChangeTextDocument(e => { meosMeLinkPasteFix(e); }));   // v5.1.1342: 🔗のリンクを文の途中に貼った
+  context.subscriptions.push(vscode.workspace.onDidChangeTextDocument(e => { try { const w = _meosMeLinkWatch; if (w && Date.now() < w.until && e.document.uri.toString() === w.uri) for (const c of e.contentChanges) meosDbg('[meLinkTbl] 書き換え 版=' + e.document.version + ' 行' + (c.range.start.line + 1) + ':' + c.range.start.character + '〜行' + (c.range.end.line + 1) + ':' + c.range.end.character + ' → ' + JSON.stringify(String(c.text).slice(0, 140)) + ' 理由=' + (e.reason || '-')); } catch (_) { } meosMeLinkPasteFix(e); }));   // v5.1.1346: 測る口   // v5.1.1342: 🔗のリンクを文の途中に貼った
   context.subscriptions.push(vscode.workspace.onDidChangeTextDocument(e => { try { const ae = vscode.window.activeTextEditor; if (!ae || ae.document !== e.document || !e.contentChanges.length) return; _meosWysTypeAt = Date.now(); _meosWysTypeLine = ae.selection.active.line; if (_meosWysShown) meosWysPaint(ae); meosWysPaintSoon(ae, 1550); } catch (_) { } }));
   // v5.1.899: 「色」ボタンはやめた(本物を塗る= meosFcColorPreview)
   context.subscriptions.push(vscode.window.onDidChangeTextEditorSelection(meosLinkGhostClick));   // v5.1.901: リンクの👻
