@@ -62,7 +62,7 @@ Module._load = function (request) { if (request === 'vscode') return stub; retur
 
 const SRC = path.join(__dirname, 'extension.js');
 const TMP = path.join(require('os').tmpdir(), 'meos_check_diacyc_' + process.pid + '.js');
-fs.writeFileSync(TMP, fs.readFileSync(SRC, 'utf8') + '\nmodule.exports.__t = { meosDiaCycAt, meosApplyTimerLineDecorations, meosStopBtnSpots, collectPairs, meosRule3Heads, meosFofChipClick, meosDiaTodayRange, makeDecorations, applyPrettyLabels, meosPuzzleFSet, meosSigBoomCol, setCtx: (c) => { extensionContext = c; } };\n', 'utf8');
+fs.writeFileSync(TMP, fs.readFileSync(SRC, 'utf8') + '\nmodule.exports.__t = { meosCurMeScope, meosDiaCycAt, meosApplyTimerLineDecorations, meosStopBtnSpots, collectPairs, meosRule3Heads, meosFofChipClick, meosDiaTodayRange, makeDecorations, applyPrettyLabels, meosPuzzleFSet, meosSigBoomCol, setCtx: (c) => { extensionContext = c; } };\n', 'utf8');
 let T; try { T = require(TMP).__t; } finally { try { fs.unlinkSync(TMP); } catch (_) { } }
 const gs = new Map(); T.setCtx({ globalState: { get: (k, d) => gs.has(k) ? gs.get(k) : d, update: (k, v) => { gs.set(k, v); return Promise.resolve(); } }, globalStorageUri: { fsPath: '/tmp/x/y' } });
 // ---- 偽エディタ(範囲を無視しない=v4.0.214の教訓「試験装置that嘘をつく」) -------------------------
@@ -129,5 +129,9 @@ const press = async (w) => { if (w === 'sig') { const l = find('🚦'); fire(l, 
     ok(A(-1, { top: 5, end: -1 }, '') === 'sig', '★v5.1.1349 Current Me・尻尾の線なし= 途中(→先頭へ)', A(-1, { top: 5, end: -1 }, ''));
     ok(A(-1, { top: -1, end: -1 }, '') === 'sig', '★v5.1.1349 Current Me・頭も尻尾も線なし= 途中', 0);
     ok(A(5, { top: 5, end: 90 }, '') === 'top' && A(90, { top: 5, end: 90 }, '') === 'end' && A(40, { top: 5, end: 90 }, '') === 'sig' && A(-1, { top: 5, end: 90 }, 'end') === 'end', '★v5.1.1349 札の行は今まで通り', 0); }
+  { // ★v5.1.1351: Current Me は Current Me の膜と同じ範囲の枠(狭い P5 でなく C)
+    const S = T.meosCurMeScope, scs = [{ k: 'C', id: 'DL', at: 100 }, { k: 'P', n: 5 }], doc0 = { lineCount: 10 };
+    ok(S(doc0, scs, { start: 100, end: 900 }) === scs[0], '★v5.1.1351 狭いパズル枠(P5)より Current Me の膜(C)', S(doc0, scs, { start: 100, end: 900 }));
+    ok(S(doc0, [{ k: 'P', n: 5 }], { start: 100, end: 900 }) === null, '★v5.1.1351 同じ範囲の枠が無い= null(従来の頭/尻尾/カーソル)', 0); }
 console.log(ng ? 'NG ' + ng : '全項目 PASS'); process.exit(ng ? 1 : 0);
 })();

@@ -26018,6 +26018,11 @@ function updateMembraneStatusBar(editor) {
 // inside (findCurrentPair). This unifies 🟢(open⇔close) + 🔴(bi-direction) + Current Me into a
 // single 3-point jump (俊克 2026.06.02 pm09:23/pm10:07). Reveal-only (cursor not moved, no fold
 // change); incl. the v0.9.673 focus-first + InCenterIfOutsideViewport fix.
+// ★v5.1.1351(俊克 pm07:46「1350でも Current Me のバグは直ってない」): 実測= 押すたび [diaSig] P5 sig→top 行186574→228193。
+//   枠の一番内側(pop)を取っていた→ パズルの P5 の範囲(186574〜228193)が DL数の戦略(183016〜412106)より狭く、そちらを巡っていた。
+//   Current Me は Current Me の膜(cur)と同じ範囲の枠を巡る(C、または同じ範囲の D1/Ⓣ/CR…)。無ければ従来の 頭/尻尾/カーソル
+function meosCurMeScope(doc, scs, cur) { if (!cur || !Array.isArray(scs)) return null; const c = scs.find(q => q.k === 'C' && q.at === cur.start); if (c) return c;
+  return scs.find(q => { try { const r = meosSigRange(doc, q); return r && Math.abs(r.line - cur.start) <= 1 && Math.abs(r.end - cur.end) <= 1; } catch (_) { return false; } }) || null; }
 async function cycleCurrentMembrane(editor = getMeDockTargetEditor() || vscode.window.activeTextEditor) {
   if (!editor) return false;
   // v0.9.684: target the SELECTED 🟢 membrane ONLY when the "From Out To 🟢" checkbox is ON
@@ -26032,7 +26037,7 @@ async function cycleCurrentMembrane(editor = getMeDockTargetEditor() || vscode.w
     const cur = findCurrentPair(editor); // default → the membrane the cursor is in
     if (!cur) return false;
     // ★v5.1.1291(俊克 1290 改良1「Me Dock の Current Me ボタンを押した時も、見せ方を同じに」): 🚦の札と同じ巡回(先頭→🚦→末尾・真ん中に着地・頭と尻尾は着いた時だけ)
-    try { const doc = editor.document; if (doc.languageId === 'markdown') { const cl = editor.selection.active.line, sc = meosSigScopes(doc, cl, null).pop();
+    try { const doc = editor.document; if (doc.languageId === 'markdown') { const cl = editor.selection.active.line, sc = meosCurMeScope(doc, meosSigScopes(doc, cl, null), cur);
         if (sc) { const o = _meosSigEdgeOn, onE = o && o.u === doc.uri.toString() && cl >= o.a && cl <= o.b ? o.edge : -1, a = editor.selection.active;
           await meosDiaCycle(editor, onE, { uri: doc.uri.toString(), a, b: a }, sc, -1); return true; } } } catch (_) { }
     openLine = cur.start; closeLine = cur.end;
