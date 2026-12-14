@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1334 (2026-12-14)
+- 🚦: the pointer now follows to the label on a temporary 🚦 too (it remembers that place separately from the labels on a rule line).
+
 ### v5.1.1333 (2026-12-14)
 - 🚦: temporary signal. When a cycle lands at the top or end of a membrane that has no inner rule line to show the labels on, a temporary 🚦 appears just below the landing line so the cycle can go on. It is not counted as the last place, and disappears when the cursor leaves or the next label is pressed.
 - 🚦: Navigate Me's back button now returns to the line you were on before pressing a label, not to the 🚦 line itself (which turned Raw).
