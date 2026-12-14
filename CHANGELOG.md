@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1350 (2026-12-14)
+- 🐛 Serious: since v5.1.1342, deleting a character before any 🔗 link had been copied in the session (for example right after a reload) was mistaken for a link paste. The rest of that line was removed and the next line was joined to it. In the diary this broke the top band, so Ⓣ and the date button disappeared. Deleting and typing no longer touch the text; only a real 🔗 link paste is rearranged.
+
 ### v5.1.1349 (2026-12-14)
 - 🐛 Current Me could get stuck in a membrane that has no stop line just above its closing line: every press landed on the 🚦 where you were, instead of going head → tail → 🚦. Pressing Current Me in the middle of a membrane now always starts at the head.
 

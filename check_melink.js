@@ -151,5 +151,11 @@ Object.assign(stub, { TextEditorSelectionChangeKind: { Keyboard: 1, Mouse: 2, Co
     const c0 = ls[3].indexOf('[M]');
     ok(T.meosMeLinkTableAt(ls, 3, c0) === 6, '★v5.1.1348 前のリンク(p)の箱の後ろ・後ろのリンク(q)の箱の前へ', T.meosMeLinkTableAt(ls, 3, c0));
     ok(T.meosMeLinkTableAt(ls, 3, ls[3].length) === 7, '★v5.1.1348 一番後ろ= FC 行の最後の後ろ(▦の手前)', T.meosMeLinkTableAt(ls, 3, ls[3].length)); }
+  { // ★v5.1.1350: 控えが空('')で字を消した(貼った字 '')= 何もしない(行の残りを消して次の行を繋いでいた)
+    const cur = ['<!-- 頭 -->', 'abc▼def', 'ghi', '<!-- Mew!FC == (白/黄) -->', 'end'], ed = makeEditor(cur), doc = ed.document, before = cur.join('|');
+    let n = 0; stub.workspace.applyEdit = () => { n++; return Promise.resolve(true); }; stub.window.visibleTextEditors = [ed];
+    T.setCopied(''); await T.meosMeLinkPasteFix({ document: doc, contentChanges: [{ text: '', range: new Range(1, 3, 1, 4) }] });
+    T.setCopied(''); await T.meosMeLinkPasteFix({ document: doc, contentChanges: [{ text: 'x', range: new Range(1, 3, 1, 3) }] });
+    ok(n === 0 && cur.join('|') === before, '★v5.1.1350 控えが空で字を消した/打った= 何もしない', n); }
   console.log(ng ? 'NG ' + ng : '全項目 PASS'); process.exit(ng ? 1 : 0);
 })();

@@ -17612,7 +17612,10 @@ async function meosMeLinkPasteFix(e) { try {
     if (!e || !e.contentChanges || e.contentChanges.length !== 1) return;
     // ★v5.1.1347(俊克 1346「やはりリンクが消える」= 起動し直した後はコピーの控え(メモリ)が空で、組み直しが動かなかった): 控えに頼らず、貼られた字の形で見分ける
     const ch = e.contentChanges[0], _pt = String(ch.text || '').replace(/\r\n/g, '\n');
-    if (_pt !== _meosMeLinkCopied && !MEOS_MELINK_PASTE_RE.test(_pt)) return;
+    // ★v5.1.1350(俊克 pm07:27「Ⓣボタンがどこにも出ない・日付ボタンも消えた」): 控えは起動直後 ''= 字を消す(貼る字が '')たびに一致して、行の残りを消し次の行を繋いでいた(1342〜1349・ログ 23回・3行目=日記の頭)
+    //   → 貼った字が無い/控えが空の時は何もしない
+    if (!_pt || _pt.indexOf('\n') < 0) return;
+    if (!(_meosMeLinkCopied && _pt === _meosMeLinkCopied) && !MEOS_MELINK_PASTE_RE.test(_pt)) return;
     const _meosMeLinkCopied_ = _pt;
     const doc = e.document, L = ch.range.start.line, c0 = ch.range.start.character; if (L + 1 >= doc.lineCount) return;
     const nl = _meosMeLinkCopied_.indexOf('\n'), body = _meosMeLinkCopied_.slice(0, nl), fc = _meosMeLinkCopied_.slice(nl + 1);
