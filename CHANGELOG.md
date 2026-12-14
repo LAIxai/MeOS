@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1340 (2026-12-14)
+- 🔗 Copy a link to a membrane: click the stop line right under a membrane's opening line, then press 🔗 (right of ×). The link is `[name](file#name)` — paste it into any file and Cmd+click to warp there, even from another file.
+- If the file has moved or been renamed, MeOS looks for the membrane name in open files and in the folder's .md files.
+
 ### v5.1.1339 (2026-12-14)
 - 📝 New .md ①②③ no longer grows a left brain and a left hippocampus (with a second ⏰ database) right after it opens: the automatic band setup for diaries now leaves files that already have a right brain or right hippocampus alone.
 - 📝 New .md ⑨: the ⏰ database stays in the right hippocampus instead of moving to the left one.
