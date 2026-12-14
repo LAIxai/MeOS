@@ -138,5 +138,12 @@ const D = ed.document, lab = (x) => { const l = find(x); return T.meosSigLabels(
   if (typeof T.meosSigPut === 'function') { const c1 = find('C1'); lines.splice(c1 + 1, 0, PM('🚦', 9).replace('mP5=c_20261219F100000JST // 章', 'mP5=c_20261219F100000JST //')); D.version++; const n0 = T.meosSigList(D).length;
     await T.meosSigPut(D, 'C', '', c1 + 2, ed); ok(T.meosSigList(D).length === n0, '★v5.1.1332 すぐ上の🚦(P5 C)が C も兼ねる= C の🚦をもう1本書かない', T.meosSigList(D).map(q => q.k + '@' + q.line)); }
   else ok(false, 'meosSigPut が試験から見えない', '');
+  { for (const q of T.meosSigList(D).map(q => q.line).sort((x, y) => y - x)) lines.splice(q, 1); lines.push('', M('▼', '空'), 'X1', 'X2', 'X3', M('▲', '空'), '尾'); D.version++;
+    fire(0, 0, 1); await jump('X2'); await new Promise(r => setTimeout(r, 1000)); const q0 = T.meosSigList(D).find(q => q.k === 'C'); fire(find('X2'), 0, 1);
+    if (q0) { await tap(q0.line, q0.c6 + 2); await new Promise(r => setTimeout(r, 1500)); const tl = T.meosSigList(D).find(q => /^tmp/.test(q.name));
+      ok(cur() === 'X1' && tl && tl.line === find('X1') + 1, '★v5.1.1333 線の無い膜の頭に着いた= すぐ下に仮の🚦', [cur(), sigs()]);
+      if (tl) { await tap(tl.line, tl.c6 + 2); await new Promise(r => setTimeout(r, 1500)); ok(cur() === 'X3' && !T.meosSigList(D).some(q => /^tmptop/.test(q.name)), '★v5.1.1333 仮の🚦の C= 尻尾へ(頭の仮の🚦は消える)', [cur(), sigs()]);
+        const t2 = T.meosSigList(D).find(q => /^tmp/.test(q.name)); if (t2) { await tap(t2.line, t2.c6 + 2); await new Promise(r => setTimeout(r, 1500)); ok(cur() === 'X2' && !T.meosSigList(D).some(q => /^tmp/.test(q.name)), '★v5.1.1333 尻尾の仮の🚦の C= 🚦へ戻る・仮は消える', [cur(), sigs()]); } else ok(false, '尻尾の仮の🚦が無い', sigs()); } }
+    else ok(false, '空の膜に C の🚦が立たない', sigs()); }
   console.log(ng ? 'NG ' + ng : '全項目 PASS'); process.exit(ng ? 1 : 0);
 })();

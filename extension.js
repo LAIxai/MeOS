@@ -7940,6 +7940,16 @@ function meosFofSettle(shown, to, o) {
 // ★v5.1.1328(俊克 1327 バグ1「D1 で日記の先頭へ飛ぶ事もあるが、何度も試すと🚦の行や 596 の行末に移る・なぜこんなに不安定か」):
 //   実測= [fcFold]「カーソルを動かされた 598→9 → 覚えた行へ戻す」。ハイライトの FC 行を畳む係が、畳んでいる最中に D1 で飛んだのを『畳みが隠れたカーソルを外の膜の頭へ送った』と取り違え、🚦の行へ引き戻していた
 let _meosOwnJumpAt = 0, _meosCycHome = null;
+// ★v5.1.1333(俊克 1332 改良1「🚦のCで飛ぶと🚦が立たないので巡回できない。ここに一時的な🚦を立てる必要がある」): 膜の中に線(頭/尻尾の札を出す所)が無い時は、
+//   着いた行のすぐ下に仮の🚦(mC=tmptop_…/tmpend_…)を書く。最後の場所には数えない(meosSigIn が飛ばす)・カーソルが離れたら消す・押せば頭/尻尾から巡る
+let _meosSigTmp = null;
+function meosSigTmpWhere(doc, i) { const p = meosSigParse(doc.lineAt(i).text), m = p && p.k === 'C' ? /^tmp(top|end)_/.exec(p.name) : null; return m ? m[1] : ''; }
+async function meosSigTmpPut(ed, L, where) { try { const doc = ed.document, ind = (doc.lineAt(L).text.match(/^\s*/) || [''])[0], we = new vscode.WorkspaceEdit();
+    we.insert(doc.uri, new vscode.Position(L + 1, 0), ind + wrapRefMark(doc, '{* \ud83d\udea6mC=tmp' + where + '_' + meosMembraneStamp(new Date()) + ' // Temporary *}') + '\n'); await meosShelfEditNoHist(ed, () => vscode.workspace.applyEdit(we), L + 1, 1);
+    _meosSigTmp = { u: doc.uri.toString(), line: L + 1 }; meosDbg('[sig] 仮の🚦(' + where + ')を書いた 行' + (L + 2)); } catch (e) { meosDbg('[sig] tmp err ' + (e && e.message)); } }
+async function meosSigTmpClear(ed) { try { const doc = ed.document; let n = 0; const T = meosSigList(doc).filter(q => q.k === 'C' && /^tmp(top|end)_/.test(q.name)).map(q => q.line).sort((x, y) => y - x); for (const i of T) {
+      const we = new vscode.WorkspaceEdit(); we.delete(doc.uri, new vscode.Range(i, 0, Math.min(i + 1, doc.lineCount), 0)); await meosShelfEditNoHist(ed, () => vscode.workspace.applyEdit(we), i, -1); n++; }
+    _meosSigTmp = null; if (n) meosDbg('[sig] 仮の🚦を消した ' + n); return n; } catch (_) { return 0; } }
 // ★v5.1.1329(俊克 12.13 pm06:21「移動の時は Raw に展開しない・👁️✒️モードのように処理し、3秒くらい待ってそこが Raw にすべき所なら Raw に。着地した瞬間に Raw にしようとするから駄目」):
 //   着いた行(setRefNoRaw の行)は、着地から MEOS_LAND_QUIET_MS の間は生にせず FC 行も開かない= 行がずれず、畳む係とカーソルを取り合わない。過ぎてもそこに居れば生に戻す
 const MEOS_LAND_QUIET_MS = 3000;
@@ -8013,7 +8023,7 @@ function meosSigScopes(doc, ln, own) { const B = meosSigBase(doc).list, T = B.fi
 // ★v5.1.1331: 隣り合う🚦(2行以内)は1本に= 内側の🚦の札が外側の🚦の枠も持っていれば、外側の🚦を消す
 async function meosSigMerge(doc, ed) { try { for (let guard = 0; guard < 6; guard++) { const L = meosSigList(doc); let del = -1;
       for (const a of L) { const oa = meosSigOwn(a), ra = oa && (oa.k === 'O' || oa.k === 'D') ? meosSigRange(doc, oa) : null; if (!ra) continue;   /* 消すのは器官(CR…)と D1 の🚦だけ= P/Ⓣ/C の🚦はそれぞれの仕組みが探すので残す */
-        for (const b of L) { if (b === a || Math.abs(b.line - a.line) > 2) continue; const ob = meosSigOwn(b) || meosSigScopes(doc, b.line, null).find(q => q.k === 'C'), rb = ob ? meosSigRange(doc, ob) : null; if (!rb || rb.end - rb.line >= ra.end - ra.line) continue;
+        for (const b of L) { if (b === a || Math.abs(b.line - a.line) > 2 || /^tmp/.test(b.name)) continue; const ob = meosSigOwn(b) || meosSigScopes(doc, b.line, null).find(q => q.k === 'C'), rb = ob ? meosSigRange(doc, ob) : null; if (!rb || rb.end - rb.line >= ra.end - ra.line) continue;
           if (meosSigScopes(doc, b.line, meosSigOwn(b)).some(q => q.k === oa.k && q.n === oa.n && q.key === oa.key)) { del = a.line; break; } } if (del >= 0) break; }
       if (del < 0) return; const we = new vscode.WorkspaceEdit(); we.delete(doc.uri, new vscode.Range(del, 0, Math.min(del + 1, doc.lineCount), 0));
       if (ed && ed.document === doc) await meosShelfEditNoHist(ed, () => vscode.workspace.applyEdit(we), del, -1); else await vscode.workspace.applyEdit(we); meosDbg('[sig] 隣の🚦を1本に= 行' + (del + 1) + ' を消した'); } } catch (e) { meosDbg('[sig] merge err ' + (e && e.message)); } }
@@ -8043,7 +8053,7 @@ async function meosDiaEdgeClean(ed, sc) { const doc = ed.document; for (let n = 
     const we = new vscode.WorkspaceEdit(); we.delete(doc.uri, new vscode.Range(x, 0, x + 1, 0)); await meosShelfEditNoHist(ed, () => vscode.workspace.applyEdit(we), x, -1); meosDbg('[diaSig] 内側の線のツールバーの点線を消した 行' + (x + 1)); }
   if (sc.k === 'O' || sc.k === 'D') { const r = meosSigRange(doc, sc), e = meosSigEdgesOf(doc, r); if (!r) return; const put = async (l, t, d) => { const we = new vscode.WorkspaceEdit(); we.insert(doc.uri, new vscode.Position(l, 0), t); await meosShelfEditNoHist(ed, () => vscode.workspace.applyEdit(we), l, d); meosDbg('[sig] ' + sc.key + ' の内側に線を1本 行' + (l + 1)); };   // 脳/海馬= 帯と空行1つ離して薄い線を1本(帯の3本と組にならないように)
     if (e.end < 0 && r.end < doc.lineCount) { const bl = !doc.lineAt(r.end - 1).text.trim(); await put(r.end, (bl ? '' : '\n') + MEOS_RULE_FAINT + '\n\n', bl ? 2 : 3); } if (e.top < 0) await put(r.line + 1, '\n' + MEOS_RULE_FAINT + '\n', 2); } }
-function meosSigIn(doc, sc, r) { let hit = -1, ts = ''; for (const sg of meosSigList(doc)) { if (sg.line <= r.line || sg.line >= r.end) continue; if (!meosSigScopes(doc, sg.line, meosSigOwn(sg)).some(q => q.k === sc.k && q.n === sc.n && q.key === sc.key && q.id === sc.id)) continue;
+function meosSigIn(doc, sc, r) { let hit = -1, ts = ''; for (const sg of meosSigList(doc)) { if (sg.line <= r.line || sg.line >= r.end || /^tmp/.test(sg.name)) continue; if (!meosSigScopes(doc, sg.line, meosSigOwn(sg)).some(q => q.k === sc.k && q.n === sc.n && q.key === sc.key && q.id === sc.id)) continue;
     const t = sg.name.replace(/^.*?_/, '').replace(/\D/g, ''); if (hit < 0 || t > ts) { hit = sg.line; ts = t; } } return hit; }   // その札の出ている🚦のうち一番新しい物= 今の位置(「Ⓣ C」の行を押した時も、その行が今の位置)
 // ★v5.1.1322(俊克 1321 バグ1「2つの🚦が立っている」= 今日の日記の中で D1 の🚦と Ⓣ の🚦を別々に書いていた): 1つの場所に🚦は1つ。
 //   今日の日記の中では D1 の今の位置も Ⓣ の🚦が兼ねる(札は「D1 Ⓣ」)= D の🚦は書かず、前の D の🚦は消す
@@ -8056,7 +8066,7 @@ async function meosSigPut(doc, k, key, L, ed) { try {
     for (let q = old.length - 1; q >= 0; q--) { const i = old[q], we = new vscode.WorkspaceEdit(); we.delete(doc.uri, new vscode.Range(i, 0, Math.min(i + 1, doc.lineCount), 0)); await run(we, i, -1); if (i <= L) L--; }
     if (L < 0) { if (old.length) meosDbg('[sig] 前の🚦' + k + ' を消した'); return; }
     if (k !== 'P') { const tg = k === 'C' ? meosSigScopes(doc, L).find(q => q.k === 'C') : { k, key };   /* ★v5.1.1332: すぐ隣に、この枠も持つ🚦が既にあれば書かない(1つの場所に🚦は1本) */
-      if (tg) for (const g of meosSigList(doc)) if (g.line >= L - 1 && g.line <= L + 2 && meosSigScopes(doc, g.line, meosSigOwn(g)).some(q => q.k === tg.k && q.key === tg.key && q.id === tg.id)) { meosDbg('[sig] 隣の🚦が兼ねる= ' + k + ' は書かない 行' + (g.line + 1)); return; } }
+      if (tg) for (const g of meosSigList(doc)) if (g.line >= L - 1 && g.line <= L + 2 && !/^tmp/.test(g.name) && meosSigScopes(doc, g.line, meosSigOwn(g)).some(q => q.k === tg.k && q.key === tg.key && q.id === tg.id)) { meosDbg('[sig] 隣の🚦が兼ねる= ' + k + ' は書かない 行' + (g.line + 1)); return; } }
     if (k === 'P') { await meosPzSigWrite(doc, key, L, ed); return; }
     const ind = (doc.lineAt(L).text.match(/^\s*/) || [''])[0], we = new vscode.WorkspaceEdit(); we.insert(doc.uri, new vscode.Position(L + 1, 0), (L + 1 >= doc.lineCount ? '\n' : '') + ind + wrapRefMark(doc, '{* \ud83d\udea6m' + k + '=' + (k === 'C' ? 'C' : key) + '_' + meosMembraneStamp(new Date()) + ' // Last place ' + (k === 'C' ? 'in this membrane' : 'here') + ' *}') + '\n'); await run(we, L + 1, 1); meosDbg('[sig] 🚦' + (k === 'C' ? 'C' : key) + ' を書いた 行' + (L + 2)); await meosSigMerge(doc, ed);
   } catch (e) { meosDbg('[sig] err ' + (e && e.message)); } }
@@ -8074,8 +8084,8 @@ async function meosDiaCycle(ed, ln, was, sc, slot) { try {
     // ★v5.1.1323(俊克 1322 改良1「🚦もD1もポインターが追従しない」): 実測(events.log)= 運んではいたが、日記の先頭はファイルの頭(8行目)で真ん中に着けず y=371、末尾と途中は y=661。
     //   控えが1つだったので押すたびに上書きされ、次の行き先と違う高さへ運んでいた→ 控えを行き先ごとに分ける(diatop/diaend/diasig・2つ目の札は dia2…)
     const E0 = meosSigEdgesOf(doc, r), pk = slot === 9 ? 'dia9' : slot === 2 ? 'dia3' : slot ? 'dia2' : 'dia',   /* v5.1.1324: 🚦(9)は D1 と別の控え */ dock = slot === -1, _ld = _meosDiaLand; _meosDiaLand = null; if (!dock && _ld && _ld.u === u && _ld.line === ln && _ld.top === meosDiaTopLine(ed)) meosDiaPtr({ home: 'set', key: pk + (_ld.to || '') });   /* ★v5.1.1323: 控えは行き先(top/end/sig)ごと */
-    const at0 = ln === E0.top ? 'top' : ln === E0.end ? 'end' : 'sig', r0 = meosFofRowOf(ed, ln), c = was && was.uri === u && was.b ? was.b.line : -1, cy = _meosDiaCyc;
-    const landed = !!cy && cy.u === u && cy.line === c && cy.ch === was.b.character && c < doc.lineCount && doc.lineAt(c).text === cy.tx; let sig = meosSigIn(doc, sc, r);
+    const _tp = ln >= 0 && ln < doc.lineCount ? meosSigTmpWhere(doc, ln) : '', at0 = _tp ? _tp : ln === E0.top ? 'top' : ln === E0.end ? 'end' : 'sig', r0 = meosFofRowOf(ed, ln), c = was && was.uri === u && was.b ? was.b.line : -1, cy = _meosDiaCyc;
+    const landed = !!cy && cy.u === u && cy.line === c && cy.ch === was.b.character && c < doc.lineCount && doc.lineAt(c).text === cy.tx; if (await meosSigTmpClear(ed)) { r = meosSigRange(doc, sc); if (!r) return; } let sig = meosSigIn(doc, sc, r);
     if (c > r.line && c < r.end && !landed && was && was.b && !meosPzIsSigLine(doc, c) && !meosIsRuleAny(doc.lineAt(c).text)) _meosCycHome = { u, line: c, ch: was.b.character, tx: doc.lineAt(c).text };   /* ★v5.1.1330(俊克 1329 改良1「一巡すると文字カーソルが行末に変わる」): 巡回を始めた時の桁を覚え、🚦へ戻る時はそこへ */
     const _fcUp = (x) => { while (x > r.line + 1 && /^\s*<!--\s*Mew!FC\b/.test(doc.lineAt(x).text)) x--; return x; };   /* ★v5.1.1327(俊克 1326 バグ1「1巡するたびに最初の文字カーソルの位置が動く」= ハイライトの行の下に FC の行があると🚦は FC の下に置く(meosSigPut)のに、戻りは🚦の1つ上= FC の行に着いていた): 🚦の上の FC の行は飛ばす */
     if (c > r.line && c < r.end && c !== ln && !landed && !(sig >= 0 && c === _fcUp(sig - 1)) && !meosPzIsSigLine(doc, c) && !meosIsRuleAny(doc.lineAt(c).text)) { await meosSigPutSc(doc, sc, c, ed); r = meosSigRange(doc, sc); if (!r) return; sig = meosSigIn(doc, sc, r); }
@@ -8084,10 +8094,14 @@ async function meosDiaCycle(ed, ln, was, sc, slot) { try {
     const bad = (x) => meosIsRuleAny(doc.lineAt(x).text) || meosPzIsSigLine(doc, x);
     if (to === 'top') { target = E.top >= 0 ? E.top : r.line; k = target + 1; while (k < r.end && bad(k)) k++; }
     else if (to === 'sig') { target = sig; const _u = _fcUp(sig - 1); k = _u > r.line && !bad(_u) && !/^\s*<!--\s*Mew!FC\b/.test(doc.lineAt(_u).text) ? _u : sig - 1 > r.line && !bad(sig - 1) ? sig - 1 : sig + 1 < r.end && !bad(sig + 1) ? sig + 1 : sig; } else { target = E.end >= 0 ? E.end : r.end; k = r.end - 1; while (k > r.line + 1 && bad(k)) k--; }
+    const _pl = ed.selection.active.line, _hm = c >= 0 && c < doc.lineCount && c !== _pl && !meosPzIsSigLine(doc, c) ? c : -1;   /* ★v5.1.1333(俊克 1332 改良2「Navigate Me の戻るで1つずれて Raw になる」= 札を押した🚦の行が飛ぶ前の場所として残っていた): 履歴の🚦の行を、押す前に居た行へ直す */
+    const _hfix = () => { try { if (_hm < 0) return; const h = meDockHistoryForEditor(shown || ed); if (!h || !Array.isArray(h.stack)) return; for (let q = h.stack.length - 1; q >= 0; q--) if (h.stack[q] === _pl) { h.stack[q] = _hm; meosDbg('[diaSig] 履歴の🚦の行 ' + (_pl + 1) + ' → 押す前の行 ' + (_hm + 1)); break; } } catch (_) { } };
     { _meosOwnJumpAt = Date.now(); try { await vscode.commands.executeCommand('editor.unfold', { selectionLines: [k], levels: 20, direction: 'up' }); } catch (_) { }
       const _h = _meosCycHome, pos = (to === 'sig' && _h && _h.u === u && _h.line === k && doc.lineAt(k).text === _h.tx) ? new vscode.Position(k, Math.min(_h.ch, doc.lineAt(k).text.length)) : new vscode.Position(k, k < target ? doc.lineAt(k).text.length : 0); setRefNoRaw(doc, k); shown = await vscode.window.showTextDocument(doc, { viewColumn: ed.viewColumn, preserveFocus: false, selection: new vscode.Selection(pos, pos) }); shown.revealRange(new vscode.Range(target, 0, target, 0), vscode.TextEditorRevealType.InCenter);
       for (let i = 0; i < 25 && !(shown.visibleRanges || []).some(v => target >= v.start.line && target <= v.end.line); i++) await new Promise(q => setTimeout(q, 40)); }
+    _hfix(); setTimeout(_hfix, 300);
     const a = shown.selection.active; _meosOwnJumpAt = Date.now(); setTimeout(() => { try { if (vscode.window.activeTextEditor !== shown || shown.selection.active.line !== a.line || _refNoRawLine !== k) return; _refNoRawLine = -1; _refNoRawUri = ''; refresh(shown); meosAutoFoldSpecLines(shown, false); meosDbg('[diaSig] 着地から3秒= 行' + (a.line + 1) + ' をふつうに戻した'); } catch (_) { } }, MEOS_LAND_QUIET_MS + 50);   /* v5.1.1329 */ _meosSigEdgeOn = to === 'sig' ? null : { u, edge: target, a: Math.min(target, a.line) - 1, b: Math.max(target, a.line) + 1 }; _meosSigEdgeLast = ''; meosSigEdgeRepaint(shown); _meosDiaCyc = { u, line: a.line, ch: a.character, tx: doc.lineAt(a.line).text }; meosFofGuardSet(shown);
+    if (to !== 'sig' && (to === 'top' ? E.top : E.end) < 0 && !dock) await meosSigTmpPut(shown, a.line, to);
     meosDbg('[diaSig] ' + (sc.k + (sc.n || sc.key || '')) + ' ' + at0 + '→' + to + ' 行' + (ln + 1) + '→' + (target + 1) + ' 🚦=' + (sig + 1) + ' カーソル=' + (a.line + 1));
     const _go = !dock && meosDiaPtr({ home: 'go', key: pk + to }); if (!_go && !dock) meosFofSettle(shown, target, { r0, noHome: true });
     setTimeout(() => { try { if (shown.document !== doc || shown.selection.active.line !== a.line) return; shown.revealRange(new vscode.Range(target, 0, target, 0), vscode.TextEditorRevealType.InCenter);   // 飾りが落ち着いてから、もう一度真ん中へ
@@ -8140,6 +8154,7 @@ async function meosPzEdgeClick(ed, n, ln, isUp) { try {
 function meosPzSigWatch(e) { try {
     const ed = e && e.textEditor; if (!ed || !ed.document || !meosIsProseDoc(ed.document)) return; const doc = ed.document, u = doc.uri.toString(), L = ed.selection.active.line, prev = _meosPzPrev; _meosPzPrev = { uri: u, line: L, doc, ver: doc.version };
     if (_meosSigEdgeOn || _meosSigEdgeLast) meosSigEdgeRepaint(ed);
+    { const t = _meosSigTmp; if (t && (t.u !== u || L < t.line - 1 || L > t.line)) { _meosSigTmp = null; const te = t.u === u ? ed : vscode.window.visibleTextEditors.find(x => x.document.uri.toString() === t.u); if (te) setTimeout(() => { meosSigTmpClear(te); }, 0); } }   /* v5.1.1333: 仮の🚦はカーソルが離れたら消す */
     if (!prev) return; const K = vscode.TextEditorSelectionChangeKind; if (e.kind === K.Mouse || e.kind === K.Keyboard) return;
     const pd = prev.doc; if (!pd || pd.isClosed) return; const sameDoc = prev.uri === u;
     const _cy = _meosDiaCyc, _onLand = !!_cy && _cy.u === prev.uri && _cy.line === prev.line && prev.line < pd.lineCount && pd.lineAt(prev.line).text === _cy.tx;   // ★v5.1.1297: 巡回で着いただけの所(先頭/尻尾)から出ても🚦は動かさない= 途中の場所を守る

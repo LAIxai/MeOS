@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1333 (2026-12-14)
+- 🚦: temporary signal. When a cycle lands at the top or end of a membrane that has no inner rule line to show the labels on, a temporary 🚦 appears just below the landing line so the cycle can go on. It is not counted as the last place, and disappears when the cursor leaves or the next label is pressed.
+- 🚦: Navigate Me's back button now returns to the line you were on before pressing a label, not to the 🚦 line itself (which turned Raw).
+
 ### v5.1.1332 (2026-12-14)
 - 🚦: no second 🚦 next to one that already covers the same frame. When the cursor sits right below a `CR C P5` 🚦 (e.g. after going back with Navigate Me), pressing C no longer writes a separate C 🚦.
 
