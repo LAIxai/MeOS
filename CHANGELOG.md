@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1342 (2026-12-14)
+- 🔗 Pasting a copied membrane link in the middle of a sentence now keeps the sentence on one line: the rest of the line returns right after `[name](👻)`, and the FC line with the place moves to the next line (in link order among that line's FC lines).
+
 ### v5.1.1341 (2026-12-14)
 - 🔗 is now always shown on the stop line right under a membrane's opening line (next to #️⃣✒️, no need to click the line first).
 - The copied link uses MeOS's own link form: `[name](👻)` with the place on the FC line below (`[](file#name)`), so the long path folds away.

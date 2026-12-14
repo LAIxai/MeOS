@@ -17565,7 +17565,7 @@ const MEOS_STOP_LINK_URL = 'data:image/svg+xml;base64,' + Buffer.from('<svg xmln
 function meosStopLinkName(doc, i) { try { for (let j = i - 1; j >= 0 && j >= i - 4; j--) { const t = doc.lineAt(j).text || ''; if (t.indexOf('Mew!FC') >= 0 && t.indexOf('mCN') < 0) continue; const o = membraneLineInfo(doc, j); return (o && o.kind === 'open' && o.id) ? o.id : ''; } } catch (_) { } return ''; }
 // ★v5.1.1340: 膜へのリンク= [膜名](ファイルの場所#膜名)・⏰の warp と同じ「ファイル＋膜名」・場所はホームを ~ に縮める
 function meosMeLinkText(doc, name) { let f = doc.uri.fsPath || doc.uri.path; try { const h = require('os').homedir(); if (h && f.indexOf(h + '/') === 0) f = '~' + f.slice(h.length); } catch (_) { } return '[' + name + '](\u{1F47B})\n<!-- Mew!FC [](' + f + '#' + name + ')(' + meosLinkUlLast() + ')(/)//[]tip= -->'; }   // ★v5.1.1341(俊克 1340 改良1「膜名は、FCに入れて、折り畳めるように」): 今のリンク記法(しまった形)= 本文 [膜名](👻)・行先は真下の FC 行
-async function meosStopCopyLink(editor, ln) { const name = meosStopLinkName(editor.document, ln); if (!name) return; const t = meosMeLinkText(editor.document, name); await vscode.env.clipboard.writeText(t); meosDbg('[meLink] コピー ' + t); vscode.window.setStatusBarMessage('MeOS: 🔗 link to “' + name + '” copied — paste it into any file and Cmd+click to warp here', 5000); }
+async function meosStopCopyLink(editor, ln) { const name = meosStopLinkName(editor.document, ln); if (!name) return; const t = meosMeLinkText(editor.document, name); await vscode.env.clipboard.writeText(t); _meosMeLinkCopied = t; meosDbg('[meLink] コピー ' + t); vscode.window.setStatusBarMessage('MeOS: 🔗 link to “' + name + '” copied — paste it into any file and Cmd+click to warp here', 5000); }
 // ★★v5.1.1341(俊克 1340 改良2「線をクリックしてボタンを出すのが面倒なので常時出す」→ pm05:04「#️⃣✒️ボタンを常時表示する形で🔗ボタンを」):
 //   #️⃣✒️(meosWysSpot)と同じ作り= 開始膜のすぐ下のオンの停止線の箱の右寄りに絵を浮かせ(absolute)、押す桁は隠れたコメントの中の MEOS_LINK_STOP_COL(8= #️⃣✒️・1〜7= 停止線の札・10〜= 棚)
 const MEOS_LINK_STOP_COL = 9;
@@ -17577,6 +17577,36 @@ function meosStopLinkClick(e, prevSel) { try { if (!e || e.kind !== vscode.TextE
     const sp = meosStopLinkSpot(ed.document, sel.active.line, ed); if (!sp) return false;
     setRefNoRaw(ed.document, sp.line); try { if (prevSel && prevSel.active.line !== sp.line) ed.selection = prevSel; else meosParkCaretAfterPress(ed, sp.line); } catch (_) { }
     meosStopCopyLink(ed, sp.line); return true; } catch (_) { return false; } }
+// ★★v5.1.1342(俊克 1341 改良1「文章の途中にペーストすると FC の後ろに行の残りが付く→このときも次の行に FC を移そう」):
+//   コピーした2行がそのまま貼られた時だけ組み直す= 本文 [膜名](👻) の後ろへ行の残りを戻し、FC 行はその行の FC 群の中の、リンクの順の所へ(👻 で URL をしまう時と同じ並べ方)
+let _meosMeLinkCopied = '';
+function meosMeLinkPasteLines(lines, L, c0, body, fc) {
+  const a = lines[L] || '', f = lines[L + 1] || '';
+  if (a.substr(c0, body.length) !== body || f.indexOf(fc) !== 0) return null;
+  const prefix = a.slice(0, c0), rest = f.slice(fc.length);
+  if (!prefix.trim() && !rest.trim()) return null;   // 空行に貼った= 今のままで正しい
+  const out = [prefix + body + rest]; let G = L + 1;
+  while (G + 1 < lines.length && meosIsSpecLine(lines[G + 1] || '')) { G++; out.push(lines[G]); }
+  let k = 0; MEOS_EMPTY_LINK_RE.lastIndex = 0; let m; while ((m = MEOS_EMPTY_LINK_RE.exec(out[0])) !== null) { if (m.index < c0) k++; else break; }
+  const re = /<!--[ \t]*[Mm][Ee][Ww]!(?![ \t]*[Ff][Cc]-[Ii][Cc]\b)[ \t]*(?:UFC|ufc|FC|fc|\^)?[ \t]*\[[^\]\n]*\]\(((?:[^()<\n]|\([^()<\n]*\))*)\)/g;
+  let at = out.length, n = 0;
+  for (let j = 1; j < out.length && at === out.length; j++) { re.lastIndex = 0; while (re.exec(out[j]) !== null) { if (n === k) { at = j; break; } n++; } }
+  out.splice(at, 0, fc);
+  return { from: L, to: G, lines: out, caret: c0 + body.length };
+}
+async function meosMeLinkPasteFix(e) { try {
+    if (!_meosMeLinkCopied || !e || !e.contentChanges || e.contentChanges.length !== 1) return;
+    const ch = e.contentChanges[0]; if (String(ch.text || '').replace(/\r\n/g, '\n') !== _meosMeLinkCopied) return;
+    const doc = e.document, L = ch.range.start.line, c0 = ch.range.start.character; if (L + 1 >= doc.lineCount) return;
+    try { if (meosTableBlockFor(meosDocLines(doc), L)) return; } catch (_) { }
+    const nl = _meosMeLinkCopied.indexOf('\n'), body = _meosMeLinkCopied.slice(0, nl), fc = _meosMeLinkCopied.slice(nl + 1);
+    const lines = []; for (let i = L, j = 0; i < doc.lineCount && j < 400; i++, j++) { const t = doc.lineAt(i).text; if (j >= 2 && !meosIsSpecLine(t)) { lines.push(t); break; } lines.push(t); }
+    const r = meosMeLinkPasteLines(lines, 0, c0, body, fc); if (!r) return;
+    const we = new vscode.WorkspaceEdit(); we.replace(doc.uri, new vscode.Range(L, 0, L + r.to, doc.lineAt(L + r.to).text.length), r.lines.join('\n'));
+    if (!(await vscode.workspace.applyEdit(we))) return;
+    const ed = (vscode.window.visibleTextEditors || []).find(x => x.document === doc); if (ed) { const P = new vscode.Position(L, r.caret); ed.selection = new vscode.Selection(P, P); }
+    meosDbg('[meLink] 文の途中に貼った→ FC を次の行へ 行=' + (L + 1));
+  } catch (_) { } }
 const MEOS_FILE_ME_RE = /^(.+?\.(?:md|markdown))#(.+)$/i;
 function meosFileMeParse(t) { const m = MEOS_FILE_ME_RE.exec(String(t || '').trim()); return m ? { file: m[1].trim(), name: m[2].trim() } : null; }
 // ★v5.1.1340: ファイル越しのワープ= ①書かれたファイル ②開いている文書 ③フォルダの .md を膜名で探す(ファイルが動いても届く)
@@ -50193,6 +50223,7 @@ function activate(context) {
   try { const _ae61 = vscode.window.activeTextEditor; if (_ae61) setTimeout(() => meosOrganAutoInsert(_ae61), 2500); } catch (_) { }
   context.subscriptions.push(vscode.window.onDidChangeTextEditorSelection(e => { meosShelfOnRuleClick(e); try { const te = e && e.textEditor; const kd = e && e.kind; setTimeout(() => { meosTblBtnSync(te, kd).catch(() => { }); }, 0); } catch (_) { } }));   // v5.1.1097: 表の札の線   // v5.1.1089: 1本の停止線を押す→ 棚
   context.subscriptions.push(vscode.window.onDidChangeTextEditorVisibleRanges(e => { try { if (e.textEditor === vscode.window.activeTextEditor) { meosWysPaintSoon(e.textEditor, 200); meosShelfTidySoon(e.textEditor); } } catch (_) { } }));   // v5.1.948: 巻いたら近場の停止線を選び直す
+  context.subscriptions.push(vscode.workspace.onDidChangeTextDocument(e => { meosMeLinkPasteFix(e); }));   // v5.1.1342: 🔗のリンクを文の途中に貼った
   context.subscriptions.push(vscode.workspace.onDidChangeTextDocument(e => { try { const ae = vscode.window.activeTextEditor; if (!ae || ae.document !== e.document || !e.contentChanges.length) return; _meosWysTypeAt = Date.now(); _meosWysTypeLine = ae.selection.active.line; if (_meosWysShown) meosWysPaint(ae); meosWysPaintSoon(ae, 1550); } catch (_) { } }));
   // v5.1.899: 「色」ボタンはやめた(本物を塗る= meosFcColorPreview)
   context.subscriptions.push(vscode.window.onDidChangeTextEditorSelection(meosLinkGhostClick));   // v5.1.901: リンクの👻

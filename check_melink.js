@@ -62,7 +62,7 @@ Module._load = function (request) { if (request === 'vscode') return stub; retur
 
 const SRC = path.join(__dirname, 'extension.js');
 const TMP = path.join(require('os').tmpdir(), 'meos_check_melink_' + process.pid + '.js');
-fs.writeFileSync(TMP, fs.readFileSync(SRC, 'utf8') + '\nmodule.exports.__t = { meosLineEndLinks, _fcLinksFor, meosStopLinkSpot, MEOS_LINK_STOP_COL, meosStopLinkName, meosMeLinkText, meosFileMeParse, meosLinkTargetIsFile, meosStopBtnSpots, buildMembraneOpenLine, meosNewMembraneCloseBlock, setLit: (v) => { _meosStopLit = v; }, meosOrganAutoInsert, meosTimerDbMovePlan, meosTimerDbLineOf, meosNewMdAddTimerDb, createNewMdFile, meosNewMdDiarySample, meosNewMdBand, meosDiaryRange, meosOrganRRange, meosOrganHeads, meosDiaTodayRange, meosSigLabels, MEOS_TIMER_DB_PREFIX, meosSigPut, meosSigLabels, meosSigParse, meosSigOwn, meosSigList, meosPzSigWatch, meosPuzzleFSet, meosSigDelete, cycleCurrentMembrane, meosApplyTimerLineDecorations, meosStopBtnSpots, collectPairs, meosRule3Heads, meosFofChipClick, meosDiaTodayRange, makeDecorations, applyPrettyLabels, meosPuzzleFSet, meosSigBoomCol, setCtx: (c) => { extensionContext = c; } };\n', 'utf8');
+fs.writeFileSync(TMP, fs.readFileSync(SRC, 'utf8') + '\nmodule.exports.__t = { meosMeLinkPasteLines, meosLineEndLinks, _fcLinksFor, meosStopLinkSpot, MEOS_LINK_STOP_COL, meosStopLinkName, meosMeLinkText, meosFileMeParse, meosLinkTargetIsFile, meosStopBtnSpots, buildMembraneOpenLine, meosNewMembraneCloseBlock, setLit: (v) => { _meosStopLit = v; }, meosOrganAutoInsert, meosTimerDbMovePlan, meosTimerDbLineOf, meosNewMdAddTimerDb, createNewMdFile, meosNewMdDiarySample, meosNewMdBand, meosDiaryRange, meosOrganRRange, meosOrganHeads, meosDiaTodayRange, meosSigLabels, MEOS_TIMER_DB_PREFIX, meosSigPut, meosSigLabels, meosSigParse, meosSigOwn, meosSigList, meosPzSigWatch, meosPuzzleFSet, meosSigDelete, cycleCurrentMembrane, meosApplyTimerLineDecorations, meosStopBtnSpots, collectPairs, meosRule3Heads, meosFofChipClick, meosDiaTodayRange, makeDecorations, applyPrettyLabels, meosPuzzleFSet, meosSigBoomCol, setCtx: (c) => { extensionContext = c; } };\n', 'utf8');
 let T; try { T = require(TMP).__t; } finally { try { fs.unlinkSync(TMP); } catch (_) { } }
 const gs = new Map(); T.setCtx({ globalState: { get: (k, d) => gs.has(k) ? gs.get(k) : d, update: (k, v) => { gs.set(k, v); return Promise.resolve(); } }, globalStorageUri: { fsPath: '/tmp/x/y' } });
 // ---- 偽エディタ(範囲を無視しない=v4.0.214の教訓「試験装置that嘘をつく」) -------------------------
@@ -114,5 +114,14 @@ Object.assign(stub, { TextEditorSelectionChangeKind: { Keyboard: 1, Mouse: 2, Co
     ok(bs.length === 1 && bs[0].target === '~/My Docs/a b.md#Memo_1' && bs[0].label === 'Memo_1' && T.meosFileMeParse(bs[0].target).name === 'Memo_1', '★v5.1.1341 貼った2行= 行先(空白入りの場所でも)を FC から引ける', bs); }
   const ed2 = makeEditor(L); T.meosApplyTimerLineDecorations(ed2); const pics = ed2.__calls.filter(c => c.items.some(it => it.renderOptions && it.renderOptions.before && /left: 49ch/.test(it.renderOptions.before.textDecoration || '')));
   ok(pics.length === 1 && pics[0].items.length === 1 && pics[0].items[0].range.start.line === 3 && pics[0].items[0].range.start.character === 9, '★v5.1.1341 描く= 線(4行目)の桁9に🔗の絵', pics.map(c => c.items.map(i => i.range)));
+  { const B = '[M_1](\u{1F47B})', F = '<!-- Mew!FC [](/a b.md#M_1)(2)(/)//[]tip= -->';
+    const r1 = T.meosMeLinkPasteLines(['前の文' + B, F + 'こうなる。', 'next'], 0, 3, B, F);
+    ok(r1 && r1.lines.join('|') === '前の文' + B + 'こうなる。|' + F && r1.to === 1 && r1.caret === 3 + B.length, '★v5.1.1342 文の途中に貼った= 残りを本文へ戻し FC は次の行', r1);
+    ok(T.meosMeLinkPasteLines([B, F, 'next'], 0, 0, B, F) === null, '★v5.1.1342 空行に貼った= そのまま', 0);
+    const H = '<!-- Mew!FC == (白/黄) -->', K = '<!-- Mew!FC [](X_9)(0)(/)//[]tip= -->';
+    const r2 = T.meosMeLinkPasteLines(['==a== [x](\u{1F47B}) と' + B, F + ' 後', H, K, 'next'], 0, ('==a== [x](\u{1F47B}) と').length, B, F);
+    ok(r2 && r2.lines.join('|') === ['==a== [x](\u{1F47B}) と' + B + ' 後', H, K, F].join('|') && r2.to === 3, '★v5.1.1342 前にリンクが在る= その箱の後ろへ', r2);
+    const r3 = T.meosMeLinkPasteLines(['前' + B, F + ' [y](\u{1F47B}) 後', K, 'next'], 0, 1, B, F);
+    ok(r3 && r3.lines.join('|') === ['前' + B + ' [y](\u{1F47B}) 後', F, K].join('|'), '★v5.1.1342 後ろにリンクが在る= その箱の前へ', r3); }
   console.log(ng ? 'NG ' + ng : '全項目 PASS'); process.exit(ng ? 1 : 0);
 })();
