@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1345 (2026-12-14)
+- 🐛 Links (and other FC boxes) written into a table that has the ▦ dotted line right below it were merged onto that dotted line, and vanished when the dotted line was tidied away. The FC lines of a table now stop at the dotted line.
+
 ### v5.1.1344 (2026-12-14)
 - 🔗 Pasting a copied membrane link into a table cell no longer splits the table: the row stays whole and the FC box with the place goes to the FC lines after the table, in link order (the same way as the 👻 and link buttons).
 

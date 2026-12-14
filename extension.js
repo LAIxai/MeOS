@@ -31447,7 +31447,7 @@ async function meosWriteMarkAndSpec(editor, sel, markText, kind, payload) {
   for (let i = blk.start; i < ln; i++) idx += meosRowMarksInOrder(String(lines[i] == null ? '' : lines[i])).length;
   for (const mk of meosRowMarksInOrder(newLine)) if (mk.end <= markEnd) idx++;
   const fcLn = blk.end + 1;
-  const hasFc = (fcLn < doc.lineCount) && meosIsSpecLine(doc.lineAt(fcLn).text);
+  const hasFc = (fcLn < doc.lineCount) && meosIsBoundSpecLine(doc.lineAt(fcLn).text);   // ★v5.1.1345(俊克 1344 バグ1「FC not が消えない・外に出したリンクが出てこない」): 表の下の ▦ の点線(罫線)は FC 群でない
   const box = '<!-- ' + MEOS_MEW_SIG + 'FC ' + String(payload).trim() + ' -->';
   const off = hasFc ? meosSpecLineInsertOffset(doc.lineAt(fcLn).text, idx - 1) : 0;
   const eol = (doc.eol === vscode.EndOfLine.CRLF) ? '\r\n' : '\n';
@@ -31464,7 +31464,7 @@ async function meosWriteMarkAndSpec(editor, sel, markText, kind, payload) {
   //     置き石の `not` も、その中で塊の行数ぶん自動で入る(手で数えない)。
   //   → [[feedback_one_source_for_mark_count_action]]
   const _specLns = [];
-  for (let i = blk.end + 1; i < doc.lineCount; i++) { if (!meosIsSpecLine(String(lines[i] == null ? '' : lines[i]))) break; _specLns.push(i); }
+  for (let i = blk.end + 1; i < doc.lineCount; i++) { if (!meosIsBoundSpecLine(String(lines[i] == null ? '' : lines[i]))) break; _specLns.push(i); }   // v5.1.1345: 罫線(▦ の点線)で止める= 箱を点線と同じ行へ混ぜない(混ぜた行は ▦ の片付けで行ごと消えた)
   //   ★★置き石(`not`)は**数える前に外す**＝ 通し番号(idx)は**本文の印**を数えた物なので、
   //     置き石がボックスとして混ざっていると1つずつずれる(実測で2つ目が入れ替わった)。
   //     置き石は meosSpecGroupPerLine が塊の行数ぶん置き直すので、ここで持ち越す必要が無い。
