@@ -5056,7 +5056,8 @@ function desiredMstatForFoldState(openLineText, folded) {
     const wasClosed = badge.symbol === '⊖';
     const isOpening = !folded && wasClosed;
     next.symbol = folded ? '⊖' : '⊕';
-    if (isOpening) next = incrementMstatCounter(next);
+    // ★v5.1.1352(俊克 pm07:57 改良1「開閉回数をアクセス回数に= 脳細胞の発火の重み・もはや膜を開閉することはほとんど無い」): 開いても数えない。数はアクセス回数(保存の時に書く= meosAccessBadgeEdits)
+    void isOpening;
   }
   const formatted = formatMstatBadge(next);
   if (formatted === badge.raw) return null;
@@ -25721,6 +25722,19 @@ function getMeAccessMap(document) {
   _meAccessMem.set(k, m);
   return m;
 }
+// ★v5.1.1352(俊克 pm07:57 改良1): アクセス回数をバッジへ移す。数える所は今まで通り globalState(ワーキングメモリ)・
+//   本文のバッジへは Cmd+S の時だけ書く(打つたびに本文を書くと未保存印と Git の差分が騒ぐ= 最後に居た場所→mMETA と同じ決め)。
+//   書くのは、この起動で数えた膜だけ(数えていない膜のバッジは触らない)。数の書き方は meosAccessToBadgeNP の1か所
+const _meAccessDirty = new Map(); // uriString -> Set(membraneId)
+function meosAccessToBadgeNP(a) { a = Math.max(0, Math.trunc(Number(a) || 0)); return { n: a, pow: 0 }; }
+function meosAccessBadgeEdits(doc) { const out = []; try {
+    const k = doc.uri.toString(), ids = _meAccessDirty.get(k); if (!ids || !ids.size) return out; _meAccessDirty.delete(k);
+    const m = getMeAccessMap(doc), pairs = collectPairs(doc, { excludeIndex: false });
+    for (const id of ids) { const pr = pairs.find(p => String(p.id || '').trim() === id); if (!pr) continue; const at = meosPairBadgeAt(doc, pr); if (!at || !at.badge) continue;
+      const b = at.badge; if (b.symbol === '\u221e' || b.isWeight) continue; const np = meosAccessToBadgeNP(m[id]); if ((Number(b.n) || 0) === np.n && (Number(b.pow) || 0) === np.pow) continue;
+      const f = formatMstatBadge({ ...b, hasIcon: true, n: np.n, pow: np.pow }); if (f === b.raw) continue;
+      out.push({ range: new vscode.Range(at.line, b.start, at.line, b.end), newText: f }); meosDbg('[access] バッジへ 行=' + (at.line + 1) + ' 膜="' + id + '" → ' + f); }
+  } catch (e) { meosDbg('[access] err ' + (e && e.message)); } return out; }
 const ME_ACCESS_MAX = 99999; // v0.9.953: アクセス数の上限(到達で停止=飽和した生きた記憶)
 // v0.9.953: 表示整形。桁が増えたら圧縮(k/M)。表示は「N=値」で 📊0(バッジ非表示指定)と紛れないように。
 function formatAccessCount(n) {
@@ -25737,6 +25751,7 @@ function bumpMeAccess(document, membraneId) {
   const cur = Number(m[id]) || 0;
   if (cur >= ME_ACCESS_MAX) return cur; // 上限到達=これ以上数えない
   m[id] = cur + 1;
+  try { const k = document.uri.toString(); if (!_meAccessDirty.has(k)) _meAccessDirty.set(k, new Set()); _meAccessDirty.get(k).add(id); } catch (_) { }   // v5.1.1352: Cmd+S でバッジへ
   if (_meAccessSaveTimer) clearTimeout(_meAccessSaveTimer);
   const doc = document;
   _meAccessSaveTimer = setTimeout(() => { try { if (extensionContext) extensionContext.globalState.update(meAccessKey(doc), getMeAccessMap(doc)); } catch (_) {} }, 800);
@@ -36588,7 +36603,7 @@ const b=cm.delta?('[Δ'+(cm.delta>0?'+':'')+cm.delta+']'):'';const titleTip=escT
 const toggleTip=escText('Toggle fold/unfold this membrane (▼⇄▼▲). Works even when the cursor is inside the membrane.');
   // v0.9.757: "From Out To 🟢" checkbox+glyph removed (俊克 am07:04) — the 🟢 jump system is
   // retired in favour of the bookmark (栞) and the ▼⇄▼▲ toggle. Pin keeps title/name/Ln + toggle.
-  return '<div class="toc-pin"><span class="toc-pin-emoji">📍</span><span class="toc-pin-title" data-tip="'+titleTip+'">Current Me</span> <span class="toc-pin-name" data-tip="'+titleTip+'">'+nm+'</span> <span class="toc-pin-ln" data-tip="'+titleTip+'">(Ln '+cm.start+'-'+cm.end+'='+cm.total+b+')</span><span class="toc-pin-access" data-tip="この膜へのアクセス回数(膜に入る度+1・ソース不変。将来バッジへ統合)">\uD83D\uDCCAN='+(cm.accessText||'0')+'</span><button class="toc-pin-toggle" style="color:'+(cm.color||'#888')+'" data-line="'+cm.start+'" data-tip="'+toggleTip+'">▼⇄▼▲</button></div>'+meCharRowHtml(cm);
+  return '<div class="toc-pin"><span class="toc-pin-emoji">📍</span><span class="toc-pin-title" data-tip="'+titleTip+'">Current Me</span> <span class="toc-pin-name" data-tip="'+titleTip+'">'+nm+'</span> <span class="toc-pin-ln" data-tip="'+titleTip+'">(Ln '+cm.start+'-'+cm.end+'='+cm.total+b+')</span><span class="toc-pin-access" data-tip="Access count of this membrane: +1 when you stay 10 seconds or edit inside. Written to the badge when you save (Cmd+S).">\uD83D\uDCCAN='+(cm.accessText||'0')+'</span><button class="toc-pin-toggle" style="color:'+(cm.color||'#888')+'" data-line="'+cm.start+'" data-tip="'+toggleTip+'">▼⇄▼▲</button></div>'+meCharRowHtml(cm);
 }
 /* v0.9.807: ★課題3 — char counter row at the BOTTOM edge of the Current Me Pin.
    No target → plain count + ΔChar. Target set → progress bar (0-70% blue → blends to green
@@ -51239,6 +51254,7 @@ function activate(context) {
     const __k = (doc && doc.uri) ? doc.uri.toString() : '';
     if (__k && !__headDoneResaving.has(__k)) {
       const edits = syncHeadingDoneMarks(doc);
+      try { for (const ed of meosAccessBadgeEdits(doc)) edits.push(ed); } catch (_) { }   // v5.1.1352: アクセス回数→バッジ
       // v3.1.67(俊克 7/31): auto計算モードなら、保存で全テーブルを焼込確定(=Cmd+Sで再計算を確定)。見出し✅同期と同じ再保存経路に相乗り。変化セルは保存後に緑ハイライト。
       let bakeFlash = null;
       try {

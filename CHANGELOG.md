@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1352 (2026-12-14)
+- ✨ The count on a membrane badge is now its access count, like the firing weight of a brain cell. Opening a folded membrane no longer adds to it. A membrane is counted when you stay inside for 10 seconds or edit in it; the count is written to its badge when you save (Cmd+S). Badges of membranes you have not visited since starting are left as they are.
+- The tip of the access count (📊N=) beside Current Me is now in English.
+
 ### v5.1.1351 (2026-12-14)
 - 🐛 Current Me cycled the wrong range when a narrower puzzle range (for example P5) also surrounded the caret. It now cycles head → tail → 🚦 of the membrane shown as Current Me.
 
