@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1358 (2026-12-15)
+- 🧹 Removed the old "MeOS - Membrane" submenu from the editor's right-click menu. Me Dock has buttons for almost all of its items. The commands themselves stay in the Command Palette (MeOS: …), including Alias Me and Control Me!, which have no Me Dock button.
+
 ### v5.1.1357 (2026-12-15)
 - 🐛 Renaming a membrane reset its access count to zero, because the count is kept by name. The count now moves to the new name, whether you use Rename Me, Set in Edit Me, or type over the name on the start or end line.
 
