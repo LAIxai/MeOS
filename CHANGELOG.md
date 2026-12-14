@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1344 (2026-12-14)
+- 🔗 Pasting a copied membrane link into a table cell no longer splits the table: the row stays whole and the FC box with the place goes to the FC lines after the table, in link order (the same way as the 👻 and link buttons).
+
 ### v5.1.1343 (2026-12-14)
 - 🔗 Warping through a membrane link from another file now lands where you last were in that membrane (like links inside the same file), not on its opening line.
 

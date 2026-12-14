@@ -17598,8 +17598,21 @@ async function meosMeLinkPasteFix(e) { try {
     if (!_meosMeLinkCopied || !e || !e.contentChanges || e.contentChanges.length !== 1) return;
     const ch = e.contentChanges[0]; if (String(ch.text || '').replace(/\r\n/g, '\n') !== _meosMeLinkCopied) return;
     const doc = e.document, L = ch.range.start.line, c0 = ch.range.start.character; if (L + 1 >= doc.lineCount) return;
-    try { if (meosTableBlockFor(meosDocLines(doc), L)) return; } catch (_) { }
     const nl = _meosMeLinkCopied.indexOf('\n'), body = _meosMeLinkCopied.slice(0, nl), fc = _meosMeLinkCopied.slice(nl + 1);
+    // ★v5.1.1344(俊克 pm06:02「表の中にリンクを貼った時、FC行を表の下に出すようにしたよね?」→「表も直して」): 表のセルに貼った=
+    //   FC 行を外して行の残りを戻し、箱は v5.1.918 と同じ口(meosWriteMarkAndSpec)で表の後ろの FC 群の通し番号の所へ
+    { const ta = doc.lineAt(L).text, tf = doc.lineAt(L + 1).text;
+      if (ta.substr(c0, body.length) === body && tf.indexOf(fc) === 0) {
+        let inTbl = false; try { const ls = meosDocLines(doc).slice(); ls.splice(L, 2, ta + tf.slice(fc.length)); inTbl = !!meosTableBlockFor(ls, L); } catch (_) { }
+        if (inTbl) {
+          const we0 = new vscode.WorkspaceEdit(); we0.delete(doc.uri, new vscode.Range(L, c0 + body.length, L + 1, fc.length));
+          if (!(await vscode.workspace.applyEdit(we0))) return;
+          const ed = (vscode.window.visibleTextEditors || []).find(x => x.document === doc); if (!ed) return;
+          const z = c0 + body.length, pay = fc.replace(/^<!--\s*Mew!FC\s*/, '').replace(/\s*-->\s*$/, '');
+          try { await meosWriteMarkAndSpec(ed, new vscode.Selection(L, z - 3, L, z), '\u{1F47B})', 'link', pay); } catch (er) { meosDbg('[meLink] 表の箱を書けない ' + (er && er.message)); }
+          try { const P = new vscode.Position(L, z); ed.selection = new vscode.Selection(P, P); } catch (_) { }
+          meosDbg('[meLink] 表のセルに貼った→ 箱は表の後ろの FC 群へ 行=' + (L + 1)); return;
+        } } }
     const lines = []; for (let i = L, j = 0; i < doc.lineCount && j < 400; i++, j++) { const t = doc.lineAt(i).text; if (j >= 2 && !meosIsSpecLine(t)) { lines.push(t); break; } lines.push(t); }
     const r = meosMeLinkPasteLines(lines, 0, c0, body, fc); if (!r) return;
     const we = new vscode.WorkspaceEdit(); we.replace(doc.uri, new vscode.Range(L, 0, L + r.to, doc.lineAt(L + r.to).text.length), r.lines.join('\n'));
