@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1349 (2026-12-14)
+- 🐛 Current Me could get stuck in a membrane that has no stop line just above its closing line: every press landed on the 🚦 where you were, instead of going head → tail → 🚦. Pressing Current Me in the middle of a membrane now always starts at the head.
+
 ### v5.1.1348 (2026-12-14)
 - 🔗 Pasting a membrane link into a table cell is now simple: the FC line is cut out of the table and added as one line to the table's FC lines below (in link order). Nothing else is rewritten — no extra `not` lines, and the ▦ dotted line is left alone.
 

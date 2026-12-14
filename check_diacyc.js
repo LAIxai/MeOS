@@ -62,7 +62,7 @@ Module._load = function (request) { if (request === 'vscode') return stub; retur
 
 const SRC = path.join(__dirname, 'extension.js');
 const TMP = path.join(require('os').tmpdir(), 'meos_check_diacyc_' + process.pid + '.js');
-fs.writeFileSync(TMP, fs.readFileSync(SRC, 'utf8') + '\nmodule.exports.__t = { meosApplyTimerLineDecorations, meosStopBtnSpots, collectPairs, meosRule3Heads, meosFofChipClick, meosDiaTodayRange, makeDecorations, applyPrettyLabels, meosPuzzleFSet, meosSigBoomCol, setCtx: (c) => { extensionContext = c; } };\n', 'utf8');
+fs.writeFileSync(TMP, fs.readFileSync(SRC, 'utf8') + '\nmodule.exports.__t = { meosDiaCycAt, meosApplyTimerLineDecorations, meosStopBtnSpots, collectPairs, meosRule3Heads, meosFofChipClick, meosDiaTodayRange, makeDecorations, applyPrettyLabels, meosPuzzleFSet, meosSigBoomCol, setCtx: (c) => { extensionContext = c; } };\n', 'utf8');
 let T; try { T = require(TMP).__t; } finally { try { fs.unlinkSync(TMP); } catch (_) { } }
 const gs = new Map(); T.setCtx({ globalState: { get: (k, d) => gs.has(k) ? gs.get(k) : d, update: (k, v) => { gs.set(k, v); return Promise.resolve(); } }, globalStorageUri: { fsPath: '/tmp/x/y' } });
 // ---- 偽エディタ(範囲を無視しない=v4.0.214の教訓「試験装置that嘘をつく」) -------------------------
@@ -124,5 +124,10 @@ const press = async (w) => { if (w === 'sig') { const l = find('🚦'); fire(l, 
     ok(cur() === '二', '★v5.1.1327 ハイライトの FC の行が🚦の上にあっても、1巡して元の行へ戻る', [cur(), lines]); }
   { const L2 = find('二'); fire(L2, 0, 1); fire(L2, 0, 1); await press('sig'); await press('▼'); await press('▲');
     ok(cur() === '二' && ed.selection.active.character === 0, '★v5.1.1330 1巡して元の桁へ戻る(行末でなく)', [cur(), ed.selection.active.character]); }
-  console.log(ng ? 'NG ' + ng : '全項目 PASS'); process.exit(ng ? 1 : 0);
+    { // ★v5.1.1349: Current Me(札でない= ln -1)は「途中」。尻尾/頭の線が無い膜(-1)と取り違えない
+    const A = T.meosDiaCycAt;
+    ok(A(-1, { top: 5, end: -1 }, '') === 'sig', '★v5.1.1349 Current Me・尻尾の線なし= 途中(→先頭へ)', A(-1, { top: 5, end: -1 }, ''));
+    ok(A(-1, { top: -1, end: -1 }, '') === 'sig', '★v5.1.1349 Current Me・頭も尻尾も線なし= 途中', 0);
+    ok(A(5, { top: 5, end: 90 }, '') === 'top' && A(90, { top: 5, end: 90 }, '') === 'end' && A(40, { top: 5, end: 90 }, '') === 'sig' && A(-1, { top: 5, end: 90 }, 'end') === 'end', '★v5.1.1349 札の行は今まで通り', 0); }
+console.log(ng ? 'NG ' + ng : '全項目 PASS'); process.exit(ng ? 1 : 0);
 })();

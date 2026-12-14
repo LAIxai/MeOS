@@ -8080,12 +8080,16 @@ function meosCurSigSoon(ed, from) { try { if (Date.now() - _meosUndoAt < 400) re
     const r = meosSigRange(doc, c); if (!r) return; if (_meosCurSigFrom >= r.line && _meosCurSigFrom <= r.end) return;   /* 同じ膜の中の移動 */
     const has = meosSigIn(doc, c, r); if (has >= 0) { if (meosSigParse(doc.lineAt(has).text).k !== 'C') await meosSigPut(doc, 'C', '', -1, ed); return; }
     await meosSigPut(doc, 'C', '', l, ed); } catch (e) { meosDbg('[sig] C err ' + (e && e.message)); } }, 800); } catch (_) { } }
+// ★v5.1.1349(俊克 12.14 pm07:22「DL数の戦略…途中のここから Current Me で正しく移動できない・🚦の処理が影響?」):
+//   今どこか= 押した札の行 ln と膜の頭/尻尾の線を比べていた。Current Me は札でないので ln=-1、尻尾の線が無い膜は E0.end=-1 → -1===-1 で「尻尾に居る」と読み、毎回🚦(押した場所)へ= 動かなかった。
+//   ログ= [diaSig] C end→sig 行0→… が何度押しても同じ。→ ln が無い(<0)時は「途中」
+function meosDiaCycAt(ln, E0, tp) { if (tp) return tp; if (!(ln >= 0)) return 'sig'; return ln === E0.top ? 'top' : ln === E0.end ? 'end' : 'sig'; }
 async function meosDiaCycle(ed, ln, was, sc, slot) { try {
     const doc = ed.document, u = doc.uri.toString(); let r = meosSigRange(doc, sc); if (!r) { meosDbg('[diaSig] 膜の範囲が無い ' + JSON.stringify(sc)); const pr = sc.k === 'P' ? meosFofPair(doc, sc.n) : null, up = pr && pr.m && pr.m.line < pr.f.line ? pr.m : pr && pr.f; if (up) { await meosFofWarpTo(ed, ln, up.line); meosFofGuardSet(vscode.window.activeTextEditor || ed); } return; }
     // ★v5.1.1323(俊克 1322 改良1「🚦もD1もポインターが追従しない」): 実測(events.log)= 運んではいたが、日記の先頭はファイルの頭(8行目)で真ん中に着けず y=371、末尾と途中は y=661。
     //   控えが1つだったので押すたびに上書きされ、次の行き先と違う高さへ運んでいた→ 控えを行き先ごとに分ける(diatop/diaend/diasig・2つ目の札は dia2…)
     const E0 = meosSigEdgesOf(doc, r), pk = slot === 9 ? 'dia9' : slot === 2 ? 'dia3' : slot ? 'dia2' : 'dia',   /* v5.1.1324: 🚦(9)は D1 と別の控え */ dock = slot === -1, _ld = _meosDiaLand; _meosDiaLand = null; if (!dock && _ld && _ld.u === u && _ld.line === ln && _ld.top === meosDiaTopLine(ed)) meosDiaPtr({ home: 'set', key: pk + (_ld.to || '') });   /* ★v5.1.1323: 控えは行き先(top/end/sig)ごと */
-    const _tp = ln >= 0 && ln < doc.lineCount ? meosSigTmpWhere(doc, ln) : '', at0 = _tp ? _tp : ln === E0.top ? 'top' : ln === E0.end ? 'end' : 'sig', r0 = meosFofRowOf(ed, ln), c = was && was.uri === u && was.b ? was.b.line : -1, cy = _meosDiaCyc;
+    const _tp = ln >= 0 && ln < doc.lineCount ? meosSigTmpWhere(doc, ln) : '', at0 = meosDiaCycAt(ln, E0, _tp), r0 = meosFofRowOf(ed, ln), c = was && was.uri === u && was.b ? was.b.line : -1, cy = _meosDiaCyc;
     const landed = !!cy && cy.u === u && cy.line === c && cy.ch === was.b.character && c < doc.lineCount && doc.lineAt(c).text === cy.tx; if (await meosSigTmpClear(ed)) { r = meosSigRange(doc, sc); if (!r) return; } let sig = meosSigIn(doc, sc, r);
     if (c > r.line && c < r.end && !landed && was && was.b && !meosPzIsSigLine(doc, c) && !meosIsRuleAny(doc.lineAt(c).text)) _meosCycHome = { u, line: c, ch: was.b.character, tx: doc.lineAt(c).text };   /* ★v5.1.1330(俊克 1329 改良1「一巡すると文字カーソルが行末に変わる」): 巡回を始めた時の桁を覚え、🚦へ戻る時はそこへ */
     const _fcUp = (x) => { while (x > r.line + 1 && /^\s*<!--\s*Mew!FC\b/.test(doc.lineAt(x).text)) x--; return x; };   /* ★v5.1.1327(俊克 1326 バグ1「1巡するたびに最初の文字カーソルの位置が動く」= ハイライトの行の下に FC の行があると🚦は FC の下に置く(meosSigPut)のに、戻りは🚦の1つ上= FC の行に着いていた): 🚦の上の FC の行は飛ばす */
