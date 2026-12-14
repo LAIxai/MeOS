@@ -62,7 +62,7 @@ Module._load = function (request) { if (request === 'vscode') return stub; retur
 
 const SRC = path.join(__dirname, 'extension.js');
 const TMP = path.join(require('os').tmpdir(), 'meos_check_newmd_' + process.pid + '.js');
-fs.writeFileSync(TMP, fs.readFileSync(SRC, 'utf8') + '\nmodule.exports.__t = { meosNewMdAddTimerDb, createNewMdFile, meosNewMdDiarySample, meosNewMdBand, meosDiaryRange, meosOrganRRange, meosOrganHeads, meosDiaTodayRange, meosSigLabels, MEOS_TIMER_DB_PREFIX, meosSigPut, meosSigLabels, meosSigParse, meosSigOwn, meosSigList, meosPzSigWatch, meosPuzzleFSet, meosSigDelete, cycleCurrentMembrane, meosApplyTimerLineDecorations, meosStopBtnSpots, collectPairs, meosRule3Heads, meosFofChipClick, meosDiaTodayRange, makeDecorations, applyPrettyLabels, meosPuzzleFSet, meosSigBoomCol, setCtx: (c) => { extensionContext = c; } };\n', 'utf8');
+fs.writeFileSync(TMP, fs.readFileSync(SRC, 'utf8') + '\nmodule.exports.__t = { meosOrganAutoInsert, meosTimerDbMovePlan, meosTimerDbLineOf, meosNewMdAddTimerDb, createNewMdFile, meosNewMdDiarySample, meosNewMdBand, meosDiaryRange, meosOrganRRange, meosOrganHeads, meosDiaTodayRange, meosSigLabels, MEOS_TIMER_DB_PREFIX, meosSigPut, meosSigLabels, meosSigParse, meosSigOwn, meosSigList, meosPzSigWatch, meosPuzzleFSet, meosSigDelete, cycleCurrentMembrane, meosApplyTimerLineDecorations, meosStopBtnSpots, collectPairs, meosRule3Heads, meosFofChipClick, meosDiaTodayRange, makeDecorations, applyPrettyLabels, meosPuzzleFSet, meosSigBoomCol, setCtx: (c) => { extensionContext = c; } };\n', 'utf8');
 let T; try { T = require(TMP).__t; } finally { try { fs.unlinkSync(TMP); } catch (_) { } }
 const gs = new Map(); T.setCtx({ globalState: { get: (k, d) => gs.has(k) ? gs.get(k) : d, update: (k, v) => { gs.set(k, v); return Promise.resolve(); } }, globalStorageUri: { fsPath: '/tmp/x/y' } });
 // ---- 偽エディタ(範囲を無視しない=v4.0.214の教訓「試験装置that嘘をつく」) -------------------------
@@ -110,6 +110,7 @@ const n0 = new Date();
     ok(dr && hr && dr.e < hr.head && db > hr.head && db < hr.e + 1 && tr && td > dr.s && td < dr.e, '★v5.1.1338 New.md ' + lv + '= 日記線膜(今日あり)＋右の海馬に⏰DB', { dr, hr, db, td, tr: !!tr, n: lines.length });
     ok(T.meosSigLabels(D, td, null).map(q => q.t).join(' ') === 'D1 Ⓣ', '★v5.1.1338 New.md ' + lv + ' 今日の行の札= D1 Ⓣ', T.meosSigLabels(D, td, null).map(q => q.t));
     ok(ed.selection.active.line === td, '★v5.1.1338 New.md ' + lv + ' カーソルは Today: の後ろ', [ed.selection.active.line, td]);
+    { const n0 = lines.length; await T.meosOrganAutoInsert(ed); ok(lines.length === n0 && !T.meosOrganHeads(D, 11).length && !T.meosOrganHeads(D, 13).length, '★v5.1.1339 New.md ' + lv + ' 開いた後の自動の組み込みで左脳/左海馬を足さない', { n0, n: lines.length }); }
     if (lv === 1) require('fs').writeFileSync(require('path').join(process.env.SCR || '/tmp', 'newmd1.md'), lines.join('\n')); }
   const S0 = stub.Selection; stub.Selection = class extends S0 { constructor(a, b, c, d) { if (typeof a === 'number') super(new Position(a, b), new Position(c, d)); else super(a, b); } };
   { cur = mk(); const { ed, lines } = cur; const errs = []; ed.document.getWordRangeAtPosition = () => undefined; stub.window.showErrorMessage = (m) => errs.push(m); stub.window.setStatusBarMessage = () => { };
@@ -117,6 +118,7 @@ const n0 = new Date();
     await T.createNewMdFile(9); await new Promise(r => setTimeout(r, 300)); errs.length = 0; /* 台は H-TOC 登録(本物の仕組み)まで動かせない= ⏰DB はその後の口を直に呼ぶ */ await T.meosNewMdAddTimerDb(ed); const D = ed.document, txt = lines.join('\n');
     const has = (k) => T.meosOrganRRange(D, k), dr = T.meosDiaryRange(D), cl = T.meosOrganHeads(D, 13), hl = T.meosOrganHeads(D, 11), nn = lines.findIndex(t => /▼mCN=New note_/.test(t)), db = lines.findIndex(t => t.indexOf(T.MEOS_TIMER_DB_PREFIX) >= 0), hr = has('hipR');
     ok(!errs.length && dr && cl.length === 1 && has('ctxR') && hl.length === 1 && hr && dr.e < cl[0] && cl[0] < nn && nn < has('ctxR').head && has('ctxR').head < hl[0] && hl[0] < hr.head && db > hr.head, '★v5.1.1338 New.md ⑨= 日記・左脳(見本の膜)・右脳・左海馬・右海馬(⏰DB)の順', { errs, dr, cl, nn, db, hl, hr: hr && hr.head });
+    { const dl = T.meosTimerDbLineOf(D); ok(dl > hr.head && T.meosTimerDbMovePlan(D, dl) === null, '★v5.1.1339 New.md ⑨ 右の海馬の⏰DBを左の海馬へ移さない', { dl, mv: T.meosTimerDbMovePlan(D, dl) }); const n0 = lines.length; await T.meosOrganAutoInsert(ed); ok(lines.length === n0, '★v5.1.1339 New.md ⑨ 自動の組み込みで帯を足さない', { n0, n: lines.length }); }
     require('fs').writeFileSync(require('path').join(process.env.SCR || '/tmp', 'newmd9.md'), txt); }
   console.log(ng ? 'NG ' + ng : '全項目 PASS'); process.exit(ng ? 1 : 0);
 })();

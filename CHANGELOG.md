@@ -4,6 +4,11 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1339 (2026-12-14)
+- 📝 New .md ①②③ no longer grows a left brain and a left hippocampus (with a second ⏰ database) right after it opens: the automatic band setup for diaries now leaves files that already have a right brain or right hippocampus alone.
+- 📝 New .md ⑨: the ⏰ database stays in the right hippocampus instead of moving to the left one.
+- New .md file names carry the preset number: My diary ①.md, My diary ②.md, My diary ③.md, New note ⑨.md.
+
 ### v5.1.1338 (2026-12-14)
 - 📝 New .md ①②③: the diary now comes inside a diary band (the same ══ / -.- lines as the Stop line menu's Diary), so D1 / Ⓣ / 🚦 work from the first minute. A right hippocampus band follows, holding the ⏰ database sample.
 - 📝 New .md ⑨ is now the full set: diary band, left brain (with the sample membrane, added to Hyper TOC), right brain, left hippocampus, and right hippocampus (⏰ database). Delete what you don't need.

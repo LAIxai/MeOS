@@ -8785,7 +8785,7 @@ async function meosOrganMigrate(ed) { try { const doc = ed && ed.document; if (!
   } catch (_) { } }
 async function meosOrganAutoInsert(ed) { try { await meosOrganMigrate(ed); const doc = ed && ed.document; if (!doc || doc.languageId !== 'markdown' || doc.isClosed) return; const k = doc.uri.toString(); if (_meosOrganDone.has(k)) return;
     const S = meosRule3Heads(doc), R = S.role || new Map(), all = Array.from(S).sort((x, y) => x - y), st = all.filter(h => R.get(h) === 9), en = all.filter(h => R.get(h) === 10);
-    if (!st.length || !en.length) return; _meosOrganDone.add(k); const hasC = all.some(h => R.get(h) === 13), hasH = all.some(h => R.get(h) === 11); if (hasC && hasH) { await meosTimerDbToHippo(doc, '開いた'); return; }
+    if (!st.length || !en.length) return; _meosOrganDone.add(k); if (all.some(h => R.get(h) === 15 || R.get(h) === 17)) { meosDbg('[organ] 右の帯が在る= 組み込まない'); return; }   /* ★v5.1.1339(俊克 1338 改良1「①では左脳と左海馬もできて、その中にも⏰DB」= New.md の直後にこの自動の組み込みが動いていた): 右の脳/海馬が在るファイルは、帯の並びを決めた物= 足さない */ const hasC = all.some(h => R.get(h) === 13), hasH = all.some(h => R.get(h) === 11); if (hasC && hasH) { await meosTimerDbToHippo(doc, '開いた'); return; }
     const n = doc.lineCount, ins = []; if (!hasC) ins.push({ ln: Math.min(en[en.length - 1] + 3, n), lines: meosOrganBlock('CerebralCortex', '\u2248\u2248\u2248') });
     if (!hasH) { let m = -1; for (let j = n - 1; j >= Math.max(0, n - 500); j--) if (isHtocMetaOpenAt(doc, j)) m = j; ins.push({ ln: m >= 0 ? m : n, lines: meosOrganBlock('Hippocampus', '\u301c\u301c\u301c') }); }
     const blank = (j) => j >= 0 && j < n && doc.lineAt(j).text.trim() === '';   // ★v5.1.1106(俊克「間延び」): 帯の前後の空行は、隣が既に空行なら足さない(Kt_test では空行が4行続いた)
@@ -14398,6 +14398,7 @@ function meosTimerDbCloseLine(doc, openLine) { for (let i = openLine + 1; i < do
 // ★v5.1.1065(俊克 12.02 pm05:20 1064 改良3「⏰データベースを海馬に入れようよ」): 海馬の帯が在れば、データベースの家= 海馬の先頭(開始の帯の下)。
 //   海馬の中に居れば動かさない(中で並べ替えたのは俊克の決め)。海馬が無いファイルは今までどおり mMETA の手前
 function meosTimerDbMovePlan(doc, openLine) {
+  { const hR = meosOrganRRange(doc, 'hipR'); if (hR && openLine >= hR.s && openLine <= hR.e) return null; }   /* ★v5.1.1339(俊克 1338「⑨では左海馬の中だけに⏰DB」): 右の海馬に居れば動かさない */
   { const h = meosHippoRange(doc); if (h) { if (openLine >= h.s && openLine <= h.e) return null; const close = meosTimerDbCloseLine(doc, openLine); if (close < 0) return null; const blockEnd = meosTimerDbBlockEnd(doc, close); let to = blockEnd; while (to < doc.lineCount && !(doc.lineAt(to).text || '').trim()) to++; if (h.s >= openLine && h.s < to) return null; return { from: openLine, blockEnd, to, mmLine: h.s, hippo: true }; } }
   let mmLine = -1;
   for (let i = doc.lineCount - 1; i >= 0; i--) { if (isHtocMetaOpenAt(doc, i)) { mmLine = i; break; } }
@@ -21184,7 +21185,7 @@ async function createNewMdFile(lv) {
   try {
     lv = [1, 2, 3, 9].includes(Number(lv)) ? Number(lv) : meosNewMdLv();   // v5.1.262: ①②③= 日記の見本(③は練習が多い)・⑨= 1つの膜
     let doc;
-    try { const u = meosUntitledUri(lv === 9 ? 'New note' : 'My diary'); if (!u) throw 0; doc = await vscode.workspace.openTextDocument(u); if (doc.languageId !== 'markdown') doc = await vscode.languages.setTextDocumentLanguage(doc, 'markdown'); }
+    try { const u = meosUntitledUri((lv === 9 ? 'New note ' : 'My diary ') + '①②③⑨'.charAt([1, 2, 3, 9].indexOf(lv)));   /* ★v5.1.1339(俊克「ファイル名に①〜⑨を付けよう」) */ if (!u) throw 0; doc = await vscode.workspace.openTextDocument(u); if (doc.languageId !== 'markdown') doc = await vscode.languages.setTextDocumentLanguage(doc, 'markdown'); }
     catch (_) { doc = await vscode.workspace.openTextDocument({ language: 'markdown', content: '' }); }
     // ★v5.1.489(俊克「New.mdを実行すると、Me Dockと同じ領域にタブができてしまう」): 列を言わないと押した側(Me Dockの列)に開く→付箋と同じく本体の列へ
     const editor = await vscode.window.showTextDocument(doc, { viewColumn: meosEditorColumn(doc), preserveFocus: false, preview: false });
