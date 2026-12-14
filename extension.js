@@ -8066,12 +8066,16 @@ function meosSigIn(doc, sc, r) { let hit = -1, ts = ''; for (const sg of meosSig
 //   今日の日記の中では D1 の今の位置も Ⓣ の🚦が兼ねる(札は「D1 Ⓣ」)= D の🚦は書かず、前の D の🚦は消す
 async function meosSigPutSc(doc, sc, L, ed) { if (sc.k === 'T') return meosDiaSigMove(doc, L, ed); if (sc.k === 'D') { const tr = meosDiaTodayRange(doc); if (tr && L > tr.line && L < tr.end) { await meosSigPut(doc, 'D', 'D1', -1, ed); return meosDiaSigMove(doc, L, ed); } } return meosSigPut(doc, sc.k, sc.k === 'P' ? sc.n : sc.key, L, ed); }
 // 🚦を行 L のすぐ下へ(同じ印の前の🚦は消す)。L<0= 消すだけ
+// ★v5.1.1359(俊克 12.15 am03:04「膜の中に🚦が立っていたから…消したら保存しても出なくなった」): 鍵の掛かった膜(▼と▲の間が暗号の1行だけ)の中に🚦を書くと、
+//   間が2行になり、保存の守り①(_vaultIsMarkerBody= ちょうど1行)が「素の中身が残っている」と見て保存を止めた→ 鍵の掛かった膜の中には🚦を書かない
+function meosSigInLocked(doc, L) { try { for (const p of collectPairs(doc, { excludeIndex: false })) { if (!(p.start <= L && L < p.end)) continue; if (p.end - p.start === 2 && doc.lineAt(p.start + 1).text.indexOf(_MEOS_ENC_PREFIX) >= 0) return true; } } catch (_) { } return false; }
 async function meosSigPut(doc, k, key, L, ed) { try {
     const run = async (we, at, d) => { if (ed && ed.document === doc) await meosShelfEditNoHist(ed, () => vscode.workspace.applyEdit(we), at, d); else await vscode.workspace.applyEdit(we); };
     if (L >= 0) { const tb = meosTableBlockRange(doc, L); if (tb) L = tb.end; const fb = (meosFenceBlocks(doc) || []).find(b => L >= b.open && L < b.close); if (fb) L = fb.close; while (L + 1 < doc.lineCount && /^\s*<!--\s*Mew!FC\b/.test(doc.lineAt(L + 1).text)) L++; }   /* ★v5.1.1290(俊克 1289 バグ1「閉じている時に🚦が下に漏れ出ている」= UFC(線・閉じの帯)まで越えて帯の外へ書いていた)→ 越えるのは見出しの FC だけ */
     const old = meosSigList(doc).filter(q => q.k === k && (k === 'C' || (k === 'P' ? q.n === key : q.name.slice(0, 2) === key))).map(q => q.line); if (L >= 0 && old.length === 1 && old[0] === L + 1) return;
     for (let q = old.length - 1; q >= 0; q--) { const i = old[q], we = new vscode.WorkspaceEdit(); we.delete(doc.uri, new vscode.Range(i, 0, Math.min(i + 1, doc.lineCount), 0)); await run(we, i, -1); if (i <= L) L--; }
     if (L < 0) { if (old.length) meosDbg('[sig] 前の🚦' + k + ' を消した'); return; }
+    if (meosSigInLocked(doc, L)) { meosDbg('[sig] 鍵の掛かった膜の中= 🚦' + k + ' は書かない 行' + (L + 2)); return; }   /* ★v5.1.1359 */
     if (k !== 'P') { const tg = k === 'C' ? meosSigScopes(doc, L).find(q => q.k === 'C') : { k, key };   /* ★v5.1.1332: すぐ隣に、この枠も持つ🚦が既にあれば書かない(1つの場所に🚦は1本) */
       if (tg) for (const g of meosSigList(doc)) if (g.line >= L - 1 && g.line <= L + 2 && !/^tmp/.test(g.name) && meosSigScopes(doc, g.line, meosSigOwn(g)).some(q => q.k === tg.k && q.key === tg.key && q.id === tg.id)) { meosDbg('[sig] 隣の🚦が兼ねる= ' + k + ' は書かない 行' + (g.line + 1)); return; } }
     if (k === 'P') { await meosPzSigWrite(doc, key, L, ed); return; }

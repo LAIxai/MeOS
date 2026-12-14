@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1359 (2026-12-15)
+- 🐛 A 🚦 placed inside a locked (🔐/🛡️) membrane made saving fail with "the membrane … is locked, but this editor still holds its plain text". A locked membrane holds only its one encrypted line, so the extra 🚦 line looked like leftover plain text. MeOS no longer places a 🚦 inside a locked membrane.
+
 ### v5.1.1358 (2026-12-15)
 - 🧹 Removed the old "MeOS - Membrane" submenu from the editor's right-click menu. Me Dock has buttons for almost all of its items. The commands themselves stay in the Command Palette (MeOS: …), including Alias Me and Control Me!, which have no Me Dock button.
 
