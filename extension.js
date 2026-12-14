@@ -17624,6 +17624,8 @@ async function meosJumpFileMe(from, file, name) { const fs = require('fs'), path
   if (from) { try { pushMeDockLineHistory(from, from.selection.active.line); } catch (_) { } }
   const ed = await vscode.window.showTextDocument(doc, { viewColumn: (typeof meosEditorColumn === 'function' ? meosEditorColumn(doc) : undefined), preview: false });
   const line = meosFindMembraneLineByName(ed.document, name); if (line < 0) return;
+  // ★v5.1.1343(俊克 1342 改良1「最後に居た場所にワープせず、頭に着地してしまう」): 同じファイルの中のリンクと同じ口(jumpToWorkingTocItem= その膜で最後に居た行へ・開いて表示)
+  try { meDockTargetEditor = ed; if (jumpToWorkingTocItem(name) !== false) { meosDbg('[meLink] 最後に居た場所へ ' + name); return; } } catch (_) { }
   try { await vscode.commands.executeCommand('editor.unfold', { levels: 20, direction: 'up', selectionLines: [line] }); } catch (_) { }
   const p = new vscode.Position(line, 0); ed.selection = new vscode.Selection(p, p); ed.revealRange(new vscode.Range(p, p), vscode.TextEditorRevealType.InCenter); }
 // ★v5.1.1266(俊克 12.10 pm06:12「普通の停止線は、STOPボタンなどが出た時に右端に削除ボタン・どこでもツールバーの点線には常に・点線2本の仮設は1つ消したら残りも」):

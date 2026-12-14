@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1343 (2026-12-14)
+- 🔗 Warping through a membrane link from another file now lands where you last were in that membrane (like links inside the same file), not on its opening line.
+
 ### v5.1.1342 (2026-12-14)
 - 🔗 Pasting a copied membrane link in the middle of a sentence now keeps the sentence on one line: the rest of the line returns right after `[name](👻)`, and the FC line with the place moves to the next line (in link order among that line's FC lines).
 
