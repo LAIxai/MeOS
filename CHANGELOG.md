@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1355 (2026-12-15)
+- ✨ A membrane link now shows a small weight right after its text, with the access count of the membrane it points to (the same picture and number as the weight on the membrane's lines). You can see how heavy a membrane is before you jump, and a row of links becomes a list of weights. Only membranes in the same file that have been counted get a weight; links to URLs and files, and links inside tables, get none.
+
 ### v5.1.1354 (2026-12-15)
 - ✨ A weight now sits in the middle of a membrane's boundary lines (the line just under ▼ and the line just above ▲), showing its access count: the number itself below 100, and 10 with a superscript k from 100 (10³ = 1,000 or more). It is for looking only; in Raw the line turns back into text and the weight is not drawn.
 

@@ -25759,6 +25759,13 @@ function meosWeightSvgUrl(lb) { const k = lb.base + '^' + lb.sup; if (_meosWeigh
     + '<path d="M13 8.6 H35 Q37.2 8.6 37.8 10.6 L44.6 27.4 Q45.3 30 42.6 30 H5.4 Q2.7 30 3.4 27.4 L10.2 10.6 Q10.8 8.6 13 8.6 Z" fill="url(#g)" stroke="#2f3237" stroke-width="0.8"/>'
     + '<text ' + tw + ' y="25.2" font-family="Menlo, monospace" font-weight="700" font-size="' + fs + '" fill="#ffffff" stroke="#1d1f23" stroke-width="0.6" paint-order="stroke">' + txt + '</text></svg>';
   const u = 'data:image/svg+xml;base64,' + Buffer.from(svg).toString('base64'); _meosWeightSvg.set(k, u); return u; }
+// ★v5.1.1355(俊克 12.15 am00:12 改良1「リンクにこの重みを表示…飛ぶ前にどのくらいの重みがあるか・並べておけば重みリストにもなる」):
+//   膜リンクの表示文字の直後に小さな分銅(線の分銅と同じ絵・同じ数)。このファイルの膜で数えた物だけ・URL/ファイル/別ファイルの膜は出さない・表の中は出さない(列の幅が狂う)
+const MEOS_LINK_WEIGHT_W_EM = 1.9, MEOS_LINK_WEIGHT_H_EM = 1.2;
+let meosLinkWeightDeco = null;
+function meosLinkWeightLabel(doc, target) { const t = String(target || '').trim().replace(/^#/, ''); if (!t || meosLinkTargetIsFile(doc, t) || meosFileMeParse(t)) return null; const a = Number(getMeAccessMap(doc)[t]) || 0; return a > 0 ? meosWeightLabel(a) : null; }
+function meosLinkWeightItem(doc, ln, textStart, textEnd, target) { if (!(textEnd > textStart)) return null; const lb = meosLinkWeightLabel(doc, target); if (!lb) return null;
+  return { range: new vscode.Range(ln, textStart, ln, textEnd), renderOptions: { after: { contentText: '\u00a0', textDecoration: 'none; display: inline-block; width: ' + MEOS_LINK_WEIGHT_W_EM + 'em; height: ' + MEOS_LINK_WEIGHT_H_EM + 'em; margin-left: 0.12em; vertical-align: -0.28em; line-height: 1; pointer-events: none; background: url(' + meosWeightSvgUrl(lb) + ') center / contain no-repeat;' } } }; }
 const ME_ACCESS_MAX = 99999; // v0.9.953: アクセス数の上限(到達で停止=飽和した生きた記憶)
 // v0.9.953: 表示整形。桁が増えたら圧縮(k/M)。表示は「N=値」で 📊0(バッジ非表示指定)と紛れないように。
 function formatAccessCount(n) {
@@ -48488,10 +48495,10 @@ function meosApplyMeLinkDecorations(editor) {
   const _t0meosApplyMeLinkDecorations = Date.now();
   try {
   if (!editor || !editor.document) return;
-  const clearAll = () => { if (meosLinkGhostSquashDeco) editor.setDecorations(meosLinkGhostSquashDeco, []); if (meosLinkGhostBtnDeco) editor.setDecorations(meosLinkGhostBtnDeco, []); if (meLinkHideDeco) editor.setDecorations(meLinkHideDeco, []); for (const d of meLinkStyleCache.values()) editor.setDecorations(d, []); };
+  const clearAll = () => { if (meosLinkWeightDeco) editor.setDecorations(meosLinkWeightDeco, []); if (meosLinkGhostSquashDeco) editor.setDecorations(meosLinkGhostSquashDeco, []); if (meosLinkGhostBtnDeco) editor.setDecorations(meosLinkGhostBtnDeco, []); if (meLinkHideDeco) editor.setDecorations(meLinkHideDeco, []); for (const d of meLinkStyleCache.values()) editor.setDecorations(d, []); };
   try {
     if (!meLinkHideDeco) meLinkHideDeco = vscode.window.createTextEditorDecorationType({ textDecoration: 'none; opacity: 0; font-size: 0px;', rangeBehavior: vscode.DecorationRangeBehavior.ClosedClosed });
-    const doc = editor.document, hideRanges = [], styleRanges = new Map(), linkGhostBtn = [], linkGhostSquash = [];   // v5.1.901: linkGhostBtn= リンクの👻(押せる)
+    const doc = editor.document, hideRanges = [], styleRanges = new Map(), linkGhostBtn = [], linkGhostSquash = [], linkWeights = [], _lw = (ln, a, b, t) => { try { if (!_lTblRows.has(ln)) { const w = meosLinkWeightItem(doc, ln, a, b, t); if (w) linkWeights.push(w); } } catch (_) { } };   // v5.1.1355: linkWeights= リンクの分銅   // v5.1.901: linkGhostBtn= リンクの👻(押せる)
     const cursorLines = meosRawLines(editor);   // v4.0.347: 自前で数えず、同じ1つの判定に訊く
     const vrs = meosScanSpans(editor, doc); // v4.0.199: 重なり無しの走査範囲(折り畳みthat有ると visibleRanges that割れる)
     const _lTblRows = new Set(); for (const vr of vrs) for (const ln of meosTableRowLines(doc, vr[0], vr[1])) _lTblRows.add(ln); // v4.0.215: 表の行=セル境界を壁にする
@@ -48523,7 +48530,7 @@ function meosApplyMeLinkDecorations(editor) {
           if (sp.bg && HIGHLIGHT_COLORS[sp.bg]) style += ' background-color: ' + HIGHLIGHT_COLORS[sp.bg] + ';';
           const item = { range: new vscode.Range(ln, textStart, ln, textEnd) };
           if (sp.tip) { const hv = new vscode.MarkdownString('💬 ' + sp.tip); hv.isTrusted = false; item.hoverMessage = hv; }
-          if (!styleRanges.has(style)) styleRanges.set(style, []); styleRanges.get(style).push(item);
+          if (!styleRanges.has(style)) styleRanges.set(style, []); styleRanges.get(style).push(item); _lw(ln, textStart, textEnd, target);
         }
       }
     }
@@ -48565,7 +48572,7 @@ function meosApplyMeLinkDecorations(editor) {
           const it0 = { range: new vscode.Range(ln, b.textStart, ln, b.textEnd) };
           const tip0 = sp0.tip ? ('💬 ' + sp0.tip) : (b.target ? ('🔗 ' + b.target) : '');
           if (tip0) { const hv0 = new vscode.MarkdownString(tip0); hv0.isTrusted = false; it0.hoverMessage = hv0; }
-          styleRanges.get(st0).push(it0);
+          styleRanges.get(st0).push(it0); _lw(ln, b.textStart, b.textEnd, b.target);
         }
         // v4.0.93: 参照形式 `[表示][ref]`。定義(`[ref]: 行先`)がある時だけリンクにする。
         for (const b of meosRefMdLinks(raw, meosRefDefs(doc))) {
@@ -48586,13 +48593,14 @@ function meosApplyMeLinkDecorations(editor) {
           if (!styleRanges.has(st)) styleRanges.set(st, []);
           const it = { range: new vscode.Range(ln, b.textStart, ln, b.textEnd) };
           if (b.target) { const hv = new vscode.MarkdownString('🔗 ' + b.target); hv.isTrusted = false; it.hoverMessage = hv; }
-          styleRanges.get(st).push(it);
+          styleRanges.get(st).push(it); _lw(ln, b.textStart, b.textEnd, b.target);
         }
       }
     }
     editor.setDecorations(meLinkHideDeco, hideRanges); meosHidRecord(editor, 'link', hideRanges);   // v5.1.1051
     if (!meosLinkGhostBtnDeco) meosLinkGhostBtnDeco = vscode.window.createTextEditorDecorationType({ textDecoration: 'none; cursor: ' + meosHandCursor() + ';', rangeBehavior: vscode.DecorationRangeBehavior.ClosedClosed });
     editor.setDecorations(meosLinkGhostBtnDeco, linkGhostBtn);   // v5.1.901
+    if (!meosLinkWeightDeco) meosLinkWeightDeco = vscode.window.createTextEditorDecorationType({ rangeBehavior: vscode.DecorationRangeBehavior.ClosedClosed }); editor.setDecorations(meosLinkWeightDeco, linkWeights);   // v5.1.1355
     if (!meosLinkGhostSquashDeco) meosLinkGhostSquashDeco = vscode.window.createTextEditorDecorationType({ textDecoration: 'none; ' + MEOS_GHOST_SQUASH_CSS + ' cursor: ' + meosHandCursor() + ';', rangeBehavior: vscode.DecorationRangeBehavior.ClosedClosed });
     editor.setDecorations(meosLinkGhostSquashDeco, linkGhostSquash);   // v5.1.920 / v5.1.921(俊克 920 改良1「横を70%に潰し、縦方向を上に1.3倍に延ばしてみよう」): 下の端を支点に上へ。幅の箱= 👻(約1.25em)×0.7 / v5.1.922(俊克 921 改良1「下線の高さまで下げよう」): 足を下線まで 0.4em(スクショで約8px) / v5.1.923(俊克「0.1em上げて」): 0.3em=[検収印] / v5.1.924(俊克「横幅を75%に」): 幅の箱 1.25×0.75≈0.94em
     for (const [style, type] of meLinkStyleCache) editor.setDecorations(type, styleRanges.get(style) || []);
