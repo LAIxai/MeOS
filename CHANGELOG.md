@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1357 (2026-12-15)
+- 🐛 Renaming a membrane reset its access count to zero, because the count is kept by name. The count now moves to the new name, whether you use Rename Me, Set in Edit Me, or type over the name on the start or end line.
+
 ### v5.1.1356 (2026-12-15)
 - 🐛 The weight did not appear on links written as `file#membrane` (the form the 🔗 button writes). It now does when that file is open, and it sits at the right end of the link, after the 👻.
 

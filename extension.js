@@ -25775,6 +25775,11 @@ function meosLinkWeightDocFor(doc, file, name) { const path = require('path'), o
   return null; }
 function meosLinkWeightItem(doc, ln, textStart, textEnd, target, at) { if (!(textEnd > textStart)) return null; const lb = meosLinkWeightLabel(doc, target); if (!lb) return null;   /* v5.1.1356: 置く所= リンクの右端(👻の後ろ)= 記法の終わりの桁 at */
   const c = at > textEnd ? at : textEnd; return { range: new vscode.Range(ln, c, ln, c), renderOptions: { before: { contentText: '\u00a0', textDecoration: 'none; display: inline-block; width: ' + MEOS_LINK_WEIGHT_W_EM + 'em; height: ' + MEOS_LINK_WEIGHT_H_EM + 'em; margin-left: 0.12em; vertical-align: -0.28em; line-height: 1; pointer-events: none; background: url(' + meosWeightSvgUrl(lb) + ') center / contain no-repeat;' } } }; }
+// ★v5.1.1357(俊克 12.15「引き継がせて」): 回数は膜名で覚えている= 名前を変えると 0 に戻っていた→ 名前を変える3つの口(Rename Me・Edit Me の Set・名前の打ち替えの写し)から呼ぶ
+function meosAccessRename(doc, oldId, newId) { try { const a = String(oldId || '').trim(), b = String(newId || '').trim(); if (!doc || !a || !b || a === b) return false; const m = getMeAccessMap(doc); const n = Number(m[a]) || 0; if (!n) return false;
+    m[b] = Math.min(ME_ACCESS_MAX, (Number(m[b]) || 0) + n); delete m[a];
+    const k = doc.uri.toString(); const ds = _meAccessDirty.get(k); if (ds) ds.delete(a); if (!_meAccessDirty.has(k)) _meAccessDirty.set(k, new Set()); _meAccessDirty.get(k).add(b);
+    if (extensionContext) extensionContext.globalState.update(meAccessKey(doc), m); meosDbg('[access] 名前を引き継ぎ "' + a + '" → "' + b + '" 回数=' + m[b]); return true; } catch (e) { meosDbg('[access] rename err ' + (e && e.message)); return false; } }
 const ME_ACCESS_MAX = 99999; // v0.9.953: アクセス数の上限(到達で停止=飽和した生きた記憶)
 // v0.9.953: 表示整形。桁が増えたら圧縮(k/M)。表示は「N=値」で 📊0(バッジ非表示指定)と紛れないように。
 function formatAccessCount(n) {
@@ -30452,6 +30457,7 @@ async function meosApplyMembraneNameEdit(w) {
     const wasFolded = pairNow ? isPairFolded(ed, pairNow) : false;
     const okd = await ed.edit(e => { e.replace(one.range, one.text); }, { undoStopBefore: true, undoStopAfter: true });
     if (!okd) return;
+    meosAccessRename(ed.document, w.oldName, one.text);   // v5.1.1357: 打ち替えた名前へ回数を引き継ぐ
     if (wasFolded) meosRefoldAfterNameEdit(ed, w.openLine);
     try { vscode.window.setStatusBarMessage('MeOS: ' + (one.side === 'close' ? 'opening' : 'closing') + ' membrane renamed → ' + one.text, 2500); } catch (_) { }
     setTimeout(() => { try { refresh(ed); } catch (_) { } }, 60);
@@ -30512,6 +30518,7 @@ async function renameMe() {
   }, { undoStopBefore: true, undoStopAfter: true });
 
   if (ok) {
+    meosAccessRename(editor.document, pair.id, nextName);   // v5.1.1357(この関数の下の doc/startLine/indent は未定義= 元からの穴・名前は変わる)
     // v0.9.387: put the cursor on the actual newly-created opener line.
     // v4.0.388: 数え方が3通りに散っていた。開始膜の行を決めるのは findNewMembraneOpenerLineAfterInsert 1つだけ。
     const openerLineNo = findNewMembraneOpenerLineAfterInsert(doc, nextName, startLine);
@@ -33497,6 +33504,7 @@ async function renameMeWithName(nameInput, colorCode = undefined) {
     if (_badgeInsert) { try { edit.insert(new vscode.Position(_badgeInsert.line, editor.document.lineAt(_badgeInsert.line).text.length), _badgeInsert.text); } catch (_) { } }
   }, { undoStopBefore: true, undoStopAfter: true });
   if (ok) {
+    if (closeLineNeedsName) meosAccessRename(editor.document, pair.id, nextName);   // v5.1.1357
     // v0.9.507: post-edit block stripped of dead GPT-era references to
     // `hasSelection`, `startLine`, `indent`, `doc` — those vars belonged
     // to a different function (newMembrane insertion) and threw a Reference
