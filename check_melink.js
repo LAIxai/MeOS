@@ -194,7 +194,8 @@ Object.assign(stub, { TextEditorSelectionChangeKind: { Keyboard: 1, Mouse: 2, Co
       '素の[行く](' + id + ') と [外](https://example.com/a.md)', '| [表](' + id + ') | b |', '|-|-|', 'end'];
     const ed = makeEditor(cur), doc = ed.document; ed.selections = [new stub.Selection(0, 0, 0, 0)]; ed.selection = ed.selections[0];
     for (let i = 0; i < 2600; i++) T.bumpMeAccess(doc, id);
-    T.meosApplyMeLinkDecorations(ed); const got = []; for (const c of ed.__calls) for (const it of c.items) { const af = it.renderOptions && it.renderOptions.after; if (af && /svg\+xml/.test(af.textDecoration || '')) got.push(it.range.start.line + ':' + cur[it.range.start.line].slice(it.range.start.character, it.range.end.character)); }
-    ok(got.join() === '4:重い,7:行く', '★v5.1.1355 分銅= 行末形の[重い]と素の[行く]だけ(軽い=未計数・URL・表は出さない)', got); }
+    cur.push('[幽霊](\u{1F47B})', '<!-- Mew!FC [](' + doc.fileName + '#' + id + ')(2)(/)//[]tip= -->', '[他](\u{1F47B})', '<!-- Mew!FC [](/nowhere/z.md#' + id + ')(2)(/)//[]tip= -->'); doc.lineCount = cur.length;
+    T.meosApplyMeLinkDecorations(ed); const got = []; for (const c of ed.__calls) for (const it of c.items) { const bf = it.renderOptions && it.renderOptions.before; if (bf && /svg\+xml/.test(bf.textDecoration || '') && it.range.isEmpty !== false) got.push(it.range.start.line + ':' + cur[it.range.start.line].slice(0, it.range.start.character).replace(/^.*\[/, '[')); }
+    ok(got.join() === '4:[重い](),7:[行く](' + id + '),11:[幽霊](\u{1F47B})', '★v5.1.1355/1356 分銅= リンクの右端(👻の後ろ)・行末形/素/ファイル#膜名(👻)・軽い/URL/表/別ファイルは出さない', got); }
   console.log(ng ? 'NG ' + ng : '全項目 PASS'); process.exit(ng ? 1 : 0);
 })();

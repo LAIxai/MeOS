@@ -25763,9 +25763,18 @@ function meosWeightSvgUrl(lb) { const k = lb.base + '^' + lb.sup; if (_meosWeigh
 //   膜リンクの表示文字の直後に小さな分銅(線の分銅と同じ絵・同じ数)。このファイルの膜で数えた物だけ・URL/ファイル/別ファイルの膜は出さない・表の中は出さない(列の幅が狂う)
 const MEOS_LINK_WEIGHT_W_EM = 1.9, MEOS_LINK_WEIGHT_H_EM = 1.2;
 let meosLinkWeightDeco = null;
-function meosLinkWeightLabel(doc, target) { const t = String(target || '').trim().replace(/^#/, ''); if (!t || meosLinkTargetIsFile(doc, t) || meosFileMeParse(t)) return null; const a = Number(getMeAccessMap(doc)[t]) || 0; return a > 0 ? meosWeightLabel(a) : null; }
-function meosLinkWeightItem(doc, ln, textStart, textEnd, target) { if (!(textEnd > textStart)) return null; const lb = meosLinkWeightLabel(doc, target); if (!lb) return null;
-  return { range: new vscode.Range(ln, textStart, ln, textEnd), renderOptions: { after: { contentText: '\u00a0', textDecoration: 'none; display: inline-block; width: ' + MEOS_LINK_WEIGHT_W_EM + 'em; height: ' + MEOS_LINK_WEIGHT_H_EM + 'em; margin-left: 0.12em; vertical-align: -0.28em; line-height: 1; pointer-events: none; background: url(' + meosWeightSvgUrl(lb) + ') center / contain no-repeat;' } } }; }
+function meosLinkWeightLabel(doc, target) { const t = String(target || '').trim().replace(/^#/, ''); if (!t) return null; const fm = meosFileMeParse(t);
+  if (fm) { const d = meosLinkWeightDocFor(doc, fm.file, fm.name); if (!d) return null; const a = Number(getMeAccessMap(d)[fm.name]) || 0; return a > 0 ? meosWeightLabel(a) : null; }   // ★v5.1.1356(1355 バグ1): ファイル#膜名 の形(🔗ボタンが書く形)も
+  if (meosLinkTargetIsFile(doc, t)) return null; const a = Number(getMeAccessMap(doc)[t]) || 0; return a > 0 ? meosWeightLabel(a) : null; }
+// ★v5.1.1356(俊克 1355 バグ1「リンクの右端に小さい分銅が表示されない」= 🔗ボタンが書くのは `ファイル#膜名`(vault は meos-vault: で開くので uri とパスが違う)):
+//   回数を引く文書= ①開いている文書のうちパスが同じ物 ②この文書にその膜が在れば この文書。どちらでもなければ出さない(閉じたファイルの回数は引かない)
+function meosLinkWeightDocFor(doc, file, name) { const path = require('path'), os = require('os'); let fp = String(file || ''); if (fp.indexOf('~/') === 0) fp = path.join(os.homedir(), fp.slice(2)); try { fp = decodeURIComponent(fp); } catch (_) { }
+  const same = (d) => { try { const u = d.uri; return [u.fsPath, u.path].some(x => x && (x === fp || path.resolve(x) === path.resolve(fp))); } catch (_) { return false; } };
+  if (same(doc)) return doc; for (const d of (vscode.workspace.textDocuments || [])) if (d && !d.isClosed && same(d)) return d;
+  try { if (path.basename(String(doc.uri.path || doc.uri.fsPath || '')) === path.basename(fp) && meosMembraneNameSet(doc).has(name)) return doc; } catch (_) { }
+  return null; }
+function meosLinkWeightItem(doc, ln, textStart, textEnd, target, at) { if (!(textEnd > textStart)) return null; const lb = meosLinkWeightLabel(doc, target); if (!lb) return null;   /* v5.1.1356: 置く所= リンクの右端(👻の後ろ)= 記法の終わりの桁 at */
+  const c = at > textEnd ? at : textEnd; return { range: new vscode.Range(ln, c, ln, c), renderOptions: { before: { contentText: '\u00a0', textDecoration: 'none; display: inline-block; width: ' + MEOS_LINK_WEIGHT_W_EM + 'em; height: ' + MEOS_LINK_WEIGHT_H_EM + 'em; margin-left: 0.12em; vertical-align: -0.28em; line-height: 1; pointer-events: none; background: url(' + meosWeightSvgUrl(lb) + ') center / contain no-repeat;' } } }; }
 const ME_ACCESS_MAX = 99999; // v0.9.953: アクセス数の上限(到達で停止=飽和した生きた記憶)
 // v0.9.953: 表示整形。桁が増えたら圧縮(k/M)。表示は「N=値」で 📊0(バッジ非表示指定)と紛れないように。
 function formatAccessCount(n) {
@@ -48498,7 +48507,7 @@ function meosApplyMeLinkDecorations(editor) {
   const clearAll = () => { if (meosLinkWeightDeco) editor.setDecorations(meosLinkWeightDeco, []); if (meosLinkGhostSquashDeco) editor.setDecorations(meosLinkGhostSquashDeco, []); if (meosLinkGhostBtnDeco) editor.setDecorations(meosLinkGhostBtnDeco, []); if (meLinkHideDeco) editor.setDecorations(meLinkHideDeco, []); for (const d of meLinkStyleCache.values()) editor.setDecorations(d, []); };
   try {
     if (!meLinkHideDeco) meLinkHideDeco = vscode.window.createTextEditorDecorationType({ textDecoration: 'none; opacity: 0; font-size: 0px;', rangeBehavior: vscode.DecorationRangeBehavior.ClosedClosed });
-    const doc = editor.document, hideRanges = [], styleRanges = new Map(), linkGhostBtn = [], linkGhostSquash = [], linkWeights = [], _lw = (ln, a, b, t) => { try { if (!_lTblRows.has(ln)) { const w = meosLinkWeightItem(doc, ln, a, b, t); if (w) linkWeights.push(w); } } catch (_) { } };   // v5.1.1355: linkWeights= リンクの分銅   // v5.1.901: linkGhostBtn= リンクの👻(押せる)
+    const doc = editor.document, hideRanges = [], styleRanges = new Map(), linkGhostBtn = [], linkGhostSquash = [], linkWeights = [], _lw = (ln, a, b, t, e) => { try { if (!_lTblRows.has(ln)) { const w = meosLinkWeightItem(doc, ln, a, b, t, e); if (w) linkWeights.push(w); } } catch (_) { } };   // v5.1.1355: linkWeights= リンクの分銅   // v5.1.901: linkGhostBtn= リンクの👻(押せる)
     const cursorLines = meosRawLines(editor);   // v4.0.347: 自前で数えず、同じ1つの判定に訊く
     const vrs = meosScanSpans(editor, doc); // v4.0.199: 重なり無しの走査範囲(折り畳みthat有ると visibleRanges that割れる)
     const _lTblRows = new Set(); for (const vr of vrs) for (const ln of meosTableRowLines(doc, vr[0], vr[1])) _lTblRows.add(ln); // v4.0.215: 表の行=セル境界を壁にする
@@ -48530,7 +48539,7 @@ function meosApplyMeLinkDecorations(editor) {
           if (sp.bg && HIGHLIGHT_COLORS[sp.bg]) style += ' background-color: ' + HIGHLIGHT_COLORS[sp.bg] + ';';
           const item = { range: new vscode.Range(ln, textStart, ln, textEnd) };
           if (sp.tip) { const hv = new vscode.MarkdownString('💬 ' + sp.tip); hv.isTrusted = false; item.hoverMessage = hv; }
-          if (!styleRanges.has(style)) styleRanges.set(style, []); styleRanges.get(style).push(item); _lw(ln, textStart, textEnd, target);
+          if (!styleRanges.has(style)) styleRanges.set(style, []); styleRanges.get(style).push(item); _lw(ln, textStart, textEnd, target, e);
         }
       }
     }
@@ -48572,7 +48581,7 @@ function meosApplyMeLinkDecorations(editor) {
           const it0 = { range: new vscode.Range(ln, b.textStart, ln, b.textEnd) };
           const tip0 = sp0.tip ? ('💬 ' + sp0.tip) : (b.target ? ('🔗 ' + b.target) : '');
           if (tip0) { const hv0 = new vscode.MarkdownString(tip0); hv0.isTrusted = false; it0.hoverMessage = hv0; }
-          styleRanges.get(st0).push(it0); _lw(ln, b.textStart, b.textEnd, b.target);
+          styleRanges.get(st0).push(it0); _lw(ln, b.textStart, b.textEnd, b.target, b.end);
         }
         // v4.0.93: 参照形式 `[表示][ref]`。定義(`[ref]: 行先`)がある時だけリンクにする。
         for (const b of meosRefMdLinks(raw, meosRefDefs(doc))) {
@@ -48593,7 +48602,7 @@ function meosApplyMeLinkDecorations(editor) {
           if (!styleRanges.has(st)) styleRanges.set(st, []);
           const it = { range: new vscode.Range(ln, b.textStart, ln, b.textEnd) };
           if (b.target) { const hv = new vscode.MarkdownString('🔗 ' + b.target); hv.isTrusted = false; it.hoverMessage = hv; }
-          styleRanges.get(st).push(it); _lw(ln, b.textStart, b.textEnd, b.target);
+          styleRanges.get(st).push(it); _lw(ln, b.textStart, b.textEnd, b.target, b.end);
         }
       }
     }
