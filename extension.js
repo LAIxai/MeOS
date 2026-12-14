@@ -8054,7 +8054,10 @@ async function meosSigPut(doc, k, key, L, ed) { try {
     if (L >= 0) { const tb = meosTableBlockRange(doc, L); if (tb) L = tb.end; const fb = (meosFenceBlocks(doc) || []).find(b => L >= b.open && L < b.close); if (fb) L = fb.close; while (L + 1 < doc.lineCount && /^\s*<!--\s*Mew!FC\b/.test(doc.lineAt(L + 1).text)) L++; }   /* ★v5.1.1290(俊克 1289 バグ1「閉じている時に🚦が下に漏れ出ている」= UFC(線・閉じの帯)まで越えて帯の外へ書いていた)→ 越えるのは見出しの FC だけ */
     const old = meosSigList(doc).filter(q => q.k === k && (k === 'C' || (k === 'P' ? q.n === key : q.name.slice(0, 2) === key))).map(q => q.line); if (L >= 0 && old.length === 1 && old[0] === L + 1) return;
     for (let q = old.length - 1; q >= 0; q--) { const i = old[q], we = new vscode.WorkspaceEdit(); we.delete(doc.uri, new vscode.Range(i, 0, Math.min(i + 1, doc.lineCount), 0)); await run(we, i, -1); if (i <= L) L--; }
-    if (L < 0) { if (old.length) meosDbg('[sig] 前の🚦' + k + ' を消した'); return; } if (k === 'P') { await meosPzSigWrite(doc, key, L, ed); return; }
+    if (L < 0) { if (old.length) meosDbg('[sig] 前の🚦' + k + ' を消した'); return; }
+    if (k !== 'P') { const tg = k === 'C' ? meosSigScopes(doc, L).find(q => q.k === 'C') : { k, key };   /* ★v5.1.1332: すぐ隣に、この枠も持つ🚦が既にあれば書かない(1つの場所に🚦は1本) */
+      if (tg) for (const g of meosSigList(doc)) if (g.line >= L - 1 && g.line <= L + 2 && meosSigScopes(doc, g.line, meosSigOwn(g)).some(q => q.k === tg.k && q.key === tg.key && q.id === tg.id)) { meosDbg('[sig] 隣の🚦が兼ねる= ' + k + ' は書かない 行' + (g.line + 1)); return; } }
+    if (k === 'P') { await meosPzSigWrite(doc, key, L, ed); return; }
     const ind = (doc.lineAt(L).text.match(/^\s*/) || [''])[0], we = new vscode.WorkspaceEdit(); we.insert(doc.uri, new vscode.Position(L + 1, 0), (L + 1 >= doc.lineCount ? '\n' : '') + ind + wrapRefMark(doc, '{* \ud83d\udea6m' + k + '=' + (k === 'C' ? 'C' : key) + '_' + meosMembraneStamp(new Date()) + ' // Last place ' + (k === 'C' ? 'in this membrane' : 'here') + ' *}') + '\n'); await run(we, L + 1, 1); meosDbg('[sig] 🚦' + (k === 'C' ? 'C' : key) + ' を書いた 行' + (L + 2)); await meosSigMerge(doc, ed);
   } catch (e) { meosDbg('[sig] err ' + (e && e.message)); } }
 // 膜へ飛んで入った(マウス/キー以外)= C の🚦をその膜へ。落ち着いてから(0.8秒)・1つだけ

@@ -62,7 +62,7 @@ Module._load = function (request) { if (request === 'vscode') return stub; retur
 
 const SRC = path.join(__dirname, 'extension.js');
 const TMP = path.join(require('os').tmpdir(), 'meos_check_sigcyc_' + process.pid + '.js');
-fs.writeFileSync(TMP, fs.readFileSync(SRC, 'utf8') + '\nmodule.exports.__t = { meosSigLabels, meosSigParse, meosSigOwn, meosSigList, meosPzSigWatch, meosPuzzleFSet, meosSigDelete, cycleCurrentMembrane, meosApplyTimerLineDecorations, meosStopBtnSpots, collectPairs, meosRule3Heads, meosFofChipClick, meosDiaTodayRange, makeDecorations, applyPrettyLabels, meosPuzzleFSet, meosSigBoomCol, setCtx: (c) => { extensionContext = c; } };\n', 'utf8');
+fs.writeFileSync(TMP, fs.readFileSync(SRC, 'utf8') + '\nmodule.exports.__t = { meosSigPut, meosSigLabels, meosSigParse, meosSigOwn, meosSigList, meosPzSigWatch, meosPuzzleFSet, meosSigDelete, cycleCurrentMembrane, meosApplyTimerLineDecorations, meosStopBtnSpots, collectPairs, meosRule3Heads, meosFofChipClick, meosDiaTodayRange, makeDecorations, applyPrettyLabels, meosPuzzleFSet, meosSigBoomCol, setCtx: (c) => { extensionContext = c; } };\n', 'utf8');
 let T; try { T = require(TMP).__t; } finally { try { fs.unlinkSync(TMP); } catch (_) { } }
 const gs = new Map(); T.setCtx({ globalState: { get: (k, d) => gs.has(k) ? gs.get(k) : d, update: (k, v) => { gs.set(k, v); return Promise.resolve(); } }, globalStorageUri: { fsPath: '/tmp/x/y' } });
 // ---- 偽エディタ(範囲を無視しない=v4.0.214の教訓「試験装置that嘘をつく」) -------------------------
@@ -135,5 +135,8 @@ const D = ed.document, lab = (x) => { const l = find(x); return T.meosSigLabels(
     ok(a === 'P1行' && b === 'P2行', '★v5.1.1297: P の膜をワープで出る= 出た場所へ🚦(既にあっても移す)', [a, b]);
     const sg = T.meosSigList(D).find(q => q.k === 'P'); fire(0, 0, 1); await jump('C1'); fire(sg.line, 0, 1); await tap(sg.line, sg.c6 + 2); const top = ed.selection.active.line; await jump('今日1');
     ok(pz() === lines[find('🚦mP') - 1] && pz() !== lines[top] && T.meosSigList(D).filter(q => q.k === 'P').length === 1, '★v5.1.1297: 巡回で先頭に着いただけの所から出ても🚦は動かない', [pz(), lines[top]]); }
+  if (typeof T.meosSigPut === 'function') { const c1 = find('C1'); lines.splice(c1 + 1, 0, PM('🚦', 9).replace('mP5=c_20261219F100000JST // 章', 'mP5=c_20261219F100000JST //')); D.version++; const n0 = T.meosSigList(D).length;
+    await T.meosSigPut(D, 'C', '', c1 + 2, ed); ok(T.meosSigList(D).length === n0, '★v5.1.1332 すぐ上の🚦(P5 C)が C も兼ねる= C の🚦をもう1本書かない', T.meosSigList(D).map(q => q.k + '@' + q.line)); }
+  else ok(false, 'meosSigPut が試験から見えない', '');
   console.log(ng ? 'NG ' + ng : '全項目 PASS'); process.exit(ng ? 1 : 0);
 })();

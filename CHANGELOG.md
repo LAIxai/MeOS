@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1332 (2026-12-14)
+- 🚦: no second 🚦 next to one that already covers the same frame. When the cursor sits right below a `CR C P5` 🚦 (e.g. after going back with Navigate Me), pressing C no longer writes a separate C 🚦.
+
 ### v5.1.1331 (2026-12-14)
 - 🚦: one signal per place. A 🚦 now lists every frame around it, outer to inner (e.g. `CR C P5`), and two 🚦 lines next to each other merge into the inner one, so jumping in from a puzzle no longer leaves a second 🚦 for the cortex.
 
