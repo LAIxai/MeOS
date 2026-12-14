@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1353 (2026-12-14)
+- ✨ Large access counts are written as a rounded power of ten: below 100 the badge shows the number itself (`⊕42+0`); from 100 it shows `10↑k`, where k is the number of digits minus one (`⊕10↑3` = 1,000 or more). In MeOS the k is drawn as a superscript, even though the badge sits in a comment. The exact count stays in 📊N= beside Current Me.
+
 ### v5.1.1352 (2026-12-14)
 - ✨ The count on a membrane badge is now its access count, like the firing weight of a brain cell. Opening a folded membrane no longer adds to it. A membrane is counted when you stay inside for 10 seconds or edit in it; the count is written to its badge when you save (Cmd+S). Badges of membranes you have not visited since starting are left as they are.
 - The tip of the access count (📊N=) beside Current Me is now in English.

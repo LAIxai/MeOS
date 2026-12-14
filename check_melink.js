@@ -62,7 +62,7 @@ Module._load = function (request) { if (request === 'vscode') return stub; retur
 
 const SRC = path.join(__dirname, 'extension.js');
 const TMP = path.join(require('os').tmpdir(), 'meos_check_melink_' + process.pid + '.js');
-fs.writeFileSync(TMP, fs.readFileSync(SRC, 'utf8') + '\nmodule.exports.__t = { meosAccessBadgeEdits, bumpMeAccess, desiredMstatForFoldState, meosMeLinkTableAt, MEOS_TBL_BTN_LINE, setDbg: (f) => { meosDbg = f; }, meosMeLinkPasteFix, setCopied: (v) => { _meosMeLinkCopied = v; }, meosMeLinkPasteLines, meosLineEndLinks, _fcLinksFor, meosStopLinkSpot, MEOS_LINK_STOP_COL, meosStopLinkName, meosMeLinkText, meosFileMeParse, meosLinkTargetIsFile, meosStopBtnSpots, buildMembraneOpenLine, meosNewMembraneCloseBlock, setLit: (v) => { _meosStopLit = v; }, meosOrganAutoInsert, meosTimerDbMovePlan, meosTimerDbLineOf, meosNewMdAddTimerDb, createNewMdFile, meosNewMdDiarySample, meosNewMdBand, meosDiaryRange, meosOrganRRange, meosOrganHeads, meosDiaTodayRange, meosSigLabels, MEOS_TIMER_DB_PREFIX, meosSigPut, meosSigLabels, meosSigParse, meosSigOwn, meosSigList, meosPzSigWatch, meosPuzzleFSet, meosSigDelete, cycleCurrentMembrane, meosApplyTimerLineDecorations, meosStopBtnSpots, collectPairs, meosRule3Heads, meosFofChipClick, meosDiaTodayRange, makeDecorations, applyPrettyLabels, meosPuzzleFSet, meosSigBoomCol, setCtx: (c) => { extensionContext = c; } };\n', 'utf8');
+fs.writeFileSync(TMP, fs.readFileSync(SRC, 'utf8') + '\nmodule.exports.__t = { meosAccessToBadgeNP, meosBadgeExpTokens, parseMstatBadgeFromText, formatMstatBadge, meosAccessBadgeEdits, bumpMeAccess, desiredMstatForFoldState, meosMeLinkTableAt, MEOS_TBL_BTN_LINE, setDbg: (f) => { meosDbg = f; }, meosMeLinkPasteFix, setCopied: (v) => { _meosMeLinkCopied = v; }, meosMeLinkPasteLines, meosLineEndLinks, _fcLinksFor, meosStopLinkSpot, MEOS_LINK_STOP_COL, meosStopLinkName, meosMeLinkText, meosFileMeParse, meosLinkTargetIsFile, meosStopBtnSpots, buildMembraneOpenLine, meosNewMembraneCloseBlock, setLit: (v) => { _meosStopLit = v; }, meosOrganAutoInsert, meosTimerDbMovePlan, meosTimerDbLineOf, meosNewMdAddTimerDb, createNewMdFile, meosNewMdDiarySample, meosNewMdBand, meosDiaryRange, meosOrganRRange, meosOrganHeads, meosDiaTodayRange, meosSigLabels, MEOS_TIMER_DB_PREFIX, meosSigPut, meosSigLabels, meosSigParse, meosSigOwn, meosSigList, meosPzSigWatch, meosPuzzleFSet, meosSigDelete, cycleCurrentMembrane, meosApplyTimerLineDecorations, meosStopBtnSpots, collectPairs, meosRule3Heads, meosFofChipClick, meosDiaTodayRange, makeDecorations, applyPrettyLabels, meosPuzzleFSet, meosSigBoomCol, setCtx: (c) => { extensionContext = c; } };\n', 'utf8');
 let T; try { T = require(TMP).__t; } finally { try { fs.unlinkSync(TMP); } catch (_) { } }
 const gs = new Map(); T.setCtx({ globalState: { get: (k, d) => gs.has(k) ? gs.get(k) : d, update: (k, v) => { gs.set(k, v); return Promise.resolve(); } }, globalStorageUri: { fsPath: '/tmp/x/y' } });
 // ---- 偽エディタ(範囲を無視しない=v4.0.214の教訓「試験装置that嘘をつく」) -------------------------
@@ -167,5 +167,15 @@ Object.assign(stub, { TextEditorSelectionChangeKind: { Keyboard: 1, Mouse: 2, Co
     ok(T.meosAccessBadgeEdits(doc).length === 0, '★v5.1.1352 書いたら控えは空(2度書かない)', 0);
     const d = T.desiredMstatForFoldState('<!-- Mew!FC mCN (📊⊖4+0D-3Y) -->', false);
     ok(d && d.formatted === '(📊⊕4+0D-3Y)', '★v5.1.1352 開いても数は増えない(⊖→⊕だけ)', d && d.formatted); }
+  { // ★v5.1.1353: 100以上は 10↑k(丸めた値)・D の前に空白・開閉で形が崩れない・↑の後ろの k だけ上付き
+    const f = (a) => { const np = T.meosAccessToBadgeNP(a); return T.formatMstatBadge({ symbol: '⊕', hasIcon: true, n: np.n, pow: np.pow, exp: np.exp, depthText: 'D-3', colorCode: 'Y' }); };
+    ok(f(99) === '(📊⊕99+0D-3Y)' && f(100) === '(📊⊕10↑2 D-3Y)' && f(2600) === '(📊⊕10↑3 D-3Y)' && f(99999) === '(📊⊕10↑4 D-3Y)', '★v5.1.1353 99=そのまま/100=10↑2/2600=10↑3/99999=10↑4', [f(99), f(100), f(2600), f(99999)]);
+    const b = T.parseMstatBadgeFromText('<!-- Mew!FC mCN (📊⊕10↑3 D-3Y) -->');
+    ok(b && b.exp === 3 && b.n === 1000 && b.depth === -3 && b.colorCode && T.formatMstatBadge(b) === '(📊⊕10↑3 D-3Y)', '★v5.1.1353 読んで書き戻すと同じ形', b && T.formatMstatBadge(b));
+    const d = T.desiredMstatForFoldState('<!-- Mew!FC mCN (📊⊖10↑3 D-3Y) -->', false);
+    ok(d && d.formatted === '(📊⊕10↑3 D-3Y)', '★v5.1.1353 開閉で 10↑3 が崩れない', d && d.formatted);
+    const L = '<!-- Mew!FC mCN (📊⊕10↑3 D-3Y) -->', tk = T.meosBadgeExpTokens(L);
+    ok(tk.length === 1 && L.slice(tk[0].hides[0][0], tk[0].hides[0][1]) === '↑' && L.slice(tk[0].opStart, tk[0].opEnd) === '3', '★v5.1.1353 コメントの中でも ↑ を隠し 3 だけ上付き', tk);
+    ok(T.meosBadgeExpTokens('<!-- Mew!FC mCN (📊⊕3+0D-3Y) -->').length === 0, '★v5.1.1353 小さい数のバッジは触らない', 0); }
   console.log(ng ? 'NG ' + ng : '全項目 PASS'); process.exit(ng ? 1 : 0);
 })();

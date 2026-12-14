@@ -4542,15 +4542,17 @@ function cleanTail(tail) {
 
 // The leading icon may be `📊`, `📊0` (badge hidden), or `📊1` (badge shown).
 // Trailing ` 📊` before the closing `)` is the new format's badge-end delimiter.
-const MSTAT_BADGE_RE = /\((📊[01]?)?([⊖⊕∞])(!{0,3})(\?{0,3})(f?)(w?\d+(?:\+\d+)?)([^)]*?)\)/u;
+// ★v5.1.1353(俊克 12.14 pm11:14): アクセス回数が大きい時は `10↑3`(丸めた値= 1000回以上)。MeOS では 3 が上付きに見える
+const MSTAT_BADGE_RE = /\((📊[01]?)?([⊖⊕∞])(!{0,3})(\?{0,3})(f?)(w?\d+(?:\+\d+|↑\d+)?)([^)]*?)\)/u;
 function parseMstatBadgeFromText(text) {
   const m = String(text || '').match(MSTAT_BADGE_RE);
   if (!m) return null;
   const value = m[6] || '0+0';
   const rest = String(m[7] || '');
   const isWeight = value.startsWith('w');
-  let n = 0, pow = 0, weight = null;
+  let n = 0, pow = 0, weight = null, exp = null;
   if (isWeight) { weight = Number(value.slice(1)) || 0; }
+  else if (value.indexOf('↑') >= 0) { exp = Math.max(0, Number(value.split('↑')[1]) || 0); n = Math.pow(10, exp); }   // v5.1.1353: 10↑k
   else { const parts = value.split('+'); n = Math.max(0, Number(parts[0]) || 0); pow = Math.max(0, Number(parts[1]) || 0); }
   // v0.9.529: Strip the trailing ` 📊` new-format delimiter from rest first, so the
   // alias text (which may contain anything before that delimiter) parses cleanly.
@@ -4596,7 +4598,7 @@ function parseMstatBadgeFromText(text) {
     start: m.index, end: m.index + m[0].length, raw: m[0],
     hasIcon: iconText.length > 0,
     symbol: m[2], importance: m[3] || '', uncertainty: m[4] || '', fixed: !!m[5],
-    isWeight, n, pow, weight, colorCode,
+    isWeight, n, pow, weight, exp, colorCode,
     depthText, depth: Number.isFinite(depth) ? depth : null,
     stealth, nameDisplay, badgeDisplay, newFormat, alias
   };
@@ -4606,7 +4608,9 @@ function formatMstatBadge(b) {
   const importance = b.importance || '';
   const uncertainty = b.uncertainty || '';
   const fixed = b.fixed ? 'f' : '';
-  const value = b.isWeight ? ('w' + (Number(b.weight) || 0)) : ((Number(b.n) || 0) + '+' + (Number(b.pow) || 0));
+  const isExp = !b.isWeight && b.exp != null && Number.isFinite(Number(b.exp));   // v5.1.1353: 10↑k(後ろに何か続く時は空白で区切る= 上付きが D などを巻き込まない)
+  const value = b.isWeight ? ('w' + (Number(b.weight) || 0)) : isExp ? ('10↑' + Math.trunc(Number(b.exp))) : ((Number(b.n) || 0) + '+' + (Number(b.pow) || 0));
+  const vSep = isExp ? ' ' : '';
   const depthText = (typeof b.depth === 'number' && Number.isFinite(b.depth)) ? ('D' + String(Math.trunc(b.depth))) : (b.depthText || '');
   // v0.9.511: stealth field written only when true. Sth0 stays omitted
   // for round-trip cleanliness.
@@ -4621,9 +4625,10 @@ function formatMstatBadge(b) {
     const iconPrefix = '📊' + (b.badgeDisplay === false ? '0' : '1');
     const nameText = (b.nameDisplay === false) ? 'N0' : 'N1';
     const aliasSuffix = aliasText ? ('=' + aliasText) : '';
-    return `(${iconPrefix}${symbol}${importance}${uncertainty}${fixed}${value}${depthText}${stealthText}${colorCode}${nameText}${aliasSuffix} 📊)`;
+    return `(${iconPrefix}${symbol}${importance}${uncertainty}${fixed}${value}${vSep}${depthText}${stealthText}${colorCode}${nameText}${aliasSuffix} 📊)`;
   }
-  return `(📊${symbol}${importance}${uncertainty}${fixed}${value}${depthText}${stealthText}${colorCode})`;
+  const tail = `${depthText}${stealthText}${colorCode}`;
+  return `(📊${symbol}${importance}${uncertainty}${fixed}${value}${tail ? vSep : ''}${tail})`;
 }
 
 // v0.9.602 mNT helpers: weekday char, timestamp decoration, alias auto-fill, line info.
@@ -25726,13 +25731,15 @@ function getMeAccessMap(document) {
 //   本文のバッジへは Cmd+S の時だけ書く(打つたびに本文を書くと未保存印と Git の差分が騒ぐ= 最後に居た場所→mMETA と同じ決め)。
 //   書くのは、この起動で数えた膜だけ(数えていない膜のバッジは触らない)。数の書き方は meosAccessToBadgeNP の1か所
 const _meAccessDirty = new Map(); // uriString -> Set(membraneId)
-function meosAccessToBadgeNP(a) { a = Math.max(0, Math.trunc(Number(a) || 0)); return { n: a, pow: 0 }; }
+// ★v5.1.1353(俊克 pm11:14「10↑3 のように書く= 正確な値Nを丸めた値」): 100未満= そのまま `N+0`/100以上= `10↑k`(k= 桁数-1= 切り捨て= 10↑3 は1000回以上)
+const MEOS_ACCESS_EXP_FROM = 100;
+function meosAccessToBadgeNP(a) { a = Math.max(0, Math.trunc(Number(a) || 0)); if (a < MEOS_ACCESS_EXP_FROM) return { n: a, pow: 0, exp: null }; const k = String(a).length - 1; return { n: Math.pow(10, k), pow: 0, exp: k }; }
 function meosAccessBadgeEdits(doc) { const out = []; try {
     const k = doc.uri.toString(), ids = _meAccessDirty.get(k); if (!ids || !ids.size) return out; _meAccessDirty.delete(k);
     const m = getMeAccessMap(doc), pairs = collectPairs(doc, { excludeIndex: false });
     for (const id of ids) { const pr = pairs.find(p => String(p.id || '').trim() === id); if (!pr) continue; const at = meosPairBadgeAt(doc, pr); if (!at || !at.badge) continue;
-      const b = at.badge; if (b.symbol === '\u221e' || b.isWeight) continue; const np = meosAccessToBadgeNP(m[id]); if ((Number(b.n) || 0) === np.n && (Number(b.pow) || 0) === np.pow) continue;
-      const f = formatMstatBadge({ ...b, hasIcon: true, n: np.n, pow: np.pow }); if (f === b.raw) continue;
+      const b = at.badge; if (b.symbol === '\u221e' || b.isWeight) continue; const np = meosAccessToBadgeNP(m[id]); if ((Number(b.n) || 0) === np.n && (Number(b.pow) || 0) === np.pow && (b.exp == null) === (np.exp == null)) continue;
+      const f = formatMstatBadge({ ...b, hasIcon: true, n: np.n, pow: np.pow, exp: np.exp }); if (f === b.raw) continue;
       out.push({ range: new vscode.Range(at.line, b.start, at.line, b.end), newText: f }); meosDbg('[access] バッジへ 行=' + (at.line + 1) + ' 膜="' + id + '" → ' + f); }
   } catch (e) { meosDbg('[access] err ' + (e && e.message)); } return out; }
 const ME_ACCESS_MAX = 99999; // v0.9.953: アクセス数の上限(到達で停止=飽和した生きた記憶)
@@ -44390,6 +44397,9 @@ let meTexSlantDeco = null;  // v4.0.293: 式として書かれた ∫ を傾け�
 // 行内の <!-- ... --> コメント範囲 [start,end) を集める(この中の ↑↓ は MeTeX 対象外=計算膜/結合膜マーカーを守る)。
 function meosMeTexCommentSpans(text) { const spans = []; const re = /<!--[\s\S]*?-->/g; let m; while ((m = re.exec(text))) spans.push([m.index, m.index + m[0].length]); return spans; }
 // 1行を走査して MeTeX トークンを返す。各トークン: {arrow, kind:'sup'|'sub', hides:[[s,e],...], opStart, opEnd}
+// ★v5.1.1353: バッジ `(📊⊕10↑3 …)` の 10↑k だけは、コメントの中でも上付きにする(アクセス回数の丸めた値)
+function meosBadgeExpTokens(text) { const m = String(text || '').match(MSTAT_BADGE_RE); if (!m || m[6].indexOf('↑') < 0) return []; const at = m.index + m[0].indexOf(m[6]) + m[6].indexOf('↑'), k = m[6].length - m[6].indexOf('↑') - 1;
+  return [{ kind: 'sup', hides: [[at, at + 1]], opStart: at + 1, opEnd: at + 1 + k, pct: null, fg: null, bg: null, base: '0', spec: false, depth: 1 }]; }
 function meosMeTexTokens(text, specLine) { text = (String(text).indexOf('`') >= 0) ? meosMaskCodeSpans(text) : text; /* v4.0.58: コードスパンの中は上付き/下付きにしない */
   if (!text || (text.indexOf('↑') < 0 && text.indexOf('↓') < 0)) return [];
   const spans = meosMeTexCommentSpans(text);
@@ -47654,7 +47664,8 @@ function meosApplyMeTexDecorations(editor) {
         if (cursorLines.has(ln)) continue; // カーソル行=生表示(編集可)
         if (meosFenceLines(doc).has(ln)) continue;   // ★v5.1.1105: 囲いの中の上付/下付も字のまま(コードブロックはあるがまま)
         const text = doc.lineAt(ln).text;
-        const toks = meosMeTexTokens(text, MEOS_SPEC_LINE ? meosSpecLineFor(_slLines, ln) : null); // v4.0.142: 指定行で名乗った変わり種の基準文字も通す
+        const toks = meosMeTexTokens(text, MEOS_SPEC_LINE ? meosSpecLineFor(_slLines, ln) : null); try { for (const bt of meosBadgeExpTokens(text)) toks.push(bt); } catch (_) {} // v5.1.1353: バッジの 10↑k はコメントの中でも上付き
+        // v4.0.142: 指定行で名乗った変わり種の基準文字も通す
         // {* ▼mCN=hat_color_removed // v4.0.272: **帽子だけを塗る道を撤去**(俊克 8/19 改良1「👒指定で、色指定は削除しよう」)。 *}
         //   ここに在ったのは「控えの色(黒/橙)を、合成した字を探して塗る」24行。帽子は**本物の字**so、
         //   色は他の字と同じ口(ハイライト/取消線/見出しの指定)から掛かる。専用の色を持つのが二重だった。
