@@ -62,7 +62,7 @@ Module._load = function (request) { if (request === 'vscode') return stub; retur
 
 const SRC = path.join(__dirname, 'extension.js');
 const TMP = path.join(require('os').tmpdir(), 'meos_check_melink_' + process.pid + '.js');
-fs.writeFileSync(TMP, fs.readFileSync(SRC, 'utf8') + '\nmodule.exports.__t = { meosAccessToBadgeNP, meosBadgeExpTokens, parseMstatBadgeFromText, formatMstatBadge, meosAccessBadgeEdits, bumpMeAccess, desiredMstatForFoldState, meosMeLinkTableAt, MEOS_TBL_BTN_LINE, setDbg: (f) => { meosDbg = f; }, meosMeLinkPasteFix, setCopied: (v) => { _meosMeLinkCopied = v; }, meosMeLinkPasteLines, meosLineEndLinks, _fcLinksFor, meosStopLinkSpot, MEOS_LINK_STOP_COL, meosStopLinkName, meosMeLinkText, meosFileMeParse, meosLinkTargetIsFile, meosStopBtnSpots, buildMembraneOpenLine, meosNewMembraneCloseBlock, setLit: (v) => { _meosStopLit = v; }, meosOrganAutoInsert, meosTimerDbMovePlan, meosTimerDbLineOf, meosNewMdAddTimerDb, createNewMdFile, meosNewMdDiarySample, meosNewMdBand, meosDiaryRange, meosOrganRRange, meosOrganHeads, meosDiaTodayRange, meosSigLabels, MEOS_TIMER_DB_PREFIX, meosSigPut, meosSigLabels, meosSigParse, meosSigOwn, meosSigList, meosPzSigWatch, meosPuzzleFSet, meosSigDelete, cycleCurrentMembrane, meosApplyTimerLineDecorations, meosStopBtnSpots, collectPairs, meosRule3Heads, meosFofChipClick, meosDiaTodayRange, makeDecorations, applyPrettyLabels, meosPuzzleFSet, meosSigBoomCol, setCtx: (c) => { extensionContext = c; } };\n', 'utf8');
+fs.writeFileSync(TMP, fs.readFileSync(SRC, 'utf8') + '\nmodule.exports.__t = { meosWeightAtStop, meosWeightSvgUrl, meosAccessToBadgeNP, meosBadgeExpTokens, parseMstatBadgeFromText, formatMstatBadge, meosAccessBadgeEdits, bumpMeAccess, desiredMstatForFoldState, meosMeLinkTableAt, MEOS_TBL_BTN_LINE, setDbg: (f) => { meosDbg = f; }, meosMeLinkPasteFix, setCopied: (v) => { _meosMeLinkCopied = v; }, meosMeLinkPasteLines, meosLineEndLinks, _fcLinksFor, meosStopLinkSpot, MEOS_LINK_STOP_COL, meosStopLinkName, meosMeLinkText, meosFileMeParse, meosLinkTargetIsFile, meosStopBtnSpots, buildMembraneOpenLine, meosNewMembraneCloseBlock, setLit: (v) => { _meosStopLit = v; }, meosOrganAutoInsert, meosTimerDbMovePlan, meosTimerDbLineOf, meosNewMdAddTimerDb, createNewMdFile, meosNewMdDiarySample, meosNewMdBand, meosDiaryRange, meosOrganRRange, meosOrganHeads, meosDiaTodayRange, meosSigLabels, MEOS_TIMER_DB_PREFIX, meosSigPut, meosSigLabels, meosSigParse, meosSigOwn, meosSigList, meosPzSigWatch, meosPuzzleFSet, meosSigDelete, cycleCurrentMembrane, meosApplyTimerLineDecorations, meosStopBtnSpots, collectPairs, meosRule3Heads, meosFofChipClick, meosDiaTodayRange, makeDecorations, applyPrettyLabels, meosPuzzleFSet, meosSigBoomCol, setCtx: (c) => { extensionContext = c; } };\n', 'utf8');
 let T; try { T = require(TMP).__t; } finally { try { fs.unlinkSync(TMP); } catch (_) { } }
 const gs = new Map(); T.setCtx({ globalState: { get: (k, d) => gs.has(k) ? gs.get(k) : d, update: (k, v) => { gs.set(k, v); return Promise.resolve(); } }, globalStorageUri: { fsPath: '/tmp/x/y' } });
 // ---- 偽エディタ(範囲を無視しない=v4.0.214の教訓「試験装置that嘘をつく」) -------------------------
@@ -177,5 +177,16 @@ Object.assign(stub, { TextEditorSelectionChangeKind: { Keyboard: 1, Mouse: 2, Co
     const L = '<!-- Mew!FC mCN (📊⊕10↑3 D-3Y) -->', tk = T.meosBadgeExpTokens(L);
     ok(tk.length === 1 && L.slice(tk[0].hides[0][0], tk[0].hides[0][1]) === '↑' && L.slice(tk[0].opStart, tk[0].opEnd) === '3', '★v5.1.1353 コメントの中でも ↑ を隠し 3 だけ上付き', tk);
     ok(T.meosBadgeExpTokens('<!-- Mew!FC mCN (📊⊕3+0D-3Y) -->').length === 0, '★v5.1.1353 小さい数のバッジは触らない', 0); }
+  { // ★v5.1.1354: 分銅= ▼の真下・▲の真上の線にアクセス回数(どちらも同じ膜の数)
+    const cur = ['x', '<!-- {* ▼mCN=wt_20261215t000552JST // c1 *} -->', '<!-- Mew!UFC --- ⚪ -->', 'a', '<!-- Mew!UFC --- -->', '<!-- {* ▲mCN=wt_20261215t000552JST // c2 *} -->', '<!-- Mew!FC mCN (📊⊕0+0D-3Y) -->', '<!-- Mew!UFC --- -->', 'end'];
+    const ed = makeEditor(cur), doc = ed.document, W = (i) => T.meosWeightAtStop(doc, i, cur[i]);
+    ok(W(2) === null && W(4) === null, '★v5.1.1354 数えていない膜は分銅を出さない', [W(2), W(4)]);
+    for (let i = 0; i < 150; i++) T.bumpMeAccess(doc, 'wt_20261215t000552JST');
+    const a = W(2), b = W(4);
+    ok(a && b && a.base === '10' && a.sup === '2' && b.base === '10' && b.sup === '2', '★v5.1.1354 開始膜の下・閉じ膜の上の両方に 10↑2', [a, b]);
+    ok(W(7) === null && W(3) === null, '★v5.1.1354 膜の境でない線/本文には出ない', [W(7), W(3)]);
+    ok(/^data:image\/svg\+xml;base64,/.test(T.meosWeightSvgUrl(a)), '★v5.1.1354 分銅の絵', 0);
+    T.meosApplyTimerLineDecorations(ed); const u = T.meosWeightSvgUrl(a), at = []; for (const c of ed.__calls) for (const it of c.items) { const td = it.renderOptions && it.renderOptions.before && it.renderOptions.before.textDecoration || ''; if (td.indexOf(u) >= 0) at.push(it.range.start.line); }
+    ok(at.join() === '2,4', '★v5.1.1354 描く口= 線2本(行2と行4)に分銅', at); }
   console.log(ng ? 'NG ' + ng : '全項目 PASS'); process.exit(ng ? 1 : 0);
 })();

@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1354 (2026-12-15)
+- ✨ A weight now sits in the middle of a membrane's boundary lines (the line just under ▼ and the line just above ▲), showing its access count: the number itself below 100, and 10 with a superscript k from 100 (10³ = 1,000 or more). It is for looking only; in Raw the line turns back into text and the weight is not drawn.
+
 ### v5.1.1353 (2026-12-14)
 - ✨ Large access counts are written as a rounded power of ten: below 100 the badge shows the number itself (`⊕42+0`); from 100 it shows `10↑k`, where k is the number of digits minus one (`⊕10↑3` = 1,000 or more). In MeOS the k is drawn as a superscript, even though the badge sits in a comment. The exact count stays in 📊N= beside Current Me.
 
