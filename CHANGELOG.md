@@ -4,6 +4,11 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1335 (2026-12-14)
+- 🚦: the 🚦 icon itself is no longer a button (no hand pointer, clicking it does nothing). Use the labels next to it.
+- 🚦: on a cortex / hippocampus inner line the 🚦 and the first label no longer drift apart.
+- Brain / hippocampus / diary bands: a band whose contents are visible now shows ▼ only, even when it was opened by a jump rather than by its own button.
+
 ### v5.1.1334 (2026-12-14)
 - 🚦: the pointer now follows to the label on a temporary 🚦 too (it remembers that place separately from the labels on a rule line).
 
