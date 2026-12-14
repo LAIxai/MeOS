@@ -8444,6 +8444,7 @@ function meosWysTip() { const m = meosWysMode(), o = 'Opt+click: ' + (m === 'xra
   return 'Raw (#️⃣✏️) | The marks as written. Click: WYSIWYW (👁️✏️) · ' + o; }
 function meosWysDockGlyph() { try { if (meDockPanel) meDockPanel.webview.postMessage({ type: 'wysGlyph', g: meosWysGlyph(), h: (meosNibUrl() || meosWysHandOn()) ? meosWysDockHtml() : '', tip: meosWysTip() }); } catch (_) { } }   // v5.1.1053
 function meosWysSetMode(m) { _meosWys = (m === 'wys' || m === 'xray'); _meosXray = (m === 'xray'); if (m === 'xray') { try { if (!extensionContext.globalState.get('meosXrayFirstAt')) extensionContext.globalState.update('meosXrayFirstAt', Date.now()); } catch (_) { } }   /* ★v5.1.1056(俊克 am09:48「正確に言えば、🩻✏️モードに初めて切り替えた時から24時間」): 数え始め= 初めて🩻に入った時(それまでは何日でも3つ巡る= 必ず🩻に会う) */ try { extensionContext.globalState.update('meosWriteMode', m); } catch (_) { } try { meosUpdateHidSkipContext(vscode.window.activeTextEditor); } catch (_) { } }
+let _meosStopLinkDeco = null;   // v5.1.1341
 let _meosWysShown = null;   // { uri, line, col, sur, len, eye }= 今カーソル行に出している印
 let _meosWysHover = null;   // { uri, line }= tip の口が呼ばれた行(カーソル行の時だけ印を出す)
 let _meosWysTypeAt = 0, _meosWysTypeLine = -1, _meosWysTimer = null, _meosWysDeco = null, _meosWysHideDeco = null, _meosWysHide2Deco = null, _meosWysSkinDeco = null;
@@ -9431,6 +9432,7 @@ function meosGhostBtnClick(e) {
         if (s0.active.character === d0.lineAt(l0).text.length && meosGhostLineStaysCooked(d0, l0)) { const k = meosGhostFcEnd(d0, l0);
           if (k > l0) { const P = new vscode.Position(k, d0.lineAt(k).text.length); setTimeout(() => { try { const s1 = ed0.selection; if (s1 && s1.active.line === l0 && s1.anchor.isEqual(s0.anchor)) { ed0.selection = new vscode.Selection(s0.anchor, P); meosDbg('[ghostSel] 選択の端を FC 行の最後へ 行=' + (l0 + 1) + '→' + (k + 1)); } } catch (_) { } }, 0); } } } } catch (_) { }
     if (meosWysClick(e, _prevSel)) return true;   // ★v5.1.944: 👁️✏️/#️⃣✏️
+    if (meosStopLinkClick(e, _prevSel)) return true;   // ★v5.1.1341: 開始膜の下の停止線の🔗
     if (meosShelfClick(e, _prevSel)) return true;   // ★v5.1.953 試作: 停止線の棚
     try { if (e && e.textEditor) meosDayNote(e.textEditor); } catch (_) { }   // v5.1.1032: その日に最後に居た行
     try { if (_meosShelfLnEdit && e && e.kind === vscode.TextEditorSelectionChangeKind.Mouse && Date.now() - _meosShelfLnEdit.t0 > 400 && Date.now() - (_meosWinBackAt || 0) > 800) meosShelfLnEnd(true); } catch (_) { }   // v5.1.1037: よそをクリックしたら書き換えをやめる
@@ -17541,7 +17543,7 @@ function meosStopBtnSpots(doc, i, editor) { try { if (meosDiaEdgeAt(doc, i)) ret
     if (meosFenceLines(doc).has(i)) return null;
     if (editor) { try { if (meosShowsRawLineStable(editor, i) || meosRuleHidden(editor, i)) return null; } catch (_) { } }
     const next = meosStopNextLines(doc, i) || [], sig = meosStopSignal(next);
-    const del = meosStopDelCol(doc, i, on, t), lk = (del > 0 && meosStopLinkName(doc, i)) ? del + 1 : -1, dx = (del > 0 ? 1 : 0) + (lk > 0 ? 1 : 0);   /* ★v5.1.1340(俊克 12.14「開始膜の下の線に、膜へのリンクをコピーするボタン」): ×の右に🔗(濃く出ている間だけ) */   // ★v5.1.1268(俊克「作って」= ⚫⚪の右に×): 濃く出ている間だけ ×の札(桁4)・詰め物/箱/右の札を1つずつ右へ(5/6/7)
+    const del = meosStopDelCol(doc, i, on, t), lk = -1 /* ★v5.1.1341: ×の右の🔗はやめ、常時の🔗(meosStopLinkSpot・#️⃣✒️と同じ作り)へ */, dx = (del > 0 ? 1 : 0) + (lk > 0 ? 1 : 0);   /* ★v5.1.1340(俊克 12.14「開始膜の下の線に、膜へのリンクをコピーするボタン」): ×の右に🔗(濃く出ている間だけ) */   // ★v5.1.1268(俊克「作って」= ⚫⚪の右に×): 濃く出ている間だけ ×の札(桁4)・詰め物/箱/右の札を1つずつ右へ(5/6/7)
     return { on, next, sig, self: 1, rot: on ? 2 : -1, dot: on ? 3 : -1, bulk: sig === 'none' ? (on && doc.languageId === 'markdown' && !meosRule3Member(doc, i) && !meosOrganBandMember(doc, i) && !meosShelfHeadAt(doc, i) && !meosShelfHeadAt(doc, i - 1) && !meosTblBtnAt(doc, i) ? 6 + dx : -1) : (on ? 6 + dx : 2), pad: on ? 5 + dx : -1, gap: on ? 4 + dx : -1, del, lk };   // ★v5.1.753: ↻の右に⚫⚪の札(桁3)・詰め物4・箱5・右6   // ★v5.1.739(俊克 pm08:31「左側の停止線ボタンに↺ボタンを付けて線種を変えられるように。右肩ではなく右の真横」): オンの線= 桁2に↺の札・詰め物は桁3・箱は桁4・右の札は桁5   // ★v5.1.673: オンの線= 桁2に詰め物・桁3に線の箱(箱は字の前の絵= 桁2と桁3の間に立つ)= 線を押すと桁2か3(何もしない)・右の札は桁4
   } catch (_) { return null; }
 }
@@ -17562,8 +17564,19 @@ const MEOS_STOP_LINK_URL = 'data:image/svg+xml;base64,' + Buffer.from('<svg xmln
 // ★v5.1.1340: 停止線のすぐ上(FC 行は飛ばす)が開始膜なら、その膜名
 function meosStopLinkName(doc, i) { try { for (let j = i - 1; j >= 0 && j >= i - 4; j--) { const t = doc.lineAt(j).text || ''; if (t.indexOf('Mew!FC') >= 0 && t.indexOf('mCN') < 0) continue; const o = membraneLineInfo(doc, j); return (o && o.kind === 'open' && o.id) ? o.id : ''; } } catch (_) { } return ''; }
 // ★v5.1.1340: 膜へのリンク= [膜名](ファイルの場所#膜名)・⏰の warp と同じ「ファイル＋膜名」・場所はホームを ~ に縮める
-function meosMeLinkText(doc, name) { let f = doc.uri.fsPath || doc.uri.path; try { const h = require('os').homedir(); if (h && f.indexOf(h + '/') === 0) f = '~' + f.slice(h.length); } catch (_) { } return '[' + name + '](' + f + '#' + name + ')'; }
+function meosMeLinkText(doc, name) { let f = doc.uri.fsPath || doc.uri.path; try { const h = require('os').homedir(); if (h && f.indexOf(h + '/') === 0) f = '~' + f.slice(h.length); } catch (_) { } return '[' + name + '](\u{1F47B})\n<!-- Mew!FC [](' + f + '#' + name + ')(' + meosLinkUlLast() + ')(/)//[]tip= -->'; }   // ★v5.1.1341(俊克 1340 改良1「膜名は、FCに入れて、折り畳めるように」): 今のリンク記法(しまった形)= 本文 [膜名](👻)・行先は真下の FC 行
 async function meosStopCopyLink(editor, ln) { const name = meosStopLinkName(editor.document, ln); if (!name) return; const t = meosMeLinkText(editor.document, name); await vscode.env.clipboard.writeText(t); meosDbg('[meLink] コピー ' + t); vscode.window.setStatusBarMessage('MeOS: 🔗 link to “' + name + '” copied — paste it into any file and Cmd+click to warp here', 5000); }
+// ★★v5.1.1341(俊克 1340 改良2「線をクリックしてボタンを出すのが面倒なので常時出す」→ pm05:04「#️⃣✒️ボタンを常時表示する形で🔗ボタンを」):
+//   #️⃣✒️(meosWysSpot)と同じ作り= 開始膜のすぐ下のオンの停止線の箱の右寄りに絵を浮かせ(absolute)、押す桁は隠れたコメントの中の MEOS_LINK_STOP_COL(8= #️⃣✒️・1〜7= 停止線の札・10〜= 棚)
+const MEOS_LINK_STOP_COL = 9;
+function meosStopLinkSpot(doc, i, editor) { try { if (!doc || doc.languageId !== 'markdown') return null; const t = doc.lineAt(i).text || ''; if (t.length <= MEOS_LINK_STOP_COL + 1) return null;
+    const sb = meosStopBtnSpots(doc, i, editor); if (!sb || !sb.on) return null; if (meosShelfHeadAt(doc, i) || meosShelfHeadAt(doc, i - 1)) return null;
+    const name = meosStopLinkName(doc, i); return name ? { line: i, col: MEOS_LINK_STOP_COL, name } : null; } catch (_) { return null; } }
+function meosStopLinkClick(e, prevSel) { try { if (!e || e.kind !== vscode.TextEditorSelectionChangeKind.Mouse) return false;
+    const ed = e.textEditor, sel = e.selections && e.selections[0]; if (!ed || !sel || !sel.isEmpty || e.selections.length > 1 || sel.active.character !== MEOS_LINK_STOP_COL) return false;
+    const sp = meosStopLinkSpot(ed.document, sel.active.line, ed); if (!sp) return false;
+    setRefNoRaw(ed.document, sp.line); try { if (prevSel && prevSel.active.line !== sp.line) ed.selection = prevSel; else meosParkCaretAfterPress(ed, sp.line); } catch (_) { }
+    meosStopCopyLink(ed, sp.line); return true; } catch (_) { return false; } }
 const MEOS_FILE_ME_RE = /^(.+?\.(?:md|markdown))#(.+)$/i;
 function meosFileMeParse(t) { const m = MEOS_FILE_ME_RE.exec(String(t || '').trim()); return m ? { file: m[1].trim(), name: m[2].trim() } : null; }
 // ★v5.1.1340: ファイル越しのワープ= ①書かれたファイル ②開いている文書 ③フォルダの .md を膜名で探す(ファイルが動いても届く)
@@ -17794,7 +17807,7 @@ function meosApplyTimerLineDecorations(editor, fromHints) {
     const items = [], dones = [], pausesOut = [], dirDown = [], dirUp = [], cycNow = [], rounds = [], badgeHide = [], reps = [];
     const unitCols = [[], [], []];   // v5.1.122: 周期の単位の色(MEOS_STAMP_COLORS の順)
     const _badgeLent = new Set();   // v4.2.346: 最終日に貸したバッジ行(1膜1つ)   // v4.1.148 / v4.1.176
-    const gap3 = [], gap6 = [], gap9 = [], nudgeHints = [], hintSkins = [], hintMasks = [], stopHide2 = [];   // v5.1.645: stopHide2= 一時停止線の札の向こう側を隠す2つ目の型   // ★v4.2.481 / v4.2.483 / v4.2.487
+    const gap3 = [], gap6 = [], gap9 = [], nudgeHints = [], hintSkins = [], hintMasks = [], stopHide2 = [], stopLinkPics = [];   // v5.1.645: stopHide2= 一時停止線の札の向こう側を隠す2つ目の型   // ★v4.2.481 / v4.2.483 / v4.2.487
     // ★★★v4.2.487(俊克「他のボタンもインレイヒント上書き方式にしましょう。そして、今後追加するボタンも同様にすればいいよね」):
     //   ★⏰行のボタンは1つの作り= **札(インレイヒント)が押す物・上に重ねた絵が見える物**。札の上をどこで押しても、カーソルは札の桁 col に落ちる。
     //   ★札の字は空白 n 字(= n ch)。絵は札の直後(装飾の頭は差し込んだ字の右に立つ)に、幅 n ch の箱で置き、左へ n ch 戻す(字の並び= 基準線揃え)。
@@ -17889,7 +17902,7 @@ function meosApplyTimerLineDecorations(editor, fromHints) {
               // ★v5.1.645: 🛑を押せる札(見えない字)にする= 札の桁で隠す範囲を割り、2つの型で交互に隠す(1つの範囲の内側に立てた札は字と一緒に幅0= v5.1.40 の穴)。
               //   箱は浮かせて(absolute)札の上に重ねる= 札が場所を取っても絵は行頭から。押す当たりは札・絵は pointer-events: none
               const _sb45 = meosStopBtnSpots(doc, i, editor), _off45 = !MEOS_RULE_LINE_RE.test(txt), _S = MEOS_STOP_SIGN_EM, _dEdge = txt.length > 14 && meosDiaEdgeAt(doc, i);
-              { const _cuts = [0]; if (_sb45) { _cuts.push(1); if (_sb45.rot > 0) _cuts.push(_sb45.rot); if (_sb45.dot > 0) _cuts.push(_sb45.dot); if (_sb45.gap > 0) _cuts.push(_sb45.gap); if (_sb45.pad > 0) _cuts.push(_sb45.pad); if (_sb45.bulk > 0) _cuts.push(_sb45.bulk); if (_sb45.del > 0 && _sb45.del < txt.length) _cuts.push(_sb45.del); if (_sb45.lk > 0 && _sb45.lk < txt.length) _cuts.push(_sb45.lk); } { const _ws = _meosWysShown; if (_ws && _ws.line === i && _ws.uri === doc.uri.toString() && _ws.col < txt.length && _cuts.indexOf(_ws.col) < 0) _cuts.push(_ws.col); } for (const _sc of meosShelfCuts(doc, i)) if (_sc < txt.length && _cuts.indexOf(_sc) < 0) _cuts.push(_sc);   // v5.1.953: 棚のボタンの桁でも割る
+              { const _cuts = [0]; if (_sb45) { _cuts.push(1); if (_sb45.rot > 0) _cuts.push(_sb45.rot); if (_sb45.dot > 0) _cuts.push(_sb45.dot); if (_sb45.gap > 0) _cuts.push(_sb45.gap); if (_sb45.pad > 0) _cuts.push(_sb45.pad); if (_sb45.bulk > 0) _cuts.push(_sb45.bulk); if (_sb45.del > 0 && _sb45.del < txt.length) _cuts.push(_sb45.del); if (_sb45.lk > 0 && _sb45.lk < txt.length) _cuts.push(_sb45.lk); } { const _ws = _meosWysShown; if (_ws && _ws.line === i && _ws.uri === doc.uri.toString() && _ws.col < txt.length && _cuts.indexOf(_ws.col) < 0) _cuts.push(_ws.col); } for (const _sc of meosShelfCuts(doc, i)) if (_sc < txt.length && _cuts.indexOf(_sc) < 0) _cuts.push(_sc); { const _lk41 = meosStopLinkSpot(doc, i, editor); if (_lk41 && _lk41.col < txt.length && _cuts.indexOf(_lk41.col) < 0) { _cuts.push(_lk41.col); stopLinkPics.push(_lk41); } }   /* v5.1.1341: 常時の🔗の押す桁 */   // v5.1.953: 棚のボタンの桁でも割る
                 // ★v5.1.948: 👁️✏️ の押す桁で割る(1つの隠す範囲の内側に立てると絵も幅0)
                 if (_dEdge) { const _x = _cuts.filter(c => c > 12); _cuts.length = 0; _cuts.push(0, 3, 6, 9, 12, ..._x); }   /* ★v5.1.1335(俊克 1334 改良3「このケースだけ🚦とCRの間が離れている」= 器官の内側の線は停止線のボタンの桁でも割っていて、隠す範囲の偶奇がずれ、幅の残る側に🚦とCRの間が入った): 札の線は割り方を固定 */
                 _cuts.sort((a, b) => a - b); _cuts.push(txt.length);
@@ -18759,6 +18772,9 @@ function meosApplyTimerLineDecorations(editor, fromHints) {
     if (meosDdEditHideDeco) editor.setDecorations(meosDdEditHideDeco, ddEditHide);   // v5.1.727: 窓の中で周期を直す間は飾りの周期を畳む(本物のカーソルを隠れた字の中へ)
     if (stopHide2.length && !meosStopHide2Deco) meosStopHide2Deco = vscode.window.createTextEditorDecorationType({ textDecoration: 'none; opacity: 0; font-size: 0;', rangeBehavior: vscode.DecorationRangeBehavior.ClosedClosed });
     if (meosStopHide2Deco) editor.setDecorations(meosStopHide2Deco, stopHide2);   // v5.1.645
+    try { if (!_meosStopLinkDeco) _meosStopLinkDeco = vscode.window.createTextEditorDecorationType({ rangeBehavior: vscode.DecorationRangeBehavior.ClosedClosed });   // ★v5.1.1341: 常時の🔗= #️⃣✒️ と同じ作り(箱の右寄りに浮かせる・左隣)
+      editor.setDecorations(_meosStopLinkDeco, stopLinkPics.map(p => ({ range: new vscode.Range(p.line, p.col, p.line, p.col), renderOptions: { before: { contentText: '\u00a0',
+        textDecoration: 'none; position: absolute; left: ' + (MEOS_STOP_BOX_CH - 11) + 'ch; top: 50%; transform: translateY(-50%); z-index: 5; white-space: nowrap; line-height: 1.2; display: inline-block; width: 1.3em; padding: 0 0.4ch; background: var(--vscode-editor-background) url(' + MEOS_STOP_LINK_URL + ') center / 1.1em 1.1em no-repeat; background-origin: content-box; cursor: ' + meosHandCursor() + '; pointer-events: auto;' } } }))); } catch (_) { }
     if (gap3.length && !meosClockGap3Deco) meosClockGap3Deco = vscode.window.createTextEditorDecorationType({
       textDecoration: 'none; opacity: 0; font-size: 0; letter-spacing: 3px;', rangeBehavior: vscode.DecorationRangeBehavior.OpenOpen });   // v4.2.498: 端で広がらない
     if (meosClockGap3Deco) editor.setDecorations(meosClockGap3Deco, gap3);   // v4.2.481

@@ -62,7 +62,7 @@ Module._load = function (request) { if (request === 'vscode') return stub; retur
 
 const SRC = path.join(__dirname, 'extension.js');
 const TMP = path.join(require('os').tmpdir(), 'meos_check_melink_' + process.pid + '.js');
-fs.writeFileSync(TMP, fs.readFileSync(SRC, 'utf8') + '\nmodule.exports.__t = { meosStopLinkName, meosMeLinkText, meosFileMeParse, meosLinkTargetIsFile, meosStopBtnSpots, buildMembraneOpenLine, meosNewMembraneCloseBlock, setLit: (v) => { _meosStopLit = v; }, meosOrganAutoInsert, meosTimerDbMovePlan, meosTimerDbLineOf, meosNewMdAddTimerDb, createNewMdFile, meosNewMdDiarySample, meosNewMdBand, meosDiaryRange, meosOrganRRange, meosOrganHeads, meosDiaTodayRange, meosSigLabels, MEOS_TIMER_DB_PREFIX, meosSigPut, meosSigLabels, meosSigParse, meosSigOwn, meosSigList, meosPzSigWatch, meosPuzzleFSet, meosSigDelete, cycleCurrentMembrane, meosApplyTimerLineDecorations, meosStopBtnSpots, collectPairs, meosRule3Heads, meosFofChipClick, meosDiaTodayRange, makeDecorations, applyPrettyLabels, meosPuzzleFSet, meosSigBoomCol, setCtx: (c) => { extensionContext = c; } };\n', 'utf8');
+fs.writeFileSync(TMP, fs.readFileSync(SRC, 'utf8') + '\nmodule.exports.__t = { meosLineEndLinks, _fcLinksFor, meosStopLinkSpot, MEOS_LINK_STOP_COL, meosStopLinkName, meosMeLinkText, meosFileMeParse, meosLinkTargetIsFile, meosStopBtnSpots, buildMembraneOpenLine, meosNewMembraneCloseBlock, setLit: (v) => { _meosStopLit = v; }, meosOrganAutoInsert, meosTimerDbMovePlan, meosTimerDbLineOf, meosNewMdAddTimerDb, createNewMdFile, meosNewMdDiarySample, meosNewMdBand, meosDiaryRange, meosOrganRRange, meosOrganHeads, meosDiaTodayRange, meosSigLabels, MEOS_TIMER_DB_PREFIX, meosSigPut, meosSigLabels, meosSigParse, meosSigOwn, meosSigList, meosPzSigWatch, meosPuzzleFSet, meosSigDelete, cycleCurrentMembrane, meosApplyTimerLineDecorations, meosStopBtnSpots, collectPairs, meosRule3Heads, meosFofChipClick, meosDiaTodayRange, makeDecorations, applyPrettyLabels, meosPuzzleFSet, meosSigBoomCol, setCtx: (c) => { extensionContext = c; } };\n', 'utf8');
 let T; try { T = require(TMP).__t; } finally { try { fs.unlinkSync(TMP); } catch (_) { } }
 const gs = new Map(); T.setCtx({ globalState: { get: (k, d) => gs.has(k) ? gs.get(k) : d, update: (k, v) => { gs.set(k, v); return Promise.resolve(); } }, globalStorageUri: { fsPath: '/tmp/x/y' } });
 // ---- 偽エディタ(範囲を無視しない=v4.0.214の教訓「試験装置that嘘をつく」) -------------------------
@@ -101,14 +101,18 @@ Object.assign(stub, { TextEditorSelectionChangeKind: { Keyboard: 1, Mouse: 2, Co
   ok(T.meosStopLinkName(D, 3) === 'Memo_20261214M150000JST', '★v5.1.1340 開始膜の下の線= 膜名', T.meosStopLinkName(D, 3));
   ok(T.meosStopLinkName(D, 5) === '', '★v5.1.1340 中の線(開始膜の下でない)= 無し', T.meosStopLinkName(D, 5));
   const tx = T.meosMeLinkText(D, 'Memo_20261214M150000JST');
-  ok(tx === '[Memo_20261214M150000JST](/check' + D.uri.fsPath.replace(/\D/g, '') + '.md#Memo_20261214M150000JST)', '★v5.1.1340 リンクの形= [膜名](場所#膜名)', tx);
+  ok(tx === '[Memo_20261214M150000JST](\u{1F47B})\n<!-- Mew!FC [](/check' + D.uri.fsPath.replace(/\D/g, '') + '.md#Memo_20261214M150000JST)(0)(/)//[]tip= -->', '★v5.1.1341 リンクの形= 本文 [膜名](👻)・行先は真下の FC [](場所#膜名)', tx);
   const fm = T.meosFileMeParse('~/Diary/My diary ①.md#New note_20261214M144405JST');
   ok(fm && fm.file === '~/Diary/My diary ①.md' && fm.name === 'New note_20261214M144405JST', '★v5.1.1340 読む= ファイルと膜名に分ける', fm);
   ok(!T.meosLinkTargetIsFile(D, '~/a/b.md#X_1') && T.meosLinkTargetIsFile(D, '~/a/b.md'), '★v5.1.1340 ファイル#膜名は MeOS が飛ぶ・素のファイルは VS Code', 0);
-  const sb0 = T.meosStopBtnSpots(D, 3, null); ok(sb0 && !(sb0.lk > 0), '★v5.1.1340 濃く出ていない線に🔗は無い', sb0);
+  const sp = T.meosStopLinkSpot(D, 3, null); ok(sp && sp.col === 9 && T.MEOS_LINK_STOP_COL === 9 && sp.name === 'Memo_20261214M150000JST', '★v5.1.1341 開始膜の下の線= 常時の🔗(押す桁9)', sp);
+  ok(!T.meosStopLinkSpot(D, 5, null), '★v5.1.1341 中の線には🔗なし', 0);
   T.setLit({ key: D.uri.toString() + ' 3' }); const sb = T.meosStopBtnSpots(D, 3, null);
-  ok(sb && sb.del === 4 && sb.lk === 5 && sb.gap === 6 && sb.pad === 7, '★v5.1.1340 濃い間= ×(4)の右に🔗(5)・詰め物は右へ', sb);
-  T.setLit({ key: D.uri.toString() + ' 5' }); const sb5 = T.meosStopBtnSpots(D, 5, null);
-  ok(sb5 && sb5.del === 4 && !(sb5.lk > 0) && sb5.gap === 5, '★v5.1.1340 開始膜の下でない線は今まで通り', sb5);
+  ok(sb && sb.del === 4 && !(sb.lk > 0) && sb.gap === 5, '★v5.1.1341 濃い間の×の右の🔗はやめた(札は今まで通り)', sb);
+  T.setLit(null); const sp2 = T.meosStopLinkSpot(D, 3, null); ok(!!sp2, '★v5.1.1341 濃く出ていなくても🔗', sp2);
+  { const ed3 = makeEditor(['x', '[Memo_1](\u{1F47B})', '<!-- Mew!FC [](~/My Docs/a b.md#Memo_1)(0)(/)//[]tip= -->', '']); const bs = T.meosLineEndLinks(ed3.document.lineAt(1).text, T._fcLinksFor(ed3.document, 1));
+    ok(bs.length === 1 && bs[0].target === '~/My Docs/a b.md#Memo_1' && bs[0].label === 'Memo_1' && T.meosFileMeParse(bs[0].target).name === 'Memo_1', '★v5.1.1341 貼った2行= 行先(空白入りの場所でも)を FC から引ける', bs); }
+  const ed2 = makeEditor(L); T.meosApplyTimerLineDecorations(ed2); const pics = ed2.__calls.filter(c => c.items.some(it => it.renderOptions && it.renderOptions.before && /left: 49ch/.test(it.renderOptions.before.textDecoration || '')));
+  ok(pics.length === 1 && pics[0].items.length === 1 && pics[0].items[0].range.start.line === 3 && pics[0].items[0].range.start.character === 9, '★v5.1.1341 描く= 線(4行目)の桁9に🔗の絵', pics.map(c => c.items.map(i => i.range)));
   console.log(ng ? 'NG ' + ng : '全項目 PASS'); process.exit(ng ? 1 : 0);
 })();
