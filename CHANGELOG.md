@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1383 (2026-12-15)
+- ⭐ The seat chooser's scroll bar is now an orange knob on a light track, so it is easy to see and grab.
+
 ### v5.1.1382 (2026-12-15)
 - ⭐ The seat chooser now lists the seated buttons first, in first-in-first-out order: the top one leaves next. The buttons not in a seat follow below a line.
 
