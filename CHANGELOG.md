@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1388 (2026-12-15)
+- Fixed: the right brain button on the anywhere toolbar often opened the line in Raw. Its remembered place could point at a rule line, a Mew!FC line or a 🚦 line, and standing on those shows the raw text. The brain and hippocampus buttons now land on the nearest ordinary line instead.
+
 ### v5.1.1387 (2026-12-15)
 - Fixed: after a puzzle button (or any other far jump) moved the cursor, the view could sometimes drift back to the place shown just before the jump, while the cursor stayed at the right line. For five seconds after a far jump, MeOS now watches the view and brings it back if it drifts away from the cursor.
 

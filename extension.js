@@ -8787,6 +8787,11 @@ function meosOrganSkipPast(doc, r3, down) { try { const S = meosRule3Heads(doc),
     if (down && (r === 9 || r === 11 || r === 13 || r === 15 || r === 17)) { const e = endOf(r3, r); if (e > r3) return e + 2; }
     if (!down && (r === 10 || r === 12 || r === 14 || r === 16 || r === 18)) { let h = -1; for (const x of S) if (x < r3 && R.get(x) === r - 1 && x > h) h = x; if (h >= 0 && endOf(h, r - 1) === r3) return h; }
   } catch (_) { } return -1; }
+// ★v5.1.1388(俊克 1387 バグ1「どこでもツールバーの右脳ボタンを押すと Raw になることがほとんど」): ログ= 右の脳の覚えが 187245(UFC ---)・187249(UFC ===)など線/FC の行を指していた
+//   (パズル c の試しで🚦と線の近くに居た)。線・FC・🚦の行に立つと生の字(Raw)に戻る→ 着く時だけ、上(無ければ下)の6行以内のふつうの行へずらす。左脳/海馬/日記も同じ口を通る
+function meosOrganLandPlain(doc, line) { try { const bad = (j) => { const t = doc.lineAt(j).text; return meosIsRuleAny(t) || /^\s*<!--\s*Mew!U?FC\b/.test(t) || meosPzIsSigLine(doc, j); };
+    if (line < 0 || line >= doc.lineCount || !bad(line)) return line;
+    for (let d = 1; d <= 6; d++) { if (line - d >= 0 && !bad(line - d)) return line - d; if (line + d < doc.lineCount && !bad(line + d)) return line + d; } } catch (_) { } return line; }
 // ★v5.1.1124: 海馬(最後に居た場所)/大脳皮質(先頭)へ行く= 閉じていれば開いてから飛ぶ(閉じた帯の中は畳まれていて見えない)
 async function meosOrganGo(ed, which, part) { try { _meosOwnJumpAt = Date.now(); const doc = ed.document; let h = -1, line = -1, ch = 0;
     if (which === 'hip') { const r = meosHippoRange(doc); if (!r) return; h = r.head; const t = meosHippoTarget(doc); line = t ? t.line : r.s; ch = t ? (t.ch || 0) : 0; }
@@ -8795,6 +8800,7 @@ async function meosOrganGo(ed, which, part) { try { _meosOwnJumpAt = Date.now();
     else { const r = meosCortexRange(doc); if (!r) return; h = r.head; const t = meosCortexTarget(doc); line = t ? t.line : r.s; ch = t ? (t.ch || 0) : 0; }   // v5.1.1125: 大脳皮質も最後に居た場所へ
     if (which === 'dia') { if (!meosOrganIsOpen(doc, h)) { meosOrganToggleState(doc, h); try { if (membraneFoldingProviderInstance) membraneFoldingProviderInstance.notifyRangesChanged(); } catch (_) { } await new Promise(r => setTimeout(r, 200)); } }
     else { const k = meosOrganKey(doc, h); if (k && !meosOrganIsOpen(doc, h)) { meosOrganToggleState(doc, h); try { if (membraneFoldingProviderInstance) membraneFoldingProviderInstance.notifyRangesChanged(); } catch (_) { } await new Promise(r => setTimeout(r, 200)); } }
+    { const L0 = meosOrganLandPlain(doc, line); if (L0 !== line) { meosDbg('[organ] 覚えた行 ' + (line + 1) + ' は線/FC/🚦の行= 着くと Raw → 行 ' + (L0 + 1) + ' へ'); line = L0; ch = doc.lineAt(L0).text.length; } }
     const _lk = MEOS_ORGAN_R[which] ? MEOS_ORGAN_R[which].last : which === 'hip' ? 'meosHippoLast' : which === 'dia' ? 'meosDiaryLast' : 'meosCortexLast';
     meosDbg('[organ] ' + (MEOS_ORGAN_R[which] ? MEOS_ORGAN_R[which].jp : which === 'hip' ? '海馬' : which === 'dia' ? '日記' : '大脳皮質') + 'へ 行=' + (line + 1) + ' 覚え=' + JSON.stringify((extensionContext.globalState.get(_lk) || {})[doc.uri.toString()] || null)); jumpMeDockTargetLine(String(line + 1), true);
     if (ch > 0 && ed.selection.active.line === line) { const q = new vscode.Position(line, ch); ed.selection = new vscode.Selection(q, q); } } catch (_) { } }
