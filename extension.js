@@ -44007,10 +44007,21 @@ function meosMembraneRuleTarget(doc, cur, down, ed) {
     //   罫線の無い膜(生涯日記を包む「日記」膜など)は今までどおり素通り= v5.1.602 の「外から↑で日記ごと飛んで先頭へ」は起きない。中に居る時は今までどおり中の線で止まる
     { const e = fence.has(i) ? 0 : meosMemEdgeAt(L[i], false), nx = i + dir;
       if (e === dir && nx >= 0 && nx < L.length && !fence.has(nx) && MEOS_RULE_LINE_RE.test(L[nx]) && !(ed && meosRuleHidden(ed, nx))) {
-        const to = i - dir; if (beyond(to) && !meosMemEdgeAt(L[to], fence.has(to))) return to;
+        // ★v5.1.1365: 層の膜(外側に一点鎖線)は、手前も向こうも「外側の線の束(と▲のバッジ FC)の外」で止まる(バッジの行や線の上に着かない)
+        const _isFc = (x) => /^\s*<!--\s*Mew!FC\b/.test(L[x] || ''), _isR = (x) => x >= 0 && x < L.length && !fence.has(x) && MEOS_RULE_LINE_RE.test(L[x]);
+        const _out = (from, d) => { let x = from; if (d > 0) while (x < L.length && _isFc(x)) x++; if (!(_isR(x) && meosStopKindOf(L[x]) === 2)) return -2; while (_isR(x)) x += d; return x; };
+        let to = i - dir; { const o = _out(i - dir, -dir); if (o !== -2) to = o; }   /* ↑で▲に来た時の手前= ▲の下の FC と線の束の下 */
+        if (to >= 0 && to < L.length && beyond(to) && !meosMemEdgeAt(L[to], fence.has(to))) return to;
         let depth = 0, k = nx; for (; k >= 0 && k < L.length; k += dir) { const e2 = fence.has(k) ? 0 : meosMemEdgeAt(L[k], false); if (e2 === dir) depth++; else if (e2 === -dir) { if (depth === 0) break; depth--; } }
-        if (k >= 0 && k < L.length) { i = k; continue; }
+        if (k >= 0 && k < L.length) { const o2 = _out(k + dir, dir); if (o2 >= 0 && o2 < L.length && !meosMemEdgeAt(L[o2], fence.has(o2))) return o2; i = k; continue; }
       } }
+    // ★v5.1.1365(俊克 12.15 am11:23 改良1・2「膜の内側から Cmd+↓/↑ で飛ぶと、二点鎖線で停止した後、一点鎖線の手前(↑は二点鎖線の上= Raw)に止まる→ 閉じ膜/開始膜を飛び越えて膜の外へ」):
+    //   層の膜の内側の線(-..-)の手前に居て、その先が膜の行(↓は▲・↑は▼)= 中から出る時は、膜の行・▲のバッジ FC・外側の線の束(-.- と棚の点線)を飛び越え、その外の行へ
+    if (!fence.has(i) && MEOS_RULE_LINE_RE.test(L[i]) && meosStopKindOf(L[i]) === 3 && !beyond(i - dir)) { const nx = i + dir;
+      if (nx >= 0 && nx < L.length && !fence.has(nx) && meosMemEdgeAt(L[nx], false) === -dir) { let k = nx + dir;
+        if (down) while (k < L.length && /^\s*<!--\s*Mew!FC\b/.test(L[k])) k++;
+        if (k >= 0 && k < L.length && MEOS_RULE_LINE_RE.test(L[k])) { while (k >= 0 && k < L.length && MEOS_RULE_LINE_RE.test(L[k]) && !fence.has(k)) k += dir;
+          if (k >= 0 && k < L.length && !meosMemEdgeAt(L[k], fence.has(k))) return k; } } }
     if (fence.has(i) || !MEOS_RULE_LINE_RE.test(L[i]) || (ed && meosRuleHidden(ed, i))) continue;
     let to = i - dir; if (to >= 0 && to < L.length && meosMemEdgeAt(L[to], fence.has(to))) to -= dir;
     if (beyond(to) && !meosMemEdgeAt(L[to], fence.has(to))) return to;

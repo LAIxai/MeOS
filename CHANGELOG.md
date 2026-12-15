@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1365 (2026-12-15)
+- 🐛 Cmd+↓/↑ inside a layered membrane: after stopping at the inner two-dot line, the next press now leaves the membrane, landing just outside its outer dash-dot line (below it going down, above it going up). It used to land on the line before the dash-dot line, or, going up, on the two-dot line itself (which opened it in Raw).
+- From outside, Cmd+↓/↑ now stops just outside the outer lines and then skips the whole layered membrane, never landing on its badge line.
+
 ### v5.1.1364 (2026-12-15)
 - ✨ A membrane made with Create in Me Dock now starts in the layered form: a dash-dot line (-.-) outside its start and end (outside the badge line), and two-dot lines (-..-) just inside. The solid lines Create used to put just inside are now replaced by the two-dot lines, both here and when 🐱 converts an old membrane, so there are no doubled lines.
 - The message shown after 🐱 wraps a membrane is now in English.
