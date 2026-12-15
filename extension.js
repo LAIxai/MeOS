@@ -44010,8 +44010,10 @@ function meosMembraneRuleTarget(doc, cur, down, ed) {
         // ★v5.1.1365: 層の膜(外側に一点鎖線)は、手前も向こうも「外側の線の束(と▲のバッジ FC)の外」で止まる(バッジの行や線の上に着かない)
         const _isFc = (x) => /^\s*<!--\s*Mew!FC\b/.test(L[x] || ''), _isR = (x) => x >= 0 && x < L.length && !fence.has(x) && MEOS_RULE_LINE_RE.test(L[x]);
         const _out = (from, d) => { let x = from; if (d > 0) while (x < L.length && _isFc(x)) x++; if (!(_isR(x) && meosStopKindOf(L[x]) === 2)) return -2; while (_isR(x)) x += d; return x; };
-        let to = i - dir; { const o = _out(i - dir, -dir); if (o !== -2) to = o; }   /* ↑で▲に来た時の手前= ▲の下の FC と線の束の下 */
+        let to = i - dir, _lay = false; { const o = _out(i - dir, -dir); if (o !== -2) { to = o; _lay = meosStopKindOf(L[nx]) === 3; } }   /* ↑で▲に来た時の手前= ▲の下の FC と線の束の下 */
         if (to >= 0 && to < L.length && beyond(to) && !meosMemEdgeAt(L[to], fence.has(to))) return to;
+        // ★v5.1.1366(俊克 1365 改良1「膜の外から Cmd ジャンプで膜の中に入ろうよ。膜に入らないのは Opt ジャンプだよ」): 層の膜は、外の線の束の外で1度止まった後、中へ入る= 内側の線(-..-)の向こうの行
+        if (_lay) { const inl = nx + dir; if (inl >= 0 && inl < L.length && !fence.has(inl) && !MEOS_RULE_LINE_RE.test(L[inl]) && !meosMemEdgeAt(L[inl], false) && !(ed && meosRuleHidden(ed, nx))) return inl; }
         let depth = 0, k = nx; for (; k >= 0 && k < L.length; k += dir) { const e2 = fence.has(k) ? 0 : meosMemEdgeAt(L[k], false); if (e2 === dir) depth++; else if (e2 === -dir) { if (depth === 0) break; depth--; } }
         if (k >= 0 && k < L.length) { const o2 = _out(k + dir, dir); if (o2 >= 0 && o2 < L.length && !meosMemEdgeAt(L[o2], fence.has(o2))) return o2; i = k; continue; }
       } }

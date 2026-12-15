@@ -120,8 +120,8 @@ const ddoc={uri:{toString:()=>'file:///d.md',fsPath:'/d.md',scheme:'file'},langu
   ok(g(5,true)===6,'v5.1.1365 中 ↓ 1回目= 二点鎖線の手前',g(5,true));
   ok(g(6,true)===11,'v5.1.1365 中 ↓ 2回目= ▲・バッジ・一点鎖線を越えて膜の外',g(6,true));
   ok(g(6,false)===5,'v5.1.1365 中 ↑ 1回目= 二点鎖線の次',g(6,false));
-  ok(g(11,false)===0,'v5.1.1365 外(▲の一点鎖線のすぐ下)から ↑= 膜を飛ばして上の外へ(バッジの行に着かない)',g(11,false)); ok(g(12,false)===11,'v5.1.1365 外から ↑ 1回目= 一点鎖線の束の下',g(12,false)); { const W2=['top','',D1,LO,D2,'中',D2,LC,B,D1,'after']; const w2={...wd,lineCount:W2.length,lineAt:n=>({text:W2[n]}),getText:()=>W2.join('\n'),uri:{toString:()=>'file:///w2.md',fsPath:'/w2.md',scheme:'file'},fileName:'/w2.md'}; const h=(c,d)=>T.meosMembraneRuleTarget(w2,c,d);
-  ok(h(0,true)===1&&h(1,true)===10,'v5.1.1365 外から ↓= 一点鎖線の手前→ もう1回で膜を飛ばして▲の一点鎖線の下',[h(0,true),h(1,true)]); } ok(g(5,false)===0,'v5.1.1365 中 ↑ 2回目= ▼・一点鎖線・棚の点線を越えて膜の外(Raw の線に着かない)',g(5,false)); }
+  ok(g(11,false)===6,'v5.1.1366 外(▲の一点鎖線のすぐ下)から ↑= 膜の中へ(内側の線の上の行)',g(11,false)); ok(g(12,false)===11,'v5.1.1365 外から ↑ 1回目= 一点鎖線の束の下',g(12,false)); { const W2=['top','',D1,LO,D2,'中',D2,LC,B,D1,'after']; const w2={...wd,lineCount:W2.length,lineAt:n=>({text:W2[n]}),getText:()=>W2.join('\n'),uri:{toString:()=>'file:///w2.md',fsPath:'/w2.md',scheme:'file'},fileName:'/w2.md'}; const h=(c,d)=>T.meosMembraneRuleTarget(w2,c,d);
+  ok(h(0,true)===1&&h(1,true)===5,'v5.1.1366 外から ↓= 一点鎖線の手前→ もう1回で膜の中(内側の線の次の行)',[h(0,true),h(1,true)]); ok(h(5,true)===10,'v5.1.1366 中の最後の行から ↓= 膜の外',h(5,true)); } ok(g(5,false)===0,'v5.1.1365 中 ↑ 2回目= ▼・一点鎖線・棚の点線を越えて膜の外(Raw の線に着かない)',g(5,false)); }
 (async () => { const ed={document:ddoc,selection:new stub.Selection(new stub.Position(3,1),new stub.Position(3,1)),selections:[1],revealRange(){},viewColumn:1};
   stub.window.activeTextEditor=ed; stub.window.showTextDocument=()=>Promise.resolve(); const at=()=>ed.selection.active.line;
   await T.meosOptJump(true); await T.meosOptJump(true); await T.meosOptJump(true); const way=[at()];

@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1366 (2026-12-15)
+- ✨ Cmd+↓/↑ from outside a layered membrane now goes into it: it stops once just outside the outer lines, and the next press lands on the first line inside (going down) or the last line inside (going up). Skipping a whole membrane is left to Opt+↓/↑.
+
 ### v5.1.1365 (2026-12-15)
 - 🐛 Cmd+↓/↑ inside a layered membrane: after stopping at the inner two-dot line, the next press now leaves the membrane, landing just outside its outer dash-dot line (below it going down, above it going up). It used to land on the line before the dash-dot line, or, going up, on the two-dot line itself (which opened it in Raw).
 - From outside, Cmd+↓/↑ now stops just outside the outer lines and then skips the whole layered membrane, never landing on its badge line.
