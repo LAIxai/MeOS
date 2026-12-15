@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1373 (2026-12-15)
+- ⭐ New item in the tab bar's … list: **Choose the Front Button…**. Pick M, D, c, e, o or k, and it takes the ↩/📌 seat in the tab bar, so the button you use most is always in front. ↩/📌 moves into the … list. Pick "↩ / 📌 (default)" to put it back. The choice is remembered.
+
 ### v5.1.1372 (2026-12-15)
 - 🎨 The ♥ tile in the tab bar and the Anywhere toolbar is now drawn as a heart shape filling the tile, like the ♥ in Me Dock. It used to be the text character ♥, which looked thin and small.
 

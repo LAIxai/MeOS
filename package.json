@@ -2,7 +2,7 @@
   "name": "lai-membrane",
   "displayName": "MeOS — Membrane OS",
   "description": "MeW — Me Writer: a fountain pen for one-file writers. A membrane is just a comment — so it structures, folds, warps, and encrypts your notes and code without touching your data, not by a millimeter. One file, one brain: warp from mGATE by ⏰ timer, sticky note or tag — when a ⏰ rings, it takes you to the spot, even with VSCodium closed; ✅ searchable checklists, 🐙 one-tap GitHub backup (Octopush), 🔐 AES-256 Encrypt Me. M↓Ⓦ↗ — Markdown Warpup: down to lighten, up to warp. MeOS for VSCm — the VSCodium implementation of MeOS (part of MeOS for anywhere, the universal membrane notation; abbreviated μOS). ／ それは、コメント文が命令文になる新世界。あなたのコードや原稿を1mmも汚さない。最軽量のOS。mGATEから、タイマー・付箋・タグでワープ。タイマーが鳴ったら、あなたをその現場に連れて行く。たとえ、VSCodiumを閉じていても。あなたのコードは卵割 (Cleavage) し、1つの生命体になる。最高の創作環境を提供します!!! 1ファイル生涯日記は現実世界に降臨する。全世界の膜を双方向リンクする未来も見えている。 I, My, MeOS 🐣",
-  "version": "5.1.1372",
+  "version": "5.1.1373",
   "publisher": "lai",
   "engines": {
     "vscode": "^1.85.0"
@@ -365,6 +365,10 @@
         "title": "mGATE: 📌",
         "category": "MeOS Gate",
         "icon": "media/gate/pin.svg"
+      },
+      {
+        "command": "laiMembrane.gateSeatPick",
+        "title": "⭐ Choose the Front Button…"
       },
       {
         "command": "laiMembrane.gateBarHide",
@@ -965,92 +969,182 @@
         {
           "command": "laiMembrane.gate_M",
           "alt": "laiMembrane.gate_M_alt",
-          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && (!laiMembrane.gd_M || laiMembrane.gd_M == n)",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && (!laiMembrane.gd_M || laiMembrane.gd_M == n) && laiMembrane.gateSeat != M",
+          "group": "navigation@8"
+        },
+        {
+          "command": "laiMembrane.gate_M",
+          "alt": "laiMembrane.gate_M_alt",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && (!laiMembrane.gd_M || laiMembrane.gd_M == n) && laiMembrane.gateSeat == M",
+          "group": "navigation@6"
+        },
+        {
+          "command": "laiMembrane.gate_M__w",
+          "alt": "laiMembrane.gate_M_alt",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_M == w && laiMembrane.gateSeat != M",
           "group": "navigation@8"
         },
         {
           "command": "laiMembrane.gate_M__w",
           "alt": "laiMembrane.gate_M_alt",
-          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_M == w",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_M == w && laiMembrane.gateSeat == M",
+          "group": "navigation@6"
+        },
+        {
+          "command": "laiMembrane.gate_M__r1",
+          "alt": "laiMembrane.gate_M_alt",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_M == r1 && laiMembrane.gateSeat != M",
           "group": "navigation@8"
         },
         {
           "command": "laiMembrane.gate_M__r1",
           "alt": "laiMembrane.gate_M_alt",
-          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_M == r1",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_M == r1 && laiMembrane.gateSeat == M",
+          "group": "navigation@6"
+        },
+        {
+          "command": "laiMembrane.gate_M__r2",
+          "alt": "laiMembrane.gate_M_alt",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_M == r2 && laiMembrane.gateSeat != M",
           "group": "navigation@8"
         },
         {
           "command": "laiMembrane.gate_M__r2",
           "alt": "laiMembrane.gate_M_alt",
-          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_M == r2",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_M == r2 && laiMembrane.gateSeat == M",
+          "group": "navigation@6"
+        },
+        {
+          "command": "laiMembrane.gate_M__r3",
+          "alt": "laiMembrane.gate_M_alt",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_M == r3 && laiMembrane.gateSeat != M",
           "group": "navigation@8"
         },
         {
           "command": "laiMembrane.gate_M__r3",
           "alt": "laiMembrane.gate_M_alt",
-          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_M == r3",
-          "group": "navigation@8"
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_M == r3 && laiMembrane.gateSeat == M",
+          "group": "navigation@6"
         },
         {
           "command": "laiMembrane.gate_D",
           "alt": "laiMembrane.gate_D_alt",
-          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && (!laiMembrane.gd_D || laiMembrane.gd_D == n)",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && (!laiMembrane.gd_D || laiMembrane.gd_D == n) && laiMembrane.gateSeat != D",
+          "group": "navigation@10"
+        },
+        {
+          "command": "laiMembrane.gate_D",
+          "alt": "laiMembrane.gate_D_alt",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && (!laiMembrane.gd_D || laiMembrane.gd_D == n) && laiMembrane.gateSeat == D",
+          "group": "navigation@6"
+        },
+        {
+          "command": "laiMembrane.gate_D__w",
+          "alt": "laiMembrane.gate_D_alt",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_D == w && laiMembrane.gateSeat != D",
           "group": "navigation@10"
         },
         {
           "command": "laiMembrane.gate_D__w",
           "alt": "laiMembrane.gate_D_alt",
-          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_D == w",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_D == w && laiMembrane.gateSeat == D",
+          "group": "navigation@6"
+        },
+        {
+          "command": "laiMembrane.gate_D__r1",
+          "alt": "laiMembrane.gate_D_alt",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_D == r1 && laiMembrane.gateSeat != D",
           "group": "navigation@10"
         },
         {
           "command": "laiMembrane.gate_D__r1",
           "alt": "laiMembrane.gate_D_alt",
-          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_D == r1",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_D == r1 && laiMembrane.gateSeat == D",
+          "group": "navigation@6"
+        },
+        {
+          "command": "laiMembrane.gate_D__r2",
+          "alt": "laiMembrane.gate_D_alt",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_D == r2 && laiMembrane.gateSeat != D",
           "group": "navigation@10"
         },
         {
           "command": "laiMembrane.gate_D__r2",
           "alt": "laiMembrane.gate_D_alt",
-          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_D == r2",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_D == r2 && laiMembrane.gateSeat == D",
+          "group": "navigation@6"
+        },
+        {
+          "command": "laiMembrane.gate_D__r3",
+          "alt": "laiMembrane.gate_D_alt",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_D == r3 && laiMembrane.gateSeat != D",
           "group": "navigation@10"
         },
         {
           "command": "laiMembrane.gate_D__r3",
           "alt": "laiMembrane.gate_D_alt",
-          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_D == r3",
-          "group": "navigation@10"
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_D == r3 && laiMembrane.gateSeat == D",
+          "group": "navigation@6"
         },
         {
           "command": "laiMembrane.gate_c",
           "alt": "laiMembrane.gate_c_alt",
-          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && (!laiMembrane.gd_c || laiMembrane.gd_c == n)",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && (!laiMembrane.gd_c || laiMembrane.gd_c == n) && laiMembrane.gateSeat != c",
+          "group": "navigation@12"
+        },
+        {
+          "command": "laiMembrane.gate_c",
+          "alt": "laiMembrane.gate_c_alt",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && (!laiMembrane.gd_c || laiMembrane.gd_c == n) && laiMembrane.gateSeat == c",
+          "group": "navigation@6"
+        },
+        {
+          "command": "laiMembrane.gate_c__w",
+          "alt": "laiMembrane.gate_c_alt",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_c == w && laiMembrane.gateSeat != c",
           "group": "navigation@12"
         },
         {
           "command": "laiMembrane.gate_c__w",
           "alt": "laiMembrane.gate_c_alt",
-          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_c == w",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_c == w && laiMembrane.gateSeat == c",
+          "group": "navigation@6"
+        },
+        {
+          "command": "laiMembrane.gate_c__r1",
+          "alt": "laiMembrane.gate_c_alt",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_c == r1 && laiMembrane.gateSeat != c",
           "group": "navigation@12"
         },
         {
           "command": "laiMembrane.gate_c__r1",
           "alt": "laiMembrane.gate_c_alt",
-          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_c == r1",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_c == r1 && laiMembrane.gateSeat == c",
+          "group": "navigation@6"
+        },
+        {
+          "command": "laiMembrane.gate_c__r2",
+          "alt": "laiMembrane.gate_c_alt",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_c == r2 && laiMembrane.gateSeat != c",
           "group": "navigation@12"
         },
         {
           "command": "laiMembrane.gate_c__r2",
           "alt": "laiMembrane.gate_c_alt",
-          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_c == r2",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_c == r2 && laiMembrane.gateSeat == c",
+          "group": "navigation@6"
+        },
+        {
+          "command": "laiMembrane.gate_c__r3",
+          "alt": "laiMembrane.gate_c_alt",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_c == r3 && laiMembrane.gateSeat != c",
           "group": "navigation@12"
         },
         {
           "command": "laiMembrane.gate_c__r3",
           "alt": "laiMembrane.gate_c_alt",
-          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_c == r3",
-          "group": "navigation@12"
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_c == r3 && laiMembrane.gateSeat == c",
+          "group": "navigation@6"
         },
         {
           "command": "laiMembrane.gate_T",
@@ -1085,92 +1179,182 @@
         {
           "command": "laiMembrane.gate_e",
           "alt": "laiMembrane.gate_e_alt",
-          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && (!laiMembrane.gd_e || laiMembrane.gd_e == n)",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && (!laiMembrane.gd_e || laiMembrane.gd_e == n) && laiMembrane.gateSeat != e",
+          "group": "navigation@9"
+        },
+        {
+          "command": "laiMembrane.gate_e",
+          "alt": "laiMembrane.gate_e_alt",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && (!laiMembrane.gd_e || laiMembrane.gd_e == n) && laiMembrane.gateSeat == e",
+          "group": "navigation@6"
+        },
+        {
+          "command": "laiMembrane.gate_e__w",
+          "alt": "laiMembrane.gate_e_alt",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_e == w && laiMembrane.gateSeat != e",
           "group": "navigation@9"
         },
         {
           "command": "laiMembrane.gate_e__w",
           "alt": "laiMembrane.gate_e_alt",
-          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_e == w",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_e == w && laiMembrane.gateSeat == e",
+          "group": "navigation@6"
+        },
+        {
+          "command": "laiMembrane.gate_e__r1",
+          "alt": "laiMembrane.gate_e_alt",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_e == r1 && laiMembrane.gateSeat != e",
           "group": "navigation@9"
         },
         {
           "command": "laiMembrane.gate_e__r1",
           "alt": "laiMembrane.gate_e_alt",
-          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_e == r1",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_e == r1 && laiMembrane.gateSeat == e",
+          "group": "navigation@6"
+        },
+        {
+          "command": "laiMembrane.gate_e__r2",
+          "alt": "laiMembrane.gate_e_alt",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_e == r2 && laiMembrane.gateSeat != e",
           "group": "navigation@9"
         },
         {
           "command": "laiMembrane.gate_e__r2",
           "alt": "laiMembrane.gate_e_alt",
-          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_e == r2",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_e == r2 && laiMembrane.gateSeat == e",
+          "group": "navigation@6"
+        },
+        {
+          "command": "laiMembrane.gate_e__r3",
+          "alt": "laiMembrane.gate_e_alt",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_e == r3 && laiMembrane.gateSeat != e",
           "group": "navigation@9"
         },
         {
           "command": "laiMembrane.gate_e__r3",
           "alt": "laiMembrane.gate_e_alt",
-          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_e == r3",
-          "group": "navigation@9"
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_e == r3 && laiMembrane.gateSeat == e",
+          "group": "navigation@6"
         },
         {
           "command": "laiMembrane.gate_o",
           "alt": "laiMembrane.gate_o_alt",
-          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && (!laiMembrane.gd_o || laiMembrane.gd_o == n)",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && (!laiMembrane.gd_o || laiMembrane.gd_o == n) && laiMembrane.gateSeat != o",
+          "group": "navigation@11"
+        },
+        {
+          "command": "laiMembrane.gate_o",
+          "alt": "laiMembrane.gate_o_alt",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && (!laiMembrane.gd_o || laiMembrane.gd_o == n) && laiMembrane.gateSeat == o",
+          "group": "navigation@6"
+        },
+        {
+          "command": "laiMembrane.gate_o__w",
+          "alt": "laiMembrane.gate_o_alt",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_o == w && laiMembrane.gateSeat != o",
           "group": "navigation@11"
         },
         {
           "command": "laiMembrane.gate_o__w",
           "alt": "laiMembrane.gate_o_alt",
-          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_o == w",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_o == w && laiMembrane.gateSeat == o",
+          "group": "navigation@6"
+        },
+        {
+          "command": "laiMembrane.gate_o__r1",
+          "alt": "laiMembrane.gate_o_alt",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_o == r1 && laiMembrane.gateSeat != o",
           "group": "navigation@11"
         },
         {
           "command": "laiMembrane.gate_o__r1",
           "alt": "laiMembrane.gate_o_alt",
-          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_o == r1",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_o == r1 && laiMembrane.gateSeat == o",
+          "group": "navigation@6"
+        },
+        {
+          "command": "laiMembrane.gate_o__r2",
+          "alt": "laiMembrane.gate_o_alt",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_o == r2 && laiMembrane.gateSeat != o",
           "group": "navigation@11"
         },
         {
           "command": "laiMembrane.gate_o__r2",
           "alt": "laiMembrane.gate_o_alt",
-          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_o == r2",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_o == r2 && laiMembrane.gateSeat == o",
+          "group": "navigation@6"
+        },
+        {
+          "command": "laiMembrane.gate_o__r3",
+          "alt": "laiMembrane.gate_o_alt",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_o == r3 && laiMembrane.gateSeat != o",
           "group": "navigation@11"
         },
         {
           "command": "laiMembrane.gate_o__r3",
           "alt": "laiMembrane.gate_o_alt",
-          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_o == r3",
-          "group": "navigation@11"
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_o == r3 && laiMembrane.gateSeat == o",
+          "group": "navigation@6"
         },
         {
           "command": "laiMembrane.gate_k",
           "alt": "laiMembrane.gate_k_alt",
-          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && (!laiMembrane.gd_k || laiMembrane.gd_k == n)",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && (!laiMembrane.gd_k || laiMembrane.gd_k == n) && laiMembrane.gateSeat != k",
+          "group": "navigation@13"
+        },
+        {
+          "command": "laiMembrane.gate_k",
+          "alt": "laiMembrane.gate_k_alt",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && (!laiMembrane.gd_k || laiMembrane.gd_k == n) && laiMembrane.gateSeat == k",
+          "group": "navigation@6"
+        },
+        {
+          "command": "laiMembrane.gate_k__w",
+          "alt": "laiMembrane.gate_k_alt",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_k == w && laiMembrane.gateSeat != k",
           "group": "navigation@13"
         },
         {
           "command": "laiMembrane.gate_k__w",
           "alt": "laiMembrane.gate_k_alt",
-          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_k == w",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_k == w && laiMembrane.gateSeat == k",
+          "group": "navigation@6"
+        },
+        {
+          "command": "laiMembrane.gate_k__r1",
+          "alt": "laiMembrane.gate_k_alt",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_k == r1 && laiMembrane.gateSeat != k",
           "group": "navigation@13"
         },
         {
           "command": "laiMembrane.gate_k__r1",
           "alt": "laiMembrane.gate_k_alt",
-          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_k == r1",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_k == r1 && laiMembrane.gateSeat == k",
+          "group": "navigation@6"
+        },
+        {
+          "command": "laiMembrane.gate_k__r2",
+          "alt": "laiMembrane.gate_k_alt",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_k == r2 && laiMembrane.gateSeat != k",
           "group": "navigation@13"
         },
         {
           "command": "laiMembrane.gate_k__r2",
           "alt": "laiMembrane.gate_k_alt",
-          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_k == r2",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_k == r2 && laiMembrane.gateSeat == k",
+          "group": "navigation@6"
+        },
+        {
+          "command": "laiMembrane.gate_k__r3",
+          "alt": "laiMembrane.gate_k_alt",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_k == r3 && laiMembrane.gateSeat != k",
           "group": "navigation@13"
         },
         {
           "command": "laiMembrane.gate_k__r3",
           "alt": "laiMembrane.gate_k_alt",
-          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_k == r3",
-          "group": "navigation@13"
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gd_k == r3 && laiMembrane.gateSeat == k",
+          "group": "navigation@6"
         },
         {
           "command": "laiMembrane.gateFof",
@@ -1186,13 +1370,28 @@
         },
         {
           "command": "laiMembrane.gateBack",
-          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gatePin == back",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gatePin == back && !laiMembrane.gateSeat",
+          "group": "navigation@6"
+        },
+        {
+          "command": "laiMembrane.gateBack",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gatePin == back && laiMembrane.gateSeat",
+          "group": "navigation@14"
+        },
+        {
+          "command": "laiMembrane.gatePin",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gatePin == pin && !laiMembrane.gateSeat",
           "group": "navigation@6"
         },
         {
           "command": "laiMembrane.gatePin",
-          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gatePin == pin",
-          "group": "navigation@6"
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.gatePin == pin && laiMembrane.gateSeat",
+          "group": "navigation@14"
+        },
+        {
+          "command": "laiMembrane.gateSeatPick",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate",
+          "group": "0_meos@0"
         },
         {
           "command": "laiMembrane.gateBarHide",
