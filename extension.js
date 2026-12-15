@@ -12658,6 +12658,29 @@ function postFixedWorkingTocSnapshot() {
 
 // ★v5.1.223(俊克 10.27 am08:44 改良1「飛んだ先の行が、エディターの表示領域の下の方になってしまう。上から5行目くらいに」):
 //   着地の行を上端に置いてから、見た目の行で4行だけ下げる(折り返しも1行と数える= editorScroll)。焦点のあるエディタにだけ効く
+// ★v5.1.1387(俊克 12.15 pm10:34「パズルcボタンを押した時、まったく異なる所が表示される・Navigate Me の Line でリターンすると正しい位置」):
+//   ログ= カーソルは行187249へ正しく着き、画面も一度 187235〜 へ来た(13:32:35.655)。その0.4秒後、画面だけが 81456〜(飛ぶ直前に一瞬見えていた所)へ戻った。
+//   真因= 着地の直後に、画面より遠い上の方(今日の日記の🚦 682→687)を書き換えた。VS Code は書き換えの時に「画面の上端の行」を覚え直して戻すが、
+//   その覚えが、まだ描き直していない前の画面(81456)のままだった= 時々(描き直しが間に合わない時だけ)起きる。Line は飛んだ後に書き換えないので起きない。
+//   → 命令/拡張で500行より遠くへ飛んだら5秒だけ見張る: カーソルが見える画面を覚え、カーソルはそのままで画面だけが300行より遠くへ流れたら、覚えた画面へ戻す(3回まで)。
+//   人がカーソルを動かしたら見張りをやめる。ふつうのスクロールは300行も一度に流れないので邪魔しない。
+let _meosJumpGuard = null;
+function meosJumpViewGuard(ed) { try {
+    if (_meosJumpGuard) _meosJumpGuard.stop();
+    const doc = ed.document, a = ed.selection.active, T0 = Date.now(); let good = -1, last = -1, n = 0, sub = null;
+    const g = { stop: () => { try { if (sub) sub.dispose(); } catch (_) { } sub = null; n = 99; if (_meosJumpGuard === g) _meosJumpGuard = null; } };
+    const seen = (e2) => (e2.visibleRanges || []).some(v => a.line >= v.start.line && a.line <= v.end.line);
+    const check = (why) => { try { if (n >= 3) return; const e2 = vscode.window.activeTextEditor; if (!e2 || e2.document !== doc) return;
+        if (!e2.selection.isEmpty || e2.selection.active.line !== a.line || e2.selection.active.character !== a.character) { g.stop(); return; }
+        const vr = (e2.visibleRanges || [])[0]; if (!vr) return; const top = vr.start.line, was = last; last = top;
+        if (seen(e2)) { good = top; return; }
+        if (good < 0 || Math.abs(top - (was >= 0 ? was : good)) < 300) return;
+        e2.revealRange(new vscode.Range(good, 0, good, 0), vscode.TextEditorRevealType.AtTop); n++;
+        meosDbg('[jumpGuard] ' + (Date.now() - T0) + 'ms ' + why + ' カーソル=' + (a.line + 1) + ' のまま画面だけ ' + (top + 1) + '〜へ流れた→ ' + (good + 1) + '〜へ戻した ' + n + '回目'); } catch (_) { } };
+    sub = vscode.window.onDidChangeTextEditorVisibleRanges(e => { if (e.textEditor && e.textEditor.document === doc) check('画面が動いた'); });
+    for (const ms of [300, 800, 1500, 2500, 4000]) setTimeout(() => check('見回り'), ms);
+    setTimeout(g.stop, 5000); _meosJumpGuard = g;
+  } catch (_) { } }
 async function meosRevealNearTop(ed, line) {
   // ★v5.1.224(俊克 am08:52「5行目ではなく、真中よりやや下の位置になる」= 実測 カーソル=383 上端=367): 上端へ置いて editorScroll で4行下げる、は合わなかった(原因は未確定)。
   //   → 先に中央へ見せ(上側の行が画面に入る)、画面に見えている行だけを数えて4つ上の行を決め、その行を上端へ(畳んで隠れた行は数えない)
@@ -51750,7 +51773,7 @@ vscode.languages.registerInlayHintsProvider(foldingSelector, {
       prevLineBeforeSelectionChange = _prevCaret ? _prevCaret.line : -1;
       _meosPrevCaretPos = _prevCaret ? { line: _prevCaret.line, character: _prevCaret.character } : null;   // v5.1.104: 桁も(ボタンの後に戻す先)
       // ★v5.1.216(俊克 am02:17「日記へ戻る時、その行を表示した瞬間ファイル先頭に飛ぶ」): 測る= 500行より大きいカーソルの跳びを、VS Code の言う種類(1=キー 2=マウス 3=命令 無し=拡張/復元)と共に [caretJump] へ
-      try { const _nl = e.selections && e.selections[0] ? e.selections[0].active.line : -1; if (_prevCaret && _nl >= 0 && Math.abs(_nl - _prevCaret.line) > 500) meosDbg('[caretJump] ' + (_prevCaret.line + 1) + '→' + (_nl + 1) + ' kind=' + (e.kind === undefined ? '無し' : e.kind) + ' ' + e.textEditor.document.uri.scheme + ':' + require('path').basename(e.textEditor.document.uri.path)); } catch (_) { }
+      try { const _nl = e.selections && e.selections[0] ? e.selections[0].active.line : -1; if (_prevCaret && _nl >= 0 && Math.abs(_nl - _prevCaret.line) > 500) { meosDbg('[caretJump] ' + (_prevCaret.line + 1) + '→' + (_nl + 1) + ' kind=' + (e.kind === undefined ? '無し' : e.kind) + ' ' + e.textEditor.document.uri.scheme + ':' + require('path').basename(e.textEditor.document.uri.path)); if (e.kind !== 1 && e.kind !== 2) meosJumpViewGuard(e.textEditor); } } catch (_) { }
       // Cursor-snap over hidden ranges must stay immediate so arrow-key navigation
       // moves naturally through decoration-hidden source bytes.
       if (maybeSkipHiddenPrefixOnKeyboard(e.textEditor, e.kind)) { refresh(e.textEditor); return; }

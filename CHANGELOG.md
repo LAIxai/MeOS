@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1387 (2026-12-15)
+- Fixed: after a puzzle button (or any other far jump) moved the cursor, the view could sometimes drift back to the place shown just before the jump, while the cursor stayed at the right line. For five seconds after a far jump, MeOS now watches the view and brings it back if it drifts away from the cursor.
+
 ### v5.1.1386 (2026-12-15)
 - Fixed: after you click in the seat chooser, focus goes back to your editor, so the tab bar buttons stay in view.
 - ⭐ The seat chooser now accounts for VS Code's own **Split Editor** button. VS Code always shows it, and it takes one of the tab bar's places. The chooser lists it above the line, and the seated button it pushes out goes below the line, marked "no room in the tab bar". To get the place back, right-click Split Editor in the tab bar and choose Hide.
