@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1389 (2026-12-15)
+- Fixed the real cause of the right brain button showing Raw: clicking a stop line put the cursor on that line for a moment, and MeOS saved that moment as your last place. MeOS no longer saves a rule line, a Mew!FC line or a 🚦 line as the last place in the brain, hippocampus or diary.
+
 ### v5.1.1388 (2026-12-15)
 - Fixed: the right brain button on the anywhere toolbar often opened the line in Raw. Its remembered place could point at a rule line, a Mew!FC line or a 🚦 line, and standing on those shows the raw text. The brain and hippocampus buttons now land on the nearest ordinary line instead.
 
