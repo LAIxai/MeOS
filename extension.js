@@ -8675,7 +8675,7 @@ function meosShelfBtns(doc, i) { try { if (meosShelfIsRule(doc, i) && (meosDiaEd
 function meosShelfDelX(bs, T3) { const has = (set) => bs.some(b => b.key.length === 1 && set.indexOf(b.key) >= 0); return T3 + 0.4 + (has('qQrRsS[]{}') ? 9.2 : has('()') ? 4.6 : 0); }   // ★v5.1.1295(俊克 1294 バグ1「削除ボタンがまだ孤立・なぜ?」): 真因= 札の名を1本の文字列に繋いで正規表現で探していた→ 海馬の札 hipR の R を ☀️(R)と取り違え 9.2字右へ。札は1つずつ名前の全体で見る   // 版の右(版の札は T3 の手前まで)・🌔/☀️の列があればその右
 // ★v5.1.1390(俊克 1389 改良1「今居るところのボタンは表示しなくて良い」→ pm11:18「薄い表示にして、押せないようにすればいいでしょ」): 器官(左右の脳・左右の海馬)の札は、その器官の中の棚では薄く・押しても何もしない(並びは変えない)
 // ★v5.1.1391(俊克 1390 バグ2「↖ポインターでなく文字カーソルに・線が透けて見える」): 札ごと透かす(opacity)のをやめ、地は不透明のまま絵の上に地の色を7割重ねる
-function meosShelfDimCss(css, pc) { let c = css.replace('cursor: ' + meosHandCursor(), 'cursor: text'); const veil = 'linear-gradient(color-mix(in srgb, var(--vscode-editor-background) 70%, transparent), color-mix(in srgb, var(--vscode-editor-background) 70%, transparent))';
+function meosShelfDimCss(css, pc) { let c = css.replace('cursor: ' + meosHandCursor(), 'cursor: ' + meosArrowCursor());   /* ★v5.1.1392(俊克 1391 改良1「薄いボタンの上では↖で統一・文字カーソルだと間を押して停止線を押し Raw になる・最初の↖が正解だった」) */ const veil = 'linear-gradient(color-mix(in srgb, var(--vscode-editor-background) 70%, transparent), color-mix(in srgb, var(--vscode-editor-background) 70%, transparent))';
   if (pc && pc.img && c.indexOf('url(' + pc.img + ')') >= 0) return c + ' background-image: ' + veil + ', url(' + pc.img + ');';
   if (pc && pc.tile) return c + ' opacity: 0.3; background-color: var(--vscode-editor-background);';
   return c + ' opacity: 0.3;'; }

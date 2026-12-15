@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1392 (2026-12-15)
+- Changed: a faint button on the anywhere toolbar shows the arrow pointer again, the same as Me Dock. The text cursor invited clicks between buttons, which landed on the stop line and opened it in Raw.
+
 ### v5.1.1391 (2026-12-15)
 - ⭐ While you are in today's diary, the Ⓣ button is shown faint and does nothing when pressed, on the anywhere toolbar, in the tab bar and in Me Dock.
 - Fixed: a faint button on the anywhere toolbar now shows the text cursor instead of the arrow, and the stop line no longer shows through it.
