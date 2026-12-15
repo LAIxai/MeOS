@@ -16839,13 +16839,14 @@ async function meosGateFocus(uri) { try { if (vscode.window.activeTextEditor) re
     if (ed) { await vscode.window.showTextDocument(ed.document, { viewColumn: ed.viewColumn, preserveFocus: false }); meosDbg('[gate] 文字の窓へ焦点を戻した ' + ed.viewColumn); } } catch (_) { } }   // ★v5.1.959(958 改良1「eボタンを押すと、エディターが2つに割れた」): Me Dock に焦点がある間は文字の窓が無い→ ワープが新しい窓を開いていた。押したタブの窓へ先に焦点を戻す
 async function meosGateDia(part, uri) { try { await meosGateFocus(uri); const ed = vscode.window.activeTextEditor; if (!ed || !ed.document) return; if (!meosDiaryRange(ed.document)) { meosDbg('[gate] タブ右 日記 ' + part + ' = 日記の帯が無い'); vscode.window.setStatusBarMessage('📖 No diary band in this file', 2500); return; } meosDbg('[gate] タブ右 日記 ' + part); await meosOrganGo(ed, 'dia', part); if (vscode.window.activeTextEditor !== ed) await vscode.window.showTextDocument(ed.document, { viewColumn: ed.viewColumn, preserveFocus: false }); else await vscode.commands.executeCommand('workbench.action.focusActiveEditorGroup'); } catch (_) { } }   // ★v5.1.1164: タブバーの三羽ガラス(左赤=日記の始め/栞赤=最後にいた所/右赤=日記の終わり)= Me Dock の見開き日記と同じ行き先
 const MEOS_GATE_SEATS = ['', 'p', 'M', 'D', 'c', 'e', 'o', 'k'];   // v5.1.1374: ''=M と e(Me・既定) / p=↩/📌   // v5.1.1373: タブバーの ↩/📌 の席に座れる札(''=↩/📌 のまま)
-function meosGateSeatGet() { try { const v = String(extensionContext.globalState.get('meosGateSeat') || ''); return MEOS_GATE_SEATS.includes(v) ? v : ''; } catch (_) { return ''; } }
+function meosGateSeatGet() {   // v5.1.1375: 鍵を meosGateSeat2 に替えた= 1373 で選んだ物(e 等)が残って既定の Me にならなかった
+  try { const v = String(extensionContext.globalState.get('meosGateSeat2') || ''); return MEOS_GATE_SEATS.includes(v) ? v : ''; } catch (_) { return ''; } }
 function meosGateSeatSync() { try { const v = meosGateSeatGet(); for (const X of ['M', 'D', 'c', 'e', 'o', 'k']) vscode.commands.executeCommand('setContext', 'laiMembrane.seat' + X, v === X || (!v && (X === 'M' || X === 'e'))); vscode.commands.executeCommand('setContext', 'laiMembrane.seatP', v === 'p'); } catch (_) { } }   // v5.1.1374(俊克 pm04:02「既定は M,e が外に=象徴的な Me」)
 async function meosGateSeatPick() { try {
     const cur = meosGateSeatGet(), lab = { '': 'M e  (default)', p: '↩ / 📌', M: 'M', D: 'D', c: 'c', e: 'e', o: 'o', k: 'k' };
     const it = MEOS_GATE_SEATS.map(v => ({ label: (v === cur ? '$(check) ' : '      ') + lab[v], v }));
     const r = await vscode.window.showQuickPick(it, { placeHolder: 'Which button goes to the front seat of the tab bar? (the others stay in the … list)' });
-    if (!r) return; await extensionContext.globalState.update('meosGateSeat', r.v); meosGateSeatSync(); meosDbg('[gate] 表の席= ' + (r.v || '↩/📌'));
+    if (!r) return; await extensionContext.globalState.update('meosGateSeat2', r.v); meosGateSeatSync(); meosDbg('[gate] 表の席= ' + (r.v || '↩/📌'));
   } catch (_) { } }
 async function meosGateGo(path, uri) { try { meosDbg('[gate] タブ右 ' + path); await meosGateFocus(uri); if (_meosUriHandle) await _meosUriHandle(vscode.Uri.parse('vscode://lai.lai-membrane' + path)); } catch (_) { } }   // ★v5.1.958(俊克 957 改良2「mGATEのすべてのボタンをタブツールバーに」): mGATE と同じ行き先
 function meosPuzzleBadgeFile() {

@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1375 (2026-12-15)
+- ⭐ The front seat choice made in v5.1.1373 is reset once, so the tab bar starts from the new default **M e**. A choice left over from v5.1.1373 (such as e alone) had kept M in its old place after #.
+
 ### v5.1.1374 (2026-12-15)
 - 📖 The tab bar's red bookmark button (Diary Last Place) moved into the … list. Diary Start and Diary End stay in the tab bar.
 - ⭐ By default the front seat now shows **M** and **e** side by side, so the tab bar reads "Me". ↩/📌 is one of the choices in **Choose the Front Button…**.
