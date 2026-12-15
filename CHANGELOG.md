@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1384 (2026-12-15)
+- ⭐ The seat chooser now knows which tab bar buttons you hid with VS Code's right-click **Hide**. A hidden button gets no orange dot and is listed below the line, marked "hidden by right-click Hide". Click it to show it again. VS Code can only unhide all menus at once, so other hidden tab bar buttons come back too.
+- Fixed: Escape now closes the seat chooser.
+
 ### v5.1.1383 (2026-12-15)
 - ⭐ The seat chooser's scroll bar is now an orange knob on a light track, so it is easy to see and grab.
 

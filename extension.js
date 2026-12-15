@@ -16849,17 +16849,24 @@ function meosGateSeatSync() { try { const q = meosGateSeatGet(), C = (k, v) => v
 async function meosGateSeatToggle(key) { let q = meosGateSeatGet();
   if (key === 'reset') q = MEOS_GATE_SEAT_DEF.slice(); else if (key === 'clear') q = []; else if (q.includes(key)) q = q.filter(x => x !== key); else if (MEOS_GATE_SEATS.includes(key)) { q.push(key); while (q.length > MEOS_GATE_SEAT_N) q.shift(); }   // FIFO= 選んだ物は尻(右端)へ・8つ目で一番古い物が … へ
   await extensionContext.globalState.update('meosGateSeat7', q); meosGateSeatSync(); meosDbg('[gate] 席= ' + (q.join(' ') || '(空)')); }
-function meosGateSeatItems() { const q = meosGateSeatGet(), full = q.length >= MEOS_GATE_SEAT_N;   // v5.1.1382(俊克 pm06:47「FIFO なので、押し出される順番に並べておくべき」): 上= 席(1番=次に出る)・下= 席にいない物
-  const it = (X, k) => ({ key: X, label: MEOS_GATE_SEAT_LAB[X], note: k >= 0 ? 'seat ' + (k + 1) + (k === 0 && full ? ' · leaves next when you add one' : '') : '', img: meosGateSeatImg(X), emo: X, on: k >= 0 });
-  const out = q.map((X, k) => it(X, k)), rest = MEOS_GATE_SEATS.filter(X => !q.includes(X)).map(X => it(X, -1));
+function meosGateCmdKey(c) { const m = { gateDiaA: 'A', gateDiaM: 'B', gateDiaZ: 'Z', gateFof: 'f', gateFofOn: 'f', wysEye: 'w', wysRaw: 'w', wysXray: 'w', gateBack: 'p', gatePin: 'p' }; c = String(c || '').replace(/^laiMembrane\./, ''); if (m[c]) return m[c]; const x = /^gate_([MDceokT])(__\w+)?$/.exec(c); return x ? x[1] : ''; }
+function meosGateHiddenKeys() { return new Promise(res => { try {   // ★v5.1.1384(俊克 pm07:01「Hide したかどうかはツール側で判断できるよね?」): VS Code が右クリックの Hide を書く所= state.vscdb の menu.hiddenCommands を読むだけ(書かない)
+    const db = require('path').join(extensionContext.globalStorageUri.fsPath, '..', 'state.vscdb'); if (!require('fs').existsSync(db)) return res(new Set());
+    require('child_process').execFile(require('fs').existsSync('/usr/bin/sqlite3') ? '/usr/bin/sqlite3' : 'sqlite3', ['-readonly', db, "select value from ItemTable where key='menu.hiddenCommands'"], { timeout: 1500 }, (e, o) => { try { const j = JSON.parse(String(o || '').trim() || '{}'), out = new Set(); for (const c of (j.EditorTitle || [])) { const k = meosGateCmdKey(c); if (k) out.add(k); } res(out); } catch (_) { res(new Set()); } });
+  } catch (_) { res(new Set()); } }); }
+function meosGateSeatItems(hid) { hid = hid || new Set(); const q = meosGateSeatGet(), full = q.length >= MEOS_GATE_SEAT_N;   // v5.1.1382(俊克 pm06:47「FIFO なので、押し出される順番に並べておくべき」): 上= 席(1番=次に出る)・下= 席にいない物
+  const it = (X, k) => hid.has(X) ? { key: 'unhide:' + X, label: MEOS_GATE_SEAT_LAB[X], note: (k >= 0 ? 'seat ' + (k + 1) + ' · ' : '') + 'hidden by right-click Hide · click to show it again (other hidden tab bar buttons come back too)', img: meosGateSeatImg(X), emo: X, on: false }
+    : { key: X, label: MEOS_GATE_SEAT_LAB[X], note: k >= 0 ? 'seat ' + (k + 1) + (k === 0 && full ? ' · leaves next when you add one' : '') : '', img: meosGateSeatImg(X), emo: X, on: k >= 0 };
+  const out = q.filter(X => !hid.has(X)).map(X => it(X, q.indexOf(X))), rest = q.filter(X => hid.has(X)).map(X => it(X, q.indexOf(X))).concat(MEOS_GATE_SEATS.filter(X => !q.includes(X)).map(X => it(X, -1)));   // v5.1.1384: Hide した物は ● を付けず線の下(表に見えていないので)
   if (rest.length) { rest[0].sep = out.length > 0; out.push(...rest); }
   out.push({ key: 'reset', label: 'Back to default', note: 'left red, right red, Ⓣ, ♥, #️⃣✒️, M, e', img: '', emo: '↺', sep: true }); out.push({ key: 'clear', label: 'Empty all seats', note: '', img: '', emo: '∅' });
   return out; }
+async function meosGateSeatPress(key) { if (key.startsWith('unhide:')) { const X = key.slice(7); try { await vscode.commands.executeCommand('menu.resetHiddenStates'); meosDbg('[gate] Hide を解いた(Reset All Menus) ← ' + X); } catch (e) { meosDbg('[gate] Hide を解けない ' + (e && e.message)); } if (!meosGateSeatGet().includes(X)) await meosGateSeatToggle(X); await new Promise(r => setTimeout(r, 400)); return; } await meosGateSeatToggle(key); }   // VS Code に1つだけ解く口は無い= 全部の Hide を解く
 async function meosGateSeatPick(sy) { try {
     const dock = !!(meDockPanel && meDockPanel.visible);
-    if (!dock) { for (;;) { const q = meosGateSeatGet(); const r = await vscode.window.showQuickPick(meosGateSeatItems().map(x => ({ label: (x.on ? '$(check) ' : '      ') + x.label, description: x.note, key: x.key })), { placeHolder: 'Tab bar seats, left to right: ' + (q.join(' ') || '(empty)') + ' — a pick goes to the right end; an 8th pushes the oldest out' }); if (!r) return; await meosGateSeatToggle(r.key); } }
-    meosStopMenuClose(); const me = { id: Date.now(), kind: 'seat', timer: null, sub: { dispose() { } }, sy: sy === undefined ? null : sy }; _meosStopMenu = me;
-    meDockPanel.webview.postMessage({ type: 'stopMenu', id: me.id, items: meosGateSeatItems(), ratio: 0, sy: null, top: true });   // v5.1.1379(俊克 1378「常に Me Dock の一番上・突起は左上のタブバーへ」) vscode.commands.executeCommand('setContext', 'meos.stopMenu', true);
+    if (!dock) { for (;;) { const q = meosGateSeatGet(), hid = await meosGateHiddenKeys(); const r = await vscode.window.showQuickPick(meosGateSeatItems(hid).map(x => ({ label: (x.on ? '$(check) ' : '      ') + x.label, description: x.note, key: x.key })), { placeHolder: 'Tab bar seats, left to right: ' + (q.join(' ') || '(empty)') + ' — a pick goes to the right end; an 8th pushes the oldest out' }); if (!r) return; await meosGateSeatPress(r.key); } }
+    meosStopMenuClose(); const hid = await meosGateHiddenKeys(); const me = { id: Date.now(), kind: 'seat', timer: null, sub: { dispose() { } }, sy: sy === undefined ? null : sy }; _meosStopMenu = me;
+    meDockPanel.webview.postMessage({ type: 'stopMenu', id: me.id, items: meosGateSeatItems(hid), ratio: 0, sy: null, top: true }); vscode.commands.executeCommand('setContext', 'meos.stopMenu', true);   // v5.1.1379(俊克 1378「常に Me Dock の一番上・突起は左上のタブバーへ」)
     me.timer = setTimeout(() => { if (_meosStopMenu === me) meosStopMenuClose(); }, 30000);
     me.sub = vscode.window.onDidChangeTextEditorSelection(e => { const K = vscode.TextEditorSelectionChangeKind; if ((e.kind === K.Mouse || e.kind === K.Keyboard) && Date.now() - me.id > 700 && _meosStopMenu === me) meosStopMenuClose(); });
   } catch (e) { meosDbg('[gate] 席の選び器 err ' + (e && e.message)); } }   // ★v5.1.1378(俊克 pm05:15「STOP ボタンと同様に、Me Dock の上に選択メニュー」): 停止線のプルダウンを借りる・選んでも閉じずに出し直す
@@ -17814,7 +17821,7 @@ async function meosStopMenuOpen(editor, ln) { try { const doc = editor.document;
     // ★v5.1.1278(俊克 1277「0.5秒くらいで消えてしまう」): 押した約0.8秒後に MeOS 自身がカーソルを元の所へ戻す([park])= 種類は Command。これも「動いた」と数えて閉じていた→ マウスとキーだけ
   } catch (e) { meosDbg('[stopMenu] err ' + (e && e.message)); } }
 async function meosStopMenuPick(id, key) { const me = _meosStopMenu; if (!me || me.id !== id) return; meosStopMenuClose();
-  if (me.kind === 'seat') { await meosGateSeatToggle(key); await meosGateSeatPick(me.sy); return; }   // v5.1.1378: タブバーの席
+  if (me.kind === 'seat') { await meosGateSeatPress(key); await meosGateSeatPick(me.sy); return; }   // v5.1.1378: タブバーの席
   try { const ed = vscode.window.visibleTextEditors.find(e => e.document.uri.toString() === me.uri && e.viewColumn === me.col) || vscode.window.visibleTextEditors.find(e => e.document.uri.toString() === me.uri);
     if (!ed || me.line >= ed.document.lineCount || ed.document.lineAt(me.line).text !== me.text) { meosDbg('[stopMenu] 線が動いたので何もしない'); return; }
     const doc = ed.document, ln = me.line; setRefNoRaw(doc, ln);
