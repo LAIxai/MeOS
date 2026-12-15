@@ -16855,8 +16855,7 @@ async function meosGateSeatPick(sy) { try {
     const dock = !!(meDockPanel && meDockPanel.visible);
     if (!dock) { for (;;) { const q = meosGateSeatGet(); const r = await vscode.window.showQuickPick(meosGateSeatItems().map(x => ({ label: (x.on ? '$(check) ' : '      ') + x.label, description: x.note, key: x.key })), { placeHolder: 'Right-end seats of the tab bar, left to right: ' + (q.join(' ') || '(empty)') + ' — a pick goes to the right end; a 4th pushes the oldest out' }); if (!r) return; await meosGateSeatToggle(r.key); } }
     meosStopMenuClose(); const me = { id: Date.now(), kind: 'seat', timer: null, sub: { dispose() { } }, sy: sy === undefined ? null : sy }; _meosStopMenu = me;
-    if (sy === undefined) { const p = await meosPointerAt(); me.sy = p ? p.y : null; } if (_meosStopMenu !== me) return;
-    meDockPanel.webview.postMessage({ type: 'stopMenu', id: me.id, items: meosGateSeatItems(), ratio: 0.05, sy: me.sy }); vscode.commands.executeCommand('setContext', 'meos.stopMenu', true);
+    meDockPanel.webview.postMessage({ type: 'stopMenu', id: me.id, items: meosGateSeatItems(), ratio: 0, sy: null, top: true });   // v5.1.1379(俊克 1378「常に Me Dock の一番上・突起は左上のタブバーへ」) vscode.commands.executeCommand('setContext', 'meos.stopMenu', true);
     me.timer = setTimeout(() => { if (_meosStopMenu === me) meosStopMenuClose(); }, 30000);
     me.sub = vscode.window.onDidChangeTextEditorSelection(e => { const K = vscode.TextEditorSelectionChangeKind; if ((e.kind === K.Mouse || e.kind === K.Keyboard) && Date.now() - me.id > 700 && _meosStopMenu === me) meosStopMenuClose(); });
   } catch (e) { meosDbg('[gate] 席の選び器 err ' + (e && e.message)); } }   // ★v5.1.1378(俊克 pm05:15「STOP ボタンと同様に、Me Dock の上に選択メニュー」): 停止線のプルダウンを借りる・選んでも閉じずに出し直す
@@ -34674,6 +34673,7 @@ body.meos-optx .hp-red{display:none!important}   /* v4.2.567: 緑の × を出�
 .stop-menu .sm-ic{flex:0 0 28px;height:26px;display:flex;align-items:center;justify-content:center}.stop-menu .sm-ic img{max-width:28px;max-height:26px;display:block}
 .stop-menu .sm-tx{flex:1 1 auto;min-width:0}.stop-menu .sm-nt{display:block;font-size:10px;font-weight:400;opacity:.75}.stop-menu .sm-ck{flex:0 0 auto;color:#e0803a}
 .stop-menu .sm-sep{height:1px;margin:5px 6px;background:rgba(224,128,58,.6)}
+.stop-menu .sm-ul{position:absolute;left:-16px;top:-38px;width:70px;height:42px;overflow:visible;pointer-events:none}   /* v5.1.1379: タブバーの席の選び器= Me Dock の一番上・突起は左上(タブバー)へ */
 .title-file-pop{display:none;position:absolute;top:calc(100% + 4px);left:0;z-index:40;min-width:260px;max-width:420px;padding:4px;border:1px solid var(--meos-frame);border-radius:6px;background:var(--vscode-editorWidget-background,var(--vscode-editor-background));box-shadow:0 3px 10px rgba(0,0,0,.35)}
 .title-file-pop.on{display:block}
 .title-file-row{display:flex;align-items:center;gap:2px;border-radius:3px}
@@ -39959,6 +39959,7 @@ const r=document.createElement('div');r.className='sm-row'+(it.on?' sm-now':'')+
 const tx=document.createElement('span');tx.className='sm-tx';tx.textContent=it.label;if(it.note){const n=document.createElement('span');n.className='sm-nt';n.textContent=it.note;tx.appendChild(n);}r.appendChild(tx);
 if(it.on){const c=document.createElement('span');c.className='sm-ck';c.textContent='●';r.appendChild(c);}
 if(!it.off)r.addEventListener('click',ev=>{ev.stopPropagation();const id=cur;close(false);vscode.postMessage({type:'stopMenuPick',id:id,key:it.key});});el.appendChild(r);}
+if(m.top){document.body.appendChild(el);el.style.top='46px';const t=document.createElementNS('http://www.w3.org/2000/svg','svg');t.setAttribute('class','sm-ul');t.setAttribute('viewBox','0 0 70 42');t.innerHTML='<polygon points="2,2 30,41.5 54,41.5" fill="#fff1cf"/><polyline points="30.5,39.6 2,2 54,39.6" fill="none" stroke="#e0803a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';el.appendChild(t);chk=null;return;}   // v5.1.1379(俊克 pm05:27「少し下に・吹き出しが左上に伸びる余地」): 突起はタブバーの方(左上)へ
 document.body.appendChild(el);const H=el.offsetHeight,my=mapY(m.sy),y=my===null?m.ratio*window.innerHeight:my,top=Math.max(6,Math.min(y-22,window.innerHeight-H-6));el.style.top=top+'px';
 const t=document.createElement('span');t.className='sm-tail';t.style.top=Math.max(10,Math.min(y-top-8,H-28))+'px';el.appendChild(t);chk=m.sy===null||m.sy===undefined?null:{sy:m.sy};}
 window.addEventListener('message',e=>{const m=e.data;if(m&&m.type==='stopMenu')open(m);else if(m&&m.type==='stopMenuClose')close(false);});

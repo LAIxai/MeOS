@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1379 (2026-12-15)
+- ⭐ The seat chooser now always opens near the top of Me Dock, with its balloon tail stretching up-left toward the tab bar. It used to open at the height of the … menu item.
+
 ### v5.1.1378 (2026-12-15)
 - ⭐ The tab bar now has **3 seats at the right end**, filled first in, first out. In **Choose the Front Button…**, each button you pick goes to the right end; a 4th pick pushes the oldest one back into the … list. Pick a seated button again to send it back. Pick buttons in the order you want them, and the tab bar follows. Default: M e.
 - The chooser opens on top of Me Dock, like the stop-line menu, and stays open while you pick. "Back to default (M e)" and "Empty all seats" are at the bottom. When Me Dock is hidden, it opens as a list at the top of the window.
