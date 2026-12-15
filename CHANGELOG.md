@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1385 (2026-12-15)
+- Fixed: the seat chooser's orange scroll knob now really shows. The webview's inherited scroll bar colors had been overriding it.
+- ⭐ When a seated button is hidden, VS Code moves the next button from the … list into the free place. The chooser now shows that button above the line with an orange dot, marked "shown in a free place", so the list matches what you see in the tab bar.
+
 ### v5.1.1384 (2026-12-15)
 - ⭐ The seat chooser now knows which tab bar buttons you hid with VS Code's right-click **Hide**. A hidden button gets no orange dot and is listed below the line, marked "hidden by right-click Hide". Click it to show it again. VS Code can only unhide all menus at once, so other hidden tab bar buttons come back too.
 - Fixed: Escape now closes the seat chooser.

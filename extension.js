@@ -16857,7 +16857,10 @@ function meosGateHiddenKeys() { return new Promise(res => { try {   // ★v5.1.1
 function meosGateSeatItems(hid) { hid = hid || new Set(); const q = meosGateSeatGet(), full = q.length >= MEOS_GATE_SEAT_N;   // v5.1.1382(俊克 pm06:47「FIFO なので、押し出される順番に並べておくべき」): 上= 席(1番=次に出る)・下= 席にいない物
   const it = (X, k) => hid.has(X) ? { key: 'unhide:' + X, label: MEOS_GATE_SEAT_LAB[X], note: (k >= 0 ? 'seat ' + (k + 1) + ' · ' : '') + 'hidden by right-click Hide · click to show it again (other hidden tab bar buttons come back too)', img: meosGateSeatImg(X), emo: X, on: false }
     : { key: X, label: MEOS_GATE_SEAT_LAB[X], note: k >= 0 ? 'seat ' + (k + 1) + (k === 0 && full ? ' · leaves next when you add one' : '') : '', img: meosGateSeatImg(X), emo: X, on: k >= 0 };
-  const out = q.filter(X => !hid.has(X)).map(X => it(X, q.indexOf(X))), rest = q.filter(X => hid.has(X)).map(X => it(X, q.indexOf(X))).concat(MEOS_GATE_SEATS.filter(X => !q.includes(X)).map(X => it(X, -1)));   // v5.1.1384: Hide した物は ● を付けず線の下(表に見えていないので)
+  const out = q.filter(X => !hid.has(X)).map(X => it(X, q.indexOf(X)));
+  const fill = MEOS_GATE_SEATS.filter(X => !q.includes(X) && !hid.has(X)).slice(0, Math.max(0, MEOS_GATE_SEAT_N - out.length));   // ★v5.1.1385(俊克 1384 バグ2「栞赤が表に出ているので ● を付けて線の上」): 席が見えずに空いた枠へ VS Code が … の先頭を繰り上げる= 表に出ている物として線の上に
+  for (const X of fill) out.push({ key: X, label: MEOS_GATE_SEAT_LAB[X], note: 'shown in a free place · click to take a seat', img: meosGateSeatImg(X), emo: X, on: true });
+  const rest = q.filter(X => hid.has(X)).map(X => it(X, q.indexOf(X))).concat(MEOS_GATE_SEATS.filter(X => !q.includes(X) && !fill.includes(X)).map(X => it(X, -1)));   // v5.1.1384: Hide した物は ● を付けず線の下(表に見えていないので)
   if (rest.length) { rest[0].sep = out.length > 0; out.push(...rest); }
   out.push({ key: 'reset', label: 'Back to default', note: 'left red, right red, Ⓣ, ♥, #️⃣✒️, M, e', img: '', emo: '↺', sep: true }); out.push({ key: 'clear', label: 'Empty all seats', note: '', img: '', emo: '∅' });
   return out; }
@@ -34684,7 +34687,7 @@ body.meos-optx .hp-red{display:none!important}   /* v4.2.567: 緑の × を出�
 .stop-menu .sm-ic{flex:0 0 28px;height:26px;display:flex;align-items:center;justify-content:center}.stop-menu .sm-ic img{max-width:28px;max-height:26px;display:block}
 .stop-menu .sm-tx{flex:1 1 auto;min-width:0}.stop-menu .sm-nt{display:block;font-size:10px;font-weight:400;opacity:.75}.stop-menu .sm-ck{flex:0 0 auto;color:#e0803a}
 .stop-menu .sm-sep{height:1px;margin:5px 6px;background:rgba(224,128,58,.6)}
-.stop-menu .sm-scroll{overflow-y:auto;overscroll-behavior:contain;padding-right:4px}.stop-menu .sm-scroll::-webkit-scrollbar{width:10px}.stop-menu .sm-scroll::-webkit-scrollbar-track{background:rgba(224,128,58,.15);border-radius:5px}.stop-menu .sm-scroll::-webkit-scrollbar-thumb{background:#e0803a;border-radius:5px;border:2px solid #fff1cf}.stop-menu .sm-scroll::-webkit-scrollbar-thumb:hover{background:#c4621c}   /* v5.1.1381(俊克 1380「下にスクロールできない」) */
+.stop-menu .sm-scroll{overflow-y:auto;overscroll-behavior:contain;padding-right:4px;scrollbar-color:auto;scrollbar-width:auto}.stop-menu .sm-scroll::-webkit-scrollbar{width:12px}.stop-menu .sm-scroll::-webkit-scrollbar-track{background:rgba(224,128,58,.15);border-radius:5px}.stop-menu .sm-scroll::-webkit-scrollbar-thumb{background:#e0803a;border-radius:5px;border:2px solid #fff1cf}.stop-menu .sm-scroll::-webkit-scrollbar-thumb:hover{background:#c4621c}   /* v5.1.1381(俊克 1380「下にスクロールできない」) */
 .stop-menu .sm-ul{position:absolute;left:-16px;top:-38px;width:70px;height:42px;overflow:visible;pointer-events:none}   /* v5.1.1379: タブバーの席の選び器= Me Dock の一番上・突起は左上(タブバー)へ */
 .title-file-pop{display:none;position:absolute;top:calc(100% + 4px);left:0;z-index:40;min-width:260px;max-width:420px;padding:4px;border:1px solid var(--meos-frame);border-radius:6px;background:var(--vscode-editorWidget-background,var(--vscode-editor-background));box-shadow:0 3px 10px rgba(0,0,0,.35)}
 .title-file-pop.on{display:block}
