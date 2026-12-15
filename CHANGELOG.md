@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1382 (2026-12-15)
+- ⭐ The seat chooser now lists the seated buttons first, in first-in-first-out order: the top one leaves next. The buttons not in a seat follow below a line.
+
 ### v5.1.1381 (2026-12-15)
 - ⭐ The seat chooser scrolls when it is taller than Me Dock.
 - When all 7 seats are full, the chooser now says which button leaves next ("leaves next when you add one" on seat 1, and "adding pushes out …" on the others), so a pick never removes a button by surprise.

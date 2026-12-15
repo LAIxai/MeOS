@@ -16849,8 +16849,10 @@ function meosGateSeatSync() { try { const q = meosGateSeatGet(), C = (k, v) => v
 async function meosGateSeatToggle(key) { let q = meosGateSeatGet();
   if (key === 'reset') q = MEOS_GATE_SEAT_DEF.slice(); else if (key === 'clear') q = []; else if (q.includes(key)) q = q.filter(x => x !== key); else if (MEOS_GATE_SEATS.includes(key)) { q.push(key); while (q.length > MEOS_GATE_SEAT_N) q.shift(); }   // FIFO= 選んだ物は尻(右端)へ・8つ目で一番古い物が … へ
   await extensionContext.globalState.update('meosGateSeat7', q); meosGateSeatSync(); meosDbg('[gate] 席= ' + (q.join(' ') || '(空)')); }
-function meosGateSeatItems() { const q = meosGateSeatGet();
-  const out = MEOS_GATE_SEATS.map(X => { const k = q.indexOf(X); return { key: X, label: MEOS_GATE_SEAT_LAB[X], note: k >= 0 ? 'seat ' + (k + 1) + (k === 0 && q.length >= MEOS_GATE_SEAT_N ? ' · leaves next when you add one' : '') : (q.length >= MEOS_GATE_SEAT_N ? 'adding pushes out ' + MEOS_GATE_SEAT_LAB[q[0]] : ''), img: meosGateSeatImg(X), emo: X, on: k >= 0 }; });
+function meosGateSeatItems() { const q = meosGateSeatGet(), full = q.length >= MEOS_GATE_SEAT_N;   // v5.1.1382(俊克 pm06:47「FIFO なので、押し出される順番に並べておくべき」): 上= 席(1番=次に出る)・下= 席にいない物
+  const it = (X, k) => ({ key: X, label: MEOS_GATE_SEAT_LAB[X], note: k >= 0 ? 'seat ' + (k + 1) + (k === 0 && full ? ' · leaves next when you add one' : '') : '', img: meosGateSeatImg(X), emo: X, on: k >= 0 });
+  const out = q.map((X, k) => it(X, k)), rest = MEOS_GATE_SEATS.filter(X => !q.includes(X)).map(X => it(X, -1));
+  if (rest.length) { rest[0].sep = out.length > 0; out.push(...rest); }
   out.push({ key: 'reset', label: 'Back to default', note: 'left red, right red, Ⓣ, ♥, #️⃣✒️, M, e', img: '', emo: '↺', sep: true }); out.push({ key: 'clear', label: 'Empty all seats', note: '', img: '', emo: '∅' });
   return out; }
 async function meosGateSeatPick(sy) { try {
