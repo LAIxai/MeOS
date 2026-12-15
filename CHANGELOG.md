@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1396 (2026-12-16)
+- Changed: Split Editor is now a tile in the tab bar seat puzzle too. Clicking it moves it up one place, so the buttons after it really appear to its right in the tab bar. Clicking it at the top sends it back after the last seat.
+
 ### v5.1.1395 (2026-12-16)
 - Changed: the tab bar seat menu now works like a sliding puzzle. All buttons stand in one list, and the top seven take the seats. Clicking a button moves it up one place. Clicking the top one sends it to the end of the list. Before, two buttons could only swap places with each other.
 - Changed: "Re-customize" now starts again from the plain order of the buttons.
