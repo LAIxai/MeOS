@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1378 (2026-12-15)
+- ⭐ The tab bar now has **3 seats at the right end**, filled first in, first out. In **Choose the Front Button…**, each button you pick goes to the right end; a 4th pick pushes the oldest one back into the … list. Pick a seated button again to send it back. Pick buttons in the order you want them, and the tab bar follows. Default: M e.
+- The chooser opens on top of Me Dock, like the stop-line menu, and stays open while you pick. "Back to default (M e)" and "Empty all seats" are at the bottom. When Me Dock is hidden, it opens as a list at the top of the window.
+
 ### v5.1.1377 (2026-12-15)
 - ⭐ In the tab bar, #️⃣✒️ now comes 6th, right after ♥, and the front seat (M e by default) sits after it at the right end. Whatever you pick in **Choose the Front Button…** appears at that right end.
 - 📖 In the … list, the red bookmark button (Diary Last Place) now sits just above mGATE: D, next to the other mGATE buttons. When you hide a tab bar button, the next one in line, starting with the red bookmark, moves up into the tab bar.
