@@ -16850,7 +16850,7 @@ async function meosGateSeatToggle(key) { let q = meosGateSeatGet();
   if (key === 'reset') q = MEOS_GATE_SEAT_DEF.slice(); else if (key === 'clear') q = []; else if (q.includes(key)) q = q.filter(x => x !== key); else if (MEOS_GATE_SEATS.includes(key)) { q.push(key); while (q.length > MEOS_GATE_SEAT_N) q.shift(); }   // FIFO= 選んだ物は尻(右端)へ・8つ目で一番古い物が … へ
   await extensionContext.globalState.update('meosGateSeat7', q); meosGateSeatSync(); meosDbg('[gate] 席= ' + (q.join(' ') || '(空)')); }
 function meosGateSeatItems() { const q = meosGateSeatGet();
-  const out = MEOS_GATE_SEATS.map(X => { const k = q.indexOf(X); return { key: X, label: MEOS_GATE_SEAT_LAB[X], note: k >= 0 ? 'seat ' + (k + 1) + ' of ' + q.length + ' · click to send back to …' : '', img: meosGateSeatImg(X), emo: X, on: k >= 0 }; });
+  const out = MEOS_GATE_SEATS.map(X => { const k = q.indexOf(X); return { key: X, label: MEOS_GATE_SEAT_LAB[X], note: k >= 0 ? 'seat ' + (k + 1) + (k === 0 && q.length >= MEOS_GATE_SEAT_N ? ' · leaves next when you add one' : '') : (q.length >= MEOS_GATE_SEAT_N ? 'adding pushes out ' + MEOS_GATE_SEAT_LAB[q[0]] : ''), img: meosGateSeatImg(X), emo: X, on: k >= 0 }; });
   out.push({ key: 'reset', label: 'Back to default', note: 'left red, right red, Ⓣ, ♥, #️⃣✒️, M, e', img: '', emo: '↺', sep: true }); out.push({ key: 'clear', label: 'Empty all seats', note: '', img: '', emo: '∅' });
   return out; }
 async function meosGateSeatPick(sy) { try {
@@ -34675,6 +34675,7 @@ body.meos-optx .hp-red{display:none!important}   /* v4.2.567: 緑の × を出�
 .stop-menu .sm-ic{flex:0 0 28px;height:26px;display:flex;align-items:center;justify-content:center}.stop-menu .sm-ic img{max-width:28px;max-height:26px;display:block}
 .stop-menu .sm-tx{flex:1 1 auto;min-width:0}.stop-menu .sm-nt{display:block;font-size:10px;font-weight:400;opacity:.75}.stop-menu .sm-ck{flex:0 0 auto;color:#e0803a}
 .stop-menu .sm-sep{height:1px;margin:5px 6px;background:rgba(224,128,58,.6)}
+.stop-menu .sm-scroll{overflow-y:auto;overscroll-behavior:contain}   /* v5.1.1381(俊克 1380「下にスクロールできない」) */
 .stop-menu .sm-ul{position:absolute;left:-16px;top:-38px;width:70px;height:42px;overflow:visible;pointer-events:none}   /* v5.1.1379: タブバーの席の選び器= Me Dock の一番上・突起は左上(タブバー)へ */
 .title-file-pop{display:none;position:absolute;top:calc(100% + 4px);left:0;z-index:40;min-width:260px;max-width:420px;padding:4px;border:1px solid var(--meos-frame);border-radius:6px;background:var(--vscode-editorWidget-background,var(--vscode-editor-background));box-shadow:0 3px 10px rgba(0,0,0,.35)}
 .title-file-pop.on{display:block}
@@ -39961,7 +39962,7 @@ const r=document.createElement('div');r.className='sm-row'+(it.on?' sm-now':'')+
 const tx=document.createElement('span');tx.className='sm-tx';tx.textContent=it.label;if(it.note){const n=document.createElement('span');n.className='sm-nt';n.textContent=it.note;tx.appendChild(n);}r.appendChild(tx);
 if(it.on){const c=document.createElement('span');c.className='sm-ck';c.textContent='●';r.appendChild(c);}
 if(!it.off)r.addEventListener('click',ev=>{ev.stopPropagation();const id=cur;close(false);vscode.postMessage({type:'stopMenuPick',id:id,key:it.key});});el.appendChild(r);}
-if(m.top){document.body.appendChild(el);el.style.top='46px';const t=document.createElementNS('http://www.w3.org/2000/svg','svg');t.setAttribute('class','sm-ul');t.setAttribute('viewBox','0 0 70 42');t.innerHTML='<polygon points="2,2 30,41.5 54,41.5" fill="#fff1cf"/><polyline points="30.5,39.6 2,2 54,39.6" fill="none" stroke="#e0803a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';el.appendChild(t);chk=null;return;}   // v5.1.1379(俊克 pm05:27「少し下に・吹き出しが左上に伸びる余地」): 突起はタブバーの方(左上)へ
+if(m.top){const sc=document.createElement('div');sc.className='sm-scroll';while(el.firstChild)sc.appendChild(el.firstChild);el.appendChild(sc);sc.style.maxHeight=Math.max(120,window.innerHeight-46-14)+'px';document.body.appendChild(el);el.style.top='46px';const t=document.createElementNS('http://www.w3.org/2000/svg','svg');t.setAttribute('class','sm-ul');t.setAttribute('viewBox','0 0 70 42');t.innerHTML='<polygon points="2,2 30,41.5 54,41.5" fill="#fff1cf"/><polyline points="30.5,39.6 2,2 54,39.6" fill="none" stroke="#e0803a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';el.appendChild(t);chk=null;return;}   // v5.1.1379(俊克 pm05:27「少し下に・吹き出しが左上に伸びる余地」): 突起はタブバーの方(左上)へ
 document.body.appendChild(el);const H=el.offsetHeight,my=mapY(m.sy),y=my===null?m.ratio*window.innerHeight:my,top=Math.max(6,Math.min(y-22,window.innerHeight-H-6));el.style.top=top+'px';
 const t=document.createElement('span');t.className='sm-tail';t.style.top=Math.max(10,Math.min(y-top-8,H-28))+'px';el.appendChild(t);chk=m.sy===null||m.sy===undefined?null:{sy:m.sy};}
 window.addEventListener('message',e=>{const m=e.data;if(m&&m.type==='stopMenu')open(m);else if(m&&m.type==='stopMenuClose')close(false);});
