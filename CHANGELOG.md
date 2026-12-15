@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1390 (2026-12-15)
+- ⭐ On the anywhere toolbar, the button of the brain or hippocampus you are already in is now shown faint and does nothing when pressed. It would take you nowhere. The other buttons keep their places.
+
 ### v5.1.1389 (2026-12-15)
 - Fixed the real cause of the right brain button showing Raw: clicking a stop line put the cursor on that line for a moment, and MeOS saved that moment as your last place. MeOS no longer saves a rule line, a Mew!FC line or a 🚦 line as the last place in the brain, hippocampus or diary.
 
