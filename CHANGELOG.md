@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1386 (2026-12-15)
+- Fixed: after you click in the seat chooser, focus goes back to your editor, so the tab bar buttons stay in view.
+- ⭐ The seat chooser now accounts for VS Code's own **Split Editor** button. VS Code always shows it, and it takes one of the tab bar's places. The chooser lists it above the line, and the seated button it pushes out goes below the line, marked "no room in the tab bar". To get the place back, right-click Split Editor in the tab bar and choose Hide.
+
 ### v5.1.1385 (2026-12-15)
 - Fixed: the seat chooser's orange scroll knob now really shows. The webview's inherited scroll bar colors had been overriding it.
 - ⭐ When a seated button is hidden, VS Code moves the next button from the … list into the free place. The chooser now shows that button above the line with an orange dot, marked "shown in a free place", so the list matches what you see in the tab bar.
