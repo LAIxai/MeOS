@@ -8069,12 +8069,42 @@ async function meosSigPutSc(doc, sc, L, ed) { if (sc.k === 'T') return meosDiaSi
 // ★v5.1.1359(俊克 12.15 am03:04「膜の中に🚦が立っていたから…消したら保存しても出なくなった」): 鍵の掛かった膜(▼と▲の間が暗号の1行だけ)の中に🚦を書くと、
 //   間が2行になり、保存の守り①(_vaultIsMarkerBody= ちょうど1行)が「素の中身が残っている」と見て保存を止めた→ 鍵の掛かった膜の中には🚦を書かない
 function meosSigInLocked(doc, L) { try { for (const p of collectPairs(doc, { excludeIndex: false })) { if (!(p.start <= L && L < p.end)) continue; if (p.end - p.start === 2 && doc.lineAt(p.start + 1).text.indexOf(_MEOS_ENC_PREFIX) >= 0) return true; } } catch (_) { } return false; }
+// ★v5.1.1361(俊克 12.15 am09:16「🚦も二点鎖線や膜の内側には立てない…開始膜と閉じ膜に立てる時は、外側に立てる」):
+//   層の膜(▼の上/▲の下に停止線がある膜)だけ。🚦は L のすぐ下に書くので、書く所が ▼〜内側の線 / 内側の線〜▲ の壁になる時は、膜の外へ移す。
+//   ▼の側= 外側の線の束(-.- と棚の点線)の上 / ▲の側= ▲の FC と外側の線の束の下。返すのは「この行のすぐ下に書く」行
+function meosSigOutsideWall(doc, L) { try { const N = doc.lineCount, ed = (i) => i >= 0 && i < N ? meosMemEdgeAt(doc.lineAt(i).text, false) : 0, rule = (i) => i >= 0 && i < N && meosShelfIsRule(doc, i), fc = (i) => i >= 0 && i < N && /^\s*<!--\s*Mew!FC\b/.test(doc.lineAt(i).text);
+    let o = -1, c = -1;
+    { let j = L; while (fc(j)) j--; if (ed(j) === 1) o = j; }   /* ▼(とその FC)のすぐ下= 壁。内側の線 -..- のすぐ下は中身の頭= 立ててよい */
+    if (o < 0) { if (ed(L) === -1) c = L; else if (ed(L + 1) === -1) c = L + 1; }
+    if (o >= 0) { if (!rule(o - 1)) return L; let a = o - 1; while (rule(a)) a--; return a >= 0 ? a : L; }
+    if (c >= 0) { let b = c + 1; while (fc(b)) b++; if (!rule(b)) return L; while (rule(b)) b++; return b - 1; }
+  } catch (_) { } return L; }
+// ★v5.1.1361(俊克 12.15 am09:16〜10:00「膜とは複数の停止線が層状になった構造」): カーソルの膜を層の形へ書き替える(1つだけ・過去を一括で変えない)。
+//   ふつうの膜= ▼の上に一点鎖線 -.- / ▼の下に二点鎖線 -..- / ▲の上に -..- / ▲の下に -.-。暗号の膜= 外から入れない→ ▼の上と▲の下に二重実線 === だけ(▼と▲の間= 暗号1行は触らない)。
+//   ▼/▲ のすぐ後の FC はその行の印なので行に付けたまま、線はその後ろ。既にある線は足さない
+const MEOS_LAYER_OUT = '<!-- Mew!UFC -.- -->', MEOS_LAYER_IN = '<!-- Mew!UFC -..- -->', MEOS_LAYER_SEAL = '<!-- Mew!UFC === -->';
+function meosMembraneLayerEdits(doc, line, keys) { const prs = collectPairs(doc, { excludeIndex: false }).filter(p => p.end > p.start && p.start <= line && line <= p.end).sort((a, b) => (a.end - a.start) - (b.end - b.start)), p = prs[0]; if (!p) return null;
+  const N = doc.lineCount, T = (i) => i >= 0 && i < N ? doc.lineAt(i).text : '', fc = (i) => /^\s*<!--\s*Mew!FC\b/.test(T(i)), kd = (i) => meosShelfIsRule(doc, i) ? meosStopKindOf(T(i)) : -1, ind = (T(p.start).match(/^\s*/) || [''])[0];
+  const sealed = (p.end - p.start === 2 && T(p.start + 1).indexOf(_MEOS_ENC_PREFIX) >= 0) || !!(keys && keys.has(p.id));
+  let oa = p.start + 1; while (oa < p.end && fc(oa)) oa++; let ca = p.end + 1; while (ca < N && fc(ca)) ca++;
+  const out = sealed ? MEOS_LAYER_SEAL : MEOS_LAYER_OUT, outK = sealed ? 1 : 2, ins = [];
+  if (kd(p.start - 1) !== outK) ins.push({ at: p.start, text: ind + out + '\n' });
+  if (!sealed) { if (kd(oa) !== 3) ins.push({ at: oa, text: ind + MEOS_LAYER_IN + '\n' }); if (kd(p.end - 1) !== 3) ins.push({ at: p.end, text: ind + MEOS_LAYER_IN + '\n' }); }
+  if (kd(ca) !== outK) ins.push({ at: ca, text: ind + out + '\n', eof: ca >= N });
+  return { pair: p, sealed, ins }; }
+async function meosMembraneLayer(edArg) { const ed = edArg || vscode.window.activeTextEditor; if (!ed || !ed.document) return false; const doc = ed.document;
+  let keys = null; try { keys = meosIsVaultDoc(doc) ? _vaultKeys.get(_vaultKeyOf(doc.uri)) : null; } catch (_) { }
+  const r = meosMembraneLayerEdits(doc, ed.selection.active.line, keys); if (!r) { vscode.window.showInformationMessage('MeOS: Put the cursor inside a membrane.'); return false; }
+  if (!r.ins.length) { meosDbg('[layer] 既に層の形 膜=' + r.pair.id); vscode.window.setStatusBarMessage('MeOS: this membrane already has its layers', 3000); return true; }
+  const ok = await ed.edit(eb => { for (const x of r.ins) { if (x.eof) eb.insert(doc.lineAt(doc.lineCount - 1).range.end, '\n' + x.text.replace(/\n$/, '')); else eb.insert(new vscode.Position(x.at, 0), x.text); } });
+  meosDbg('[layer] 層の形へ 膜=' + r.pair.id + (r.sealed ? ' (暗号= === だけ)' : '') + ' 足した=' + r.ins.length + '本 ok=' + ok); return ok; }
 async function meosSigPut(doc, k, key, L, ed) { try {
     const run = async (we, at, d) => { if (ed && ed.document === doc) await meosShelfEditNoHist(ed, () => vscode.workspace.applyEdit(we), at, d); else await vscode.workspace.applyEdit(we); };
     if (L >= 0) { const tb = meosTableBlockRange(doc, L); if (tb) L = tb.end; const fb = (meosFenceBlocks(doc) || []).find(b => L >= b.open && L < b.close); if (fb) L = fb.close; while (L + 1 < doc.lineCount && /^\s*<!--\s*Mew!FC\b/.test(doc.lineAt(L + 1).text)) L++; }   /* ★v5.1.1290(俊克 1289 バグ1「閉じている時に🚦が下に漏れ出ている」= UFC(線・閉じの帯)まで越えて帯の外へ書いていた)→ 越えるのは見出しの FC だけ */
     const old = meosSigList(doc).filter(q => q.k === k && (k === 'C' || (k === 'P' ? q.n === key : q.name.slice(0, 2) === key))).map(q => q.line); if (L >= 0 && old.length === 1 && old[0] === L + 1) return;
     for (let q = old.length - 1; q >= 0; q--) { const i = old[q], we = new vscode.WorkspaceEdit(); we.delete(doc.uri, new vscode.Range(i, 0, Math.min(i + 1, doc.lineCount), 0)); await run(we, i, -1); if (i <= L) L--; }
     if (L < 0) { if (old.length) meosDbg('[sig] 前の🚦' + k + ' を消した'); return; }
+    { const L2 = meosSigOutsideWall(doc, L); if (L2 !== L) { meosDbg('[sig] 膜の壁(行' + (L + 1) + ')→ 膜の外側へ 行' + (L2 + 2)); L = L2; if (old.length === 1 && old[0] === L + 1) return; } }   /* ★v5.1.1361 */
     if (meosSigInLocked(doc, L)) { meosDbg('[sig] 鍵の掛かった膜の中= 🚦' + k + ' は書かない 行' + (L + 2)); return; }   /* ★v5.1.1359 */
     if (k !== 'P') { const tg = k === 'C' ? meosSigScopes(doc, L).find(q => q.k === 'C') : { k, key };   /* ★v5.1.1332: すぐ隣に、この枠も持つ🚦が既にあれば書かない(1つの場所に🚦は1本) */
       if (tg) for (const g of meosSigList(doc)) if (g.line >= L - 1 && g.line <= L + 2 && !/^tmp/.test(g.name) && meosSigScopes(doc, g.line, meosSigOwn(g)).some(q => q.k === tg.k && q.key === tg.key && q.id === tg.id)) { meosDbg('[sig] 隣の🚦が兼ねる= ' + k + ' は書かない 行' + (g.line + 1)); return; } }
@@ -8589,6 +8619,8 @@ async function meosShelfFollow(edArg) { await meosShelfFollow0(edArg); const ed 
 // ★v5.1.1082(俊克 12.03 am02:23「ある日の日記の中にいる時に、その日の中に『どこでもツールバー』を1つ表示することを大原則にしよう…前日と翌日の📅を押す時に、その日の所にツールバーがなければならない」):
 //   今まで= 画面に棚が見えていれば足さない・宿は一番近い線(日の境を見ない)→ 境の近くで隣の日に棚があると、カーソルの日に出なかった。
 //   → 日記の日の中では、棚の有無も宿もその日の中(日の膜の頭と終わりの間)だけで数える。片付けで残すのもその日の棚を先に
+// v5.1.1361: 線のすぐ下が開始膜(▼)= 膜の外側の線(-.- / ===)。棚の2本目は上(膜の外)へ足す
+function meosShelfAboveOpen(doc, i) { try { return i + 1 < doc.lineCount && meosMemEdgeAt(doc.lineAt(i + 1).text, false) === 1; } catch (_) { return false; } }
 function meosShelfDayAt(doc, ln) { try { for (const x of meosDayHeads(doc)) { if (x.line > ln) break; if (ln <= x.end) return x; } } catch (_) { } return null; }
 async function meosShelfFollow0(edArg) {
   const ed = edArg || vscode.window.activeTextEditor; if (!ed || !ed.document || ed.document.languageId !== 'markdown') return;
@@ -8598,7 +8630,7 @@ async function meosShelfFollow0(edArg) {
   const shelfSeen = VR.some(vr => hs.some(h => h >= vr.start.line && h <= vr.end.line && !meosRule3At(doc, h) && inDay(h)));   // ★v5.1.1005(俊克 pm02:29 改良1「飛んだ先の直ぐ上に停止線があるのに、かなり下の停止線に棚が出る」): 真因= 画面のどこかに棚が見えていれば足さなかった→ 着地に一番近い線を先に選び、それが棚でなければ足す   // ★v5.1.1000(999 改良1「EOF で飛ぶと棚が出ない」): Me Dock から飛ぶと本文は手前でない(焦点は Me Dock)= 描き直しが走らず、そこにある棚が描かれていなかった→ ここで描く
   let host = -1, best = Infinity;
   for (const vr of VR) for (let i = vr.start.line; i <= vr.end.line && i < doc.lineCount; i++) {
-    const d = i < ln ? (ln - i) * 2 : (i - ln) * 2 + 1; if (d >= best) continue; if (!inDay(i)) continue; if (doc.lineAt(i).text.indexOf('Mew!UFC') < 0) continue; if (meosRule3Member(doc, i) || meosOrganBandMember(doc, i)) continue;   // v5.1.1013: 6本線は棚の宿にしない / v5.1.1058: 器官の帯も
+    const d = i < ln ? (ln - i) * 2 : (i - ln) * 2 + 1; if (d >= best) continue; if (!inDay(i)) continue; if (doc.lineAt(i).text.indexOf('Mew!UFC') < 0) continue; if (meosRule3Member(doc, i) || meosOrganBandMember(doc, i) || meosNoShelfLine(doc, i)) continue;   /* v5.1.1361: 二点鎖線は宿にしない */   // v5.1.1013: 6本線は棚の宿にしない / v5.1.1058: 器官の帯も
     const sp = meosStopBtnSpots(doc, i); if (!sp || !sp.on || !(sp.pad > 0)) continue; host = i; best = d; }   // ★v5.1.1007(俊克 pm03:00 バグ1「実線のすぐ下の行に着地すると点線が2本引かれる・再度やると1本」): ログ= 着地 行178874 の真上の実線を線と見なかった→ 真因= 着地の直後はカーソルの近くの線が Raw に開いて見え(editor を渡すと Raw の線は札なし= null)外していた。選ぶ時は Raw の見え方を問わない(描くのは Raw が閉じてから)
   if (host < 0 && shelfSeen) { meosDbg('[shelf] 近い線は無いが棚が見えている→ 足さない'); meosShelfPaint(ed); return; }
   if (host < 0) {   // v5.1.985: 近場に線が無い= カーソル行の上に薄い点線を2本
@@ -8611,6 +8643,7 @@ async function meosShelfFollow0(edArg) {
     meosDbg('[shelf] 着地先の近くに停止線が無い→ 行' + (ln + 1) + ' の上に薄い点線を2本引いた'); return; }
   if ((meosShelfIsRule(doc, host + 1) && !meosRule3Member(doc, host + 1)) || (meosShelfIsRule(doc, host - 1) && !meosRule3Member(doc, host - 1))) { meosDbg('[shelf] 着地に一番近い線 行' + (host + 1) + ' は棚→ 足さない'); meosShelfPaint(ed); return; }
   const ind = (doc.lineAt(host).text.match(/^\s*/) || [''])[0], last = host + 1 >= doc.lineCount;
+  if (meosShelfAboveOpen(doc, host)) { await meosShelfEditNoHist(ed, () => ed.edit(eb => eb.insert(new vscode.Position(host, 0), ind + MEOS_SHELF_ADD_LINE + '\n')), host, 1); meosShelfPaint(ed); meosDbg('[shelf] 着地先の停止線 行' + (host + 1) + ' は開始膜の外側の線→ 上(膜の外)に2本目を足した'); return; }   /* v5.1.1361 */
   await meosShelfEditNoHist(ed, () => ed.edit(eb => { if (last) eb.insert(doc.lineAt(host).range.end, '\n' + ind + MEOS_SHELF_ADD_LINE); else eb.insert(new vscode.Position(host + 1, 0), ind + MEOS_SHELF_ADD_LINE + '\n'); }), host + 1, last ? 0 : 1); meosShelfPaint(ed);
   meosDbg('[shelf] 着地先の停止線 行' + (host + 1) + ' に2本目を足した');
 }
@@ -8844,10 +8877,14 @@ function meosCortexTarget(doc) { try { const r = meosCortexRange(doc); if (!r) r
     if (m && m.off >= 3) { const ln = meosOrganLastFix(doc, r, Math.min(r.e, r.head + m.off), m); return { line: ln, ch: Math.min(m.ch || 0, doc.lineAt(ln).text.length) }; } return { line: r.s, ch: 0 }; } catch (_) { return null; } }
 function meosHippoTarget(doc) { try { const r = meosHippoRange(doc); if (!r) return null; const m = (extensionContext.globalState.get('meosHippoLast') || {})[doc.uri.toString()];
     if (m && m.off >= 3) { const ln = meosOrganLastFix(doc, r, Math.min(r.e, r.head + m.off), m); return { line: ln, ch: Math.min(m.ch || 0, doc.lineAt(ln).text.length) }; } return { line: r.s, ch: 0 }; } catch (_) { return null; } }
-function meosShelfHeadAt(doc, i) { return meosShelfIsRule(doc, i) && meosShelfIsRule(doc, i + 1) && !meosRule3Member(doc, i) && !(meosShelfIsRule(doc, i - 1) && !meosRule3Member(doc, i - 1)) && !meosOrganBandHead(doc, i); }   /* ★v5.1.1193(俊克 1192 バグ1「帯の真下に点線を1本引くと、帯の3本目と組になって棚の2行目だけが出る→ 組めないので点線だけ・もう1本引いたら棚」): 帯の線(3本の組)は棚の1本目にもならない */   // ★v5.1.1144(俊克 1143 改良3「🧠/海馬ボタンでワープすると飛び先にどこでもツールバーが出ない」= ログ: 着地に一番近い線が器官の帯の真下→ 上の帯の3本目を棚の1本目と見誤り「棚→ 足さない」): 帯(6本線・器官)の線は棚の隣と数えない
+// ★v5.1.1361(俊克 12.15 am09:16「二点鎖線をクリックしても、どこでもツールバーは出さない」): 膜の内側の線(二点鎖線 -..- 1本)は棚の線にも宿にもしない。
+//   月の境(二点鎖線2本)は今まで通り棚になる= 隣も二点鎖線なら除かない
+function meosIsTwoDotRule(doc, i) { try { return i >= 0 && i < doc.lineCount && meosShelfIsRule(doc, i) && meosStopKindOf(doc.lineAt(i).text) === 3; } catch (_) { return false; } }
+function meosNoShelfLine(doc, i) { return meosIsTwoDotRule(doc, i) && !meosIsTwoDotRule(doc, i - 1) && !meosIsTwoDotRule(doc, i + 1); }
+function meosShelfHeadAt(doc, i) { return !meosNoShelfLine(doc, i) && !meosNoShelfLine(doc, i + 1) && meosShelfIsRule(doc, i) && meosShelfIsRule(doc, i + 1) && !meosRule3Member(doc, i) && !(meosShelfIsRule(doc, i - 1) && !meosRule3Member(doc, i - 1)) && !meosOrganBandHead(doc, i); }   /* ★v5.1.1193(俊克 1192 バグ1「帯の真下に点線を1本引くと、帯の3本目と組になって棚の2行目だけが出る→ 組めないので点線だけ・もう1本引いたら棚」): 帯の線(3本の組)は棚の1本目にもならない */   // ★v5.1.1144(俊克 1143 改良3「🧠/海馬ボタンでワープすると飛び先にどこでもツールバーが出ない」= ログ: 着地に一番近い線が器官の帯の真下→ 上の帯の3本目を棚の1本目と見誤り「棚→ 足さない」): 帯(6本線・器官)の線は棚の隣と数えない
 function meosShelfHeads(doc) { try { const k = doc.uri.toString(); if (_meosShelfIdx.uri === k && _meosShelfIdx.ver === doc.version) return _meosShelfIdx.heads;
     const heads = [], n = doc.lineCount; let prev = false;
-    let _pi = -9; meosCandEach(doc, 'ufc', (i, t) => { if (_pi !== i - 1) prev = false; _pi = i; const r = MEOS_RULE_LINE_RE.test(t); if (r && !prev && i + 1 < n && meosShelfIsRule(doc, i + 1) && !meosOrganBandHead(doc, i)) heads.push(i); prev = r; });   /* v5.1.1284: UFC の行だけ */   /* v5.1.1058: 器官の帯は棚にしない */
+    let _pi = -9; meosCandEach(doc, 'ufc', (i, t) => { if (_pi !== i - 1) prev = false; _pi = i; const r = MEOS_RULE_LINE_RE.test(t); if (r && !prev && i + 1 < n && meosShelfIsRule(doc, i + 1) && !meosOrganBandHead(doc, i) && !meosNoShelfLine(doc, i) && !meosNoShelfLine(doc, i + 1)) heads.push(i); prev = r; });   /* v5.1.1361 */   /* v5.1.1284: UFC の行だけ */   /* v5.1.1058: 器官の帯は棚にしない */
     _meosShelfIdx = { uri: k, ver: doc.version, heads }; return heads; } catch (_) { return []; } }
 // ★v5.1.995: 棚の ← → Ln ══ 版。← → = Navigate Me! の ← → と同じ履歴 / Ln = 小さな入力欄(Navigate Me! の Line と同じ飛び方= 履歴に積む) / ══ = Opt+↑/↓ の切替(Navigate Me! のボタンと揃える) / 版= 何もしない
 function meosShelfNavKey(key, ed, head) {
@@ -9081,6 +9118,7 @@ function meosShelfOnRuleClick(e) { try {
     if (!meosShelfIsRule(doc, i)) return; { const _d = meosStopBtnSpots(doc, i); if (_d && ((_d.del > 0 && c === _d.del) || (_d.lk > 0 && c === _d.lk))) return; if (meosShelfBtns(doc, i).some(b => b.key === 'x' && b.col === c)) return; }   // v5.1.1266: ×を押した= 片付け/棚足しはしない
     if (meosShelfIsRule(doc, i - 1) || meosShelfIsRule(doc, i + 1)) { meosShelfTidySoon(ed); return; }   // 棚の線を押した= 片付け(押した棚が一番近い)
     if (meosRule3Member(doc, i) || meosOrganBandMember(doc, i)) return;
+    if (meosNoShelfLine(doc, i)) { meosDbg('[shelf] 二点鎖線 行' + (i + 1) + ' を押した→ ツールバーは出さない'); return; }   /* v5.1.1361 */
     const sp = meosStopBtnSpots(doc, i); if (!sp || !sp.on || !(sp.pad > 0)) return; if ([sp.self, sp.rot, sp.dot, sp.bulk].indexOf(c) >= 0) return;   // 線の札を押した
     clearTimeout(_meosShelfRuleClickT); _meosShelfRuleClickT = setTimeout(async () => { try {
       if (ed.document !== doc || ed.selection.active.line !== i || !ed.selection.isEmpty || !meosShelfIsRule(doc, i) || meosShelfIsRule(doc, i + 1) || meosShelfIsRule(doc, i - 1)) return;
@@ -9088,7 +9126,8 @@ function meosShelfOnRuleClick(e) { try {
       const seen = meosShelfHeads(doc).some(h => vis.some(v => h >= v.start.line && h <= v.end.line) && !meosRule3At(doc, h) && inDay(h));
       if (seen) { meosDbg('[shelf] 停止線 行' + (i + 1) + ' を押した→ ' + (day ? 'この日' : '画面') + 'に棚が見えている→ 足さない'); return; }
       const ind = (doc.lineAt(i).text.match(/^\s*/) || [''])[0], last = i + 1 >= doc.lineCount;
-      await meosShelfEditNoHist(ed, () => ed.edit(eb => { if (last) eb.insert(doc.lineAt(i).range.end, '\n' + ind + MEOS_SHELF_ADD_LINE); else eb.insert(new vscode.Position(i + 1, 0), ind + MEOS_SHELF_ADD_LINE + '\n'); }), i + 1, last ? 0 : 1); setRefNoRaw(doc, i);
+      const _up = meosShelfAboveOpen(doc, i);   /* v5.1.1361: 開始膜の外側の線= 上へ */
+      await meosShelfEditNoHist(ed, () => ed.edit(eb => { if (_up) eb.insert(new vscode.Position(i, 0), ind + MEOS_SHELF_ADD_LINE + '\n'); else if (last) eb.insert(doc.lineAt(i).range.end, '\n' + ind + MEOS_SHELF_ADD_LINE); else eb.insert(new vscode.Position(i + 1, 0), ind + MEOS_SHELF_ADD_LINE + '\n'); }), _up ? i : i + 1, (last && !_up) ? 0 : 1); setRefNoRaw(doc, _up ? i + 1 : i);
       if (_was && _was.uri === doc.uri.toString() && _was.sel && _was.sel.active.line !== i) { const q = _was.sel, fx = (p) => p.line > i ? new vscode.Position(p.line + 1, p.character) : p, back = new vscode.Selection(fx(q.anchor), fx(q.active)); ed.selection = back; meosDbg('[shelf] カーソルは元の行へ戻した 行' + (back.active.line + 1)); }   /* ★v5.1.1292(俊克 1291 改良「ツールバーを出す時はカレント行を移したい訳じゃない・残したいのは元の場所」) */
       meosShelfPaint(ed); try { meosApplyTimerLineDecorations(ed); refresh(ed); } catch (_) { }   /* ★v5.1.1291(俊克 1290 別件改良1「クリックした行が Raw になって、2行目のボタンだけが並んで見える」) */
       meosDbg('[shelf] 停止線 行' + (i + 1) + ' を押した→ 棚が見えていない→ 2本目を足した'); meosShelfTidySoon(ed);
@@ -50649,7 +50688,8 @@ function activate(context) {
       await vscode.commands.executeCommand('laiMembrane.puzzleWarpRed');
     } catch (_) { }
   }));
-  context.subscriptions.push(vscode.commands.registerCommand('laiMembrane.stopMenuClose', () => meosStopMenuClose()));   // v5.1.1277: Esc
+  context.subscriptions.push(vscode.commands.registerCommand('laiMembrane.stopMenuClose', () => meosStopMenuClose()));
+  context.subscriptions.push(vscode.commands.registerCommand('laiMembrane.membraneLayer', () => meosMembraneLayer()));   // v5.1.1361   // v5.1.1277: Esc
   context.subscriptions.push(vscode.commands.registerCommand('laiMembrane.puzzleWarpRed', async (arg) => {
     try {
       const ch = String(extensionContext.globalState.get('meosPuzzleLast') || '');

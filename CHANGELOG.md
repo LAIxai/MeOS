@@ -4,6 +4,11 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1361 (2026-12-15)
+- ✨ A membrane can now be drawn as layers of stop lines. The new command "MeOS: Wrap this membrane in its stop-line layers" rewrites only the membrane at the cursor: a dash-dot line (-.-) outside its start and end, and a two-dot line (-..-) just inside them. An encrypted membrane gets only a double line (===) outside, because nothing enters it from outside; its single encrypted line is left as it is. Existing membranes are not changed in bulk.
+- Clicking a two-dot line never brings up the toolbar, and a two-dot line never becomes a toolbar's host. A month boundary (two two-dot lines in a row) still works as before. A toolbar near the start of a layered membrane is added outside it, above the dash-dot line.
+- 🚦 is not placed in the wall of a layered membrane (between its start and the inner line, or between the inner line and its end). It goes outside instead: above the outer line at the start, or below it at the end.
+
 ### v5.1.1360 (2026-12-15)
 - 🐛 The feature that keeps a membrane's start and end names in step could rename the wrong membrane. It remembered line numbers when the caret landed on a name line; if MeOS then added or removed lines nearby (for example the dotted lines of the shelf), it later read the neighbouring membrane's line and copied that name over. The remembered lines now move with every edit, the watch is dropped when an edit crosses the watched membrane, and a name is never copied when a whole membrane with that name already exists.
 

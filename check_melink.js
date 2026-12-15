@@ -62,7 +62,7 @@ Module._load = function (request) { if (request === 'vscode') return stub; retur
 
 const SRC = path.join(__dirname, 'extension.js');
 const TMP = path.join(require('os').tmpdir(), 'meos_check_melink_' + process.pid + '.js');
-fs.writeFileSync(TMP, fs.readFileSync(SRC, 'utf8') + '\nmodule.exports.__t = { meosNoteMembraneNameEdit, meosNameWatchShift, getNameWatch: () => _meosNameWatch, setNameWatch: (v) => { _meosNameWatch = v; }, meosSigInLocked, meosAccessRename, meosApplyMembraneNameEdit, getMeAccessMap, meosApplyMeLinkDecorations, meosWeightAtStop, meosWeightSvgUrl, meosAccessToBadgeNP, meosBadgeExpTokens, parseMstatBadgeFromText, formatMstatBadge, meosAccessBadgeEdits, bumpMeAccess, desiredMstatForFoldState, meosMeLinkTableAt, MEOS_TBL_BTN_LINE, setDbg: (f) => { meosDbg = f; }, meosMeLinkPasteFix, setCopied: (v) => { _meosMeLinkCopied = v; }, meosMeLinkPasteLines, meosLineEndLinks, _fcLinksFor, meosStopLinkSpot, MEOS_LINK_STOP_COL, meosStopLinkName, meosMeLinkText, meosFileMeParse, meosLinkTargetIsFile, meosStopBtnSpots, buildMembraneOpenLine, meosNewMembraneCloseBlock, setLit: (v) => { _meosStopLit = v; }, meosOrganAutoInsert, meosTimerDbMovePlan, meosTimerDbLineOf, meosNewMdAddTimerDb, createNewMdFile, meosNewMdDiarySample, meosNewMdBand, meosDiaryRange, meosOrganRRange, meosOrganHeads, meosDiaTodayRange, meosSigLabels, MEOS_TIMER_DB_PREFIX, meosSigPut, meosSigLabels, meosSigParse, meosSigOwn, meosSigList, meosPzSigWatch, meosPuzzleFSet, meosSigDelete, cycleCurrentMembrane, meosApplyTimerLineDecorations, meosStopBtnSpots, collectPairs, meosRule3Heads, meosFofChipClick, meosDiaTodayRange, makeDecorations, applyPrettyLabels, meosPuzzleFSet, meosSigBoomCol, setCtx: (c) => { extensionContext = c; } };\n', 'utf8');
+fs.writeFileSync(TMP, fs.readFileSync(SRC, 'utf8') + '\nmodule.exports.__t = { meosMembraneLayerEdits, meosMembraneLayer, meosShelfHeadAt, meosShelfHeads, meosNoShelfLine, meosSigOutsideWall, meosNoteMembraneNameEdit, meosNameWatchShift, getNameWatch: () => _meosNameWatch, setNameWatch: (v) => { _meosNameWatch = v; }, meosSigInLocked, meosAccessRename, meosApplyMembraneNameEdit, getMeAccessMap, meosApplyMeLinkDecorations, meosWeightAtStop, meosWeightSvgUrl, meosAccessToBadgeNP, meosBadgeExpTokens, parseMstatBadgeFromText, formatMstatBadge, meosAccessBadgeEdits, bumpMeAccess, desiredMstatForFoldState, meosMeLinkTableAt, MEOS_TBL_BTN_LINE, setDbg: (f) => { meosDbg = f; }, meosMeLinkPasteFix, setCopied: (v) => { _meosMeLinkCopied = v; }, meosMeLinkPasteLines, meosLineEndLinks, _fcLinksFor, meosStopLinkSpot, MEOS_LINK_STOP_COL, meosStopLinkName, meosMeLinkText, meosFileMeParse, meosLinkTargetIsFile, meosStopBtnSpots, buildMembraneOpenLine, meosNewMembraneCloseBlock, setLit: (v) => { _meosStopLit = v; }, meosOrganAutoInsert, meosTimerDbMovePlan, meosTimerDbLineOf, meosNewMdAddTimerDb, createNewMdFile, meosNewMdDiarySample, meosNewMdBand, meosDiaryRange, meosOrganRRange, meosOrganHeads, meosDiaTodayRange, meosSigLabels, MEOS_TIMER_DB_PREFIX, meosSigPut, meosSigLabels, meosSigParse, meosSigOwn, meosSigList, meosPzSigWatch, meosPuzzleFSet, meosSigDelete, cycleCurrentMembrane, meosApplyTimerLineDecorations, meosStopBtnSpots, collectPairs, meosRule3Heads, meosFofChipClick, meosDiaTodayRange, makeDecorations, applyPrettyLabels, meosPuzzleFSet, meosSigBoomCol, setCtx: (c) => { extensionContext = c; } };\n', 'utf8');
 let T; try { T = require(TMP).__t; } finally { try { fs.unlinkSync(TMP); } catch (_) { } }
 const gs = new Map(); T.setCtx({ globalState: { get: (k, d) => gs.has(k) ? gs.get(k) : d, update: (k, v) => { gs.set(k, v); return Promise.resolve(); } }, globalStorageUri: { fsPath: '/tmp/x/y' } });
 // ---- 偽エディタ(範囲を無視しない=v4.0.214の教訓「試験装置that嘘をつく」) -------------------------
@@ -236,5 +236,29 @@ Object.assign(stub, { TextEditorSelectionChangeKind: { Keyboard: 1, Mouse: 2, Co
     // 本物の打ち替えは今まで通り揃う
     at(3); T.setNameWatch(null); T.meosNoteMembraneNameEdit(ed); cur[3] = cur[3].replace(E, '伝達 eBANK2_20261030F005459JST'); await T.meosApplyMembraneNameEdit(T.getNameWatch());
     ok(cur[5].indexOf('伝達 eBANK2_') >= 0, '★v5.1.1360 本物の打ち替えは閉じ行も揃う', cur[5]); }
+  { // ★v5.1.1361: 膜=停止線の層
+    const O = '<!-- {* ▼mCN=A_1 // c1 *} -->', C = '<!-- {* ▲mCN=A_1 // c2 *} -->';
+    const cur = ['x', O, 'body', 'b2', C, 'y'];
+    const ed = makeEditor(cur), doc = ed.document; doc.lineCount = cur.length;
+    ed.edit = async (f) => { const Q = []; f({ insert: (pos, t) => Q.push([pos, t]), replace: () => { } }); Q.sort((a, b) => b[0].line - a[0].line); for (const [pos, t] of Q) { const L = cur[pos.line] === undefined ? '' : cur[pos.line]; const parts = (L.slice(0, pos.character) + t + L.slice(pos.character)).split('\n'); cur.splice(pos.line, 1, ...parts); } doc.lineCount = cur.length; doc.version = (doc.version || 0) + 1; return true; };
+    const at = (l) => { const p = new Position(l, 0); ed.selection = { active: p, anchor: p, start: p, end: p, isEmpty: true }; ed.selections = [ed.selection]; };
+    at(2); await T.meosMembraneLayer(ed);
+    ok(cur.join('|') === ['x', '<!-- Mew!UFC -.- -->', O, '<!-- Mew!UFC -..- -->', 'body', 'b2', '<!-- Mew!UFC -..- -->', C, '<!-- Mew!UFC -.- -->', 'y'].join('|'), '★v5.1.1361 ふつうの膜= -.- ▼ -..- 中身 -..- ▲ -.-', cur);
+    const n0 = cur.length; at(4); await T.meosMembraneLayer(ed); ok(cur.length === n0, '★v5.1.1361 2度目は何も足さない', cur.length);
+    // 二点鎖線は棚にならない・月の境(-..- 2本)は今まで通り
+    cur.splice(4, 0, '<!-- Mew!UFC ... ⚪ -->'); doc.lineCount = cur.length; doc.version++;   // 内側の -..-(行3)の下に点線
+    ok(!T.meosShelfHeadAt(doc, 3) && T.meosNoShelfLine(doc, 3), '★v5.1.1361 内側の二点鎖線+点線= 棚にしない', cur.slice(2, 6));
+    ok(T.meosSigOutsideWall(doc, 2) === 0, '★v5.1.1361 🚦を▼の下(壁)に書く時= -.- の上(膜の外)へ', T.meosSigOutsideWall(doc, 2));
+    cur.splice(4, 1); doc.lineCount = cur.length; doc.version++;
+    ok(T.meosSigOutsideWall(doc, 3) === 3, '★v5.1.1361 内側の線の下= 中身の頭= そのまま', T.meosSigOutsideWall(doc, 3));
+    ok(T.meosSigOutsideWall(doc, 7) === 8 && T.meosSigOutsideWall(doc, 6) === 8, '★v5.1.1361 ▲の側(▲・▲の上の -..-)= ▲の下の -.- のさらに下へ', [T.meosSigOutsideWall(doc, 7), T.meosSigOutsideWall(doc, 6)]);
+    const m = makeEditor(['<!-- Mew!UFC -..- -->', '<!-- Mew!UFC -..- -->', 'z']); m.document.lineCount = 3;
+    ok(T.meosShelfHeadAt(m.document, 0), '★v5.1.1361 月の境(二点鎖線2本)は今まで通り棚', 0);
+    const q = makeEditor(['x', O, 'a', C]); q.document.lineCount = 4;
+    ok(T.meosSigOutsideWall(q.document, 1) === 1, '★v5.1.1361 層の無い古い膜は今まで通り', 0);
+    // 暗号の膜= === だけ・間は触らない
+    const E = ['x', O, '🔒MeOS-enc:v1 abc', C, 'y']; const ee = makeEditor(E); ee.document.lineCount = E.length;
+    const r = T.meosMembraneLayerEdits(ee.document, 2, null);
+    ok(r && r.sealed && r.ins.length === 2 && r.ins.every(x => x.text.indexOf('===') >= 0) && r.ins[0].at === 1 && r.ins[1].at === 4, '★v5.1.1361 暗号の膜= ▼の上と▲の下に === だけ', r && r.ins); }
   console.log(ng ? 'NG ' + ng : '全項目 PASS'); process.exit(ng ? 1 : 0);
 })();
