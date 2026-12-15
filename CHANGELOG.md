@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1371 (2026-12-15)
+- 🎨 The white letter tiles of the tab bar and the Anywhere toolbar (M D c e o k, ♥ and the others) now have a thin dark edge, so they stay visible in a light theme. The same edge is used in dark themes.
+
 ### v5.1.1370 (2026-12-15)
 - 🐛 Cmd+↓/↑ no longer lands on a toolbar's dotted line (which opened the toolbar in Raw). When a toolbar sits just outside a membrane's outer line, the jump goes past it too.
 
