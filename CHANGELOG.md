@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1380 (2026-12-15)
+- ⭐ Every tab bar button except the mGATE logo can now be rearranged. The 7 places right of the logo are all seats, filled first in, first out. **Choose the Front Button…** lists them in this order: left red, bookmark red, right red, Ⓣ, ♥, M e D o c k, ↩/📌, #️⃣✒️. Pick them in the order you want: each pick goes to the right end, and an 8th pick pushes the oldest one into the … list. The default is the same look as before: left red, right red, Ⓣ, ♥, #️⃣✒️, M, e.
+- Ⓣ now shows in the tab bar in every Markdown file, not just the diary, so you can warp to today's diary from anywhere.
+
 ### v5.1.1379 (2026-12-15)
 - ⭐ The seat chooser now always opens near the top of Me Dock, with its balloon tail stretching up-left toward the tab bar. It used to open at the height of the … menu item.
 
