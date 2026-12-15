@@ -229,6 +229,16 @@ const S = (sel) => sel;
     const pe = mkEd(d2); stub.window.visibleTextEditors = [pe]; d2.L.splice(4, 0, M1); d2.version++;
     T.meosPuzzleDupFollow({ document: d2, contentChanges: [{ text: M1 + '\n', range: { start: { line: 4, character: 0 } } }] }); await new Promise(r => setTimeout(r, 80));
     ok(/\{\* ♥️🚥mP7=f_2026\d{4}\w\d{6}JST/.test(d2.L[4]) && d2.L[2] === M1 && /♥️▼mP7/.test(d2.L[0]) && /♥️▲mP7/.test(d2.L[7]), '★組の間へ写した古い♥️▶◀= ♥️🚥・組はそのまま', d2.L); }
+  // 13c. v5.1.1367: 層の膜の中から Cmd+↑ で外へ出る= 行末に着く・折り返す行なら次の ↑ で行頭へ
+  { const LO = '<!-- {* ▼mCN=W_1 // c *} -->', LC = '<!-- {* ▲mCN=W_1 // c *} -->', D1 = '<!-- Mew!UFC -.- -->', D2 = '<!-- Mew!UFC -..- -->', long = 'あ'.repeat(120);
+    const L = ['top', long, D1, LO, D2, '中', D2, LC, D1, 'end']; const d = mkDoc(L);
+    const at = (ln, ch) => { const ed = mkEd(d, { start: { line: ln, character: ch }, end: { line: ln, character: ch }, active: { line: ln, character: ch }, isEmpty: true }); ed.selections = [ed.selection]; ed.revealRange = () => { }; stub.window.activeTextEditor = ed; return ed; };
+    const wc = stub.workspace.getConfiguration; stub.workspace.getConfiguration = () => ({ get: (k, dv) => k === 'wordWrap' ? 'wordWrapColumn' : k === 'wordWrapColumn' ? 50 : dv, inspect: () => ({}), update: async () => { } });
+    let ed = at(5, 0); await T.meosMembraneEdge(false); const a1 = [ed.selection.active.line, ed.selection.active.character];
+    ok(a1[0] === 1 && a1[1] === long.length, 'v5.1.1367 中から Cmd+↑= 膜の上の行の行末に着く', a1);
+    await T.meosMembraneEdge(false); const a2 = [ed.selection.active.line, ed.selection.active.character];
+    ok(a2[0] === 1 && a2[1] === 0, 'v5.1.1367 折り返す行= 次の Cmd+↑ で同じ行の行頭へ', a2);
+    stub.workspace.getConfiguration = wc; }
   // 7. 色
   ok(T.meosPuzzleColor('M', 0.95) === 'rgba(229, 57, 53, 0.95)' && T.meosPuzzleColor('k', 0.14) === 'rgba(194, 24, 91, 0.14)', '札の色= Me Dock の字の色', [T.meosPuzzleColor('M', 0.95), T.meosPuzzleColor('k', 0.14)]);
   console.log(ng ? ('NG ' + ng) : '全項目 PASS');

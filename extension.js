@@ -44108,9 +44108,13 @@ async function meosMembraneEdge(down, sel) {
       { const nx = cur + head, col = down ? doc.lineAt(cur).text.length : 0;
         if (nx >= 0 && nx < doc.lineCount && ((MEOS_RULE_LINE_RE.test(doc.lineAt(nx).text) && !meosRuleHidden(ed, nx)) || meosPzIsSigLine(doc, nx)) && (sel || ed.selection.isEmpty) && ed.selection.active.character !== col) {
           _to(new vscode.Position(cur, col)); return; } }
+      // ★v5.1.1367(俊克 1366 改良1「Cmd+↑で膜の中から膜の1つ上の行にジャンプする時、行頭に着地するが行末のほうがいい・折り返されている時は、次のジャンプで行頭に行けば最高」):
+      //   ↑で線の束のすぐ上の行(= 膜を出た所)に着く時は行末へ。そこで次に ↑ を押した時、その行が折り返して見えていれば、先に同じ行の行頭へ(もう一度で次へ)
+      const _ruleBelow = (l) => l + 1 < doc.lineCount && MEOS_RULE_LINE_RE.test(doc.lineAt(l + 1).text);
+      if (!down && _ruleBelow(cur) && (sel || ed.selection.isEmpty) && ed.selection.active.character > 0 && ed.selection.active.character === doc.lineAt(cur).text.length && estimateWrappedVisualRows(doc.lineAt(cur).text) > 1) { _to(new vscode.Position(cur, 0)); return; }
       if (!(edge === head && meosRuleHidden(ed, cur + head))) {   // 畳んだ膜の見出しから中へは入らない
         const to = meosMembraneRuleTarget(doc, cur, down, ed);
-        if (to >= 0) { _to(new vscode.Position(to, down ? doc.lineAt(to).text.length : 0)); return; }
+        if (to >= 0) { _to(new vscode.Position(to, (down || _ruleBelow(to)) ? doc.lineAt(to).text.length : 0)); return; }
       }
     }
   } catch (_) { }
