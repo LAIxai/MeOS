@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1376 (2026-12-15)
+- ⭐ The front seat now reads **M e** in that order. Both had the same position number, so VS Code sorted them by name and put e first.
+
 ### v5.1.1375 (2026-12-15)
 - ⭐ The front seat choice made in v5.1.1373 is reset once, so the tab bar starts from the new default **M e**. A choice left over from v5.1.1373 (such as e alone) had kept M in its old place after #.
 
