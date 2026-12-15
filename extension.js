@@ -16905,11 +16905,12 @@ function meosGateSeatItems(hid) { hid = hid || new Set(); const q = meosGateSeat
   const out = shown.map(X => it(X, q.indexOf(X)));
   const fill = MEOS_GATE_SEATS.filter(X => !q.includes(X) && !hid.has(X)).slice(0, Math.max(0, cap - out.length));   // ★v5.1.1385(俊克 1384 バグ2「栞赤が表に出ているので ● を付けて線の上」): 席が見えずに空いた枠へ VS Code が … の先頭を繰り上げる= 表に出ている物として線の上に
   for (const X of fill) out.push({ key: X, label: MEOS_GATE_SEAT_LAB[X], note: 'shown in a free place · click to take a seat', img: meosGateSeatImg(X), emo: X, on: true });
-  if (split) out.push({ key: 'split', label: 'Split Editor (VS Code)', note: 'VS Code always shows it and it takes one place · to free the place, right-click it in the tab bar → Hide', img: '', emo: '◫', on: true });
+  if (split) out.push({ key: 'split', label: 'Split Editor (VS Code)', note: 'VS Code always shows it and it takes one place · to free the place, right-click it in the tab bar → Hide', img: meosShelfImg('gate/split.svg'), emo: '◫', on: true });   // v5.1.1394(俊克 1393 改良1): 小さい ◫ の字でなく、タブバーと同じ角丸四角の絵
   const rest = over.map(X => ({ key: X, label: MEOS_GATE_SEAT_LAB[X], note: 'seat ' + (q.indexOf(X) + 1) + ' · no room in the tab bar (Split Editor takes a place) · click to send back to …', img: meosGateSeatImg(X), emo: X, on: false }))
     .concat(q.filter(X => hid.has(X)).map(X => it(X, q.indexOf(X)))).concat(MEOS_GATE_SEATS.filter(X => !q.includes(X) && !fill.includes(X)).map(X => it(X, -1)));
   if (rest.length) { rest[0].sep = out.length > 0; out.push(...rest); }
-  out.push({ key: 'reset', label: 'Back to default', note: 'left red, right red, Ⓣ, ♥, #️⃣✒️, M, e', img: '', emo: '↺', sep: true }); out.push({ key: 'clear', label: 'Empty all seats', note: '', img: '', emo: '∅' });
+  if (out.length) out[0].sep = true;   // ★v5.1.1394(俊克 1393 改良2): 2つの操作は一番上へ・「Empty all seats」は何をするか分からない→ Re-customize(席を空にして選び直す)
+  out.unshift({ key: 'reset', label: 'Back to default', note: 'undo your customizing: left red, right red, Ⓣ, ♥, #️⃣✒️, M, e', img: '', emo: '↺' }, { key: 'clear', label: 'Re-customize', note: 'empty all seats, then pick the buttons you want, left to right', img: '', emo: '∅' });
   return out; }
 async function meosGateSeatPress(key) { if (key === 'split') { vscode.window.showInformationMessage('Split Editor is VS Code\'s own button. Right-click it in the tab bar and choose Hide to give its place back to MeOS.'); return; } if (key.startsWith('unhide:')) { const X = key.slice(7); try { await vscode.commands.executeCommand('menu.resetHiddenStates'); meosDbg('[gate] Hide を解いた(Reset All Menus) ← ' + X); } catch (e) { meosDbg('[gate] Hide を解けない ' + (e && e.message)); } if (!meosGateSeatGet().includes(X)) await meosGateSeatToggle(X); await new Promise(r => setTimeout(r, 400)); return; } await meosGateSeatToggle(key); }   // VS Code に1つだけ解く口は無い= 全部の Hide を解く
 async function meosGateSeatPick(sy, ed0) { try { const ed = ed0 || vscode.window.activeTextEditor || null;

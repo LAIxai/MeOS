@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1394 (2026-12-16)
+- Changed: in the tab bar seat menu, Split Editor now has a larger rounded-square picture, like the one in the tab bar.
+- Changed: the two commands are now at the top of the seat menu. "Empty all seats" is now called "Re-customize": it empties every seat so you can pick the buttons you want. "Back to default" undoes your customizing.
+
 ### v5.1.1393 (2026-12-16)
 - Changed: on the anywhere toolbar, whether Ⓣ and the brain and hippocampus buttons are faint now depends on where your cursor is, not on where the toolbar is. Every copy of a button, on every toolbar, in the tab bar and in Me Dock, now gives the same answer.
 
