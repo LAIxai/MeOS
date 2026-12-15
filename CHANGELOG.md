@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1377 (2026-12-15)
+- ⭐ In the tab bar, #️⃣✒️ now comes 6th, right after ♥, and the front seat (M e by default) sits after it at the right end. Whatever you pick in **Choose the Front Button…** appears at that right end.
+- 📖 In the … list, the red bookmark button (Diary Last Place) now sits just above mGATE: D, next to the other mGATE buttons. When you hide a tab bar button, the next one in line, starting with the red bookmark, moves up into the tab bar.
+
 ### v5.1.1376 (2026-12-15)
 - ⭐ The front seat now reads **M e** in that order. Both had the same position number, so VS Code sorted them by name and put e first.
 
