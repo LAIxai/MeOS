@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1363 (2026-12-15)
+- 🎨 When the cursor is inside an old membrane, 🐱 turns into a green, grinning 😸: it shows that pressing it now wraps that membrane in its stop-line layers. Inside a layered membrane it goes back to the usual 🐱.
+
 ### v5.1.1362 (2026-12-15)
 - ✨ 🐱 (Mew!) in Me Dock now also wraps the membrane at the cursor in its stop-line layers when it is an old membrane, after its other fixes. Old membranes are not counted in the 🐱 number, so the button does not stay lit all the time.
 
