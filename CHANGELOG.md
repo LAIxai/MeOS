@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1372 (2026-12-15)
+- 🎨 The ♥ tile in the tab bar and the Anywhere toolbar is now drawn as a heart shape filling the tile, like the ♥ in Me Dock. It used to be the text character ♥, which looked thin and small.
+
 ### v5.1.1371 (2026-12-15)
 - 🎨 The white letter tiles of the tab bar and the Anywhere toolbar (M D c e o k, ♥ and the others) now have a thin dark edge, so they stay visible in a light theme. The same edge is used in dark themes.
 
