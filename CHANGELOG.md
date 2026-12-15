@@ -4,6 +4,11 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1395 (2026-12-16)
+- Changed: the tab bar seat menu now works like a sliding puzzle. All buttons stand in one list, and the top seven take the seats. Clicking a button moves it up one place. Clicking the top one sends it to the end of the list. Before, two buttons could only swap places with each other.
+- Changed: "Re-customize" now starts again from the plain order of the buttons.
+- Fixed: clicking the Split Editor row no longer shows a message.
+
 ### v5.1.1394 (2026-12-16)
 - Changed: in the tab bar seat menu, Split Editor now has a larger rounded-square picture, like the one in the tab bar.
 - Changed: the two commands are now at the top of the seat menu. "Empty all seats" is now called "Re-customize": it empties every seat so you can pick the buttons you want. "Back to default" undoes your customizing.
