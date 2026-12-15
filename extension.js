@@ -8679,7 +8679,8 @@ function meosShelfDimCss(css, pc) { let c = css.replace('cursor: ' + meosHandCur
   if (pc && pc.img && c.indexOf('url(' + pc.img + ')') >= 0) return c + ' background-image: ' + veil + ', url(' + pc.img + ');';
   if (pc && pc.tile) return c + ' opacity: 0.3; background-color: var(--vscode-editor-background);';
   return c + ' opacity: 0.3;'; }
-function meosShelfOrganHere(doc, i, key) { try { if (key === 'T') return !!(meosDiaryRange(doc) && meosDiaryInToday(doc, i));   // v5.1.1391: 今日の日記の中のⓉも同じ(薄く・押しても何もしない)
+function meosShelfOrganHere(doc, i, key) { try { { const _ae = vscode.window.activeTextEditor; if (_ae && _ae.document === doc && _ae.selection) i = _ae.selection.active.line; }   /* ★v5.1.1393(俊克 12.16 am00:22「カレント行がどこかが問題・どこに出ているⓉボタンも平等に使える分身」): 札の行でなくカーソルの行で決める= 棚・タブバー・Me Dock が同じ答え */
+    if (key === 'T') return !!(meosDiaryRange(doc) && meosDiaryInToday(doc, i));   // v5.1.1391: 今日の日記の中のⓉも同じ(薄く・押しても何もしない)
      const r = key === 'ctx' ? meosCortexRange(doc) : key === 'hip' ? meosHippoRange(doc) : MEOS_ORGAN_R[key] ? meosOrganRRange(doc, key) : null; return !!r && i >= r.head && i <= r.e + 1; } catch (_) { return false; } }
 function meosShelfBtns0(doc, i) { try { if (meosTblBtnAt(doc, i)) return [{ col: MEOS_SHELF_COL0, key: 't' }]; /* ★v5.1.1146(俊克 1145 改良1「開閉ボタンを通常の膜同様に左端へ」): 右端の ▼/▲(棚の札)はやめた= 左端の🛑/↻の札の桁で押す(1145 実測: 右端の▲は押しても桁が行の終わりに落ち、▲と分からなかった) */   /* ★v5.1.1145(俊克 1144 改良1「線指定の膜を畳んでいる時も通常の膜と同様に▼▲・どっちを押すかで開き方を変える・開いている時の閉じ線は▲」): 閉じた開始の頭= ▼(organR)+▲(organU) / 開いた開始= ▼ / 閉じの頭= ▲ */   // ★v5.1.1144(俊克 1143 改良1「🧠と海馬の閉じ線にも開閉ボタン」)   // v5.1.1116(1115 バグ1「▶/▼ボタンが右端に表示されない」): 右端にも → ★v5.1.1117(1116 バグ2「左と右に二重に出ている」): 右端の1つだけ   // v5.1.1113: 'o' は棚の既存の札(gate_o)と重なっていた→ 'organ' / v5.1.1112: 器官の帯の頭= ▶/▼ だけ   // v5.1.1097: 表の札の線= ▦ だけ
     const r = meosShelfHeadAt(doc, i) ? 0 : (meosShelfHeadAt(doc, i - 1) ? 1 : -1); if (r < 0) return []; if (meosRule3Member(doc, i)) return [];   // v5.1.1013: 6本線(3本)に棚は出さない

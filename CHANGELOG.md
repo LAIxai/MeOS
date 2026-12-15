@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1393 (2026-12-16)
+- Changed: on the anywhere toolbar, whether Ⓣ and the brain and hippocampus buttons are faint now depends on where your cursor is, not on where the toolbar is. Every copy of a button, on every toolbar, in the tab bar and in Me Dock, now gives the same answer.
+
 ### v5.1.1392 (2026-12-15)
 - Changed: a faint button on the anywhere toolbar shows the arrow pointer again, the same as Me Dock. The text cursor invited clicks between buttons, which landed on the stop line and opened it in Raw.
 
