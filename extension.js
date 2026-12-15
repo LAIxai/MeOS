@@ -8089,14 +8089,17 @@ function meosMembraneLayerEdits(doc, line, keys) { const prs = collectPairs(doc,
   let oa = p.start + 1; while (oa < p.end && fc(oa)) oa++; let ca = p.end + 1; while (ca < N && fc(ca)) ca++;
   const out = sealed ? MEOS_LAYER_SEAL : MEOS_LAYER_OUT, outK = sealed ? 1 : 2, ins = [];
   if (kd(p.start - 1) !== outK) ins.push({ at: p.start, text: ind + out + '\n' });
-  if (!sealed) { if (kd(oa) !== 3) ins.push({ at: oa, text: ind + MEOS_LAYER_IN + '\n' }); if (kd(p.end - 1) !== 3) ins.push({ at: p.end, text: ind + MEOS_LAYER_IN + '\n' }); }
+  // ★v5.1.1364: すぐ内側が実線(Create の v5.1.575 の線 --- / --- ⚪)なら、それを二点鎖線に置き換える(並べて2本にしない)
+  if (!sealed) { const k1 = kd(oa), k2 = kd(p.end - 1); if (k1 === 0) ins.push({ at: oa, text: ind + MEOS_LAYER_IN, rep: true }); else if (k1 !== 3) ins.push({ at: oa, text: ind + MEOS_LAYER_IN + '\n' }); if (p.end - 1 !== oa || k1 !== 0) { if (k2 === 0) ins.push({ at: p.end - 1, text: ind + MEOS_LAYER_IN, rep: true }); else if (k2 !== 3) ins.push({ at: p.end, text: ind + MEOS_LAYER_IN + '\n' }); } }
   if (kd(ca) !== outK) ins.push({ at: ca, text: ind + out + '\n', eof: ca >= N });
   return { pair: p, sealed, ins }; }
+// ★v5.1.1364(俊克 1363 改良2「膜生成のときも、新しい構造にしよう」): Create の2つの道で、作った膜をその場で層の形へ(1つの関数を通す)
+async function meosMembraneLayerAtLine(ed, line) { try { if (!ed || line < 0) return false; const keep = ed.selection; ed.selection = new vscode.Selection(line, 0, line, 0); const ok = await meosMembraneLayer(ed, true); if (!ok) ed.selection = keep; return ok; } catch (_) { return false; } }
 async function meosMembraneLayer(edArg, quiet) { const ed = edArg || vscode.window.activeTextEditor; if (!ed || !ed.document) return false; const doc = ed.document;
   let keys = null; try { keys = meosIsVaultDoc(doc) ? _vaultKeys.get(_vaultKeyOf(doc.uri)) : null; } catch (_) { }
   const r = meosMembraneLayerEdits(doc, ed.selection.active.line, keys); if (!r) { if (!quiet) vscode.window.showInformationMessage('MeOS: Put the cursor inside a membrane.'); return false; }
   if (!r.ins.length) { meosDbg('[layer] 既に層の形 膜=' + r.pair.id); if (!quiet) vscode.window.setStatusBarMessage('MeOS: this membrane already has its layers', 3000); return false; }
-  const ok = await ed.edit(eb => { for (const x of r.ins) { if (x.eof) eb.insert(doc.lineAt(doc.lineCount - 1).range.end, '\n' + x.text.replace(/\n$/, '')); else eb.insert(new vscode.Position(x.at, 0), x.text); } });
+  const ok = await ed.edit(eb => { for (const x of r.ins) { if (x.rep) eb.replace(new vscode.Range(x.at, 0, x.at, doc.lineAt(x.at).text.length), x.text); else if (x.eof) eb.insert(doc.lineAt(doc.lineCount - 1).range.end, '\n' + x.text.replace(/\n$/, '')); else eb.insert(new vscode.Position(x.at, 0), x.text); } });
   meosDbg('[layer] 層の形へ 膜=' + r.pair.id + (r.sealed ? ' (暗号= === だけ)' : '') + ' 足した=' + r.ins.length + '本 ok=' + ok); return ok; }
 async function meosSigPut(doc, k, key, L, ed) { try {
     const run = async (we, at, d) => { if (ed && ed.document === doc) await meosShelfEditNoHist(ed, () => vscode.workspace.applyEdit(we), at, d); else await vscode.workspace.applyEdit(we); };
@@ -29435,7 +29438,7 @@ const meosMewCodeActionProvider = {
 // 可視範囲の「鳴いていない仕様コメント」をまとめて署名する。★14万行一括はやらない(8/6の事故=閉じ忘れ ``` 1本で全滅)。
 // ★v5.1.1362(俊克 12.15 am10:24「猫ボタンに組み込めばいいんじゃないのか?」): 🐱= 古い形を新しい形へ直す係。カーソルの膜が旧膜(層が無い)なら、その膜1つを層の形へ。
 //   🐱の他の直し(バッジを▲の下の FC 行へ等)の後で行う(線は FC 行の外側に置くので)。旧膜は1万余り在るので、🐱を点ける数には入れない(常に点いてしまう)
-async function meosMewLayerCursor(editor) { try { const ok = await meosMembraneLayer(editor, true); if (ok) { vscode.window.showInformationMessage('🐱 カーソルの膜を層の形にしました(-.- と -..- / 暗号の膜は ===)'); } return ok; } catch (_) { return false; } }
+async function meosMewLayerCursor(editor) { try { const ok = await meosMembraneLayer(editor, true); if (ok) { vscode.window.showInformationMessage('🐱 Wrapped the membrane at the cursor in its stop-line layers (-.- and -..-; === for an encrypted one).'); } return ok; } catch (_) { return false; } }
 async function meosMewSignVisible() {
   // v4.0.112(俊克 8/9 pm06:48 バグ1「🐱ボタンを押しても修正されないよ」): ★v4.0.110バグ2と**同じ穴の4度目**。
   //   ボタンを押した瞬間は焦点が Me Dock(webview)にあるので activeTextEditor は undefined
@@ -29515,7 +29518,7 @@ async function meosMewSignVisible() {
   //   単一行の編集は IME 保護で refresh を止めてある(v0.9.637)が、**これはユーザーの打鍵ではない**ので対象外。
   try { refresh(editor); } catch (_) { }
   try { meosUpdateMewDiagnostics(editor); } catch (_) { }
-  try { if (await meosMembraneLayer(editor, true)) parts.push('カーソルの膜を層の形に'); } catch (_) { }   // ★v5.1.1362
+  try { if (await meosMembraneLayer(editor, true)) parts.push('wrapped the membrane at the cursor in its layers'); } catch (_) { }   // ★v5.1.1362
   vscode.window.showInformationMessage('🐱 fixed: ' + parts.join(' / ')
     + (skipped ? '(入れ子の' + skipped + '行は手つかず)' : '') + ' — Cmd+Zで全部戻せます');
 }
@@ -30192,6 +30195,7 @@ async function addMembrane() {
     //   ★★**答えを出す関数は既に在った**= findNewMembraneOpenerLineAfterInsert(v0.9.391が
     //     「Do not guess with +1 only」と書いて用意したもの)。**一度も呼ばれていなかった**。
     //     数えるのをやめて、**書いた物を探す**。→ [[feedback_one_source_for_mark_count_action]]
+    if (tpl.markdown) { const _o0 = findNewMembraneOpenerLineAfterInsert(editor.document, id, startLine); if (_o0 >= 0) await meosMembraneLayerAtLine(editor, _o0); }   // ★v5.1.1364
     const targetLineNo = findNewMembraneOpenerLineAfterInsert(editor.document, id, startLine);
     editor.selection = new vscode.Selection(targetLineNo, indent.length, targetLineNo, indent.length);
     editor.revealRange(new vscode.Range(targetLineNo, 0, targetLineNo, 0), vscode.TextEditorRevealType.InCenterIfOutsideViewport);
@@ -33489,6 +33493,7 @@ async function addMembraneWithName(nameInput, colorCode = '') {
     //   ★★**答えを出す関数は既に在った**= findNewMembraneOpenerLineAfterInsert(v0.9.391が
     //     「Do not guess with +1 only」と書いて用意したもの)。**一度も呼ばれていなかった**。
     //     数えるのをやめて、**書いた物を探す**。→ [[feedback_one_source_for_mark_count_action]]
+    if (template.markdown) { const _o0 = findNewMembraneOpenerLineAfterInsert(editor.document, name, startLine); if (_o0 >= 0) await meosMembraneLayerAtLine(editor, _o0); }   // ★v5.1.1364
     const openerLineNo = findNewMembraneOpenerLineAfterInsert(editor.document, name, startLine);
     let _sigAt = -1; if (template.markdown && !hasSelection && openerLineNo >= 0 && openerLineNo + 1 < editor.document.lineCount && meosShelfIsRule(editor.document, openerLineNo + 1)) { try { await meosSigPut(editor.document, 'C', '', openerLineNo + 2, editor); if (meosPzIsSigLine(editor.document, openerLineNo + 3)) _sigAt = openerLineNo + 3; } catch (_) { } }   // ★v5.1.1293(俊克 1292 改良1「パズルのワープと同じく、膜の内部の1行目にカーソル・2行目に🚦」)   // ★v5.1.1291(俊克 1290 改良2「新規の膜を作った時、最初のカーソルに🚦を」): 内側の線の下= 書き始める行の上(書き進めても🚦は動かない= 目印)
     if (_sigAt >= 0) {   // ★v5.1.1292(俊克 1291 改良1「🚦の次の行にカレント行を移して、フォーカスをエディタに」)

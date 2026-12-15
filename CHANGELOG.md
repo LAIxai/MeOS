@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1364 (2026-12-15)
+- ✨ A membrane made with Create in Me Dock now starts in the layered form: a dash-dot line (-.-) outside its start and end (outside the badge line), and two-dot lines (-..-) just inside. The solid lines Create used to put just inside are now replaced by the two-dot lines, both here and when 🐱 converts an old membrane, so there are no doubled lines.
+- The message shown after 🐱 wraps a membrane is now in English.
+
 ### v5.1.1363 (2026-12-15)
 - 🎨 When the cursor is inside an old membrane, 🐱 turns into a green, grinning 😸: it shows that pressing it now wraps that membrane in its stop-line layers. Inside a layered membrane it goes back to the usual 🐱.
 
