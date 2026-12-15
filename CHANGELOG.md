@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1362 (2026-12-15)
+- ✨ 🐱 (Mew!) in Me Dock now also wraps the membrane at the cursor in its stop-line layers when it is an old membrane, after its other fixes. Old membranes are not counted in the 🐱 number, so the button does not stay lit all the time.
+
 ### v5.1.1361 (2026-12-15)
 - ✨ A membrane can now be drawn as layers of stop lines. The new command "MeOS: Wrap this membrane in its stop-line layers" rewrites only the membrane at the cursor: a dash-dot line (-.-) outside its start and end, and a two-dot line (-..-) just inside them. An encrypted membrane gets only a double line (===) outside, because nothing enters it from outside; its single encrypted line is left as it is. Existing membranes are not changed in bulk.
 - Clicking a two-dot line never brings up the toolbar, and a two-dot line never becomes a toolbar's host. A month boundary (two two-dot lines in a row) still works as before. A toolbar near the start of a layered membrane is added outside it, above the dash-dot line.
