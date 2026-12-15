@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1370 (2026-12-15)
+- 🐛 Cmd+↓/↑ no longer lands on a toolbar's dotted line (which opened the toolbar in Raw). When a toolbar sits just outside a membrane's outer line, the jump goes past it too.
+
 ### v5.1.1369 (2026-12-15)
 - ↩️ Brought back the 1.1367 step: after Cmd+↑ leaves a membrane and lands at the end of the line above, the next Cmd+↑ goes to the start of that line when it wraps onto several rows.
 

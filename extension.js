@@ -44026,6 +44026,8 @@ function meosMembraneRuleTarget(doc, cur, down, ed) {
           if (k >= 0 && k < L.length && !meosMemEdgeAt(L[k], fence.has(k))) return k; } } }
     if (fence.has(i) || !MEOS_RULE_LINE_RE.test(L[i]) || (ed && meosRuleHidden(ed, i))) continue;
     let to = i - dir; if (to >= 0 && to < L.length && meosMemEdgeAt(L[to], fence.has(to))) to -= dir;
+    // ★v5.1.1370(俊克 1369 改良1「膜の最初の停止線の上にどこでもツールバーが出ている時、Cmd+↓で点線に着地してツールバーが Raw に・ツールバーも飛び越えればいい」): 手前が点線(棚の線)なら、それも越えた手前へ
+    while (to >= 0 && to < L.length && !fence.has(to) && MEOS_RULE_LINE_RE.test(L[to]) && meosStopKindOf(L[to]) === 5) to -= dir;
     if (beyond(to) && !meosMemEdgeAt(L[to], fence.has(to))) return to;
   }
   return -1;

@@ -118,6 +118,8 @@ const ddoc={uri:{toString:()=>'file:///d.md',fsPath:'/d.md',scheme:'file'},langu
   const wd={uri:{toString:()=>'file:///w.md',fsPath:'/w.md',scheme:'file'},languageId:'markdown',lineCount:W.length,lineAt:n=>({text:W[n]}),getText:()=>W.join('\n'),eol:1,fileName:'/w.md',isClosed:false,version:1};
   const g=(c,d)=>T.meosMembraneRuleTarget(wd,c,d);
   ok(g(5,true)===6,'v5.1.1365 中 ↓ 1回目= 二点鎖線の手前',g(5,true));
+  { const W3=['文',DT,D1,LO,D2,'中',D2,LC,B,D1,'after']; const w3={...wd,lineCount:W3.length,lineAt:n=>({text:W3[n]}),getText:()=>W3.join('\n'),uri:{toString:()=>'file:///w3.md',fsPath:'/w3.md',scheme:'file'},fileName:'/w3.md'}; const h=(c,d)=>T.meosMembraneRuleTarget(w3,c,d);
+    ok(h(0,true)===5,'v5.1.1370 一点鎖線の上に棚(点線)= 点線に着かず、膜の中へ',h(0,true)); }
   ok(g(6,true)===11,'v5.1.1365 中 ↓ 2回目= ▲・バッジ・一点鎖線を越えて膜の外',g(6,true));
   ok(g(6,false)===5,'v5.1.1365 中 ↑ 1回目= 二点鎖線の次',g(6,false));
   ok(g(11,false)===6,'v5.1.1366 外(▲の一点鎖線のすぐ下)から ↑= 膜の中へ(内側の線の上の行)',g(11,false)); ok(g(12,false)===11,'v5.1.1365 外から ↑ 1回目= 一点鎖線の束の下',g(12,false)); { const W2=['top','',D1,LO,D2,'中',D2,LC,B,D1,'after']; const w2={...wd,lineCount:W2.length,lineAt:n=>({text:W2[n]}),getText:()=>W2.join('\n'),uri:{toString:()=>'file:///w2.md',fsPath:'/w2.md',scheme:'file'},fileName:'/w2.md'}; const h=(c,d)=>T.meosMembraneRuleTarget(w2,c,d);
