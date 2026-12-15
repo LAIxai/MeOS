@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1368 (2026-12-15)
+- ↩️ Removed the extra Cmd+↑ step to the start of a wrapped line added in 1.1367. Cmd+↑ that leaves a membrane still lands at the end of the line above it.
+
 ### v5.1.1367 (2026-12-15)
 - ✨ Cmd+↑ that leaves a membrane upward now lands at the end of the line above it, not at its start. If that line wraps onto several rows, the next Cmd+↑ first goes to the start of the same line, and only the one after that jumps on.
 

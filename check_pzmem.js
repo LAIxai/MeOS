@@ -237,7 +237,7 @@ const S = (sel) => sel;
     let ed = at(5, 0); await T.meosMembraneEdge(false); const a1 = [ed.selection.active.line, ed.selection.active.character];
     ok(a1[0] === 1 && a1[1] === long.length, 'v5.1.1367 中から Cmd+↑= 膜の上の行の行末に着く', a1);
     await T.meosMembraneEdge(false); const a2 = [ed.selection.active.line, ed.selection.active.character];
-    ok(a2[0] === 1 && a2[1] === 0, 'v5.1.1367 折り返す行= 次の Cmd+↑ で同じ行の行頭へ', a2);
+    ok(a2[0] !== 1, 'v5.1.1368 折り返す行でも、次の Cmd+↑ は行頭に寄らず先へ', a2);
     stub.workspace.getConfiguration = wc; }
   // 7. 色
   ok(T.meosPuzzleColor('M', 0.95) === 'rgba(229, 57, 53, 0.95)' && T.meosPuzzleColor('k', 0.14) === 'rgba(194, 24, 91, 0.14)', '札の色= Me Dock の字の色', [T.meosPuzzleColor('M', 0.95), T.meosPuzzleColor('k', 0.14)]);
