@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1391 (2026-12-15)
+- ⭐ While you are in today's diary, the Ⓣ button is shown faint and does nothing when pressed, on the anywhere toolbar, in the tab bar and in Me Dock.
+- Fixed: a faint button on the anywhere toolbar now shows the text cursor instead of the arrow, and the stop line no longer shows through it.
+
 ### v5.1.1390 (2026-12-15)
 - ⭐ On the anywhere toolbar, the button of the brain or hippocampus you are already in is now shown faint and does nothing when pressed. It would take you nowhere. The other buttons keep their places.
 
