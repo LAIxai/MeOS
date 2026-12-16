@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1407 (2026-12-16)
+- Changed: in the tab bar seat menu, the icon of a button row shows the open hand: drag it to move the row anywhere. The rest of the row shows the pointing finger: click it to move the row up one place. Cmd is no longer used, because releasing Cmd left the system arrow until the mouse moved.
+
 ### v5.1.1406 (2026-12-16)
 - Fixed: the open hand did not show over the button rows of the tab bar seat menu, because the row's own pointer rule won. It shows now.
 - Changed: after you drag a row, the focus goes back to the editor, so the tab bar stays in sight.

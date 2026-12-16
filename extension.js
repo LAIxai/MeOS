@@ -16907,7 +16907,7 @@ function meosGateHiddenKeys() { return new Promise(res => { try { if (Date.now()
   } catch (_) { res(new Set()); } }); }
 function meosGateSeatItems(hid) { hid = hid || new Set(); const q = meosGateSeatGet(), O = meosGateOrderGet();   // v5.1.1382(俊克 pm06:47「FIFO なので、押し出される順番に並べておくべき」): 上= 席(1番=次に出る)・下= 席にいない物
   const it = (X, k) => hid.has(X) ? { key: 'unhide:' + X, label: MEOS_GATE_SEAT_LAB[X], note: (k >= 0 ? 'seat ' + (k + 1) + ' · ' : '') + 'hidden · click: show again', img: meosGateSeatImg(X), emo: X, on: false }
-    : { key: X, label: MEOS_GATE_SEAT_LAB[X], note: (k >= 0 ? 'seat ' + (k + 1) : 'in …') + (O[0] === X ? ' · Cmd+click: to the end' : ''), img: meosGateSeatImg(X), emo: X, on: k >= 0 };
+    : { key: X, label: MEOS_GATE_SEAT_LAB[X], note: (k >= 0 ? 'seat ' + (k + 1) : 'in …') + (O[0] === X ? ' · click: to the end' : ''), img: meosGateSeatImg(X), emo: X, on: k >= 0 };
   const split = !(hid.raw && hid.raw.has('workbench.action.splitEditor')), cap = MEOS_GATE_SEAT_N - (split ? 1 : 0);   // ★v5.1.1386(俊克 1385 バグ2): VS Code は表を最大9(…込み)に切り、Split Editor 等は必ず出して1枠を食う(workbench の overflowBehavior {maxItems:9, exempted:[splitEditor…]} を読んで確かめた)
   const vis = q.filter(X => !hid.has(X)), shown = vis.slice(0, cap), over = vis.slice(cap);
   const out = O.filter(X => shown.includes(X) || (X === 'S' && split)).map(X => X === 'S' ? null : it(X, q.indexOf(X)));   // v5.1.1396: 線の上= タブバーに見える順(Split の居場所も1列の順のまま)
@@ -16918,7 +16918,7 @@ function meosGateSeatItems(hid) { hid = hid || new Set(); const q = meosGateSeat
   if (rest.length) { rest[0].sep = out.length > 0; out.push(...rest); }
   if (out.length) { out[0].sep = true; out[0].hd = 'Tab bar (max 8) ●'; }   // ★v5.1.1400(俊克 am10:31「タブバーが最大8個と言うことを橙丸のそばに」): ● の列の上に見出し
   // ★v5.1.1394(俊克 1393 改良2): 2つの操作は一番上へ・「Empty all seats」は何をするか分からない→ Re-customize(席を空にして選び直す)
-  out.unshift({ key: 'reset', label: 'Back to default', note: '← 📕 📕 Ⓣ M #️⃣✒️ · undoes Hide too', img: '', emo: '↺' }, { key: 'clear', label: 'Re-customize', note: 'plain order · drag a row anywhere · Cmd+click: up one', img: '', emo: '∅' });
+  out.unshift({ key: 'reset', label: 'Back to default', note: '← 📕 📕 Ⓣ M #️⃣✒️ · undoes Hide too', img: '', emo: '↺' }, { key: 'clear', label: 'Re-customize', note: 'plain order · drag an icon anywhere · click a row: up one', img: '', emo: '∅' });
   return out; }
 async function meosGateSeatPress(key) { if (key === 'split') { meosDbg('[gate] Split Editor の行= 右端に固定・何もしない'); return; } /* v5.1.1399: 右端固定に戻した。 ★v5.1.1396(俊克 1395 バグ1): Split Editor の行も1つ上へ動く(1395 は何もしなかった) */ if (key.startsWith('unhide:')) { const X = key.slice(7); try { await vscode.commands.executeCommand('menu.resetHiddenStates'); meosDbg('[gate] Hide を解いた(Reset All Menus) ← ' + X); } catch (e) { meosDbg('[gate] Hide を解けない ' + (e && e.message)); } await new Promise(r => setTimeout(r, 400)); return; } await meosGateSeatToggle(key); }   // VS Code に1つだけ解く口は無い= 全部の Hide を解く
 async function meosGateSeatPick(sy, ed0) { try { const ed = ed0 || vscode.window.activeTextEditor || null;
@@ -34746,8 +34746,7 @@ body.meos-optx .hp-red{display:none!important}   /* v4.2.567: 緑の × を出�
 .stop-menu .sm-tx{flex:1 1 auto;min-width:0}.stop-menu .sm-nt{display:block;font-size:10px;font-weight:400;opacity:.75}.stop-menu .sm-ck{flex:0 0 auto;color:#e0803a}
 .stop-menu .sm-sep{height:1px;margin:5px 6px;background:rgba(224,128,58,.6)}
 .sm-drag{position:relative;z-index:3;opacity:.85;box-shadow:0 4px 12px rgba(0,0,0,.35)}
-.stop-menu .sm-row.sm-dg{cursor:var(--meos-palm)}
-.stop-menu .sm-cmd .sm-row.sm-dg{cursor:var(--meos-hand)}
+.stop-menu .sm-row.sm-dg .sm-ic{cursor:var(--meos-palm)}
 .sm-dragging,.sm-dragging *{cursor:var(--meos-grip)!important}
 .sm-dropb{box-shadow:inset 0 3px 0 #e0803a}
 .sm-dropend .sm-row:last-child{box-shadow:inset 0 -3px 0 #e0803a}
@@ -40034,11 +40033,10 @@ function f(){return S.lo&&S.hi&&S.hi.c-S.lo.c>60?(S.hi.s-S.lo.s)/(S.hi.c-S.lo.c)
 function mapY(sy){if(sy===null||sy===undefined||!S.last)return null;const y=S.last.c+(sy-S.last.s)/f()+fix();return y>-40&&y<window.innerHeight+40?y:null;}
 function close(tell){if(!el)return;el.remove();el=null;if(tell)vscode.postMessage({type:'stopMenuGone',id:cur});}
 /* ★v5.1.1404(俊克 am11:49「この縦メニューは、ドラッグで並べ替えれないのか?」): 札の行をつかんで落とした所の前へ= 押すと1つ上はそのまま */
-function dragOn(sc){const ok=r=>r&&r.dataset.k&&!/^(reset|clear|split|unhide:.*)$/.test(r.dataset.k);let d=null,mk=null;for(const x of sc.querySelectorAll('.sm-row'))if(ok(x))x.classList.add('sm-dg');   /* ★v5.1.1405(俊克 1404 改良1): 札の行= 移動手(つかめる)・Cmd を押している間だけ選択手(押すと1つ上) */
-const cm=v=>sc.classList.toggle('sm-cmd',!!v);sc.addEventListener('pointermove',ev=>cm(ev.metaKey));sc.addEventListener('pointerover',ev=>cm(ev.metaKey));if(!window.__smCmd){window.__smCmd=1;const k=v=>ev=>{if(ev.key==='Meta')for(const x of document.querySelectorAll('.sm-scroll'))x.classList.toggle('sm-cmd',v);};window.addEventListener('keydown',k(true));window.addEventListener('keyup',k(false));}
+function dragOn(sc){const ok=r=>r&&r.dataset.k&&!/^(reset|clear|split|unhide:.*)$/.test(r.dataset.k);let d=null,mk=null;for(const x of sc.querySelectorAll('.sm-row'))if(ok(x))x.classList.add('sm-dg');   /* ★v5.1.1407(俊克 pm01:07「アイコンの上で移動手、文字の上では選択手」): 絵= つかんでドラッグ・文字= 押すと1つ上(Cmd は使わない= 離すと↖になった 1405/1406) */
 const rows=()=>[...sc.querySelectorAll('.sm-row')].filter(x=>ok(x));
 const tgt=(y,me)=>{for(const x of rows()){if(x===me)continue;const b=x.getBoundingClientRect();if(y<b.top+b.height/2)return x;}return null;};
-sc.addEventListener('pointerdown',ev=>{const r=ev.target.closest('.sm-row');if(!ok(r)||ev.button!==0)return;d={r,y:ev.clientY,on:false,id:ev.pointerId};});
+sc.addEventListener('pointerdown',ev=>{const r=ev.target.closest('.sm-row');if(!ok(r)||ev.button!==0||!ev.target.closest('.sm-ic'))return;d={r,y:ev.clientY,on:false,id:ev.pointerId};});
 sc.addEventListener('pointermove',ev=>{if(!d||ev.pointerId!==d.id)return;const dy=ev.clientY-d.y;if(!d.on){if(Math.abs(dy)<7)return;d.on=true;try{d.r.setPointerCapture(d.id);}catch(_){}d.r.classList.add('sm-drag');sc.classList.add('sm-dragging');}
 const b=sc.getBoundingClientRect();if(ev.clientY<b.top+28)sc.scrollTop-=10;else if(ev.clientY>b.bottom-28)sc.scrollTop+=10;
 d.r.style.transform='translateY('+(ev.clientY-d.y)+'px)';const t=tgt(ev.clientY,d.r);if(mk&&mk!==t)mk.classList.remove('sm-dropb');mk=t;if(mk)mk.classList.add('sm-dropb');sc.classList.toggle('sm-dropend',!mk);});
@@ -40050,7 +40048,7 @@ for(const it of m.items){if(it.sep){const h=document.createElement('div');h.clas
 const r=document.createElement('div');r.className='sm-row'+(it.on?' sm-now':'')+(it.off?' sm-off':'');const ic=document.createElement('span');ic.className='sm-ic';if(it.img){const g=document.createElement('img');g.src=it.img;g.draggable=false;ic.appendChild(g);}else ic.textContent=it.emo;r.appendChild(ic);
 const tx=document.createElement('span');tx.className='sm-tx';tx.textContent=it.label;if(it.note){const n=document.createElement('span');n.className='sm-nt';n.textContent=it.note;tx.appendChild(n);}r.appendChild(tx);
 if(it.on){const c=document.createElement('span');c.className='sm-ck';c.textContent='●';r.appendChild(c);}
-r.dataset.k=it.key||'';if(!it.off)r.addEventListener('click',ev=>{ev.stopPropagation();if(Date.now()-dragEnd<400)return;if(r.classList.contains('sm-dg')&&!ev.metaKey)return;const id=cur;{const _s=el&&el.querySelector('.sm-scroll');ksc=_s?{t:Date.now(),y:_s.scrollTop}:null;}close(false);vscode.postMessage({type:'stopMenuPick',id:id,key:it.key});});el.appendChild(r);}
+r.dataset.k=it.key||'';if(!it.off)r.addEventListener('click',ev=>{ev.stopPropagation();if(Date.now()-dragEnd<400)return;if(r.classList.contains('sm-dg')&&ev.target.closest('.sm-ic'))return;const id=cur;{const _s=el&&el.querySelector('.sm-scroll');ksc=_s?{t:Date.now(),y:_s.scrollTop}:null;}close(false);vscode.postMessage({type:'stopMenuPick',id:id,key:it.key});});el.appendChild(r);}
 if(m.top){const sc=document.createElement('div');sc.className='sm-scroll';while(el.firstChild)sc.appendChild(el.firstChild);el.appendChild(sc);sc.style.maxHeight=Math.max(120,window.innerHeight-46-14)+'px';document.body.appendChild(el);if(ksc&&Date.now()-ksc.t<5000)sc.scrollTop=ksc.y;ksc=null;if(m.drag)dragOn(sc);el.style.top='46px';const t=document.createElementNS('http://www.w3.org/2000/svg','svg');t.setAttribute('class','sm-ul');t.setAttribute('viewBox','0 0 70 42');t.innerHTML='<polygon points="2,2 30,41.5 54,41.5" fill="#fff1cf"/><polyline points="30.5,39.6 2,2 54,39.6" fill="none" stroke="#e0803a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';el.appendChild(t);chk=null;return;}   // v5.1.1379(俊克 pm05:27「少し下に・吹き出しが左上に伸びる余地」): 突起はタブバーの方(左上)へ
 document.body.appendChild(el);const H=el.offsetHeight,my=mapY(m.sy),y=my===null?m.ratio*window.innerHeight:my,top=Math.max(6,Math.min(y-22,window.innerHeight-H-6));el.style.top=top+'px';
 const t=document.createElement('span');t.className='sm-tail';t.style.top=Math.max(10,Math.min(y-top-8,H-28))+'px';el.appendChild(t);chk=m.sy===null||m.sy===undefined?null:{sy:m.sy};}
