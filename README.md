@@ -105,6 +105,8 @@ file without looking for the toolbar.
 More keys for the same kind of controller: **Ctrl+Opt+G** opens Me Dock, **T** goes to Ⓣ Today, **F** to ♥, **E** switches
 the editor mode, and **1** to **6** go to M e D o c k. Add **Shift** to T, F or a number to step through that letter's
 marks, one press at a time.
+**Ctrl+Opt+H** presses the Heading button in Me Dock and **Ctrl+Opt+L** the Format button (where a 🔗 preset makes a
+link). Add **Shift** to turn its ↻ and pick one of the three presets. Me Dock needs to be open for these two.
 
 **Four doors, one set of buttons.** The same buttons now open from four places: Anywhere Toolbar, Me Dock, the tab bar,
 and mGATE under the menu bar (macOS). The writing-mode button has the same shape and size in all of them.

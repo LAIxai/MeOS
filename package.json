@@ -2,7 +2,7 @@
   "name": "lai-membrane",
   "displayName": "MeOS — Membrane OS",
   "description": "MeW — Me Writer: a fountain pen for one-file writers. A membrane is just a comment — so it structures, folds, warps, and encrypts your notes and code without touching your data, not by a millimeter. One file, one brain: warp from mGATE by ⏰ timer, sticky note or tag — when a ⏰ rings, it takes you to the spot, even with VSCodium closed; ✅ searchable checklists, 🐙 one-tap GitHub backup (Octopush), 🔐 AES-256 Encrypt Me. M↓Ⓦ↗ — Markdown Warpup: down to lighten, up to warp. MeOS for VSCm — the VSCodium implementation of MeOS (part of MeOS for anywhere, the universal membrane notation; abbreviated μOS). ／ それは、コメント文が命令文になる新世界。あなたのコードや原稿を1mmも汚さない。最軽量のOS。mGATEから、タイマー・付箋・タグでワープ。タイマーが鳴ったら、あなたをその現場に連れて行く。たとえ、VSCodiumを閉じていても。あなたのコードは卵割 (Cleavage) し、1つの生命体になる。最高の創作環境を提供します!!! 1ファイル生涯日記は現実世界に降臨する。全世界の膜を双方向リンクする未来も見えている。 I, My, MeOS 🐣",
-  "version": "5.1.1418",
+  "version": "5.1.1419",
   "publisher": "lai",
   "engines": {
     "vscode": "^1.85.0"
@@ -726,6 +726,10 @@
         "title": "mGATE: → Forward (Navigate Me)",
         "category": "MeOS Gate",
         "icon": "media/gate/hist_fwd.svg"
+      },
+      {
+        "command": "laiMembrane.kbdFmt",
+        "title": "MeOS: Press a Format button in Me Dock (for shortcuts)"
       }
     ],
     "configuration": {
@@ -5216,6 +5220,34 @@
       ]
     },
     "keybindings": [
+      {
+        "command": "laiMembrane.kbdFmt",
+        "args": "fmt-heading",
+        "key": "ctrl+alt+h",
+        "mac": "ctrl+alt+h",
+        "when": "!terminalFocus"
+      },
+      {
+        "command": "laiMembrane.kbdFmt",
+        "args": "fmt-head-cycle",
+        "key": "ctrl+alt+shift+h",
+        "mac": "ctrl+alt+shift+h",
+        "when": "!terminalFocus"
+      },
+      {
+        "command": "laiMembrane.kbdFmt",
+        "args": "fmt-highlight",
+        "key": "ctrl+alt+l",
+        "mac": "ctrl+alt+l",
+        "when": "!terminalFocus"
+      },
+      {
+        "command": "laiMembrane.kbdFmt",
+        "args": "fmt-hl-cycle",
+        "key": "ctrl+alt+shift+l",
+        "mac": "ctrl+alt+shift+l",
+        "when": "!terminalFocus"
+      },
       {
         "command": "laiMembrane.gateLogo",
         "key": "ctrl+alt+g",

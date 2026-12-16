@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1419 (2026-12-17)
+- Added: Ctrl+Opt+H presses the Heading button in Me Dock, and Ctrl+Opt+L the Format button. With Shift, each turns its ↻ to pick one of the three presets. Me Dock needs to be open.
+
 ### v5.1.1418 (2026-12-17)
 - Docs: the README says that MeOS's ← → keep up to 100 points per file and wrap around at either end.
 
