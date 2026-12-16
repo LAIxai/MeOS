@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1399 (2026-12-16)
+- Changed: Split Editor stays at the right end of the tab bar again. Its row in the seat menu now tells you how to hide it: right-click it in the tab bar and choose Hide 'Split Editor Right'. Once hidden, it moves to the lower list and tells you how to bring it back.
+
 ### v5.1.1398 (2026-12-16)
 - Changed: the ← Back and → Forward tab bar buttons now use the orange round design of Navigate Me.
 - Fixed: clicking a row in the tab bar seat menu no longer scrolls the menu back to the top, so you can click the same row again and again.
