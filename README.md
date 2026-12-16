@@ -97,6 +97,10 @@ just updates the last point. And if you go back and jump somewhere new, the new 
 you are, so the places ahead of you are kept. Use MeOS's ← → to retrace your way through one long file, and
 VSCodium's to go back and forth between files.
 
+**← → from your keyboard or a controller.** MeOS's ← → are also on **Ctrl+Opt+←** and **Ctrl+Opt+→**. Put them on two
+buttons of a programmable controller, such as the Orbital2 joystick, and you can walk back and forth through a long
+file without looking for the toolbar.
+
 **Four doors, one set of buttons.** The same buttons now open from four places: Anywhere Toolbar, Me Dock, the tab bar,
 and mGATE under the menu bar (macOS). The writing-mode button has the same shape and size in all of them.
 

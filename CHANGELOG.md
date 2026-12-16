@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1416 (2026-12-16)
+- Docs: the README mentions the Ctrl+Opt+← / → shortcuts for MeOS's ← →, and putting them on a programmable controller such as Orbital2.
+
 ### v5.1.1415 (2026-12-16)
 - Added: keyboard shortcuts for Back and Forward (Navigate Me): Ctrl+Opt+← and Ctrl+Opt+→. Handy for a device with programmable buttons.
 
