@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1403 (2026-12-16)
+- Changed: "Back to default" in the tab bar seat menu now also shows again every button you hid with right-click Hide, Split Editor included. VS Code has no way to undo Hide for the tab bar alone, so this resets hidden items in all of VS Code's menus, the same as its Reset All Menus.
+
 ### v5.1.1402 (2026-12-16)
 - Changed: if Split Editor is not hidden, the tab bar has room for only six buttons, so the default order now keeps #️⃣✒️ at the right end and lets ♥ wait in seat 7. Hide Split Editor and ♥ comes back in front of #️⃣✒️.
 
