@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1402 (2026-12-16)
+- Changed: if Split Editor is not hidden, the tab bar has room for only six buttons, so the default order now keeps #️⃣✒️ at the right end and lets ♥ wait in seat 7. Hide Split Editor and ♥ comes back in front of #️⃣✒️.
+
 ### v5.1.1401 (2026-12-16)
 - Changed: the default tab bar order is now ← Back, left red, right red, Ⓣ, M, ♥, #️⃣✒️. Your most used puzzle piece sits right of Ⓣ (Today's diary), and the view mode button sits at the right end, so you can see the current mode at a glance.
 
