@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1415 (2026-12-16)
+- Added: keyboard shortcuts for Back and Forward (Navigate Me): Ctrl+Opt+← and Ctrl+Opt+→. Handy for a device with programmable buttons.
+
 ### v5.1.1414 (2026-12-16)
 - Changed: Back to default in the tab bar seat menu now says "also brings back hidden buttons" instead of "undoes Hide too".
 
