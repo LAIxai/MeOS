@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1410 (2026-12-16)
+- Changed: in the tab bar seat menu, buttons without a seat now say "not on the tab bar · drag it up to add": what their state is and how to show them.
+
 ### v5.1.1409 (2026-12-16)
 - Changed: in the tab bar seat menu, buttons without a seat now say "in the ⋯ menu" instead of "in …", so it is clear they wait in the ⋯ menu at the right end of the tab bar.
 
