@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1404 (2026-12-16)
+- Added: you can drag a row in the tab bar seat menu and drop it anywhere in the list. Clicking a row still moves it up one place.
+- Changed: the notes in the seat menu are much shorter. How to click and drag is said once, under Re-customize.
+
 ### v5.1.1403 (2026-12-16)
 - Changed: "Back to default" in the tab bar seat menu now also shows again every button you hid with right-click Hide, Split Editor included. VS Code has no way to undo Hide for the tab bar alone, so this resets hidden items in all of VS Code's menus, the same as its Reset All Menus.
 
