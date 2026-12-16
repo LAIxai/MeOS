@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1411 (2026-12-16)
+- Changed: the tab bar seat menu no longer explains seats or how to click and drag. Under each button it shows only that button's own tip (the same text as when you hover it), and nothing when the tip is not set. ↩/📌 says "Switch file".
+
 ### v5.1.1410 (2026-12-16)
 - Changed: in the tab bar seat menu, buttons without a seat now say "not on the tab bar · drag it up to add": what their state is and how to show them.
 
