@@ -16898,6 +16898,7 @@ async function meosGateSeatToggle(key) { if (key === 'reset') { try { await vsco
   else if (k > 0 && q[k - 1] === 'S' && k - 1 === MEOS_GATE_SEAT_N && k >= 2) { q[k] = q[k - 2]; q[k - 2] = key; }   // v5.1.1396: Split が席の端(7つ目の後ろ)にいる時、下から上がる札は Split を飛び越えて7番の席と入れ替わる(Split は席の外へ出られないので、そのままだと詰まる)
   q = meosGateOrderFix(q);
   await extensionContext.globalState.update('meosGateSeat7', q); meosGateSeatSync(); meosDbg('[gate] 並び= ' + q.join(' ')); }
+async function meosGateSeatRefocus(ed) { try { if (ed && ed.document && !ed.document.isClosed) await vscode.window.showTextDocument(ed.document, { viewColumn: ed.viewColumn, preserveFocus: false }); else await vscode.commands.executeCommand('workbench.action.focusActiveEditorGroup'); meosDbg('[gate] 席を動かした後、焦点を文字の窓へ'); } catch (_) { } }   // ★v5.1.1406(俊克 1405 改良1「移動した後、フォーカスをエディタに戻そう・タブバーが見えなくなる」)
 async function meosGateSeatMove(key, before) { let q = meosGateOrderGet(); if (!q.includes(key) || key === before) return; q = q.filter(x => x !== key); const j = before ? q.indexOf(before) : -1; if (j >= 0) q.splice(j, 0, key); else q.push(key); q = meosGateOrderFix(q.filter(x => x !== 'S').concat([])); await extensionContext.globalState.update('meosGateSeat7', q); meosGateSeatSync(); meosDbg('[gate] ドラッグ ' + key + ' → ' + (before || '最後') + ' の前= ' + q.join(' ')); }   // ★v5.1.1404: つかんだ札を落とした札の前へ(Split は右端固定のまま)
 function meosGateCmdKey(c) { const m = { gateDiaA: 'A', gateDiaM: 'B', gateDiaZ: 'Z', gateFof: 'f', gateFofOn: 'f', wysEye: 'w', wysRaw: 'w', wysXray: 'w', gateBack: 'p', gatePin: 'p', gateHistBack: 'b', gateHistFwd: 'n' }; c = String(c || '').replace(/^laiMembrane\./, ''); if (m[c]) return m[c]; const x = /^gate_([MDceokT])(__\w+)?$/.exec(c); return x ? x[1] : ''; }
 function meosGateHiddenKeys() { return new Promise(res => { try { if (Date.now() - _meosGateResetAt < 8000) { const z = new Set(); z.raw = new Set(); return res(z); }   /* v5.1.1403: Reset All Menus の直後は state.vscdb への書き込みが遅れる= 8秒は「隠した物なし」と読む */   // ★v5.1.1384(俊克 pm07:01「Hide したかどうかはツール側で判断できるよね?」): VS Code が右クリックの Hide を書く所= state.vscdb の menu.hiddenCommands を読むだけ(書かない)
@@ -17880,7 +17881,7 @@ async function meosStopMenuOpen(editor, ln) { try { const doc = editor.document;
     // ★v5.1.1278(俊克 1277「0.5秒くらいで消えてしまう」): 押した約0.8秒後に MeOS 自身がカーソルを元の所へ戻す([park])= 種類は Command。これも「動いた」と数えて閉じていた→ マウスとキーだけ
   } catch (e) { meosDbg('[stopMenu] err ' + (e && e.message)); } }
 async function meosStopMenuPick(id, key) { const me = _meosStopMenu; if (!me || me.id !== id) return; meosStopMenuClose();
-  if (me.kind === 'seat') { await meosGateSeatPress(key); await meosGateSeatPick(me.sy, me.ed); try { if (me.ed) await vscode.window.showTextDocument(me.ed.document, { viewColumn: me.ed.viewColumn, preserveFocus: false }); } catch (_) { } return; }   // v5.1.1386(俊克 1385 バグ1「フォーカスがエディタから外れ、タブメニューが見えなくなる」): 押したら文字の窓へ焦点を戻す   // v5.1.1378: タブバーの席
+  if (me.kind === 'seat') { await meosGateSeatPress(key); await meosGateSeatPick(me.sy, me.ed); await meosGateSeatRefocus(me.ed); return; }   // v5.1.1386(俊克 1385 バグ1「フォーカスがエディタから外れ、タブメニューが見えなくなる」): 押したら文字の窓へ焦点を戻す   // v5.1.1378: タブバーの席
   try { const ed = vscode.window.visibleTextEditors.find(e => e.document.uri.toString() === me.uri && e.viewColumn === me.col) || vscode.window.visibleTextEditors.find(e => e.document.uri.toString() === me.uri);
     if (!ed || me.line >= ed.document.lineCount || ed.document.lineAt(me.line).text !== me.text) { meosDbg('[stopMenu] 線が動いたので何もしない'); return; }
     const doc = ed.document, ln = me.line; setRefNoRaw(doc, ln);
@@ -34745,8 +34746,8 @@ body.meos-optx .hp-red{display:none!important}   /* v4.2.567: 緑の × を出�
 .stop-menu .sm-tx{flex:1 1 auto;min-width:0}.stop-menu .sm-nt{display:block;font-size:10px;font-weight:400;opacity:.75}.stop-menu .sm-ck{flex:0 0 auto;color:#e0803a}
 .stop-menu .sm-sep{height:1px;margin:5px 6px;background:rgba(224,128,58,.6)}
 .sm-drag{position:relative;z-index:3;opacity:.85;box-shadow:0 4px 12px rgba(0,0,0,.35)}
-.sm-dg{cursor:var(--meos-palm)}
-.sm-cmd .sm-dg{cursor:var(--meos-hand)}
+.stop-menu .sm-row.sm-dg{cursor:var(--meos-palm)}
+.stop-menu .sm-cmd .sm-row.sm-dg{cursor:var(--meos-hand)}
 .sm-dragging,.sm-dragging *{cursor:var(--meos-grip)!important}
 .sm-dropb{box-shadow:inset 0 3px 0 #e0803a}
 .sm-dropend .sm-row:last-child{box-shadow:inset 0 -3px 0 #e0803a}
@@ -41860,7 +41861,7 @@ function toggleMeDock(editorOverride) {
     if (message && message.type === 'diaryTplMenu') { await meosDiaryTplMenu(getMeDockTargetEditor() || vscode.window.activeTextEditor); return; }   // v4.2.777-3
     if (message && message.type === 'meosDpr') { const _d = Number(message.dpr); if (isFinite(_d) && _d > 0) extensionContext.globalState.update('meosDpr', _d); return; }   // v5.1.568: 窓の本当の倍率= 拡張からは見えない(window.zoomLevel は 0 のまま)
     if (message && message.type === 'stopMenuPick') { await meosStopMenuPick(message.id, String(message.key || '')); return; }
-    if (message && message.type === 'stopMenuDrag') { const me = _meosStopMenu; if (me && me.id === message.id && me.kind === 'seat') { meosStopMenuClose(); await meosGateSeatMove(String(message.key || ''), String(message.before || '')); await meosGateSeatPick(me.sy, me.ed); } return; }   // ★v5.1.1404: 席メニューのドラッグ   // v5.1.1277
+    if (message && message.type === 'stopMenuDrag') { const me = _meosStopMenu; if (me && me.id === message.id && me.kind === 'seat') { meosStopMenuClose(); await meosGateSeatMove(String(message.key || ''), String(message.before || '')); await meosGateSeatPick(me.sy, me.ed); await meosGateSeatRefocus(me.ed); } return; }   // ★v5.1.1404: 席メニューのドラッグ   // v5.1.1277
     if (message && message.type === 'stopCal') { const p = await meosPointerAt(); if (p && meDockPanel) meDockPanel.webview.postMessage({ type: 'stopCalR', n: message.n, y: p.y }); return; }   // v5.1.1278: 高さの物差し合わせ
     if (message && message.type === 'stopMenuGone') { if (_meosStopMenu && _meosStopMenu.id === message.id) meosStopMenuClose(); return; }
     if (message && message.type === 'ptrWarp') { meosPtrWarp(message); return; }   // v5.1.237: 🔰に乗った時、膨らんだ図形の同じ所へポインターを運ぶ(V-helper)

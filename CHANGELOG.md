@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1406 (2026-12-16)
+- Fixed: the open hand did not show over the button rows of the tab bar seat menu, because the row's own pointer rule won. It shows now.
+- Changed: after you drag a row, the focus goes back to the editor, so the tab bar stays in sight.
+
 ### v5.1.1405 (2026-12-16)
 - Changed: over a button row in the tab bar seat menu, the pointer is now the open hand, so you can see the row can be dragged. It turns into the grabbing hand while you drag. Hold Cmd and the pointer becomes the pointing finger: Cmd+click moves the row up one place. A plain click no longer moves it.
 
