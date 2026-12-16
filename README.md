@@ -101,6 +101,10 @@ VSCodium's to go back and forth between files.
 buttons of a programmable controller, such as the Orbital2 joystick, and you can walk back and forth through a long
 file without looking for the toolbar.
 
+More keys for the same kind of controller: **Ctrl+Opt+G** opens Me Dock, **T** goes to Ⓣ Today, **F** to ♥, **E** switches
+the editor mode, and **1** to **6** go to M e D o c k. Add **Shift** to T, F or a number to step through that letter's
+marks, one press at a time.
+
 **Four doors, one set of buttons.** The same buttons now open from four places: Anywhere Toolbar, Me Dock, the tab bar,
 and mGATE under the menu bar (macOS). The writing-mode button has the same shape and size in all of them.
 

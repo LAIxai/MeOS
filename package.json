@@ -2,7 +2,7 @@
   "name": "lai-membrane",
   "displayName": "MeOS — Membrane OS",
   "description": "MeW — Me Writer: a fountain pen for one-file writers. A membrane is just a comment — so it structures, folds, warps, and encrypts your notes and code without touching your data, not by a millimeter. One file, one brain: warp from mGATE by ⏰ timer, sticky note or tag — when a ⏰ rings, it takes you to the spot, even with VSCodium closed; ✅ searchable checklists, 🐙 one-tap GitHub backup (Octopush), 🔐 AES-256 Encrypt Me. M↓Ⓦ↗ — Markdown Warpup: down to lighten, up to warp. MeOS for VSCm — the VSCodium implementation of MeOS (part of MeOS for anywhere, the universal membrane notation; abbreviated μOS). ／ それは、コメント文が命令文になる新世界。あなたのコードや原稿を1mmも汚さない。最軽量のOS。mGATEから、タイマー・付箋・タグでワープ。タイマーが鳴ったら、あなたをその現場に連れて行く。たとえ、VSCodiumを閉じていても。あなたのコードは卵割 (Cleavage) し、1つの生命体になる。最高の創作環境を提供します!!! 1ファイル生涯日記は現実世界に降臨する。全世界の膜を双方向リンクする未来も見えている。 I, My, MeOS 🐣",
-  "version": "5.1.1416",
+  "version": "5.1.1417",
   "publisher": "lai",
   "engines": {
     "vscode": "^1.85.0"
@@ -5216,6 +5216,114 @@
       ]
     },
     "keybindings": [
+      {
+        "command": "laiMembrane.gateLogo",
+        "key": "ctrl+alt+g",
+        "mac": "ctrl+alt+g",
+        "when": "!terminalFocus"
+      },
+      {
+        "command": "laiMembrane.gate_T",
+        "key": "ctrl+alt+t",
+        "mac": "ctrl+alt+t",
+        "when": "!terminalFocus"
+      },
+      {
+        "command": "laiMembrane.gate_T_alt",
+        "key": "ctrl+alt+shift+t",
+        "mac": "ctrl+alt+shift+t",
+        "when": "!terminalFocus"
+      },
+      {
+        "command": "laiMembrane.gateFof",
+        "key": "ctrl+alt+f",
+        "mac": "ctrl+alt+f",
+        "when": "!terminalFocus"
+      },
+      {
+        "command": "laiMembrane.gateFofAlt",
+        "key": "ctrl+alt+shift+f",
+        "mac": "ctrl+alt+shift+f",
+        "when": "!terminalFocus"
+      },
+      {
+        "command": "laiMembrane.wysEye",
+        "key": "ctrl+alt+e",
+        "mac": "ctrl+alt+e",
+        "when": "!terminalFocus"
+      },
+      {
+        "command": "laiMembrane.gate_M",
+        "key": "ctrl+alt+1",
+        "mac": "ctrl+alt+1",
+        "when": "!terminalFocus"
+      },
+      {
+        "command": "laiMembrane.gate_M_alt",
+        "key": "ctrl+alt+shift+1",
+        "mac": "ctrl+alt+shift+1",
+        "when": "!terminalFocus"
+      },
+      {
+        "command": "laiMembrane.gate_e",
+        "key": "ctrl+alt+2",
+        "mac": "ctrl+alt+2",
+        "when": "!terminalFocus"
+      },
+      {
+        "command": "laiMembrane.gate_e_alt",
+        "key": "ctrl+alt+shift+2",
+        "mac": "ctrl+alt+shift+2",
+        "when": "!terminalFocus"
+      },
+      {
+        "command": "laiMembrane.gate_D",
+        "key": "ctrl+alt+3",
+        "mac": "ctrl+alt+3",
+        "when": "!terminalFocus"
+      },
+      {
+        "command": "laiMembrane.gate_D_alt",
+        "key": "ctrl+alt+shift+3",
+        "mac": "ctrl+alt+shift+3",
+        "when": "!terminalFocus"
+      },
+      {
+        "command": "laiMembrane.gate_o",
+        "key": "ctrl+alt+4",
+        "mac": "ctrl+alt+4",
+        "when": "!terminalFocus"
+      },
+      {
+        "command": "laiMembrane.gate_o_alt",
+        "key": "ctrl+alt+shift+4",
+        "mac": "ctrl+alt+shift+4",
+        "when": "!terminalFocus"
+      },
+      {
+        "command": "laiMembrane.gate_c",
+        "key": "ctrl+alt+5",
+        "mac": "ctrl+alt+5",
+        "when": "!terminalFocus"
+      },
+      {
+        "command": "laiMembrane.gate_c_alt",
+        "key": "ctrl+alt+shift+5",
+        "mac": "ctrl+alt+shift+5",
+        "when": "!terminalFocus"
+      },
+      {
+        "command": "laiMembrane.gate_k",
+        "key": "ctrl+alt+6",
+        "mac": "ctrl+alt+6",
+        "when": "!terminalFocus"
+      },
+      {
+        "command": "laiMembrane.gate_k_alt",
+        "key": "ctrl+alt+shift+6",
+        "mac": "ctrl+alt+shift+6",
+        "when": "!terminalFocus"
+      },
       {
         "command": "laiMembrane.gateHistBack",
         "key": "ctrl+alt+left",
