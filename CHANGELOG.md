@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1397 (2026-12-16)
+- Fixed: after you moved Split Editor up, the buttons meant to sit to its right vanished from the tab bar and a button from … took their place. VS Code keeps the first items in order and cuts the rest, and the buttons in … came before them. They now come after every seat.
+- Added: Navigate Me's ← Back and → Forward as tab bar buttons. ← Back takes the first seat, close to the window's own back and forward buttons. → Forward waits at the end of the list for you to move it up if you want it. Both work even when Me Dock is closed.
+
 ### v5.1.1396 (2026-12-16)
 - Changed: Split Editor is now a tile in the tab bar seat puzzle too. Clicking it moves it up one place, so the buttons after it really appear to its right in the tab bar. Clicking it at the top sends it back after the last seat.
 
