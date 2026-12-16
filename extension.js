@@ -16913,7 +16913,8 @@ function meosGateSeatItems(hid) { hid = hid || new Set(); const q = meosGateSeat
   const rest = O.filter(X => X !== 'S' && !shown.includes(X) && !fill.includes(X)).map(X => over.includes(X) ? { key: X, label: MEOS_GATE_SEAT_LAB[X], note: 'seat ' + (q.indexOf(X) + 1) + ' · no room in the tab bar (Split Editor takes a place) · click to move it up one', img: meosGateSeatImg(X), emo: X, on: false } : it(X, q.indexOf(X)));   // v5.1.1395: 線の下も13個の1列の順のまま(押すと1つずつ上がるのが見える)
   if (!split) rest.unshift({ key: 'split', label: 'Split Editor (VS Code)', note: 'hidden · to show it again: right-click a button in the tab bar → Split Editor Right (or Reset Menu)', img: meosShelfImg('gate/split.svg'), emo: '◫', on: false });   // ★v5.1.1399(俊克 am09:59): 隠したら線の下へ・戻し方を書く
   if (rest.length) { rest[0].sep = out.length > 0; out.push(...rest); }
-  if (out.length) out[0].sep = true;   // ★v5.1.1394(俊克 1393 改良2): 2つの操作は一番上へ・「Empty all seats」は何をするか分からない→ Re-customize(席を空にして選び直す)
+  if (out.length) { out[0].sep = true; out[0].hd = 'Tab bar (max 8) ●'; }   // ★v5.1.1400(俊克 am10:31「タブバーが最大8個と言うことを橙丸のそばに」): ● の列の上に見出し
+  // ★v5.1.1394(俊克 1393 改良2): 2つの操作は一番上へ・「Empty all seats」は何をするか分からない→ Re-customize(席を空にして選び直す)
   out.unshift({ key: 'reset', label: 'Back to default', note: 'undo your customizing: ←, left red, right red, Ⓣ, ♥, #️⃣✒️, M', img: '', emo: '↺' }, { key: 'clear', label: 'Re-customize', note: 'start again from the plain order (left red, bookmark red, right red, Ⓣ, ♥, M, e, D, o, c, k, ↩, #️⃣✒️, ←, →), then move up the ones you want', img: '', emo: '∅' });
   return out; }
 async function meosGateSeatPress(key) { if (key === 'split') { meosDbg('[gate] Split Editor の行= 右端に固定・何もしない'); return; } /* v5.1.1399: 右端固定に戻した。 ★v5.1.1396(俊克 1395 バグ1): Split Editor の行も1つ上へ動く(1395 は何もしなかった) */ if (key.startsWith('unhide:')) { const X = key.slice(7); try { await vscode.commands.executeCommand('menu.resetHiddenStates'); meosDbg('[gate] Hide を解いた(Reset All Menus) ← ' + X); } catch (e) { meosDbg('[gate] Hide を解けない ' + (e && e.message)); } await new Promise(r => setTimeout(r, 400)); return; } await meosGateSeatToggle(key); }   // VS Code に1つだけ解く口は無い= 全部の Hide を解く
@@ -34741,6 +34742,7 @@ body.meos-optx .hp-red{display:none!important}   /* v4.2.567: 緑の × を出�
 .stop-menu .sm-ic{flex:0 0 28px;height:26px;display:flex;align-items:center;justify-content:center}.stop-menu .sm-ic img{max-width:28px;max-height:26px;display:block}
 .stop-menu .sm-tx{flex:1 1 auto;min-width:0}.stop-menu .sm-nt{display:block;font-size:10px;font-weight:400;opacity:.75}.stop-menu .sm-ck{flex:0 0 auto;color:#e0803a}
 .stop-menu .sm-sep{height:1px;margin:5px 6px;background:rgba(224,128,58,.6)}
+.sm-hd{font-size:11px;font-weight:700;color:#e0803a;text-align:right;padding:1px 9px 2px 0}
 .stop-menu .sm-scroll{overflow-y:auto;overscroll-behavior:contain;padding-right:4px;scrollbar-color:auto;scrollbar-width:auto}.stop-menu .sm-scroll::-webkit-scrollbar{width:12px}.stop-menu .sm-scroll::-webkit-scrollbar-track{background:rgba(224,128,58,.15);border-radius:5px}.stop-menu .sm-scroll::-webkit-scrollbar-thumb{background:#e0803a;border-radius:5px;border:2px solid #fff1cf}.stop-menu .sm-scroll::-webkit-scrollbar-thumb:hover{background:#c4621c}   /* v5.1.1381(俊克 1380「下にスクロールできない」) */
 .stop-menu .sm-ul{position:absolute;left:-16px;top:-38px;width:70px;height:42px;overflow:visible;pointer-events:none}   /* v5.1.1379: タブバーの席の選び器= Me Dock の一番上・突起は左上(タブバー)へ */
 .title-file-pop{display:none;position:absolute;top:calc(100% + 4px);left:0;z-index:40;min-width:260px;max-width:420px;padding:4px;border:1px solid var(--meos-frame);border-radius:6px;background:var(--vscode-editorWidget-background,var(--vscode-editor-background));box-shadow:0 3px 10px rgba(0,0,0,.35)}
@@ -40023,7 +40025,7 @@ function f(){return S.lo&&S.hi&&S.hi.c-S.lo.c>60?(S.hi.s-S.lo.s)/(S.hi.c-S.lo.c)
 function mapY(sy){if(sy===null||sy===undefined||!S.last)return null;const y=S.last.c+(sy-S.last.s)/f()+fix();return y>-40&&y<window.innerHeight+40?y:null;}
 function close(tell){if(!el)return;el.remove();el=null;if(tell)vscode.postMessage({type:'stopMenuGone',id:cur});}
 function open(m){close(false);cur=m.id;el=document.createElement('div');el.className='stop-menu';el.id='stop-menu';
-for(const it of m.items){if(it.sep){const h=document.createElement('div');h.className='sm-sep';el.appendChild(h);}
+for(const it of m.items){if(it.sep){const h=document.createElement('div');h.className='sm-sep';el.appendChild(h);}if(it.hd){const h=document.createElement('div');h.className='sm-hd';h.textContent=it.hd;el.appendChild(h);}
 const r=document.createElement('div');r.className='sm-row'+(it.on?' sm-now':'')+(it.off?' sm-off':'');const ic=document.createElement('span');ic.className='sm-ic';if(it.img){const g=document.createElement('img');g.src=it.img;g.draggable=false;ic.appendChild(g);}else ic.textContent=it.emo;r.appendChild(ic);
 const tx=document.createElement('span');tx.className='sm-tx';tx.textContent=it.label;if(it.note){const n=document.createElement('span');n.className='sm-nt';n.textContent=it.note;tx.appendChild(n);}r.appendChild(tx);
 if(it.on){const c=document.createElement('span');c.className='sm-ck';c.textContent='●';r.appendChild(c);}

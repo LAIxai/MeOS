@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1400 (2026-12-16)
+- Changed: the tab bar seat menu now says "Tab bar (max 8) ●" above the orange dots, so you can see that the tab bar shows at most eight buttons.
+
 ### v5.1.1399 (2026-12-16)
 - Changed: Split Editor stays at the right end of the tab bar again. Its row in the seat menu now tells you how to hide it: right-click it in the tab bar and choose Hide 'Split Editor Right'. Once hidden, it moves to the lower list and tells you how to bring it back.
 
