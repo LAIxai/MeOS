@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1414 (2026-12-16)
+- Changed: Back to default in the tab bar seat menu now says "also brings back hidden buttons" instead of "undoes Hide too".
+
 ### v5.1.1413 (2026-12-16)
 - Changed: the view mode button in the tab bar seat menu is named "Editor Mode".
 

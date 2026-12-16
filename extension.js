@@ -16920,7 +16920,7 @@ function meosGateSeatItems(hid) { hid = hid || new Set(); const q = meosGateSeat
   if (rest.length) { rest[0].sep = out.length > 0; out.push(...rest); }
   if (out.length) { out[0].sep = true; out[0].hd = 'Tab bar (max 8) ●'; }   // ★v5.1.1400(俊克 am10:31「タブバーが最大8個と言うことを橙丸のそばに」): ● の列の上に見出し
   // ★v5.1.1394(俊克 1393 改良2): 2つの操作は一番上へ・「Empty all seats」は何をするか分からない→ Re-customize(席を空にして選び直す)
-  out.unshift({ key: 'reset', label: 'Back to default', note: 'undoes Hide too', img: '', emo: '↺' }, { key: 'clear', label: 'Re-customize', note: 'plain order', img: '', emo: '∅' });
+  out.unshift({ key: 'reset', label: 'Back to default', note: 'also brings back hidden buttons'   /* v5.1.1414(俊克 1413 質問1「undoes Hide too は意味が伝わる?」): 右クリックの Hide を知らない人にも結果で */, img: '', emo: '↺' }, { key: 'clear', label: 'Re-customize', note: 'plain order', img: '', emo: '∅' });
   return out; }
 async function meosGateSeatPress(key) { if (key === 'split') { meosDbg('[gate] Split Editor の行= 右端に固定・何もしない'); return; } /* v5.1.1399: 右端固定に戻した。 ★v5.1.1396(俊克 1395 バグ1): Split Editor の行も1つ上へ動く(1395 は何もしなかった) */ if (key.startsWith('unhide:')) { const X = key.slice(7); try { await vscode.commands.executeCommand('menu.resetHiddenStates'); meosDbg('[gate] Hide を解いた(Reset All Menus) ← ' + X); } catch (e) { meosDbg('[gate] Hide を解けない ' + (e && e.message)); } await new Promise(r => setTimeout(r, 400)); return; } await meosGateSeatToggle(key); }   // VS Code に1つだけ解く口は無い= 全部の Hide を解く
 async function meosGateSeatPick(sy, ed0) { try { const ed = ed0 || vscode.window.activeTextEditor || null;
