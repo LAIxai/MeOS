@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1409 (2026-12-16)
+- Changed: in the tab bar seat menu, buttons without a seat now say "in the ⋯ menu" instead of "in …", so it is clear they wait in the ⋯ menu at the right end of the tab bar.
+
 ### v5.1.1408 (2026-12-16)
 - Changed: shorter button names in the tab bar seat menu (Diary Start, Diary Bookmark, Diary End, Today, Back, Forward, Split Editor), so each fits on one line next to its icon.
 

@@ -16907,7 +16907,7 @@ function meosGateHiddenKeys() { return new Promise(res => { try { if (Date.now()
   } catch (_) { res(new Set()); } }); }
 function meosGateSeatItems(hid) { hid = hid || new Set(); const q = meosGateSeatGet(), O = meosGateOrderGet();   // v5.1.1382(俊克 pm06:47「FIFO なので、押し出される順番に並べておくべき」): 上= 席(1番=次に出る)・下= 席にいない物
   const it = (X, k) => hid.has(X) ? { key: 'unhide:' + X, label: MEOS_GATE_SEAT_LAB[X], note: (k >= 0 ? 'seat ' + (k + 1) + ' · ' : '') + 'hidden · click: show again', img: meosGateSeatImg(X), emo: X, on: false }
-    : { key: X, label: MEOS_GATE_SEAT_LAB[X], note: (k >= 0 ? 'seat ' + (k + 1) : 'in …') + (O[0] === X ? ' · click: to the end' : ''), img: meosGateSeatImg(X), emo: X, on: k >= 0 };
+    : { key: X, label: MEOS_GATE_SEAT_LAB[X], note: (k >= 0 ? 'seat ' + (k + 1) : 'in the ⋯ menu')   /* ★v5.1.1409(俊克 1408 改良1「in … は意味のない表示」): タブバー右端の ⋯ の中に居る、と言葉で */ + (O[0] === X ? ' · click: to the end' : ''), img: meosGateSeatImg(X), emo: X, on: k >= 0 };
   const split = !(hid.raw && hid.raw.has('workbench.action.splitEditor')), cap = MEOS_GATE_SEAT_N - (split ? 1 : 0);   // ★v5.1.1386(俊克 1385 バグ2): VS Code は表を最大9(…込み)に切り、Split Editor 等は必ず出して1枠を食う(workbench の overflowBehavior {maxItems:9, exempted:[splitEditor…]} を読んで確かめた)
   const vis = q.filter(X => !hid.has(X)), shown = vis.slice(0, cap), over = vis.slice(cap);
   const out = O.filter(X => shown.includes(X) || (X === 'S' && split)).map(X => X === 'S' ? null : it(X, q.indexOf(X)));   // v5.1.1396: 線の上= タブバーに見える順(Split の居場所も1列の順のまま)
