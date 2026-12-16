@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1413 (2026-12-16)
+- Changed: the view mode button in the tab bar seat menu is named "Editor Mode".
+
 ### v5.1.1412 (2026-12-16)
 - Changed: the tab bar seat menu no longer imitates button icons with emoji. The view mode button (Raw / WYSIWYW / X-ray) shows its icon only, and Back to default no longer lists the order in emoji.
 
