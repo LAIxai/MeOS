@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1420 (2026-12-17)
+- Changed: the diary, 🧠 and hippocampus bands now show their outer line on its own, as a plain stop line, and merge only the two inner lines into one. This is the same build as a normal membrane: the outer line faces the outside, where toolbars and 🚦 can stand. The ▼▲ of a start band sit on its outer line; the pictures sit on the merged inner line.
+
 ### v5.1.1419 (2026-12-17)
 - Added: Ctrl+Opt+H presses the Heading button in Me Dock, and Ctrl+Opt+L the Format button. With Shift, each turns its ↻ to pick one of the three presets. Me Dock needs to be open.
 
