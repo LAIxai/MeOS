@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1405 (2026-12-16)
+- Changed: over a button row in the tab bar seat menu, the pointer is now the open hand, so you can see the row can be dragged. It turns into the grabbing hand while you drag. Hold Cmd and the pointer becomes the pointing finger: Cmd+click moves the row up one place. A plain click no longer moves it.
+
 ### v5.1.1404 (2026-12-16)
 - Added: you can drag a row in the tab bar seat menu and drop it anywhere in the list. Clicking a row still moves it up one place.
 - Changed: the notes in the seat menu are much shorter. How to click and drag is said once, under Re-customize.
