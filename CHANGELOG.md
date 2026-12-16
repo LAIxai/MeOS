@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1401 (2026-12-16)
+- Changed: the default tab bar order is now ← Back, left red, right red, Ⓣ, M, ♥, #️⃣✒️. Your most used puzzle piece sits right of Ⓣ (Today's diary), and the view mode button sits at the right end, so you can see the current mode at a glance.
+
 ### v5.1.1400 (2026-12-16)
 - Changed: the tab bar seat menu now says "Tab bar (max 8) ●" above the orange dots, so you can see that the tab bar shows at most eight buttons.
 
