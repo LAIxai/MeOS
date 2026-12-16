@@ -94,7 +94,8 @@ somewhere new, everything ahead of you is thrown away, as in a web browser. MeOS
 Navigate Me) keep a separate trail for each file and remember only the jumps MeOS made for you: membrane links, the
 open book, 📅 and ±W/M/Y, the Line box, a ⏰ bell, TOP and EOF. A move that stays on the same screen is not added — it
 just updates the last point. And if you go back and jump somewhere new, the new point is slipped in right after where
-you are, so the places ahead of you are kept. Use MeOS's ← → to retrace your way through one long file, and
+you are, so the places ahead of you are kept. Each file keeps up to 100 points, and the trail is a ring: ← at the
+first point takes you to the last, and → at the last takes you to the first. Use MeOS's ← → to retrace your way through one long file, and
 VSCodium's to go back and forth between files.
 
 **← → from your keyboard or a controller.** MeOS's ← → are also on **Ctrl+Opt+←** and **Ctrl+Opt+→**. Put them on two

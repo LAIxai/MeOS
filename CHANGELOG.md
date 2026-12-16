@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1418 (2026-12-17)
+- Docs: the README says that MeOS's ← → keep up to 100 points per file and wrap around at either end.
+
 ### v5.1.1417 (2026-12-17)
 - Added: Ctrl+Opt shortcuts for the mGATE buttons. G = Me Dock, T = Ⓣ Today, F = ♥, E = editor mode, 1–6 = M e D o c k. With Shift, T, F and 1–6 step through the letter's marks (the same as Opt+click on the tab bar).
 
