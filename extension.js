@@ -8855,7 +8855,20 @@ async function meosOrganMigrate(ed) { try { const doc = ed && ed.document; if (!
     // v5.1.1108: 移した帯は形が変わり VS Code が畳み状態を捨てる→ 組み込んだばかりと同じ= 画面の外でも畳む
     const S2 = meosRule3Heads(doc), fr = new Set(Array.from(heads).filter(h => S2.has(h))); if (fr.size) { _meosOrganFresh.set(doc.uri.toString(), fr); setTimeout(() => { try { if (vscode.window.activeTextEditor === ed) meosAutoFoldSpecLines(ed, false); } catch (_) { } }, 400); }
   } catch (_) { } }
-async function meosOrganAutoInsert(ed) { try { await meosOrganMigrate(ed); const doc = ed && ed.document; if (!doc || doc.languageId !== 'markdown' || doc.isClosed) return; const k = doc.uri.toString(); if (_meosOrganDone.has(k)) return;
+// ★v5.1.1422(俊克 1421 バグ1「表示がおかしくなった・アイコンも消えた」): 1420 までの帯の畳み(1本目が2本目を隠す・器官の大きい畳みの頭が3本目)を、
+//   VS Code は「渡されなくなっても閉じていれば本文が変わるまで残す」= 2本目(絵の行)が隠れたまま。→ 開いた時に1度だけ、残った畳みを開け直す(大きい畳みが閉じていたら新しい頭=2本目で閉じ直す)
+const _meosBandStaleDone = new Map();
+async function meosBandUnfoldStale(ed) { try { const doc = ed && ed.document; if (!doc || doc.languageId !== 'markdown') return; const k = doc.uri.toString(); let D = _meosBandStaleDone.get(k); if (!D) _meosBandStaleDone.set(k, D = new Set());
+    const V = ed.visibleRanges || []; if (!V.length) return; const v0 = V[0].start.line, v1 = V[V.length - 1].end.line, inV = (j) => j >= v0 && j <= v1;
+    const S = meosRule3Heads(doc), R = S.role || new Map(), vis = (j) => j >= 0 && j < doc.lineCount && lineVisible(ed, j), un = [], re = [];
+    for (const h of S) { const r = R.get(h); if (!(r >= 9 && r <= 18) || D.has(h) || !inV(h) || !inV(h + 3) || !vis(h)) continue; D.add(h);   // 画面に入った帯を1度だけ見る(見えるかは画面の中でしか分からない)
+      if (!vis(h + 1)) un.push(h);
+      if (r % 2 === 1 && vis(h + 2) && !vis(h + 3)) { un.push(h + 2); re.push(h + 1); } }
+    if (!un.length) return; meosDbg('[band] 1420 までの畳みが残っていた→ 開け直す 行=' + un.map(j => j + 1).join(','));
+    await vscode.commands.executeCommand('editor.unfold', { selectionLines: un, levels: 1 });
+    if (re.length) await vscode.commands.executeCommand('editor.fold', { selectionLines: re, levels: 1 }); } catch (_) { } }
+let _meosBandStaleSub = null, _meosBandStaleT = null;
+async function meosOrganAutoInsert(ed) { try { setTimeout(() => meosBandUnfoldStale(ed), 600); if (!_meosBandStaleSub) _meosBandStaleSub = vscode.window.onDidChangeTextEditorVisibleRanges(e => { clearTimeout(_meosBandStaleT); _meosBandStaleT = setTimeout(() => meosBandUnfoldStale(e.textEditor), 400); }); await meosOrganMigrate(ed); const doc = ed && ed.document; if (!doc || doc.languageId !== 'markdown' || doc.isClosed) return; const k = doc.uri.toString(); if (_meosOrganDone.has(k)) return;
     const S = meosRule3Heads(doc), R = S.role || new Map(), all = Array.from(S).sort((x, y) => x - y), st = all.filter(h => R.get(h) === 9), en = all.filter(h => R.get(h) === 10);
     if (!st.length || !en.length) return; _meosOrganDone.add(k); if (all.some(h => R.get(h) === 15 || R.get(h) === 17)) { meosDbg('[organ] 右の帯が在る= 組み込まない'); return; }   /* ★v5.1.1339(俊克 1338 改良1「①では左脳と左海馬もできて、その中にも⏰DB」= New.md の直後にこの自動の組み込みが動いていた): 右の脳/海馬が在るファイルは、帯の並びを決めた物= 足さない */ const hasC = all.some(h => R.get(h) === 13), hasH = all.some(h => R.get(h) === 11); if (hasC && hasH) { await meosTimerDbToHippo(doc, '開いた'); return; }
     const n = doc.lineCount, ins = []; if (!hasC) ins.push({ ln: Math.min(en[en.length - 1] + 3, n), lines: meosOrganBlock('CerebralCortex', '\u2248\u2248\u2248') });

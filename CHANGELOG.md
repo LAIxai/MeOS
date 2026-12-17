@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1422 (2026-12-17)
+- Fixed: after updating from v5.1.1420, the bands' pictures were missing and a line was drawn double. VS Code kept the old folds (the outer line hiding the second line), so the picture line stayed hidden. Those leftover folds are now opened once when a band comes into view; a closed band is closed again on its new ▼ line.
+
 ### v5.1.1421 (2026-12-17)
 - Changed: the diary, 🧠 and hippocampus bands are built like a normal membrane, with no merged lines. The outer line is a plain stop line (click it for the Anywhere Toolbar; 🚦 can stand on it). The second line is the ▼ / ▲ line, with the pictures and the ▼▲ buttons, and it folds the whole band. The third line is the inner line. The three lines are drawn close together, so they still read as one band.
 - Changed: the title of a 🧠 / hippocampus start band moves to its third line (hidden while the band is closed), so it no longer wraps on the always-visible ▼ line.
