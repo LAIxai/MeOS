@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1421 (2026-12-17)
+- Changed: the diary, 🧠 and hippocampus bands are built like a normal membrane, with no merged lines. The outer line is a plain stop line (click it for the Anywhere Toolbar; 🚦 can stand on it). The second line is the ▼ / ▲ line, with the pictures and the ▼▲ buttons, and it folds the whole band. The third line is the inner line. The three lines are drawn close together, so they still read as one band.
+- Changed: the title of a 🧠 / hippocampus start band moves to its third line (hidden while the band is closed), so it no longer wraps on the always-visible ▼ line.
+
 ### v5.1.1420 (2026-12-17)
 - Changed: the diary, 🧠 and hippocampus bands now show their outer line on its own, as a plain stop line, and merge only the two inner lines into one. This is the same build as a normal membrane: the outer line faces the outside, where toolbars and 🚦 can stand. The ▼▲ of a start band sit on its outer line; the pictures sit on the merged inner line.
 
