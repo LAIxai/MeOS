@@ -52271,6 +52271,7 @@ vscode.languages.registerInlayHintsProvider(foldingSelector, {
     vscode.commands.registerCommand('laiMembrane.backspaceJoinSpecLines', handleBackspaceJoinSpecLines), // v4.0.179: 段落を結ぶ時、FC指定も結ぶ
     vscode.commands.registerCommand('laiMembrane.deleteJoinSpecLines', handleDeleteJoinSpecLines), // v4.0.183: Forward space(Delete)も同じ口へ
     vscode.commands.registerCommand('laiMembrane.toggleCurrent', toggleCurrent),
+    vscode.commands.registerCommand('laiMembrane.toggleMeCurrent', () => toggleMeDockCurrentMembrane()),   /* ★v5.1.1442(俊克 12.17 pm10:19「▼⇄▼▲ ボタンの処理にショートカットを」= Orbital2 の押下へ・Ctrl+Opt+Cmd+T) */
     vscode.commands.registerCommand('laiMembrane.foldCurrent', foldCurrent),
     vscode.commands.registerCommand('laiMembrane.unfoldCurrent', unfoldCurrent)
   ];
