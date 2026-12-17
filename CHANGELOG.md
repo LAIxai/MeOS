@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1441 (2026-12-17)
+- Fixed: on a closing band, clicking the third line (the outer line) while the toolbar was up only removed the toolbar and did not open the band lines in Raw. The "do not open in Raw" mark set when the toolbar was put there stayed on the outer line; it is now cleared when the toolbar is removed, so all three lines open in Raw, the same as on an opening band.
+
 ### v5.1.1440 (2026-12-17)
 - Changed: clicking the dotted line of an Anywhere Toolbar that sits on a band's outer line (not one of its buttons) now also removes the toolbar and opens the three band lines in Raw, the same as clicking the outer line. Before, only the dotted line opened in Raw and the toolbar sometimes stayed.
 

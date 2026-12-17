@@ -8980,10 +8980,10 @@ function meosBandOuterNoShelf(doc, o) { try { const h = meosRule3HeadOf(doc, o),
 let _meosBandRawAt = null;
 // v5.1.1439: 帯の線(外側/2本目/3本目)を Raw にする押し= 外側の線に付けた一時のツールバー(薄い点線)を消し、3本を一緒に Raw に
 async function meosBandDropTempShelf(editor, ln) { try { const d = editor.document, h = meosRule3HeadOf(d, ln), r = h >= 0 ? (meosRule3Heads(d).role || new Map()).get(h) : 0; if (!(r >= 9 && r <= 18)) return false; const st = r % 2 === 1, o = st ? h : h + 2, dot = st ? o - 1 : o + 1;
-    _meosBandRawAt = { u: d.uri.toString() + ' ', line: ln };
+    _meosBandRawAt = { u: d.uri.toString() + ' ', line: ln }; _refNoRawLine = -1; _refNoRawUri = '';   /* ★v5.1.1441(俊克 1440 改良1「閉じの3本目を押すとツールバーだけ消えて Raw にならない」= ツールバーを出した時の「Raw にしない」(外側の線)が残っていた)→ ここで外す */
     if (dot < 0 || dot >= d.lineCount || !meosShelfIsFaintDot(d, dot) || !meosShelfHeadAt(d, st ? dot : o)) return false;
     const we = new vscode.WorkspaceEdit(); we.delete(d.uri, new vscode.Range(dot, 0, dot + 1, 0)); await meosShelfEditNoHist(editor, () => vscode.workspace.applyEdit(we), dot, -1); _meosBandRawAt = { u: d.uri.toString() + ' ', line: editor.selection.active.line };
-    meosDbg('[band] 帯の線を Raw に= 外側の一時のツールバー(点線 行' + (dot + 1) + ')を消した'); meosApplyTimerLineDecorations(editor); return true; } catch (_) { return false; } }
+    meosDbg('[band] 帯の線を Raw に= 外側の一時のツールバー(点線 行' + (dot + 1) + ')を消した'); meosApplyTimerLineDecorations(editor); try { refresh(editor); } catch (_) { } return true; } catch (_) { return false; } }
 function meosBandOuterShelfUp(editor, o) { const d = editor.document; setRefNoRaw(d, o); if (o === 0 && meosRule3HeadOf(d, o) === o) { meosDbg('[band] 開始の外側の線がファイルの1行目= 上に棚の場所が無い→ ツールバーは出さない'); return; }   /* ★v5.1.1436(俊克 1435「膜が1行目に書かれている時は、ツールバーをそこに表示する必要は無い」) */
   setTimeout(async () => { try { await meosShelfFollow(editor); let c = editor.selection.active.line; if (c >= 2 && meosShelfHeadAt(d, c - 1)) { c = c - 2; editor.selection = new vscode.Selection(c, 0, c, 0); meosDbg('[band] ツールバーの2段目は外側の線に描く= カーソルを棚の上(行' + (c + 1) + ')へ'); }   /* ★v5.1.1436(俊克 1435 バグ1「3行目の二重実線をクリックすると、ツールバーの2段目が出ない」= 2段目は外側の線の行に描くが、カーソルがその行に残っていた) */
       setRefNoRaw(d, editor.selection.active.line); meosApplyTimerLineDecorations(editor); } catch (_) { } }, 150); meosDbg('[band] 外側の線(行' + (o + 1) + ')を押した= Raw にせずツールバー'); }
