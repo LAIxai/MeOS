@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1424 (2026-12-17)
+- Changed: a band's membrane now runs from the start band's second line (▼) to the end band's second line (▲), like a normal membrane. The two outer lines are only attached to it, so a closed band shows its outer line, the ▼ line and the outer end line.
+
 ### v5.1.1423 (2026-12-17)
 - Fixed: pressing a band's ▼ folded its first and second lines instead of the contents. A fold left over from v5.1.1420 was still known to VS Code and was picked first; it is now dropped before the band folds.
 
