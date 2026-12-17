@@ -30932,6 +30932,29 @@ async function meosFocusBack(editor, sel) {
     return editor;
   }
 }
+// ★v5.1.1445(俊克 12.17 pm11:45「見出しボタンのショートカットより、#や##だけで出るのが Markdown の利点。『##wg 』と打つと緑、『##wr 』で赤。w は文字色の白」):
+//   行が `#`〜`###` ＋ 文字色1字 ＋ 地の色1字 ＋ 空白 だけになった瞬間= 見出しボタンと同じ物(insertFormatTemplate)に書き直す。
+//   色の1字= 英語の頭文字。ぶつかる所は w=白(ワインは m)・k=黒(印刷の CMYK の K)・e=灰(grEy)・i=桃(pInk)。地は無彩色(白黒灰)を持たない(FMT_BG と同じ)
+const MEOS_HEAD_TYPE_FG = { w: '白', k: '黒', e: '灰', r: '赤', o: '橙', y: '黄', g: '緑', b: '青', p: '紫', i: '桃', n: '紺', a: '水', m: 'ワイン' };
+const MEOS_HEAD_TYPE_BG = { r: '赤', o: '橙', y: '黄', g: '緑', b: '青', p: '紫', i: '桃', n: '紺', a: '水', m: 'ワイン' };
+function meosHeadTypeWatch(e) {
+  try {
+    if (e.reason || !e.contentChanges || e.contentChanges.length !== 1) return;   // 取り消し/やり直し・貼り付けの塊では動かない
+    const c = e.contentChanges[0]; if (c.text !== ' ' && c.text !== '　') return;
+    const ed = vscode.window.activeTextEditor; if (!ed || ed.document !== e.document) return;
+    if (!/^(markdown|plaintext)$/.test(e.document.languageId)) return;
+    const ln = c.range.start.line, t = e.document.lineAt(ln).text, m = /^(#{1,3})([a-z])([a-z])[ 　]$/.exec(t);
+    if (!m) return; const fg = MEOS_HEAD_TYPE_FG[m[2]], bg = MEOS_HEAD_TYPE_BG[m[3]]; if (!fg || !bg) return;
+    setTimeout(async () => { try {
+      if (vscode.window.activeTextEditor !== ed || ed.document.lineAt(ln).text !== t) return;
+      await ed.edit(b => b.replace(ed.document.lineAt(ln).range, ''), { undoStopBefore: true, undoStopAfter: false });
+      ed.selection = new vscode.Selection(ln, 0, ln, 0);
+      await insertFormatTemplate('heading', ed, fg, bg, m[1].length, { head: true, bullet: false });
+      { const tx = ed.document.lineAt(ln).text, hm = /^(#{1,3} )Heading$/.exec(tx); if (hm) ed.selection = new vscode.Selection(ln, hm[1].length, ln, tx.length); }   /* 打ち続けた字が題になる= 仮の Heading を選んでおく */
+      meosDbg('[headType] ' + t.trim() + ' → H' + m[1].length + ' (' + fg + '/' + bg + ') 行' + (ln + 1));
+    } catch (x) { meosDbg('[headType] 失敗 ' + x); } }, 0);
+  } catch (_) { }
+}
 async function insertFormatTemplate(kind, editor, fg, bg, level, opt) {
   // ★v4.0.254: 包み(`***…***` 等)の**一部**を選んで押したなら、割って3つにする(俊克の(3))。
   //   ★**必ず `meosEnsureInlineBeforeEdit` より前**に置く= その後ではFC行が行末へ畳み戻されていて、
@@ -52271,7 +52294,8 @@ vscode.languages.registerInlayHintsProvider(foldingSelector, {
     vscode.commands.registerCommand('laiMembrane.backspaceJoinSpecLines', handleBackspaceJoinSpecLines), // v4.0.179: 段落を結ぶ時、FC指定も結ぶ
     vscode.commands.registerCommand('laiMembrane.deleteJoinSpecLines', handleDeleteJoinSpecLines), // v4.0.183: Forward space(Delete)も同じ口へ
     vscode.commands.registerCommand('laiMembrane.toggleCurrent', toggleCurrent),
-    vscode.commands.registerCommand('laiMembrane.toggleMeCurrent', () => toggleMeDockCurrentMembrane()),   /* ★v5.1.1442(俊克 12.17 pm10:19「▼⇄▼▲ ボタンの処理にショートカットを」= Orbital2 の押下へ・Ctrl+Opt+Cmd+T) */
+    vscode.commands.registerCommand('laiMembrane.toggleMeCurrent', () => toggleMeDockCurrentMembrane()),
+    vscode.workspace.onDidChangeTextDocument(meosHeadTypeWatch),   /* ★v5.1.1445: 「##wg 」で見出し */   /* ★v5.1.1442(俊克 12.17 pm10:19「▼⇄▼▲ ボタンの処理にショートカットを」= Orbital2 の押下へ・Ctrl+Opt+Cmd+T) */
     vscode.commands.registerCommand('laiMembrane.foldCurrent', foldCurrent),
     vscode.commands.registerCommand('laiMembrane.unfoldCurrent', unfoldCurrent)
   ];

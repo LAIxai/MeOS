@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1445 (2026-12-17)
+- Added: type a heading with its colors. At the start of a line, type `#`, `##` or `###`, then one letter for the text color and one letter for the background, then a space: `##wg ` becomes a level-2 heading in white on green, `##wr ` white on red. The line becomes the same heading the heading button makes, with "Heading" selected so you can type the title over it.
+  - Letters: w white, k black, e gray, r red, o orange, y yellow, g green, b blue, p purple, i pink, n navy, a aqua, m maroon. The background has no white, black or gray.
+
 ### v5.1.1444 (2026-12-17)
 - Changed (menu bar): the large copy of the mGATE button now drops down as soon as the pointer comes into the area the copy covers (from the top of the menu bar down to the bottom of the copy), not only when the pointer is on the small button.
 
