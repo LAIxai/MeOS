@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1444 (2026-12-17)
+- Changed (menu bar): the large copy of the mGATE button now drops down as soon as the pointer comes into the area the copy covers (from the top of the menu bar down to the bottom of the copy), not only when the pointer is on the small button.
+
 ### v5.1.1443 (2026-12-17)
 - Added (menu bar): the mGATE button at the left end of the menu bar is small, so when the pointer comes onto it, a large copy of the button now drops down right below it. The whole copy can be clicked: click brings the editor to the front or starts it, Cmd+click quits it, Shift+click hides the copy. The copy hides right after it is clicked, or 0.3 seconds after the pointer leaves both buttons. The rest of the old drop-down (puzzle pieces, ♥, 📌, ✏️) stays hidden.
 
