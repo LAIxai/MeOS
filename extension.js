@@ -45885,7 +45885,7 @@ function meosRawLines(editor, skipCaret, caretAt) {
     for (const ln of Array.from(out)) {
       if (_meosDdEdit.size && _meosDdEdit.has(_edU + ln)) continue;   // v5.1.722: 窓の中で直している⏰行は膜の▼▲・バッジ行へ広げない
       { const _g = meosGhostFoldMate(editor.document, ln); if (_g) for (let l = _g.from; l <= _g.to; l++) out.add(l); }   // v5.1.861: 👻の行を畳み込んだ頭(⋯の行・停止線)に居る= 隠した行とFC行も生(1回のクリックで見える)
-      { const _r3 = meosRule3HeadOf(editor.document, ln); if (_r3 >= 0 && meosRule3Member(editor.document, ln)) for (let l = _r3; l <= _r3 + 2; l++) if (meosRule3Member(editor.document, l) || l === 0) out.add(l); }   /* ★v5.1.1437(俊克 1436 改良1「1行目から日記線膜が始まっている時は、2行目を押したら1行目も Raw に」): 上に棚の場所が無い外側の線は帯と一緒に Raw */   /* ★v5.1.1433(俊克 1432 改良1「外側の停止線は中立地帯」): 外側の線(開始の1本目・閉じの3本目)は帯の仲間でない= 居ても帯を Raw にせず、帯の中に居ても外側の線は Raw にしない */   // ★v5.1.1025(1024 改良4「開始の印は1行ずつRawになる→3つを同時にRawに・1つだけ消せるように」)
+      { const _r3 = meosRule3HeadOf(editor.document, ln); if (_r3 >= 0 && (meosRule3Member(editor.document, ln) || ln === 0)) for (let l = _r3; l <= _r3 + 2; l++) if (meosRule3Member(editor.document, l) || l === 0) out.add(l); }   /* ★v5.1.1437(俊克 1436 改良1「1行目から日記線膜が始まっている時は、2行目を押したら1行目も Raw に」): 上に棚の場所が無い外側の線は帯と一緒に Raw・v5.1.1438(1437 改良1): 1行目を押した時も1〜3行目を同時に */   /* ★v5.1.1433(俊克 1432 改良1「外側の停止線は中立地帯」): 外側の線(開始の1本目・閉じの3本目)は帯の仲間でない= 居ても帯を Raw にせず、帯の中に居ても外側の線は Raw にしない */   // ★v5.1.1025(1024 改良4「開始の印は1行ずつRawになる→3つを同時にRawに・1つだけ消せるように」)
       const m = meosFcMate(editor.document, ln);
       { const _fm = meosFusenMateLines(editor.document, ln); if (_fm) for (let l = _fm.from; l <= _fm.to; l++) out.add(l); }   // v5.1.710: 付箋の縁に居る= 付箋ごと生
       if (m) for (const l of (m.lines || [])) if (l >= 0) out.add(l);

@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1438 (2026-12-17)
+- Changed: for an opening band on the first line of the file, clicking the outer line now opens all three lines in Raw together, the same as clicking the ▼ line.
+
 ### v5.1.1437 (2026-12-17)
 - Changed: when an opening band starts on the first line of the file, its outer line has no room for a toolbar, so it acts as part of the band for Raw: clicking it opens it in Raw, and clicking the band's ▼ line opens the outer line in Raw together with the band lines.
 
