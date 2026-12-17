@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1450 (2026-12-18)
+- Fixed: the #️⃣✒️ button on the Anywhere Toolbar had a large dark square around it (a ring painted in the editor background color) that covered the diary logo below. The ring is gone; the button keeps its own gray border.
+
 ### v5.1.1449 (2026-12-18)
 - Fixed: `〜〜text〜〜` (full-width) followed by a space, with no color letters, stayed as typed. It now becomes a plain `~~text~~`, the same as typing `~~` yourself (no FC comment), and the space stays.
 
