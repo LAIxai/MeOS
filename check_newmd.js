@@ -62,7 +62,7 @@ Module._load = function (request) { if (request === 'vscode') return stub; retur
 
 const SRC = path.join(__dirname, 'extension.js');
 const TMP = path.join(require('os').tmpdir(), 'meos_check_newmd_' + process.pid + '.js');
-fs.writeFileSync(TMP, fs.readFileSync(SRC, 'utf8') + '\nmodule.exports.__t = { meosBandOuterNoShelf, meosShelfHeads, meosShelfFollow0, meosShelfHeadAt, MEOS_SHELF_ADD_LINE, meosRule3Member, meosRule3Heads, meosOrganBandMember, meosShelfAboveOpen, meosMembraneLayer, meosOrganAutoInsert, meosTimerDbMovePlan, meosTimerDbLineOf, meosNewMdAddTimerDb, createNewMdFile, meosNewMdDiarySample, meosNewMdBand, meosDiaryRange, meosOrganRRange, meosOrganHeads, meosDiaTodayRange, meosSigLabels, MEOS_TIMER_DB_PREFIX, meosSigPut, meosSigLabels, meosSigParse, meosSigOwn, meosSigList, meosPzSigWatch, meosPuzzleFSet, meosSigDelete, cycleCurrentMembrane, meosApplyTimerLineDecorations, meosStopBtnSpots, collectPairs, meosRule3Heads, meosFofChipClick, meosDiaTodayRange, makeDecorations, applyPrettyLabels, meosPuzzleFSet, meosSigBoomCol, setCtx: (c) => { extensionContext = c; } };\n', 'utf8');
+fs.writeFileSync(TMP, fs.readFileSync(SRC, 'utf8') + '\nmodule.exports.__t = { meosBandDropTempShelf, meosBandOuterNoShelf, meosShelfHeads, meosShelfFollow0, meosShelfHeadAt, MEOS_SHELF_ADD_LINE, meosRule3Member, meosRule3Heads, meosOrganBandMember, meosShelfAboveOpen, meosMembraneLayer, meosOrganAutoInsert, meosTimerDbMovePlan, meosTimerDbLineOf, meosNewMdAddTimerDb, createNewMdFile, meosNewMdDiarySample, meosNewMdBand, meosDiaryRange, meosOrganRRange, meosOrganHeads, meosDiaTodayRange, meosSigLabels, MEOS_TIMER_DB_PREFIX, meosSigPut, meosSigLabels, meosSigParse, meosSigOwn, meosSigList, meosPzSigWatch, meosPuzzleFSet, meosSigDelete, cycleCurrentMembrane, meosApplyTimerLineDecorations, meosStopBtnSpots, collectPairs, meosRule3Heads, meosFofChipClick, meosDiaTodayRange, makeDecorations, applyPrettyLabels, meosPuzzleFSet, meosSigBoomCol, setCtx: (c) => { extensionContext = c; } };\n', 'utf8');
 let T; try { T = require(TMP).__t; } finally { try { fs.unlinkSync(TMP); } catch (_) { } }
 const gs = new Map(); T.setCtx({ globalState: { get: (k, d) => gs.has(k) ? gs.get(k) : d, update: (k, v) => { gs.set(k, v); return Promise.resolve(); } }, globalStorageUri: { fsPath: '/tmp/x/y' } });
 // ---- 偽エディタ(範囲を無視しない=v4.0.214の教訓「試験装置that嘘をつく」) -------------------------
@@ -103,7 +103,7 @@ const n0 = new Date();
     ed.edit = async (fn) => { const ops = []; fn({ insert: (p, t) => ops.push([p, t]), replace: (r, t) => ops.push([r.start, t, r.end]), delete: () => { } }); ops.sort((x, y) => y[0].line - x[0].line || y[0].character - x[0].character); for (const [p, t, e] of ops) { const L = lines[p.line] || '', a = L.slice(0, p.character) + t + (e ? L.slice(e.character) : L.slice(p.character)); lines.splice(p.line, 1, ...a.split('\n')); } ed.document.version++; return true; };
     return { ed, lines }; };
   let cur = null;
-  stub.workspace.applyEdit = async (we) => { const lines = cur.lines; for (const o of we.ops) { if (o[0] === 'i') { const p = o[1], L = lines[p.line] || '', a = L.slice(0, p.character) + o[2] + L.slice(p.character); lines.splice(p.line, 1, ...a.split('\n')); } } cur.ed.document.version++; return true; };
+  stub.workspace.applyEdit = async (we) => { const lines = cur.lines; for (const o of we.ops) { if (o[0] === 'i') { const p = o[1], L = lines[p.line] || '', a = L.slice(0, p.character) + o[2] + L.slice(p.character); lines.splice(p.line, 1, ...a.split('\n')); } else if (o[0] === 'd' && o[1].start.character === 0 && o[1].end.character === 0) lines.splice(o[1].start.line, o[1].end.line - o[1].start.line); } cur.ed.document.version++; return true; };
   stub.window.activeTextEditor = null;
   for (const lv of [1, 2, 3]) { cur = mk(); const { ed, lines } = cur; stub.window.activeTextEditor = ed; await T.meosNewMdDiarySample(ed, lv); const D = ed.document;
     const dr = T.meosDiaryRange(D), hr = T.meosOrganRRange(D, 'hipR'), tr = T.meosDiaTodayRange(D), db = lines.findIndex(t => t.indexOf(T.MEOS_TIMER_DB_PREFIX) >= 0), td = lines.findIndex(t => t.indexOf('Today: ') === 0);
@@ -130,7 +130,8 @@ const n0 = new Date();
       const nos0 = T.meosBandOuterNoShelf(D, h); const n0 = lines.length; ed.selection = new stub.Selection(h, 0, h, 0); ed.visibleRanges = [{ start: { line: 0 }, end: { line: lines.length - 1 } }]; await T.meosShelfFollow0(ed); const R1 = T.meosRule3Heads(D), h1 = Array.from(R1).filter(x => R1.role.get(x) === 9)[0];
       ok(lines.length === n0 + 1 && lines[h] === T.MEOS_SHELF_ADD_LINE && h1 === h + 1 && T.meosShelfHeadAt(D, h), '★v5.1.1434 日記の開始の外側の線に着地= 上に点線を足して棚(帯はそのまま)', { n0, n: lines.length, l: lines.slice(h, h + 4), h1 });
       ok(nos0 === (h !== 0) && T.meosBandOuterNoShelf(D, h + 1) === false, '★v5.1.1435/1437 外側の線= ツールバーが無い時だけ「Raw にせずツールバー」(ファイルの1行目の帯は出さない= ふつうに Raw)', { nos0, after: T.meosBandOuterNoShelf(D, h + 1) });
-      lines.splice(h, 1); ed.document.version++; }
+      ed.selection = new stub.Selection(h + 1, 0, h + 1, 0); const dr = await T.meosBandDropTempShelf(ed, h + 1); const R2 = T.meosRule3Heads(D), h2 = Array.from(R2).filter(x => R2.role.get(x) === 9)[0];
+      ok(dr === true && lines.length === n0 && h2 === h, '★v5.1.1439 ツールバーが在る外側の線を押した= 一時の点線を消す(帯は元の行)', { dr, n: lines.length, n0, h2 }); }
     require('fs').writeFileSync(require('path').join(process.env.SCR || '/tmp', 'newmd9.md'), txt); }
   console.log(ng ? 'NG ' + ng : '全項目 PASS'); process.exit(ng ? 1 : 0);
 })();

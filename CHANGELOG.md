@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1439 (2026-12-17)
+- Changed: when the Anywhere Toolbar sits on a band's outer line, clicking the outer line or the band's ▼ / ▲ line removes the toolbar (its temporary dotted line) and opens all three band lines in Raw together. Clicking the ▼ / ▲ line also opens the outer line in Raw with the band lines.
+
 ### v5.1.1438 (2026-12-17)
 - Changed: for an opening band on the first line of the file, clicking the outer line now opens all three lines in Raw together, the same as clicking the ▼ line.
 
