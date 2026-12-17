@@ -129,7 +129,7 @@ const n0 = new Date();
     { const R0 = T.meosRule3Heads(D), h = Array.from(R0).filter(x => R0.role.get(x) === 9)[0]; ok(!T.meosShelfHeads(D).some(x => x === h || x === h + 1), '★v5.1.1434 帯の外側＋2本目は棚に数えない', { h, hs: T.meosShelfHeads(D) });
       const nos0 = T.meosBandOuterNoShelf(D, h); const n0 = lines.length; ed.selection = new stub.Selection(h, 0, h, 0); ed.visibleRanges = [{ start: { line: 0 }, end: { line: lines.length - 1 } }]; await T.meosShelfFollow0(ed); const R1 = T.meosRule3Heads(D), h1 = Array.from(R1).filter(x => R1.role.get(x) === 9)[0];
       ok(lines.length === n0 + 1 && lines[h] === T.MEOS_SHELF_ADD_LINE && h1 === h + 1 && T.meosShelfHeadAt(D, h), '★v5.1.1434 日記の開始の外側の線に着地= 上に点線を足して棚(帯はそのまま)', { n0, n: lines.length, l: lines.slice(h, h + 4), h1 });
-      ok(nos0 === true && T.meosBandOuterNoShelf(D, h + 1) === false, '★v5.1.1435 外側の線= ツールバーが無い時だけ「Raw にせずツールバー」', { nos0, after: T.meosBandOuterNoShelf(D, h + 1) });
+      ok(nos0 === (h !== 0) && T.meosBandOuterNoShelf(D, h + 1) === false, '★v5.1.1435/1437 外側の線= ツールバーが無い時だけ「Raw にせずツールバー」(ファイルの1行目の帯は出さない= ふつうに Raw)', { nos0, after: T.meosBandOuterNoShelf(D, h + 1) });
       lines.splice(h, 1); ed.document.version++; }
     require('fs').writeFileSync(require('path').join(process.env.SCR || '/tmp', 'newmd9.md'), txt); }
   console.log(ng ? 'NG ' + ng : '全項目 PASS'); process.exit(ng ? 1 : 0);

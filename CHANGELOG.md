@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1437 (2026-12-17)
+- Changed: when an opening band starts on the first line of the file, its outer line has no room for a toolbar, so it acts as part of the band for Raw: clicking it opens it in Raw, and clicking the band's ▼ line opens the outer line in Raw together with the band lines.
+
 ### v5.1.1436 (2026-12-17)
 - Fixed: clicking an opening band's outer line brought up only the first row of the Anywhere Toolbar. The second row is drawn on the outer line, where the cursor stayed. The cursor now moves to the line above the toolbar.
 - Changed: when an opening band starts on the first line of the file, clicking its outer line no longer adds a toolbar there (there is no room above it).
