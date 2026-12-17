@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1434 (2026-12-17)
+- Fixed: clicking a band's outer line did not bring up the Anywhere Toolbar. MeOS counted the outer line and the band's second line as a toolbar that was already there, but did not draw it, so it never added one. Band lines are no longer counted as a toolbar, and clicking the outer line now puts the toolbar there (above it for an opening band, below it for a closing band).
+
 ### v5.1.1433 (2026-12-17)
 - Changed: the outer line of a band (the first line of an opening band, the third line of a closing band) is now neutral ground, like any plain stop line. Clicking it no longer turns the whole band to Raw, so the Anywhere Toolbar and 🚦 can appear there; the toolbar's second line goes above an opening band's outer line, never between band lines. The outer line may be changed to another kind with its ↻ — the band is still recognized (double lines `===` remain the default for the diary).
 - Fixed: on a band, the line after the titled line (the diary's opening inner line, and the outer line of a closing band) sat one row too low, because the titled line wraps at the wrap column. When that line is likely to wrap, the next line is now raised one more row.

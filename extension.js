@@ -8923,7 +8923,11 @@ function meosHippoTarget(doc) { try { const r = meosHippoRange(doc); if (!r) ret
 function meosIsTwoDotRule(doc, i) { try { return i >= 0 && i < doc.lineCount && meosShelfIsRule(doc, i) && meosStopKindOf(doc.lineAt(i).text) === 3; } catch (_) { return false; } }
 function meosNoShelfLine(doc, i) { return meosIsTwoDotRule(doc, i) && !meosIsTwoDotRule(doc, i - 1) && !meosIsTwoDotRule(doc, i + 1); }
 function meosShelfHeadAt(doc, i) { return !meosNoShelfLine(doc, i) && !meosNoShelfLine(doc, i + 1) && meosShelfIsRule(doc, i) && meosShelfIsRule(doc, i + 1) && !meosRule3Member(doc, i) && !meosRule3Member(doc, i + 1) && !(meosShelfIsRule(doc, i - 1) && !meosRule3Member(doc, i - 1)) && !meosOrganBandHead(doc, i); }   /* v5.1.1421: 帯の外側の線は、すぐ内側の帯の線と棚を組まない */   /* ★v5.1.1193(俊克 1192 バグ1「帯の真下に点線を1本引くと、帯の3本目と組になって棚の2行目だけが出る→ 組めないので点線だけ・もう1本引いたら棚」): 帯の線(3本の組)は棚の1本目にもならない */   // ★v5.1.1144(俊克 1143 改良3「🧠/海馬ボタンでワープすると飛び先にどこでもツールバーが出ない」= ログ: 着地に一番近い線が器官の帯の真下→ 上の帯の3本目を棚の1本目と見誤り「棚→ 足さない」): 帯(6本線・器官)の線は棚の隣と数えない
-function meosShelfHeads(doc) { try { const k = doc.uri.toString(); if (_meosShelfIdx.uri === k && _meosShelfIdx.ver === doc.version) return _meosShelfIdx.heads;
+// ★v5.1.1434(俊克 1433 改良1「1本目は中立になったが、どこでもツールバーが出ない」= ログ「見えている棚 行3・2本目が点線でない= 常設の棚→ 消さない」):
+//   外側の線＋帯の2本目(どちらも線)を「棚」と数え、棚を足さなかった(描く側は帯の線を棚にしない)→ 棚の一覧から帯の仲間を外す。帯の判定は外す前の一覧(線の並びの頭)を使う
+let _meosShelfIdx2 = { uri: '', ver: -1, heads: [] };
+function meosShelfHeads(doc) { try { const k = doc.uri.toString(); if (_meosShelfIdx2.uri === k && _meosShelfIdx2.ver === doc.version) return _meosShelfIdx2.heads; const heads = meosShelfRunHeads(doc).filter(i => !meosRule3Member(doc, i) && !meosRule3Member(doc, i + 1)); _meosShelfIdx2 = { uri: k, ver: doc.version, heads }; return heads; } catch (_) { return []; } }
+function meosShelfRunHeads(doc) { try { const k = doc.uri.toString(); if (_meosShelfIdx.uri === k && _meosShelfIdx.ver === doc.version) return _meosShelfIdx.heads;
     const heads = [], n = doc.lineCount; let prev = false;
     let _pi = -9; meosCandEach(doc, 'ufc', (i, t) => { if (_pi !== i - 1) prev = false; _pi = i; const r = MEOS_RULE_LINE_RE.test(t); if (r && !prev && i + 1 < n && meosShelfIsRule(doc, i + 1) && !meosOrganBandHead(doc, i) && !meosNoShelfLine(doc, i) && !meosNoShelfLine(doc, i + 1)) heads.push(i); prev = r; });   /* v5.1.1361 */   /* v5.1.1284: UFC の行だけ */   /* v5.1.1058: 器官の帯は棚にしない */
     _meosShelfIdx = { uri: k, ver: doc.version, heads }; return heads; } catch (_) { return []; } }
@@ -8947,7 +8951,7 @@ function meosShelfNavKey(key, ed, head) {
 let _meosRule3Idx = { uri: '', ver: -1, set: new Set() };
 function meosRule3Heads(doc) { try { const k = doc.uri.toString(); if (_meosRule3Idx.uri === k && _meosRule3Idx.ver === doc.version) return _meosRule3Idx.set;
     let _dLast = 0; const set = new Set(), role = new Map(), K = (i) => meosShelfIsRule(doc, i) ? meosStopKindOf(doc.lineAt(i).text) : -1;   // ★v5.1.1024(俊克 1023 バグ1「二重線2本の次に1本の一点鎖線で、これを畳んで5本線にするはず」): 本文は 開始= ══ ══ -.- / 終了= -.- ══ ══ の3行。並びで役を決める(上から数えない)
-    for (const h0 of meosShelfHeads(doc)) for (let h = h0; meosShelfIsRule(doc, h + 2); ) { const a = K(h), b = K(h + 1), c = K(h + 2);   // ★v5.1.1025(1024 バグ1「終了の印が畳まれない」= 本文は -.- の下に === が4本続く→ 続きの行があっても見る): 線の並びの中を順に見る
+    for (const h0 of meosShelfRunHeads(doc)) for (let h = h0; meosShelfIsRule(doc, h + 2); ) { const a = K(h), b = K(h + 1), c = K(h + 2);   // ★v5.1.1025(1024 バグ1「終了の印が畳まれない」= 本文は -.- の下に === が4本続く→ 続きの行があっても見る): 線の並びの中を順に見る
       const s9 = a >= 0 && b === 1 && c === 2 && /\/\/\s*Diary_/.test(doc.lineAt(h + 1).text), s10 = a === 2 && b === 1 && c >= 0 && /\/\/\s*Diary_/.test(doc.lineAt(h + 1).text);   /* ★v5.1.1433(俊克 1432 改良1): 外側の線(開始の1本目・閉じの3本目)は種類を問わない= 題(// Diary_)の在る2本目と内側の -.- で決める・両方に当たる時(外側も -.-)は上から 開始/閉じ を交互に */
       const r = (s9 && s10) ? (_dLast === 9 ? 10 : 9) : (a === 1 && b === 1 && c === 2) || s9 ? 9 : (a === 2 && b === 1 && c === 1) || s10 ? 10 : (h === h0 && a === 1 && b === 1 && c === 1 && !meosShelfIsRule(doc, h + 3)) ? 8 : 0; if (r === 9 || r === 10) _dLast = r; if (r) { set.add(h); role.set(h, r); h += 3; } else h++; }
     try { meosCandEach(doc, 'ufc', (i, t) => { if (t.indexOf('//') < 0) return; const o = meosOrganTitleOf(t), A = { h: 11, c: 13, H: 15, C: 17 }[o]; if (!o) return;   // ★v5.1.1280(俊克 12.11「海馬は左右2個・🧠も左脳と右脳」): 右は題の R(HippocampusR_ / CerebralCortexR_)= 役 15/16・17/18   // ★v5.1.1061: 器官の帯= 題のある線だけ(題の無い線は帯にしない= 説明に書いても誤動作しない)
@@ -27887,7 +27891,8 @@ async function handleMembraneNameSelection(editor, selectionKind) {
           if (_sb && _sb.rot > 0 && _cc === _sb.rot) { setRefNoRaw(editor.document, _ln); meosStopCaretAway(editor, _ln); meosStopLight(editor, _ln); /* ★v5.1.745(俊克 744 改良1「文字カーソルが↻の左側から🛑の左に移動する動きが目障り」) */ await meosStopCycleKind(editor, _ln); meosStopDigitArm(editor, _ln); setRefNoRaw(editor.document, _ln); meosCalmRefresh(editor); return; }   // v5.1.739: ↺= 線種を次へ
           if (_sb && (_cc <= _sb.self || (_sb.bulk > 0 && _cc === _sb.bulk))) { setRefNoRaw(editor.document, _ln); meosParkCaretAfterPress(editor, _ln); meosStopLight(editor, _ln);
             if (_cc === _sb.bulk) { meosStopMenuOpen(editor, _ln); setRefNoRaw(editor.document, _ln); return; } else await meosStopToggleSelf(editor, _ln);   // v5.1.652: 右= 次の線の信号 / v5.1.1277: 回さず Me Dock のメニューで選ぶ
-            setRefNoRaw(editor.document, _ln); meosCalmRefresh(editor); return; } }
+            setRefNoRaw(editor.document, _ln); meosCalmRefresh(editor); return; }
+          if (_sb && meosRule3HeadOf(editor.document, _ln) >= 0 && !meosRule3Member(editor.document, _ln)) { const _e1434 = editor; setTimeout(() => { meosShelfFollow(_e1434).catch(() => { }); }, 150); } }   // ★v5.1.1434: 帯の外側の線(中立地帯)を押した= そこにどこでもツールバー(開始の外側では上に点線)
         const _lb = meosLegacyBtnSpot(editor.document, _ln, editor);   // v5.1.38: 🏦 遺産膜の🔄= 長さを選んで延長
         if (_lb && editor.selection.active.character === _lb.col) { setRefNoRaw(editor.document, _ln); meosParkCaretAfterPress(editor, _ln); await meosLegacyContinueAsk(_lb.name, editor); return; } }   // ★v5.1.31(俊克「🪑をクリックするとRawに切り替わってしまう」): ⏰のボタンと同じ= 抑止を掛けて行頭へ寄せる
       // ★v4.2.480(俊克 バグ1「🔔🔕の左の🔔をクリックすると、なぜか🔓が反応して🔐になる」): 推測で直さず、押した時にカーソルが落ちた桁を残す
