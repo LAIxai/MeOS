@@ -27896,6 +27896,11 @@ async function handleMembraneNameSelection(editor, selectionKind) {
           // ★v5.1.179(俊克 am11:33 改良2「折り畳んだ状態で小さい🙈をクリックしても何も起きない。膜を展開して、中を丸見えにしたほうが良い」): 畳んでいたら▼と同じ口で開く(バッジの⊖/⊕も揃う)
           try { const _pv = collectPairs(editor.document, { excludeIndex: false }).find(p => p.start === _ln && p.id === _vbs.id); if (_pv && isPairFolded(editor, _pv)) await setPairFoldStateAndMstat(editor, _pv, false); } catch (_) { }
           meosCalmRefresh(editor); return; }
+        { const _d6 = editor.document, _c6 = editor.selection.active.character;   /* ★v5.1.1440(俊克 1439 改良1「ツールバーの点線(3行目)を押すと3行目だけ Raw・ツールバーが残る時も→ 全て3行を Raw にしてツールバーは消す」) */
+          if (meosShelfIsFaintDot(_d6, _ln) && !meosShelfBtns(_d6, _ln).some(b => b.col === _c6)) { let _o6 = -1; const _R6 = meosRule3Heads(_d6).role || new Map();
+            if (meosShelfHeadAt(_d6, _ln) && _R6.get(_ln + 1) % 2 === 1 && meosRule3HeadOf(_d6, _ln + 1) === _ln + 1) _o6 = _ln + 1;   /* 開始の帯= 点線の下が外側の線 */
+            else if (_ln > 0 && meosShelfHeadAt(_d6, _ln - 1)) { const _h6 = meosRule3HeadOf(_d6, _ln - 1); if (_h6 >= 0 && _h6 + 2 === _ln - 1 && _R6.get(_h6) % 2 === 0) _o6 = _ln - 1; }   /* 閉じの帯= 点線の上が外側の線 */
+            if (_o6 >= 0) { editor.selection = new vscode.Selection(_o6, 0, _o6, 0); meosDbg('[stopClick] 帯の外側のツールバーの点線(行' + (_ln + 1) + ')を押した= 外側の線へ・3本 Raw'); await meosBandDropTempShelf(editor, _o6); return; } } }
         { const _d5 = editor.document, _h5 = meosRule3HeadOf(_d5, _ln), _r5 = _h5 >= 0 ? (meosRule3Heads(_d5).role || new Map()).get(_h5) : 0;   /* ★v5.1.1435(俊克 1434 改良2「見かけの3本目(閉じの外側の線)をクリックしても、ツールバーを出す」): 閉じの外側の線は ▲ の行の折り返した2段目に描いている→ そこを押すと ▲ の行に落ちる= 2段目なら外側の線を押した事にする */
           if (_r5 >= 10 && _r5 <= 18 && _r5 % 2 === 0 && _ln === _h5 + 1 && meosShelfIsRule(_d5, _h5 + 2)) { const _s2 = meosWrapRow2Start(_d5, _ln), _c5 = editor.selection.active.character; if (_s2 > 0 && _c5 > _s2) { const _o = _h5 + 2; editor.selection = new vscode.Selection(_o, 0, _o, 0); meosDbg('[stopClick] ▲の行の2段目(桁' + _c5 + ' > ' + _s2 + ')= 外側の線 行' + (_o + 1)); if (meosBandOuterNoShelf(_d5, _o)) meosBandOuterShelfUp(editor, _o); else await meosBandDropTempShelf(editor, _o); return; } } }
         { const _sb = meosStopBtnSpots(editor.document, _ln, editor), _cc = editor.selection.active.character;   if (_sb) meosDbg('[stopClick] 行=' + (_ln + 1) + ' 桁=' + _cc);
