@@ -8790,7 +8790,7 @@ function meosOrganToggle(ed, h) { try { const doc = ed.document; { const s0 = me
     setTimeout(() => { try { if (vscode.window.activeTextEditor !== ed) return; const vis = (ln) => (ed.visibleRanges || []).some(r => ln >= r.start.line && ln <= r.end.line);
       const _eNow = (() => { try { const e = meosOrganEndOf(doc, h); return _eVis && e > h && vis(e); } catch (_) { return false; } })();   /* 畳む直前にも閉じ線が見えている= まだ畳まれていない(畳まれていれば打たない= 外側の膜を畳む事故を起こさない) */
       if (op) { vscode.commands.executeCommand('editor.unfold', { selectionLines: [h + 1], levels: 1 }); meosDbg('[organ] 開く口を打った(2本目)'); }   /* ★v5.1.1175: 範囲はいつも在る= 開くのも打つ(前は範囲が消えて勝手に開いた) */
-      if (!op && (vis(h + 2) || vis(h + 3) || _eNow)) { vscode.commands.executeCommand('editor.fold', { selectionLines: [h + 1], levels: 1 }).then(() => { try { ed.revealRange(new vscode.Range(h, 0, h, 0), vscode.TextEditorRevealType.InCenterIfOutsideViewport); } catch (_) { } }); meosDbg('[organ] 畳む口を打った(' + (_eNow ? '閉じ線が見えていた' : '中が見えていた') + ')'); }   /* ★v5.1.1148(俊克 1147 バグ1「開始線が見えないと閉じ線の▲で畳めない・▼は畳める・別の理由でしょ?」= その通り: 畳む口の門番が「開始線の直ぐ下(h+1/h+3)が見えているか」だけを見ていた。▲は遠い閉じ線で押すので、開始線の下は画面の外= 門番が打たせなかった。1147 の「頭を見せてから」は、MeOS の画面を守る仕掛けが見せ直しを戻して効かなかった→ 押した閉じ線が見えている事も「開いている」証拠に数え、畳んでから頭を見せる) */   // 閉じる: 中が見えていれば畳む(畳まれていれば打たない= 外側の膜を畳む事故を起こさない)
+      if (!op && (vis(h + 2) || vis(h + 3) || _eNow)) { meosBandDropStale(h).then(() => vscode.commands.executeCommand('editor.fold', { selectionLines: [h + 1], levels: 1 })).then(() => { try { ed.revealRange(new vscode.Range(h, 0, h, 0), vscode.TextEditorRevealType.InCenterIfOutsideViewport); } catch (_) { } }); meosDbg('[organ] 畳む口を打った(' + (_eNow ? '閉じ線が見えていた' : '中が見えていた') + ')'); }   /* ★v5.1.1148(俊克 1147 バグ1「開始線が見えないと閉じ線の▲で畳めない・▼は畳める・別の理由でしょ?」= その通り: 畳む口の門番が「開始線の直ぐ下(h+1/h+3)が見えているか」だけを見ていた。▲は遠い閉じ線で押すので、開始線の下は画面の外= 門番が打たせなかった。1147 の「頭を見せてから」は、MeOS の画面を守る仕掛けが見せ直しを戻して効かなかった→ 押した閉じ線が見えている事も「開いている」証拠に数え、畳んでから頭を見せる) */   // 閉じる: 中が見えていれば畳む(畳まれていれば打たない= 外側の膜を畳む事故を起こさない)
       setTimeout(() => { try { refresh(ed); meosAutoFoldSpecLines(ed, false); } catch (_) { } }, 250); } catch (_) { } }, 200); } catch (_) { } }
 // ★v5.1.1114: Opt ジャンプが閉じた器官の帯を飛び越える= ↓は開始の頭から閉じの3本目へ・↑は閉じの頭から開始の頭へ
 // ★v5.1.1115(俊克 pm01:35「開いている場合も、外からジャンプする時は、外に止まった後、次で飛び越えた方がいい・内部にいる時は内部に二重線を書いてそこで止めることもできる=通常の膜と同じ」): 開いていても外からは飛び越える(中に居る時は中の二重線と帯の内側で止まる)
@@ -8858,6 +8858,9 @@ async function meosOrganMigrate(ed) { try { const doc = ed && ed.document; if (!
 // ★v5.1.1422(俊克 1421 バグ1「表示がおかしくなった・アイコンも消えた」): 1420 までの帯の畳み(1本目が2本目を隠す・器官の大きい畳みの頭が3本目)を、
 //   VS Code は「渡されなくなっても閉じていれば本文が変わるまで残す」= 2本目(絵の行)が隠れたまま。→ 開いた時に1度だけ、残った畳みを開け直す(大きい畳みが閉じていたら新しい頭=2本目で閉じ直す)
 const _meosBandStaleDone = new Map();
+// ★v5.1.1423(俊克 1422 バグ1「▼を押すと中身でなく1本目と2本目が畳まれる」): 1420 の畳み [1本目:2本目] は開けても VS Code の中に残る(取り直すまで)。
+//   「2本目を畳め」は2本目を含む一番内側= その残りを畳んでいた→ 畳む前に1本目を開け、畳みを取り直させ(開いた残りはここで消える)、待ってから打つ
+async function meosBandDropStale(h) { try { await vscode.commands.executeCommand('editor.unfold', { selectionLines: [h], levels: 1 }); if (membraneFoldingProviderInstance) membraneFoldingProviderInstance.notifyRangesChanged(); await new Promise(r => setTimeout(r, 250)); } catch (_) { } }
 async function meosBandUnfoldStale(ed) { try { const doc = ed && ed.document; if (!doc || doc.languageId !== 'markdown') return; const k = doc.uri.toString(); let D = _meosBandStaleDone.get(k); if (!D) _meosBandStaleDone.set(k, D = new Set());
     const V = ed.visibleRanges || []; if (!V.length) return; const v0 = V[0].start.line, v1 = V[V.length - 1].end.line, inV = (j) => j >= v0 && j <= v1;
     const S = meosRule3Heads(doc), R = S.role || new Map(), vis = (j) => j >= 0 && j < doc.lineCount && lineVisible(ed, j), un = [], re = [];
@@ -8865,8 +8868,8 @@ async function meosBandUnfoldStale(ed) { try { const doc = ed && ed.document; if
       if (!vis(h + 1)) un.push(h);
       if (r % 2 === 1 && vis(h + 2) && !vis(h + 3)) { un.push(h + 2); re.push(h + 1); } }
     if (!un.length) return; meosDbg('[band] 1420 までの畳みが残っていた→ 開け直す 行=' + un.map(j => j + 1).join(','));
-    await vscode.commands.executeCommand('editor.unfold', { selectionLines: un, levels: 1 });
-    if (re.length) await vscode.commands.executeCommand('editor.fold', { selectionLines: re, levels: 1 }); } catch (_) { } }
+    await vscode.commands.executeCommand('editor.unfold', { selectionLines: un, levels: 1 }); if (membraneFoldingProviderInstance) membraneFoldingProviderInstance.notifyRangesChanged();   // v5.1.1423: 開いた残りを VS Code に捨てさせる
+    if (re.length) { await new Promise(r => setTimeout(r, 250)); await vscode.commands.executeCommand('editor.fold', { selectionLines: re, levels: 1 }); } } catch (_) { } }
 let _meosBandStaleSub = null, _meosBandStaleT = null;
 async function meosOrganAutoInsert(ed) { try { setTimeout(() => meosBandUnfoldStale(ed), 600); if (!_meosBandStaleSub) _meosBandStaleSub = vscode.window.onDidChangeTextEditorVisibleRanges(e => { clearTimeout(_meosBandStaleT); _meosBandStaleT = setTimeout(() => meosBandUnfoldStale(e.textEditor), 400); }); await meosOrganMigrate(ed); const doc = ed && ed.document; if (!doc || doc.languageId !== 'markdown' || doc.isClosed) return; const k = doc.uri.toString(); if (_meosOrganDone.has(k)) return;
     const S = meosRule3Heads(doc), R = S.role || new Map(), all = Array.from(S).sort((x, y) => x - y), st = all.filter(h => R.get(h) === 9), en = all.filter(h => R.get(h) === 10);

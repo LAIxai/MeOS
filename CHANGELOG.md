@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1423 (2026-12-17)
+- Fixed: pressing a band's ▼ folded its first and second lines instead of the contents. A fold left over from v5.1.1420 was still known to VS Code and was picked first; it is now dropped before the band folds.
+
 ### v5.1.1422 (2026-12-17)
 - Fixed: after updating from v5.1.1420, the bands' pictures were missing and a line was drawn double. VS Code kept the old folds (the outer line hiding the second line), so the picture line stayed hidden. Those leftover folds are now opened once when a band comes into view; a closed band is closed again on its new ▼ line.
 
