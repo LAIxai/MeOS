@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1446 (2026-12-17)
+- Changed: a typed heading now changes when you press Return, not on the space, the same moment a plain Markdown heading takes its size. Type `##wr My title` and press Return: the line becomes a white-on-red level-2 heading with that title, and the cursor goes to an empty line below it. Without a title (`##wr` then Return), "Heading" is selected so you can type the title over it.
+
 ### v5.1.1445 (2026-12-17)
 - Added: type a heading with its colors. At the start of a line, type `#`, `##` or `###`, then one letter for the text color and one letter for the background, then a space: `##wg ` becomes a level-2 heading in white on green, `##wr ` white on red. The line becomes the same heading the heading button makes, with "Heading" selected so you can type the title over it.
   - Letters: w white, k black, e gray, r red, o orange, y yellow, g green, b blue, p purple, i pink, n navy, a aqua, m maroon. The background has no white, black or gray.

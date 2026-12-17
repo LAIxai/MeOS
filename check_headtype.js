@@ -1,4 +1,4 @@
-// 開発用ツール(vsix除外): 「##wg 」と打つと見出しボタンと同じ見出しになるか(v5.1.1445)。
+// 開発用ツール(vsix除外): 「##wr 見出し ⏎」で見出しボタンと同じ見出しになるか(v5.1.1445→1446 改行で)。
 // 使い方: node src/check_headtype.js
 const fs=require('fs'),path=require('path'),Module=require('module');
 const SRC='/Volumes/T7_SSD2TB/Claude Code/MeOS/src';
@@ -20,15 +20,17 @@ function mk(lines,sl,sc,el,ec){const cur=lines.slice();const doc={uri:{toString:
  return ed;}
 let ED;
 const sleep=(ms)=>new Promise(r=>setTimeout(r,ms));
-async function typed(L,ln){ED=mk(L,ln,L[ln].length,ln,L[ln].length);stub.window.activeTextEditor=ED;const c=L[ln].length-1;
- X.meosHeadTypeWatch({document:ED.document,reason:undefined,contentChanges:[{text:L[ln].slice(-1),range:new stub.Range(ln,c,ln,c)}]});await sleep(80);return ED.__lines;}
+async function typed(L,ln){L=L.concat();L.splice(ln+1,0,'');ED=mk(L,ln+1,0,ln+1,0);stub.window.activeTextEditor=ED;const c=L[ln].length;
+ X.meosHeadTypeWatch({document:ED.document,reason:undefined,contentChanges:[{text:'\n',range:new stub.Range(ln,c,ln,c)}]});await sleep(80);return ED.__lines;}
 (async()=>{let ng=0;const ok=(b,m,x)=>{console.log((b?'  ok  ':' NG   ')+m);if(!b){ng++;if(x)console.log(x);}};
- let r=await typed(['前の行','##wg '],1);
- ok(ED.selection.start.line===1&&ED.selection.start.character===3&&ED.selection.end.character===10,'仮の Heading が選ばれている(打てば題になる)',JSON.stringify(ED.selection));ok(/^## /.test(r[1])&&r.join('\n').indexOf('(白/green)')>=0&&/H2_/.test(r.join('\n')),'「##wg 」→ H2 (白/green)',r.join('\n'));
- r=await typed(['###wr '],0); ok(/^### /.test(r[0])&&r.join('\n').indexOf('(白/red)')>=0&&/H3_/.test(r.join('\n')),'「###wr 」→ H3 (白/red)',r.join('\n'));
- r=await typed(['#kb　'],0); ok(/^# /.test(r[0])&&r.join('\n').indexOf('(黒/blue)')>=0,'「#kb　」(全角空白)→ H1 (黒/blue)',r.join('\n'));
- r=await typed(['##ww '],0); ok(r.join('\n')==='##ww ','地に白(w)は無い→ そのまま',r.join('\n'));
- r=await typed(['##wg x'],0); ok(r.join('\n')==='##wg x','空白の後に字がある→ そのまま',r.join('\n'));
- r=await typed(['  ##wg '],0); ok(r.join('\n')==='  ##wg ','行頭でない→ そのまま',r.join('\n'));
+ let r=await typed(['前の行','##wr 見出し'],1); const J=()=>r.join('\n');
+ ok(r[1]==='## 見出し'&&/^<!-- Mew!FC H2_.*\(白\/red\)/.test(r[2])&&r[3]===''&&ED.selection.active.line===3,'「##wr 見出し ⏎」→ H2 (白/red)・題はそのまま・カーソルは見出しの下の空の行',J());
+ r=await typed(['##wg '],0); ok(r[0]==='## Heading'&&J().indexOf('(白/green)')>=0&&ED.selection.start.character===3&&ED.selection.end.character===10,'「##wg ⏎」(題なし)→ 仮の Heading を選ぶ',J()+' '+JSON.stringify(ED.selection));
+ r=await typed(['##wg 題','次の行'],0); ok(r[0]==='## 題'&&r[2]===''&&r[3]==='次の行'&&ED.selection.active.line===2,'下に字がある所で ⏎ → 間に空の行を作ってそこへ',J());
+ r=await typed(['###wb'],0); ok(r[0]==='### Heading'&&J().indexOf('(白/blue)')>=0,'「###wb⏎」→ H3 (白/blue)',J());
+ r=await typed(['#kb\u3000題'],0); ok(r[0]==='# 題'&&J().indexOf('(黒/blue)')>=0,'「#kb　題 ⏎」(全角空白)→ H1 (黒/blue)',J());
+ r=await typed(['##ww 題'],0); ok(J()==='##ww 題\n','地に白(w)は無い→ そのまま',J());
+ r=await typed(['##wgx 題'],0); ok(J()==='##wgx 題\n','色の後に空白が無い→ そのまま',J());
+ r=await typed(['  ##wg 題'],0); ok(J()==='  ##wg 題\n','行頭でない→ そのまま',J());
  console.log(ng?'NG '+ng:'全項目 PASS');process.exit(ng?1:0);
 })();

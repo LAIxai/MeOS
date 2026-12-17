@@ -30937,21 +30937,26 @@ async function meosFocusBack(editor, sel) {
 //   色の1字= 英語の頭文字。ぶつかる所は w=白(ワインは m)・k=黒(印刷の CMYK の K)・e=灰(grEy)・i=桃(pInk)。地は無彩色(白黒灰)を持たない(FMT_BG と同じ)
 const MEOS_HEAD_TYPE_FG = { w: '白', k: '黒', e: '灰', r: '赤', o: '橙', y: '黄', g: '緑', b: '青', p: '紫', i: '桃', n: '紺', a: '水', m: 'ワイン' };
 const MEOS_HEAD_TYPE_BG = { r: '赤', o: '橙', y: '黄', g: '緑', b: '青', p: '紫', i: '桃', n: '紺', a: '水', m: 'ワイン' };
+// ★v5.1.1446(俊克 1445 改良1「通常は改行すると既定の色とサイズになるので、『##wr 見出し リターン』のように改行したら変換しよう」): 空白でなく**改行**で変える。題は打った物をそのまま使う(無ければ仮の Heading を選ぶ)
 function meosHeadTypeWatch(e) {
   try {
     if (e.reason || !e.contentChanges || e.contentChanges.length !== 1) return;   // 取り消し/やり直し・貼り付けの塊では動かない
-    const c = e.contentChanges[0]; if (c.text !== ' ' && c.text !== '　') return;
+    const c = e.contentChanges[0]; if (!/^\r?\n[ \t]*$/.test(c.text) || c.range.start.line !== c.range.end.line || c.range.start.character !== c.range.end.character) return;
     const ed = vscode.window.activeTextEditor; if (!ed || ed.document !== e.document) return;
     if (!/^(markdown|plaintext)$/.test(e.document.languageId)) return;
-    const ln = c.range.start.line, t = e.document.lineAt(ln).text, m = /^(#{1,3})([a-z])([a-z])[ 　]$/.exec(t);
-    if (!m) return; const fg = MEOS_HEAD_TYPE_FG[m[2]], bg = MEOS_HEAD_TYPE_BG[m[3]]; if (!fg || !bg) return;
+    const ln = c.range.start.line, t = e.document.lineAt(ln).text, m = /^(#{1,3})([a-z])([a-z])(?:[ 　]+(.*?))?[ 　]*$/.exec(t);
+    if (!m) return; const fg = MEOS_HEAD_TYPE_FG[m[2]], bg = MEOS_HEAD_TYPE_BG[m[3]]; if (!fg || !bg) return; const title = m[4] || '';
     setTimeout(async () => { try {
-      if (vscode.window.activeTextEditor !== ed || ed.document.lineAt(ln).text !== t) return;
-      await ed.edit(b => b.replace(ed.document.lineAt(ln).range, ''), { undoStopBefore: true, undoStopAfter: false });
+      if (vscode.window.activeTextEditor !== ed || ed.document.lineAt(ln).text !== t || ln + 1 >= ed.document.lineCount || ed.document.lineAt(ln + 1).text.trim()) return;
+      await ed.edit(b => b.replace(new vscode.Range(ln, 0, ln + 1, ed.document.lineAt(ln + 1).text.length), title), { undoStopBefore: true, undoStopAfter: false });   // 改行で出来た空の行も畳んで、見出しボタンに渡す
       ed.selection = new vscode.Selection(ln, 0, ln, 0);
       await insertFormatTemplate('heading', ed, fg, bg, m[1].length, { head: true, bullet: false });
-      { const tx = ed.document.lineAt(ln).text, hm = /^(#{1,3} )Heading$/.exec(tx); if (hm) ed.selection = new vscode.Selection(ln, hm[1].length, ln, tx.length); }   /* 打ち続けた字が題になる= 仮の Heading を選んでおく */
-      meosDbg('[headType] ' + t.trim() + ' → H' + m[1].length + ' (' + fg + '/' + bg + ') 行' + (ln + 1));
+      { const tx = ed.document.lineAt(ln).text, hm = /^(#{1,3} )Heading$/.exec(tx); if (!title && hm) ed.selection = new vscode.Selection(ln, hm[1].length, ln, tx.length); }   /* 題が無い時= 仮の Heading を選んでおく */
+      if (title) { const d = ed.document, a0 = ed.selection.active.line; if (!(a0 > ln && !d.lineAt(a0).text.trim())) {   /* 題がある時= 改行した通り、見出しの下の空の行で書き始める(見出しボタンが空の行を作っていればそこ) */
+        let k = ln + 1; while (k < d.lineCount && /^\s*<!-- Mew!U?FC /.test(d.lineAt(k).text)) k++;
+        if (k >= d.lineCount || d.lineAt(k).text.trim()) await ed.edit(b => b.insert(new vscode.Position(k - 1, d.lineAt(k - 1).text.length), '\n'), { undoStopBefore: false, undoStopAfter: false });
+        ed.selection = new vscode.Selection(k, 0, k, 0); } }
+      meosDbg('[headType] ' + t.trim() + ' ⏎ → H' + m[1].length + ' (' + fg + '/' + bg + ') 行' + (ln + 1));
     } catch (x) { meosDbg('[headType] 失敗 ' + x); } }, 0);
   } catch (_) { }
 }
