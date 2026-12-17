@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1449 (2026-12-18)
+- Fixed: `〜〜text〜〜` (full-width) followed by a space, with no color letters, stayed as typed. It now becomes a plain `~~text~~`, the same as typing `~~` yourself (no FC comment), and the space stays.
+
 ### v5.1.1448 (2026-12-18)
 - Added: type a highlight with its colors. `==word==wy ` (closing `==`, a text-color letter, a background letter, then a space) becomes the plain highlight the highlight button makes: `***word***` in the text and `***not (color)` in the FC comment, so it still reads as emphasis outside MeOS. Full-width `＝＝` works too. Bold or italic highlights are still made with Format Me.
 

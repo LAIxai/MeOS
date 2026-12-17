@@ -40,6 +40,8 @@ async function typed(L,ln){L=L.concat();L.splice(ln+1,0,'');ED=mk(L,ln+1,0,ln+1,
  r=await st('~~消す文~~rb','👻'); ok(r[0]==='~~👻~~'&&/~~👻/.test(r[1]),'「~~消す文~~rb👻」→ 👻',J());
  r=await st('~~消す文~~rx',' '); ok(J()==='~~消す文~~rx ','知らない色の字→ そのまま',J());
  r=await st('~~ 消す文~~rb',' '); ok(J()==='~~ 消す文~~rb ','~~ の内側が空白で始まる→ そのまま',J());
+ r=await st('前 〜〜幽霊〜〜',' '); ok(J()==='前 ~~幽霊~~ ','「〜〜幽霊〜〜 」(色なし)→ ~~幽霊~~ だけ(FC なし・空白は残す)',J());
+ r=await st('~~幽霊~~',' '); ok(J()==='~~幽霊~~ ','「~~幽霊~~ 」(元から ~)→ 何もしない',J());
  async function hl(line,trig){const L=[line+trig];ED=mk(L,0,L[0].length,0,L[0].length);stub.window.activeTextEditor=ED;const c=line.length;
   X.meosHlTypeWatch({document:ED.document,reason:undefined,contentChanges:[{text:trig,range:new stub.Range(0,c,0,c)}]});await sleep(80);return ED.__lines;}
  r=await hl('前 ==大事==wy',' '); ok(r[0]==='前 ***大事***'&&/^<!-- Mew!FC \*\*\*not \(白\/(黄|yellow)\)/.test(r[1])&&ED.selection.active.character===r[0].length,'「==大事==wy 」→ ***大事*** + ***not (白/黄)・カーソルは後ろ',J());

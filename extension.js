@@ -30971,6 +30971,11 @@ function meosStrikeTypeWatch(e) {
     const ed = vscode.window.activeTextEditor; if (!ed || ed.document !== e.document) return;
     if (!/^(markdown|plaintext)$/.test(e.document.languageId)) return;
     const ln = c.range.start.line, t = e.document.lineAt(ln).text, end = c.range.start.character + tr.length, head = t.slice(0, end);
+    { const z = (tr === ' ' || tr === '\u3000') ? /([~〜]{2})([^~〜\n]+?)([~〜]{2})[ \u3000]$/u.exec(head) : null;   /* ★v5.1.1449(俊克 1448 改良1「〜〜幽霊〜〜 は空白を入れても変換されない」= ~~幽霊~~ は打てば直ぐ取消線なのに 〜〜 だけ素のまま)→ 色の字が無い 〜〜字〜〜＋空白= 印だけ ~~ に替える(色の FC は書かない= ~~ を打った時と同じ) */
+      if (z && /〜/.test(z[1] + z[3]) && z[2].trim() && !/^\s|\s$/.test(z[2])) { const a0 = z.index, a1 = a0 + 2 + z[2].length;
+        setTimeout(async () => { try { if (vscode.window.activeTextEditor !== ed || ed.document.lineAt(ln).text !== t) return;
+          await ed.edit(b => { b.replace(new vscode.Range(ln, a0, ln, a0 + 2), '~~'); b.replace(new vscode.Range(ln, a1, ln, a1 + 2), '~~'); }, { undoStopBefore: true, undoStopAfter: false });
+          meosDbg('[strikeType] ' + z[0].trim() + ' → ~~ (色なし) 行' + (ln + 1)); } catch (x) { meosDbg('[strikeType] 失敗 ' + x); } }, 0); return; } }
     const m = /([~〜]{2})([^~〜\n]+?)([~〜]{2})([a-z])([a-z])?(?:[ 　]|G|👻️?)$/u.exec(head); if (!m) return;
     const fg = MEOS_HEAD_TYPE_FG[m[4]], bg = m[5] ? MEOS_HEAD_TYPE_BG[m[5]] : ''; if (!fg || (m[5] && !bg)) return;
     const body = m[2], at = m.index, ghost = tr !== ' ' && tr !== '　';
