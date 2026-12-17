@@ -4009,7 +4009,7 @@ function meosCloseGlyphColor(doc, startLine, openText, fallbackColor) {
 //   ★今度は**文字カーソルで数える**= 画面の一番上の段へ置き、1段ずつ下ろして、押した行に着くまでの段数を数える。
 //     押した行は画面の中に在るので、カーソルは画面の外へ出ない= 画面は1ミリも動かない。数える間は、カーソルの見張り(履歴・Me Dockの追従など)を休ませる。
 let _meosCaretProbing = false;
-const _meosFoldServedAt = new Map(), _meosActivatedAt = new Map();   // v5.1.217: 畳み範囲を渡した時刻/文書に入ってきた時刻(uri ごと)
+const _meosFoldDoneAt = new Map(); const _meosFoldServedAt = new Map(), _meosActivatedAt = new Map();   // v5.1.217: 畳み範囲を渡した時刻/文書に入ってきた時刻(uri ごと)
 async function meosRowsAboveByCaret(editor, target) {
   let rows = -1;
   _meosCaretProbing = true;
@@ -8860,7 +8860,10 @@ async function meosOrganMigrate(ed) { try { const doc = ed && ed.document; if (!
 const _meosBandStaleDone = new Map();
 // ★v5.1.1423(俊克 1422 バグ1「▼を押すと中身でなく1本目と2本目が畳まれる」): 1420 の畳み [1本目:2本目] は開けても VS Code の中に残る(取り直すまで)。
 //   「2本目を畳め」は2本目を含む一番内側= その残りを畳んでいた→ 畳む前に1本目を開け、畳みを取り直させ(開いた残りはここで消える)、待ってから打つ
-async function meosBandDropStale(h) { try { await vscode.commands.executeCommand('editor.unfold', { selectionLines: [h], levels: 1 }); if (membraneFoldingProviderInstance) membraneFoldingProviderInstance.notifyRangesChanged(); await new Promise(r => setTimeout(r, 250)); } catch (_) { } }
+async function meosBandRefold() { try { const ed = vscode.window.activeTextEditor; const u = ed ? String(ed.document.uri) : ''; const t0 = Date.now(); if (membraneFoldingProviderInstance) membraneFoldingProviderInstance.notifyRangesChanged();
+    while (Date.now() - t0 < 4000) { await new Promise(r => setTimeout(r, 60)); if ((_meosFoldDoneAt.get(u) || 0) > t0) break; }   /* ★v5.1.1425(俊克 1424「直ってない」): 42万行では取り直しに 250ms では足りない= 渡し終えるまで待つ */
+    await new Promise(r => setTimeout(r, 200)); meosDbg('[band] 畳みの取り直しを待った ' + (Date.now() - t0) + 'ms'); } catch (_) { } }
+async function meosBandDropStale(h) { try { await vscode.commands.executeCommand('editor.unfold', { selectionLines: [h], levels: 1 }); await meosBandRefold(); } catch (_) { } }
 async function meosBandUnfoldStale(ed) { try { const doc = ed && ed.document; if (!doc || doc.languageId !== 'markdown') return; const k = doc.uri.toString(); let D = _meosBandStaleDone.get(k); if (!D) _meosBandStaleDone.set(k, D = new Set());
     const V = ed.visibleRanges || []; if (!V.length) return; const v0 = V[0].start.line, v1 = V[V.length - 1].end.line, inV = (j) => j >= v0 && j <= v1;
     const S = meosRule3Heads(doc), R = S.role || new Map(), vis = (j) => j >= 0 && j < doc.lineCount && lineVisible(ed, j), un = [], re = [];
@@ -8868,8 +8871,8 @@ async function meosBandUnfoldStale(ed) { try { const doc = ed && ed.document; if
       if (!vis(h + 1)) un.push(h);
       if (r % 2 === 1 && vis(h + 2) && !vis(h + 3)) { un.push(h + 2); re.push(h + 1); } }
     if (!un.length) return; meosDbg('[band] 1420 までの畳みが残っていた→ 開け直す 行=' + un.map(j => j + 1).join(','));
-    await vscode.commands.executeCommand('editor.unfold', { selectionLines: un, levels: 1 }); if (membraneFoldingProviderInstance) membraneFoldingProviderInstance.notifyRangesChanged();   // v5.1.1423: 開いた残りを VS Code に捨てさせる
-    if (re.length) { await new Promise(r => setTimeout(r, 250)); await vscode.commands.executeCommand('editor.fold', { selectionLines: re, levels: 1 }); } } catch (_) { } }
+    await vscode.commands.executeCommand('editor.unfold', { selectionLines: un, levels: 1 }); await meosBandRefold();   // v5.1.1423: 開いた残りを VS Code に捨てさせる
+    if (re.length) { await vscode.commands.executeCommand('editor.fold', { selectionLines: re, levels: 1 }); } } catch (_) { } }
 let _meosBandStaleSub = null, _meosBandStaleT = null;
 async function meosOrganAutoInsert(ed) { try { setTimeout(() => meosBandUnfoldStale(ed), 600); if (!_meosBandStaleSub) _meosBandStaleSub = vscode.window.onDidChangeTextEditorVisibleRanges(e => { clearTimeout(_meosBandStaleT); _meosBandStaleT = setTimeout(() => meosBandUnfoldStale(e.textEditor), 400); }); await meosOrganMigrate(ed); const doc = ed && ed.document; if (!doc || doc.languageId !== 'markdown' || doc.isClosed) return; const k = doc.uri.toString(); if (_meosOrganDone.has(k)) return;
     const S = meosRule3Heads(doc), R = S.role || new Map(), all = Array.from(S).sort((x, y) => x - y), st = all.filter(h => R.get(h) === 9), en = all.filter(h => R.get(h) === 10);
@@ -42134,7 +42137,7 @@ class MembraneFoldingProvider {
       } catch (_) { }
       MembraneFoldingProvider._over68 = (_all68.length > (Number(vscode.workspace.getConfiguration('editor', document).get('foldingMaximumRegions', 5000)) || 5000)) ? _all68.length : 0;   // 同じ数では1度だけ名乗る
       return _all68;
-    } finally { try { const _ms = Date.now() - _t0; if (_ms > 300) meosDbg('[foldingRanges] ' + _ms + 'ms lines=' + document.lineCount); } catch (_) {} }
+    } finally { try { _meosFoldDoneAt.set(String(document.uri), Date.now()); } catch (_) { } try { const _ms = Date.now() - _t0; if (_ms > 300) meosDbg('[foldingRanges] ' + _ms + 'ms lines=' + document.lineCount); } catch (_) {} }
   }
   // Call before editor.fold to force VSCode to re-request ranges from this provider.
   notifyRangesChanged() { try { this._emitter.fire(); } catch(_) {} }

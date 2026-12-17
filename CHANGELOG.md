@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1425 (2026-12-17)
+- Fixed: a band's ▼ still folded its first and second lines in a very long file. The leftover fold was dropped, but VS Code had not re-read the fold ranges yet (a fixed 250 ms wait was too short). The band now waits until the fold ranges have been handed over before it folds.
+
 ### v5.1.1424 (2026-12-17)
 - Changed: a band's membrane now runs from the start band's second line (▼) to the end band's second line (▲), like a normal membrane. The two outer lines are only attached to it, so a closed band shows its outer line, the ▼ line and the outer end line.
 
