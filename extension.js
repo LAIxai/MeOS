@@ -30960,6 +30960,31 @@ function meosHeadTypeWatch(e) {
     } catch (x) { meosDbg('[headType] 失敗 ' + x); } }, 0);
   } catch (_) { }
 }
+// ★v5.1.1447(俊克 12.18 am00:18「`~~消す文~~rb👻`、あるいは `~~消す文~~rbG` と入力すると消えるように。~ の代わりに 〜 も許容」):
+//   閉じの ~~ の直後に 文字色1字(＋地の色1字)＋合図= 取消線ボタンと同じ物(insertFormatTemplate 'strike')に書き直す。合図= 空白(全角も)→ 色の取消線 / G か 👻 → 👻(しまう)。
+//   ~ の代わりに 〜(全角)も読む= 書き直すと ~~ になる。色の1字は見出し(MEOS_HEAD_TYPE_FG/BG)と同じ。合図の字は残さない
+function meosStrikeTypeWatch(e) {
+  try {
+    if (e.reason || !e.contentChanges || e.contentChanges.length !== 1) return;
+    const c = e.contentChanges[0], tr = c.text; if (!(tr === ' ' || tr === '　' || tr === 'G' || tr === '👻' || tr === '👻️')) return;
+    if (c.range.start.line !== c.range.end.line || c.range.start.character !== c.range.end.character) return;
+    const ed = vscode.window.activeTextEditor; if (!ed || ed.document !== e.document) return;
+    if (!/^(markdown|plaintext)$/.test(e.document.languageId)) return;
+    const ln = c.range.start.line, t = e.document.lineAt(ln).text, end = c.range.start.character + tr.length, head = t.slice(0, end);
+    const m = /([~〜]{2})([^~〜\n]+?)([~〜]{2})([a-z])([a-z])?(?:[ 　]|G|👻️?)$/u.exec(head); if (!m) return;
+    const fg = MEOS_HEAD_TYPE_FG[m[4]], bg = m[5] ? MEOS_HEAD_TYPE_BG[m[5]] : ''; if (!fg || (m[5] && !bg)) return;
+    const body = m[2], at = m.index, ghost = tr !== ' ' && tr !== '　';
+    if (!body.trim() || /^\s|\s$/.test(body)) return;
+    setTimeout(async () => { try {
+      if (vscode.window.activeTextEditor !== ed || ed.document.lineAt(ln).text !== t) return;
+      await ed.edit(b => b.replace(new vscode.Range(ln, at, ln, end), body), { undoStopBefore: true, undoStopAfter: false });   // 印・色の字・合図を外して字だけにし、取消線ボタンに渡す
+      ed.selection = new vscode.Selection(ln, at, ln, at + body.length);
+      await insertFormatTemplate('strike', ed, fg, bg, 0, ghost ? { ghost: true } : {});
+      if (!ghost) { const tx = ed.document.lineAt(ln).text, k = tx.indexOf('~~' + body + '~~', at); if (k >= 0) { const p = new vscode.Position(ln, k + body.length + 4); ed.selection = new vscode.Selection(p, p); } }   /* 続けて書けるように取消線の後ろへ */
+      meosDbg('[strikeType] ' + m[0] + ' → ' + (ghost ? '👻' : '~~') + ' (' + fg + '/' + bg + ') 行' + (ln + 1));
+    } catch (x) { meosDbg('[strikeType] 失敗 ' + x); } }, 0);
+  } catch (_) { }
+}
 async function insertFormatTemplate(kind, editor, fg, bg, level, opt) {
   // ★v4.0.254: 包み(`***…***` 等)の**一部**を選んで押したなら、割って3つにする(俊克の(3))。
   //   ★**必ず `meosEnsureInlineBeforeEdit` より前**に置く= その後ではFC行が行末へ畳み戻されていて、
@@ -52300,7 +52325,8 @@ vscode.languages.registerInlayHintsProvider(foldingSelector, {
     vscode.commands.registerCommand('laiMembrane.deleteJoinSpecLines', handleDeleteJoinSpecLines), // v4.0.183: Forward space(Delete)も同じ口へ
     vscode.commands.registerCommand('laiMembrane.toggleCurrent', toggleCurrent),
     vscode.commands.registerCommand('laiMembrane.toggleMeCurrent', () => toggleMeDockCurrentMembrane()),
-    vscode.workspace.onDidChangeTextDocument(meosHeadTypeWatch),   /* ★v5.1.1445: 「##wg 」で見出し */   /* ★v5.1.1442(俊克 12.17 pm10:19「▼⇄▼▲ ボタンの処理にショートカットを」= Orbital2 の押下へ・Ctrl+Opt+Cmd+T) */
+    vscode.workspace.onDidChangeTextDocument(meosHeadTypeWatch),
+    vscode.workspace.onDidChangeTextDocument(meosStrikeTypeWatch),   /* ★v5.1.1447: 「~~文~~rb 」で取消線・G/👻 で👻 */   /* ★v5.1.1445: 「##wg 」で見出し */   /* ★v5.1.1442(俊克 12.17 pm10:19「▼⇄▼▲ ボタンの処理にショートカットを」= Orbital2 の押下へ・Ctrl+Opt+Cmd+T) */
     vscode.commands.registerCommand('laiMembrane.foldCurrent', foldCurrent),
     vscode.commands.registerCommand('laiMembrane.unfoldCurrent', unfoldCurrent)
   ];

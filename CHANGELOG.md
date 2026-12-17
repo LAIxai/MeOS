@@ -4,6 +4,12 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1447 (2026-12-18)
+- Added: type a strikethrough with its colors. Right after the closing `~~`, type one letter for the text color (and optionally one for the background), then:
+  - a space: `~~old text~~rb ` becomes a red-on-blue strikethrough, the same one the strikethrough button makes;
+  - `G` or 👻: `~~old text~~rbG` hides the text with 👻 (the text moves into the FC comment).
+  - `〜` (full-width) works in place of `~`. The letters are the same as for typed headings.
+
 ### v5.1.1446 (2026-12-17)
 - Changed: a typed heading now changes when you press Return, not on the space, the same moment a plain Markdown heading takes its size. Type `##wr My title` and press Return: the line becomes a white-on-red level-2 heading with that title, and the cursor goes to an empty line below it. Without a title (`##wr` then Return), "Heading" is selected so you can type the title over it.
 

@@ -8,11 +8,11 @@ stub.Selection=class{constructor(a,b,c,d){if(typeof a==='object'){this.anchor=a;
 stub.window.showTextDocument=async(d)=>ED; stub.window.visibleTextEditors=[];
 const o=Module._load; Module._load=function(r){if(r==='vscode')return stub;return o.apply(this,arguments);};
 const T='/tmp/ml_'+process.pid+'.js';
-fs.writeFileSync(T, fs.readFileSync(path.join(SRC,'extension.js'),'utf8')+'\nmodule.exports.__t={insertFormatTemplate,meosHeadTypeWatch};\n');
+fs.writeFileSync(T, fs.readFileSync(path.join(SRC,'extension.js'),'utf8')+'\nmodule.exports.__t={insertFormatTemplate,meosHeadTypeWatch,meosStrikeTypeWatch};\n');
 const X=require(T).__t; fs.unlinkSync(T);
 let ver=1;
 function mk(lines,sl,sc,el,ec){const cur=lines.slice();const doc={uri:{toString:()=>'file:///ml'+Math.random()+'.md',fsPath:'/ml.md',scheme:'file'},languageId:'markdown',get lineCount(){return cur.length},get version(){return ver},
- lineAt:(n)=>({text:cur[n],range:new stub.Range(n,0,n,cur[n].length)}),getText:()=>cur.join('\n'),eol:1,fileName:'/ml.md',isClosed:false,
+ lineAt:(n)=>({text:cur[n],range:new stub.Range(n,0,n,cur[n].length)}),getText:(r)=>{const all=cur.join('\n');if(!r)return all;const o=(p)=>{let x=0;for(let i=0;i<p.line;i++)x+=cur[i].length+1;return x+p.character;};return all.slice(o(r.start),o(r.end));},eol:1,fileName:'/ml.md',isClosed:false,
  offsetAt:(p)=>{let o=0;for(let i=0;i<p.line;i++)o+=cur[i].length+1;return o+p.character;},positionAt:(off)=>{let l=0;while(l<cur.length&&off>cur[l].length){off-=cur[l].length+1;l++;}return new stub.Position(l,off);}};
  const ed={document:doc,viewColumn:1,selection:new stub.Selection(sl,sc,el,ec),selections:[],revealRange(){},
   edit:(fn)=>{const edits=[];fn({insert:(p,t)=>edits.push({s:p,e:p,t}),delete:(r)=>edits.push({s:r.start,e:r.end,t:''}),replace:(r,t)=>edits.push({s:r.start,e:r.end,t})});
@@ -32,5 +32,13 @@ async function typed(L,ln){L=L.concat();L.splice(ln+1,0,'');ED=mk(L,ln+1,0,ln+1,
  r=await typed(['##ww 題'],0); ok(J()==='##ww 題\n','地に白(w)は無い→ そのまま',J());
  r=await typed(['##wgx 題'],0); ok(J()==='##wgx 題\n','色の後に空白が無い→ そのまま',J());
  r=await typed(['  ##wg 題'],0); ok(J()==='  ##wg 題\n','行頭でない→ そのまま',J());
+ async function st(line,trig){const L=[line+trig];ED=mk(L,0,L[0].length,0,L[0].length);stub.window.activeTextEditor=ED;const c=line.length;
+  X.meosStrikeTypeWatch({document:ED.document,reason:undefined,contentChanges:[{text:trig,range:new stub.Range(0,c,0,c)}]});await sleep(80);return ED.__lines;}
+ r=await st('前 ~~消す文~~rb',' '); ok(r[0]==='前 ~~消す文~~'&&/^<!-- Mew!FC ~~ \(赤\/(青|blue)\)/.test(r[1])&&ED.selection.active.character===r[0].length,'「~~消す文~~rb 」→ 取消線 (赤/青)・カーソルは後ろ',J());
+ r=await st('~~消す文~~r',' '); ok(r[0]==='~~消す文~~'&&/^<!-- Mew!FC ~~ \(赤\/\)/.test(r[1]),'「~~消す文~~r 」(地なし)→ (赤/)',J());
+ r=await st('〜〜消す文〜〜rb','G'); ok(r[0]==='~~👻~~'&&/~~👻 \(赤\/(青|blue)\)\/\/消す文/.test(r[1]),'「〜〜消す文〜〜rbG」→ 👻(字は FC へ)',J());
+ r=await st('~~消す文~~rb','👻'); ok(r[0]==='~~👻~~'&&/~~👻/.test(r[1]),'「~~消す文~~rb👻」→ 👻',J());
+ r=await st('~~消す文~~rx',' '); ok(J()==='~~消す文~~rx ','知らない色の字→ そのまま',J());
+ r=await st('~~ 消す文~~rb',' '); ok(J()==='~~ 消す文~~rb ','~~ の内側が空白で始まる→ そのまま',J());
  console.log(ng?'NG '+ng:'全項目 PASS');process.exit(ng?1:0);
 })();
