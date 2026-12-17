@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1429 (2026-12-17)
+- Fixed: after a band's ▼ closed it, the blue ▲ and the closed picture did not appear until the next redraw. The band is now redrawn once the fold has finished.
+
 ### v5.1.1428 (2026-12-17)
 - Fixed: the fold of a band's first two lines kept coming back. MeOS no longer hands it to VS Code (checked on the real 420,000-line file), so VS Code was keeping it as a manual fold, which neither opening nor re-reading removes. MeOS now removes manual folds on those two lines only (VS Code's Remove Manual Folding Ranges) before the band folds.
 
