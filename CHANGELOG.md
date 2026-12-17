@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1451 (2026-12-18)
+- Fixed: the #️⃣✒️ button on the Anywhere Toolbar sat higher than the buttons to its right. It was raised like the puzzle buttons, which leave room for a dot below; it has no dot, so it is now centered on the line like the green button.
+
 ### v5.1.1450 (2026-12-18)
 - Fixed: the #️⃣✒️ button on the Anywhere Toolbar had a large dark square around it (a ring painted in the editor background color) that covered the diary logo below. The ring is gone; the button keeps its own gray border.
 
