@@ -8080,18 +8080,21 @@ function meosSigOutsideWall(doc, L) { try { const N = doc.lineCount, ed = (i) =>
     if (c >= 0) { let b = c + 1; while (fc(b)) b++; if (!rule(b)) return L; while (rule(b)) b++; return b - 1; }
   } catch (_) { } return L; }
 // ★v5.1.1361(俊克 12.15 am09:16〜10:00「膜とは複数の停止線が層状になった構造」): カーソルの膜を層の形へ書き替える(1つだけ・過去を一括で変えない)。
-//   ふつうの膜= ▼の上に一点鎖線 -.- / ▼の下に二点鎖線 -..- / ▲の上に -..- / ▲の下に -.-。暗号の膜= 外から入れない→ ▼の上と▲の下に二重実線 === だけ(▼と▲の間= 暗号1行は触らない)。
+//   ふつうの膜= ▼の上に実線 --- (v5.1.1432 まで -.-) / ▼の下に二点鎖線 -..- / ▲の上に -..- / ▲の下に ---。暗号の膜= 外から入れない→ ▼の上と▲の下に二重実線 === だけ(▼と▲の間= 暗号1行は触らない)。
 //   ▼/▲ のすぐ後の FC はその行の印なので行に付けたまま、線はその後ろ。既にある線は足さない
-const MEOS_LAYER_OUT = '<!-- Mew!UFC -.- -->', MEOS_LAYER_IN = '<!-- Mew!UFC -..- -->', MEOS_LAYER_SEAL = '<!-- Mew!UFC === -->';
+// ★v5.1.1432(俊克 12.17 pm03:24「日記線膜の内側が一点鎖線…通常膜の外側も一点鎖線なので被って見難い」): 通常膜の外側= 実線 --- (内側は二点鎖線のまま)。
+//   日記線膜= 外側 二重実線 === / 内側 -.-・通常膜= 外側 --- / 内側 -..- → 外側はどちらも実線の仲間。前の形(外側 -.-)は、その膜を層の形にする時に --- へ替える
+const MEOS_LAYER_OUT = '<!-- Mew!UFC --- -->', MEOS_LAYER_IN = '<!-- Mew!UFC -..- -->', MEOS_LAYER_SEAL = '<!-- Mew!UFC === -->';
 function meosMembraneLayerEdits(doc, line, keys) { const prs = collectPairs(doc, { excludeIndex: false }).filter(p => p.end > p.start && p.start <= line && line <= p.end).sort((a, b) => (a.end - a.start) - (b.end - b.start)), p = prs[0]; if (!p) return null;
   const N = doc.lineCount, T = (i) => i >= 0 && i < N ? doc.lineAt(i).text : '', fc = (i) => /^\s*<!--\s*Mew!FC\b/.test(T(i)), kd = (i) => meosShelfIsRule(doc, i) ? meosStopKindOf(T(i)) : -1, ind = (T(p.start).match(/^\s*/) || [''])[0];
   const sealed = (p.end - p.start === 2 && T(p.start + 1).indexOf(_MEOS_ENC_PREFIX) >= 0) || !!(keys && keys.has(p.id));
   let oa = p.start + 1; while (oa < p.end && fc(oa)) oa++; let ca = p.end + 1; while (ca < N && fc(ca)) ca++;
-  const out = sealed ? MEOS_LAYER_SEAL : MEOS_LAYER_OUT, outK = sealed ? 1 : 2, ins = [];
-  if (kd(p.start - 1) !== outK) ins.push({ at: p.start, text: ind + out + '\n' });
+  const out = sealed ? MEOS_LAYER_SEAL : MEOS_LAYER_OUT, outK = sealed ? 1 : 0, ins = [];
+  const old = (i, j) => !sealed && kd(i) === 2 && kd(j) !== 2 && !meosRule3Member(doc, i);   /* v5.1.1432: 前の外側 -.- (年の境の2本・帯の線は除く)= --- へ替える */
+  if (old(p.start - 1, p.start - 2)) ins.push({ at: p.start - 1, text: ind + out, rep: true }); else if (kd(p.start - 1) !== outK) ins.push({ at: p.start, text: ind + out + '\n' });
   // ★v5.1.1364: すぐ内側が実線(Create の v5.1.575 の線 --- / --- ⚪)なら、それを二点鎖線に置き換える(並べて2本にしない)
   if (!sealed) { const k1 = kd(oa), k2 = kd(p.end - 1); if (k1 === 0) ins.push({ at: oa, text: ind + MEOS_LAYER_IN, rep: true }); else if (k1 !== 3) ins.push({ at: oa, text: ind + MEOS_LAYER_IN + '\n' }); if (p.end - 1 !== oa || k1 !== 0) { if (k2 === 0) ins.push({ at: p.end - 1, text: ind + MEOS_LAYER_IN, rep: true }); else if (k2 !== 3) ins.push({ at: p.end, text: ind + MEOS_LAYER_IN + '\n' }); } }
-  if (kd(ca) !== outK) ins.push({ at: ca, text: ind + out + '\n', eof: ca >= N });
+  if (old(ca, ca + 1)) ins.push({ at: ca, text: ind + out, rep: true }); else if (kd(ca) !== outK) ins.push({ at: ca, text: ind + out + '\n', eof: ca >= N });
   return { pair: p, sealed, ins }; }
 // ★v5.1.1364(俊克 1363 改良2「膜生成のときも、新しい構造にしよう」): Create の2つの道で、作った膜をその場で層の形へ(1つの関数を通す)
 async function meosMembraneLayerAtLine(ed, line) { try { if (!ed || line < 0) return false; const keep = ed.selection; ed.selection = new vscode.Selection(line, 0, line, 0); const ok = await meosMembraneLayer(ed, true); if (!ok) ed.selection = keep; return ok; } catch (_) { return false; } }
@@ -21483,8 +21486,10 @@ async function createNewMdFile(lv) {
     const openLine = buildMembraneOpenLine(doc, '', name, comment, '');      // v4.0.331: バッジは閉じ膜の次の行へ
     const closeLine = meosNewMembraneCloseBlock(doc, '', name, '', '(📊⊕0+0D0B)');
     const _dia = await meosNewMdDiarySample(editor, 9), _full = _dia.slice(0, _dia.length - meosNewMdBand('hipR', []).length - 1).concat([''], meosNewMdBand('ctx', [openLine, '', closeLine]), [''], meosNewMdBand('ctxR', []), [''], meosNewMdBand('hip', []), [''], meosNewMdBand('hipR', []));   /* ★v5.1.1338: ⑨= フルスペック(日記＋左右の脳＋左右の海馬)・見本の膜は左脳の中 */
-    const _m9 = _full.indexOf(openLine);
+    let _m9 = _full.indexOf(openLine);
     await editor.edit(eb => { eb.insert(new vscode.Position(0, 0), _full.join('\n') + '\n'); }); meosNewMdOpenBands(editor);
+    const _f9 = () => { const d = editor.document; for (let i = Math.max(0, _m9 - 3); i < Math.min(d.lineCount, _m9 + 6); i++) if (d.lineAt(i).text === openLine) return i; return _m9; };
+    _m9 = _f9(); if (await meosMembraneLayerAtLine(editor, _m9)) _m9 = _f9();   /* ★v5.1.1432(俊克「New.mdの⑨も」): 見本の膜も層の形(外側 --- / 内側 -..-)= Create と同じ口 */
     // 開始膜行にカーソルを置き、手動の「Add to Hyper TOC」と同じ経路で目次へ登録。
     editor.selection = new vscode.Selection(_m9, 0, _m9, 0);
     if (typeof addCurrentMembraneToWorkingToc === 'function') { await addCurrentMembraneToWorkingToc(); }
@@ -29551,7 +29556,7 @@ const meosMewCodeActionProvider = {
 // 可視範囲の「鳴いていない仕様コメント」をまとめて署名する。★14万行一括はやらない(8/6の事故=閉じ忘れ ``` 1本で全滅)。
 // ★v5.1.1362(俊克 12.15 am10:24「猫ボタンに組み込めばいいんじゃないのか?」): 🐱= 古い形を新しい形へ直す係。カーソルの膜が旧膜(層が無い)なら、その膜1つを層の形へ。
 //   🐱の他の直し(バッジを▲の下の FC 行へ等)の後で行う(線は FC 行の外側に置くので)。旧膜は1万余り在るので、🐱を点ける数には入れない(常に点いてしまう)
-async function meosMewLayerCursor(editor) { try { const ok = await meosMembraneLayer(editor, true); if (ok) { vscode.window.showInformationMessage('🐱 Wrapped the membrane at the cursor in its stop-line layers (-.- and -..-; === for an encrypted one).'); } return ok; } catch (_) { return false; } }
+async function meosMewLayerCursor(editor) { try { const ok = await meosMembraneLayer(editor, true); if (ok) { vscode.window.showInformationMessage('🐱 Wrapped the membrane at the cursor in its stop-line layers (--- and -..-; === for an encrypted one).'); } return ok; } catch (_) { return false; } }
 async function meosMewSignVisible() {
   // v4.0.112(俊克 8/9 pm06:48 バグ1「🐱ボタンを押しても修正されないよ」): ★v4.0.110バグ2と**同じ穴の4度目**。
   //   ボタンを押した瞬間は焦点が Me Dock(webview)にあるので activeTextEditor は undefined
@@ -44145,7 +44150,7 @@ function meosMembraneRuleTarget(doc, cur, down, ed) {
       if (e === dir && nx >= 0 && nx < L.length && !fence.has(nx) && MEOS_RULE_LINE_RE.test(L[nx]) && !(ed && meosRuleHidden(ed, nx))) {
         // ★v5.1.1365: 層の膜(外側に一点鎖線)は、手前も向こうも「外側の線の束(と▲のバッジ FC)の外」で止まる(バッジの行や線の上に着かない)
         const _isFc = (x) => /^\s*<!--\s*Mew!FC\b/.test(L[x] || ''), _isR = (x) => x >= 0 && x < L.length && !fence.has(x) && MEOS_RULE_LINE_RE.test(L[x]);
-        const _out = (from, d) => { let x = from; if (d > 0) while (x < L.length && _isFc(x)) x++; if (!(_isR(x) && meosStopKindOf(L[x]) === 2)) return -2; while (_isR(x)) x += d; return x; };
+        const _out = (from, d) => { let x = from; if (d > 0) while (x < L.length && _isFc(x)) x++; if (!(_isR(x) && (meosStopKindOf(L[x]) === 2 || meosStopKindOf(L[x]) === 0))) return -2;   /* v5.1.1432: 外側= --- (前の形の -.- も) */ while (_isR(x)) x += d; return x; };
         let to = i - dir, _lay = false; { const o = _out(i - dir, -dir); if (o !== -2) { to = o; _lay = meosStopKindOf(L[nx]) === 3; } }   /* ↑で▲に来た時の手前= ▲の下の FC と線の束の下 */
         if (to >= 0 && to < L.length && beyond(to) && !meosMemEdgeAt(L[to], fence.has(to))) return to;
         // ★v5.1.1366(俊克 1365 改良1「膜の外から Cmd ジャンプで膜の中に入ろうよ。膜に入らないのは Opt ジャンプだよ」): 層の膜は、外の線の束の外で1度止まった後、中へ入る= 内側の線(-..-)の向こうの行

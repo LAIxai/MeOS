@@ -243,7 +243,7 @@ Object.assign(stub, { TextEditorSelectionChangeKind: { Keyboard: 1, Mouse: 2, Co
     ed.edit = async (f) => { const Q = []; f({ insert: (pos, t) => Q.push([pos, t]), replace: () => { } }); Q.sort((a, b) => b[0].line - a[0].line); for (const [pos, t] of Q) { const L = cur[pos.line] === undefined ? '' : cur[pos.line]; const parts = (L.slice(0, pos.character) + t + L.slice(pos.character)).split('\n'); cur.splice(pos.line, 1, ...parts); } doc.lineCount = cur.length; doc.version = (doc.version || 0) + 1; return true; };
     const at = (l) => { const p = new Position(l, 0); ed.selection = { active: p, anchor: p, start: p, end: p, isEmpty: true }; ed.selections = [ed.selection]; };
     at(2); await T.meosMembraneLayer(ed);
-    ok(cur.join('|') === ['x', '<!-- Mew!UFC -.- -->', O, '<!-- Mew!UFC -..- -->', 'body', 'b2', '<!-- Mew!UFC -..- -->', C, '<!-- Mew!UFC -.- -->', 'y'].join('|'), '★v5.1.1361 ふつうの膜= -.- ▼ -..- 中身 -..- ▲ -.-', cur);
+    /* v5.1.1432: 外側= --- */ ok(cur.join('|') === ['x', '<!-- Mew!UFC --- -->', O, '<!-- Mew!UFC -..- -->', 'body', 'b2', '<!-- Mew!UFC -..- -->', C, '<!-- Mew!UFC --- -->', 'y'].join('|'), '★v5.1.1361 ふつうの膜= -.- ▼ -..- 中身 -..- ▲ -.-', cur);
     const n0 = cur.length; at(4); await T.meosMembraneLayer(ed); ok(cur.length === n0, '★v5.1.1361 2度目は何も足さない', cur.length);
     // 二点鎖線は棚にならない・月の境(-..- 2本)は今まで通り
     cur.splice(4, 0, '<!-- Mew!UFC ... ⚪ -->'); doc.lineCount = cur.length; doc.version++;   // 内側の -..-(行3)の下に点線
@@ -268,7 +268,7 @@ Object.assign(stub, { TextEditorSelectionChangeKind: { Keyboard: 1, Mouse: 2, Co
     const p = new Position(2, 0); ed.selection = { active: p, anchor: p, start: p, end: p, isEmpty: true }; ed.selections = [ed.selection]; ed.visibleRanges = [new Range(0, 0, 4, 0)];
     stub.window.activeTextEditor = ed; stub.window.visibleTextEditors = [ed];
     try { await T.meosMewSignVisible(); } catch (e) { console.log('mew err', e && e.message); }
-    ok(cur.join('|') === ['x', '<!-- Mew!UFC -.- -->', O, '<!-- Mew!UFC -..- -->', 'body', '<!-- Mew!UFC -..- -->', C, '<!-- Mew!UFC -.- -->', 'y'].join('|'), '★v5.1.1362 🐱 を押す= カーソルの旧膜が層の形に', cur);
+    /* v5.1.1432: 外側= --- */ ok(cur.join('|') === ['x', '<!-- Mew!UFC --- -->', O, '<!-- Mew!UFC -..- -->', 'body', '<!-- Mew!UFC -..- -->', C, '<!-- Mew!UFC --- -->', 'y'].join('|'), '★v5.1.1362 🐱 を押す= カーソルの旧膜が層の形に', cur);
     ok(!T.meosMewLayAt(ed), '★v5.1.1363 層の膜の中= 🐱はふつうの顔', 0);
     { const q = makeEditor(['x', O.replace('B_1', 'Z_1'), 'a', C.replace('B_1', 'Z_1')]); q.document.lineCount = 4; q.document.languageId = 'markdown'; const pp = new Position(2, 0); q.selection = { active: pp, anchor: pp, start: pp, end: pp, isEmpty: true }; ok(T.meosMewLayAt(q), '★v5.1.1363 旧膜の中= 🐱は緑の😸', 0); }
     const n0 = cur.length; ok(!(await T.meosMewLayerCursor(ed)) && cur.length === n0, '★v5.1.1362 もう層がある膜は何もしない', cur.length); }
@@ -278,6 +278,6 @@ Object.assign(stub, { TextEditorSelectionChangeKind: { Keyboard: 1, Mouse: 2, Co
     const ed = makeEditor(cur), doc = ed.document; doc.lineCount = cur.length; doc.languageId = 'markdown';
     ed.edit = async (f) => { const Q = []; f({ insert: (pos, t) => Q.push([pos, t, false]), replace: (r, t) => Q.push([r.start, t, true]) }); Q.sort((a, b) => b[0].line - a[0].line); for (const [pos, t, rp] of Q) { if (rp) { cur[pos.line] = t; continue; } const L = cur[pos.line] === undefined ? '' : cur[pos.line]; const parts = (L.slice(0, pos.character) + t + L.slice(pos.character)).split('\n'); cur.splice(pos.line, 1, ...parts); } doc.lineCount = cur.length; doc.version = (doc.version || 0) + 1; return true; };
     await T.meosMembraneLayerAtLine(ed, 1);
-    ok(cur.join('|') === ['x', '<!-- Mew!UFC -.- -->', O, '<!-- Mew!UFC -..- -->', '', '', '<!-- Mew!UFC -..- -->', C, B, '<!-- Mew!UFC -.- -->', 'y'].join('|'), '★v5.1.1364 Create の形= 内側の実線2本が二点鎖線に・-.- はバッジ行の外', cur); }
+    /* v5.1.1432: 外側= --- */ ok(cur.join('|') === ['x', '<!-- Mew!UFC --- -->', O, '<!-- Mew!UFC -..- -->', '', '', '<!-- Mew!UFC -..- -->', C, B, '<!-- Mew!UFC --- -->', 'y'].join('|'), '★v5.1.1364 Create の形= 内側の実線2本が二点鎖線に・-.- はバッジ行の外', cur); }
   console.log(ng ? 'NG ' + ng : '全項目 PASS'); process.exit(ng ? 1 : 0);
 })();

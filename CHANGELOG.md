@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1432 (2026-12-17)
+- Changed: a normal membrane's outer stop lines are now solid (`---`) instead of dash-dot (`-.-`); the inner lines stay two-dot (`-..-`). The diary band keeps double lines (`===`) outside and `-.-` inside, so the two no longer look alike, and both outer lines are solid-type lines. Wrapping an older membrane in its layers (🐱, or the command) turns its old `-.-` outer lines into `---` instead of adding new ones; year borders and band lines are left as they are. Cmd jumps treat both forms as outer lines.
+- Changed: New.md ⑨ — the sample membrane in the cerebral cortex now has its layers (`---` outside, `-..-` inside), the same as a membrane made with Create.
+
 ### v5.1.1431 (2026-12-17)
 - Fixed: after v5.1.1430 a band's ▼ did not fold at all. To remove the leftover manual fold, MeOS briefly puts the selection on the band's first two lines; that was taken as "jumped into the band", so the band was marked open again. That check now ignores this brief selection.
 

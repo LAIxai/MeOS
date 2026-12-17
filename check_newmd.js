@@ -62,7 +62,7 @@ Module._load = function (request) { if (request === 'vscode') return stub; retur
 
 const SRC = path.join(__dirname, 'extension.js');
 const TMP = path.join(require('os').tmpdir(), 'meos_check_newmd_' + process.pid + '.js');
-fs.writeFileSync(TMP, fs.readFileSync(SRC, 'utf8') + '\nmodule.exports.__t = { meosOrganAutoInsert, meosTimerDbMovePlan, meosTimerDbLineOf, meosNewMdAddTimerDb, createNewMdFile, meosNewMdDiarySample, meosNewMdBand, meosDiaryRange, meosOrganRRange, meosOrganHeads, meosDiaTodayRange, meosSigLabels, MEOS_TIMER_DB_PREFIX, meosSigPut, meosSigLabels, meosSigParse, meosSigOwn, meosSigList, meosPzSigWatch, meosPuzzleFSet, meosSigDelete, cycleCurrentMembrane, meosApplyTimerLineDecorations, meosStopBtnSpots, collectPairs, meosRule3Heads, meosFofChipClick, meosDiaTodayRange, makeDecorations, applyPrettyLabels, meosPuzzleFSet, meosSigBoomCol, setCtx: (c) => { extensionContext = c; } };\n', 'utf8');
+fs.writeFileSync(TMP, fs.readFileSync(SRC, 'utf8') + '\nmodule.exports.__t = { meosMembraneLayer, meosOrganAutoInsert, meosTimerDbMovePlan, meosTimerDbLineOf, meosNewMdAddTimerDb, createNewMdFile, meosNewMdDiarySample, meosNewMdBand, meosDiaryRange, meosOrganRRange, meosOrganHeads, meosDiaTodayRange, meosSigLabels, MEOS_TIMER_DB_PREFIX, meosSigPut, meosSigLabels, meosSigParse, meosSigOwn, meosSigList, meosPzSigWatch, meosPuzzleFSet, meosSigDelete, cycleCurrentMembrane, meosApplyTimerLineDecorations, meosStopBtnSpots, collectPairs, meosRule3Heads, meosFofChipClick, meosDiaTodayRange, makeDecorations, applyPrettyLabels, meosPuzzleFSet, meosSigBoomCol, setCtx: (c) => { extensionContext = c; } };\n', 'utf8');
 let T; try { T = require(TMP).__t; } finally { try { fs.unlinkSync(TMP); } catch (_) { } }
 const gs = new Map(); T.setCtx({ globalState: { get: (k, d) => gs.has(k) ? gs.get(k) : d, update: (k, v) => { gs.set(k, v); return Promise.resolve(); } }, globalStorageUri: { fsPath: '/tmp/x/y' } });
 // ---- 偽エディタ(範囲を無視しない=v4.0.214の教訓「試験装置that嘘をつく」) -------------------------
@@ -100,7 +100,7 @@ Object.assign(stub, { TextEditorSelectionChangeKind: { Keyboard: 1, Mouse: 2, Co
 const n0 = new Date();
 (async () => {
   const mk = () => { const lines = ['']; const ed = makeEditor(lines); Object.defineProperty(ed.document, 'lineCount', { get: () => lines.length });
-    ed.edit = async (fn) => { const ops = []; fn({ insert: (p, t) => ops.push([p, t]), replace: () => { }, delete: () => { } }); for (const [p, t] of ops.reverse()) { const L = lines[p.line] || '', a = L.slice(0, p.character) + t + L.slice(p.character); lines.splice(p.line, 1, ...a.split('\n')); } ed.document.version++; return true; };
+    ed.edit = async (fn) => { const ops = []; fn({ insert: (p, t) => ops.push([p, t]), replace: (r, t) => ops.push([r.start, t, r.end]), delete: () => { } }); ops.sort((x, y) => y[0].line - x[0].line || y[0].character - x[0].character); for (const [p, t, e] of ops) { const L = lines[p.line] || '', a = L.slice(0, p.character) + t + (e ? L.slice(e.character) : L.slice(p.character)); lines.splice(p.line, 1, ...a.split('\n')); } ed.document.version++; return true; };
     return { ed, lines }; };
   let cur = null;
   stub.workspace.applyEdit = async (we) => { const lines = cur.lines; for (const o of we.ops) { if (o[0] === 'i') { const p = o[1], L = lines[p.line] || '', a = L.slice(0, p.character) + o[2] + L.slice(p.character); lines.splice(p.line, 1, ...a.split('\n')); } } cur.ed.document.version++; return true; };
@@ -119,6 +119,9 @@ const n0 = new Date();
     const has = (k) => T.meosOrganRRange(D, k), dr = T.meosDiaryRange(D), cl = T.meosOrganHeads(D, 13), hl = T.meosOrganHeads(D, 11), nn = lines.findIndex(t => /▼mCN=New note_/.test(t)), db = lines.findIndex(t => t.indexOf(T.MEOS_TIMER_DB_PREFIX) >= 0), hr = has('hipR');
     ok(!errs.length && dr && cl.length === 1 && has('ctxR') && hl.length === 1 && hr && dr.e < cl[0] && cl[0] < nn && nn < has('ctxR').head && has('ctxR').head < hl[0] && hl[0] < hr.head && db > hr.head, '★v5.1.1338 New.md ⑨= 日記・左脳(見本の膜)・右脳・左海馬・右海馬(⏰DB)の順', { errs, dr, cl, nn, db, hl, hr: hr && hr.head });
     { const dl = T.meosTimerDbLineOf(D); ok(dl > hr.head && T.meosTimerDbMovePlan(D, dl) === null, '★v5.1.1339 New.md ⑨ 右の海馬の⏰DBを左の海馬へ移さない', { dl, mv: T.meosTimerDbMovePlan(D, dl) }); const n0 = lines.length; await T.meosOrganAutoInsert(ed); ok(lines.length === n0, '★v5.1.1339 New.md ⑨ 自動の組み込みで帯を足さない', { n0, n: lines.length }); }
+    { const o = lines.findIndex(t => /▼mCN=New note_/.test(t)), up = lines[o - 1], c = lines.findIndex(t => /▲mCN=New note_/.test(t)); ok(/UFC --- /.test(up) && /UFC -\.\.- /.test(lines[o + 1]) && /UFC --- /.test(lines[c + 2]), '★v5.1.1432 New.md ⑨ 見本の膜= 外側 --- / 内側 -..-', [up, lines[o + 1], lines[c + 2]]);
+      lines[o - 1] = lines[o - 1].replace('---', '-.-'); lines[c + 2] = lines[c + 2].replace('---', '-.-'); ed.document.version++; const n0 = lines.length; ed.selection = new stub.Selection(o, 0, o, 0); await T.meosMembraneLayer(ed, true);
+      ok(lines.length === n0 && /UFC --- /.test(lines[o - 1]) && /UFC --- /.test(lines[c + 2]) && /CerebralCortex_/.test(lines[o - 3]), '★v5.1.1432 前の形(外側 -.-)の膜= --- に替える(足さない・帯の -.- は触らない)', { n0, n: lines.length, a: lines[o - 1], b: lines[c + 2], band: lines[o - 3] }); }
     require('fs').writeFileSync(require('path').join(process.env.SCR || '/tmp', 'newmd9.md'), txt); }
   console.log(ng ? 'NG ' + ng : '全項目 PASS'); process.exit(ng ? 1 : 0);
 })();
