@@ -8870,14 +8870,17 @@ async function meosBandFoldBig(ed, h) { const vis = (j) => lineVisible(ed, j), s
   for (let n = 1; n <= 3; n++) { await meosBandDropStale(h, n * 400); await vscode.commands.executeCommand('editor.fold', { selectionLines: [h + 1], levels: 1 }); await sl(250);
     const ok = vis(h + 1) && !vis(h + 2); meosDbg('[band] ▼ ' + n + '回目 2本目=' + (vis(h + 1) ? '見える' : '隠れた') + ' 3本目=' + (vis(h + 2) ? '見える' : '隠れた') + (ok ? ' → 正しい' : ' → 打ち直す'));
     if (ok || !vis(h)) return; } }
-async function meosBandDropStale(h, extra) { try { await vscode.commands.executeCommand('editor.unfold', { selectionLines: [h], levels: 1 }); await meosBandRefold(); if (extra) await new Promise(r => setTimeout(r, extra)); } catch (_) { } }
+// ★v5.1.1428(俊克 1427「3回押してもどれも畳まれない」): 実物のファイル(42万行)で本物の provideFoldingRanges を回した= [1本目:2本目] は渡していない。
+//   開けて取り直しても毎回戻る= VS Code が「手で作った畳み」(userDefined・窓の控えに残る)として持っている→ 専用の editor.removeManualFoldingRanges で、帯の1〜2本目だけ消す(選びを一時的に置いて戻す)
+async function meosBandRemoveManual(ed, from, to) { try { if (!ed) return; const keep = ed.selections; ed.selections = [new vscode.Selection(from, 0, to, 0)]; await vscode.commands.executeCommand('editor.removeManualFoldingRanges'); ed.selections = keep; meosDbg('[band] 手で作った畳みを消す口を打った 行=' + (from + 1) + '〜' + (to + 1)); } catch (e) { meosDbg('[band] 手の畳みを消せない ' + (e && e.message)); } }
+async function meosBandDropStale(h, extra) { await meosBandRemoveManual(vscode.window.activeTextEditor, h, h + 1); try { await vscode.commands.executeCommand('editor.unfold', { selectionLines: [h], levels: 1 }); await meosBandRefold(); if (extra) await new Promise(r => setTimeout(r, extra)); } catch (_) { } }
 async function meosBandUnfoldStale(ed) { try { const doc = ed && ed.document; if (!doc || doc.languageId !== 'markdown') return; const k = doc.uri.toString(); let D = _meosBandStaleDone.get(k); if (!D) _meosBandStaleDone.set(k, D = new Set());
     const V = ed.visibleRanges || []; if (!V.length) return; const v0 = V[0].start.line, v1 = V[V.length - 1].end.line, inV = (j) => j >= v0 && j <= v1;
     const S = meosRule3Heads(doc), R = S.role || new Map(), vis = (j) => j >= 0 && j < doc.lineCount && lineVisible(ed, j), un = [], re = [];
     for (const h of S) { const r = R.get(h); if (!(r >= 9 && r <= 18) || D.has(h) || !inV(h) || !inV(h + 3) || !vis(h)) continue; D.add(h);   // 画面に入った帯を1度だけ見る(見えるかは画面の中でしか分からない)
       if (!vis(h + 1)) un.push(h);
       if (r % 2 === 1 && vis(h + 2) && !vis(h + 3)) { un.push(h + 2); re.push(h + 1); } }
-    if (!un.length) return; meosDbg('[band] 1420 までの畳みが残っていた→ 開け直す 行=' + un.map(j => j + 1).join(',')); const _rel26 = meosBandHold(); try {
+    if (!un.length) return; meosDbg('[band] 1420 までの畳みが残っていた→ 開け直す 行=' + un.map(j => j + 1).join(',')); const _rel26 = meosBandHold(); try { for (const j of un) await meosBandRemoveManual(ed, j, j + 1);
     await vscode.commands.executeCommand('editor.unfold', { selectionLines: un, levels: 1 }); await meosBandRefold();   // v5.1.1423: 開いた残りを VS Code に捨てさせる
     if (re.length) { await vscode.commands.executeCommand('editor.fold', { selectionLines: re, levels: 1 }); } } finally { setTimeout(_rel26, 300); } } catch (_) { } }
 let _meosBandStaleSub = null, _meosBandStaleT = null;

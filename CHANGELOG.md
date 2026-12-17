@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1428 (2026-12-17)
+- Fixed: the fold of a band's first two lines kept coming back. MeOS no longer hands it to VS Code (checked on the real 420,000-line file), so VS Code was keeping it as a manual fold, which neither opening nor re-reading removes. MeOS now removes manual folds on those two lines only (VS Code's Remove Manual Folding Ranges) before the band folds.
+
 ### v5.1.1427 (2026-12-17)
 - Fixed: a band's ▼ now checks the result after folding. If the old fold of the first two lines was hit (the ▼ line got hidden), it opens it again, waits longer for VS Code to re-read the folds, and folds again, up to three times. Each try is written to the debug log.
 
