@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1448 (2026-12-18)
+- Added: type a highlight with its colors. `==word==wy ` (closing `==`, a text-color letter, a background letter, then a space) becomes the plain highlight the highlight button makes: `***word***` in the text and `***not (color)` in the FC comment, so it still reads as emphasis outside MeOS. Full-width `＝＝` works too. Bold or italic highlights are still made with Format Me.
+
 ### v5.1.1447 (2026-12-18)
 - Added: type a strikethrough with its colors. Right after the closing `~~`, type one letter for the text color (and optionally one for the background), then:
   - a space: `~~old text~~rb ` becomes a red-on-blue strikethrough, the same one the strikethrough button makes;

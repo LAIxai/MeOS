@@ -8,7 +8,7 @@ stub.Selection=class{constructor(a,b,c,d){if(typeof a==='object'){this.anchor=a;
 stub.window.showTextDocument=async(d)=>ED; stub.window.visibleTextEditors=[];
 const o=Module._load; Module._load=function(r){if(r==='vscode')return stub;return o.apply(this,arguments);};
 const T='/tmp/ml_'+process.pid+'.js';
-fs.writeFileSync(T, fs.readFileSync(path.join(SRC,'extension.js'),'utf8')+'\nmodule.exports.__t={insertFormatTemplate,meosHeadTypeWatch,meosStrikeTypeWatch};\n');
+fs.writeFileSync(T, fs.readFileSync(path.join(SRC,'extension.js'),'utf8')+'\nmodule.exports.__t={insertFormatTemplate,meosHeadTypeWatch,meosStrikeTypeWatch,meosHlTypeWatch};\n');
 const X=require(T).__t; fs.unlinkSync(T);
 let ver=1;
 function mk(lines,sl,sc,el,ec){const cur=lines.slice();const doc={uri:{toString:()=>'file:///ml'+Math.random()+'.md',fsPath:'/ml.md',scheme:'file'},languageId:'markdown',get lineCount(){return cur.length},get version(){return ver},
@@ -40,5 +40,11 @@ async function typed(L,ln){L=L.concat();L.splice(ln+1,0,'');ED=mk(L,ln+1,0,ln+1,
  r=await st('~~消す文~~rb','👻'); ok(r[0]==='~~👻~~'&&/~~👻/.test(r[1]),'「~~消す文~~rb👻」→ 👻',J());
  r=await st('~~消す文~~rx',' '); ok(J()==='~~消す文~~rx ','知らない色の字→ そのまま',J());
  r=await st('~~ 消す文~~rb',' '); ok(J()==='~~ 消す文~~rb ','~~ の内側が空白で始まる→ そのまま',J());
+ async function hl(line,trig){const L=[line+trig];ED=mk(L,0,L[0].length,0,L[0].length);stub.window.activeTextEditor=ED;const c=line.length;
+  X.meosHlTypeWatch({document:ED.document,reason:undefined,contentChanges:[{text:trig,range:new stub.Range(0,c,0,c)}]});await sleep(80);return ED.__lines;}
+ r=await hl('前 ==大事==wy',' '); ok(r[0]==='前 ***大事***'&&/^<!-- Mew!FC \*\*\*not \(白\/(黄|yellow)\)/.test(r[1])&&ED.selection.active.character===r[0].length,'「==大事==wy 」→ ***大事*** + ***not (白/黄)・カーソルは後ろ',J());
+ r=await hl('＝＝大事＝＝kg','　'); ok(r[0]==='***大事***'&&/\*\*\*not \(黒\/(緑|green)\)/.test(r[1]),'「＝＝大事＝＝kg　」(全角)→ (黒/緑)',J());
+ r=await hl('==大事==w',' '); ok(J()==='==大事==w ','地の色が無い→ そのまま',J());
+ r=await hl('a===b==wy',' '); ok(J()==='a===b==wy ','=== の中→ そのまま',J());
  console.log(ng?'NG '+ng:'全項目 PASS');process.exit(ng?1:0);
 })();
