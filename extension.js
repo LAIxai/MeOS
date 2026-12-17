@@ -8748,7 +8748,7 @@ async function meosBandBadgeWrite(doc, h, open) { try { const strip = (t) => t.r
     if (ed) await meosShelfEditNoHist(ed, () => vscode.workspace.applyEdit(we), Math.max(0, s0), 0); else await vscode.workspace.applyEdit(we);
     meosDbg('[organ] ' + (open ? '閉じ線の名前に ⊕' : '開始線の名前に ⊖') + ' を書いた 開始=' + (s0 + 1) + ' 閉じ=' + (e0 + 1)); } catch (_) { } }
 // ★v5.1.1337(俊克 12.14 am10:12「パズルcで飛んだ時に、CRの閉じ膜に⊕を書き込むべき。そうすれば ▼▲ は出ないはず」): 帯のボタン以外(ワープ/巡回/栞…)で畳んだ帯の中へ入った= 開いた事にして閉じ膜へ ⊕
-function meosBandMarkOpenAt(ed) { try { const doc = ed.document; if (!doc || doc.languageId !== 'markdown' || !meosRule3Heads(doc).size) return; const L = ed.selection.active.line, S = meosRule3Heads(doc), R = S.role || new Map();
+function meosBandMarkOpenAt(ed) { try { if (Date.now() < _meosBandSelMoveUntil) return; const doc = ed.document;   /* ★v5.1.1431: 手の畳みを消すため選びを一瞬帯へ置いた間は「飛んで入った」と見なさない */ if (!doc || doc.languageId !== 'markdown' || !meosRule3Heads(doc).size) return; const L = ed.selection.active.line, S = meosRule3Heads(doc), R = S.role || new Map();
     for (const h of S) { const r = R.get(h); if (r !== 9 && r !== 11 && r !== 13 && r !== 15 && r !== 17) continue; const e = meosOrganEndOf(doc, h); if (!(h < L && L < e)) continue; if (meosOrganIsOpen(doc, h)) continue;
       const k = meosOrganKey(doc, h); if (!k) continue; if (meosOrganIsDiary(doc, h)) _meosDiaryShut.delete(k); else _meosOrganOpen.add(k); meosBandBadgeWrite(doc, h, true); meosDbg('[organ] 飛んで帯の中へ入った= 開いた事に 行' + (h + 1)); } } catch (_) { } }
 function meosOrganToggleState(doc, h) { const k = meosOrganKey(doc, h); if (!k) return false; const nx = !meosOrganIsOpen(doc, h);
@@ -8859,7 +8859,8 @@ async function meosOrganMigrate(ed) { try { const doc = ed && ed.document; if (!
 //   真因(1428 で確定)= 1420 までの帯の畳み [1本目:2本目] を VS Code が「手で作った畳み」(窓の控えに残る・開けても消えない)として持っていた。
 //   残すのは2つだけ: ①▼の前に帯の1〜2本目の手の畳みを消す ②開いた時、画面に入った帯で1度だけ同じく消す(2本目が隠れていた帯)
 const _meosBandStaleDone = new Map();
-async function meosBandRemoveManual(ed, from, to) { try { if (!ed) return; const keep = ed.selections; ed.selections = [new vscode.Selection(from, 0, to, 0)]; await vscode.commands.executeCommand('editor.removeManualFoldingRanges'); ed.selections = keep; meosDbg('[band] 手で作った畳みを消した 行=' + (from + 1) + '〜' + (to + 1)); } catch (e) { meosDbg('[band] 手の畳みを消せない ' + (e && e.message)); } }
+let _meosBandSelMoveUntil = 0;
+async function meosBandRemoveManual(ed, from, to) { try { if (!ed) return; _meosBandSelMoveUntil = Date.now() + 1500; const keep = ed.selections;   /* ★v5.1.1431(俊克 1430「振り出しに戻った」): 選びを帯の1〜2本目へ置くと、帯の中へ飛んだ= 開いた事に(⊕)されていた→ その判定を1.5秒止める */ ed.selections = [new vscode.Selection(from, 0, to, 0)]; await vscode.commands.executeCommand('editor.removeManualFoldingRanges'); ed.selections = keep; meosDbg('[band] 手で作った畳みを消した 行=' + (from + 1) + '〜' + (to + 1)); } catch (e) { meosDbg('[band] 手の畳みを消せない ' + (e && e.message)); } }
 async function meosBandFoldBig(ed, h) { await meosBandRemoveManual(ed, h, h + 1); await vscode.commands.executeCommand('editor.fold', { selectionLines: [h + 1], levels: 1 }); }
 async function meosBandUnfoldStale(ed) { try { const doc = ed && ed.document; if (!doc || doc.languageId !== 'markdown') return; const k = doc.uri.toString(); let D = _meosBandStaleDone.get(k); if (!D) _meosBandStaleDone.set(k, D = new Set());
     const V = ed.visibleRanges || []; if (!V.length) return; const v0 = V[0].start.line, v1 = V[V.length - 1].end.line, inV = (j) => j >= v0 && j <= v1, vis = (j) => j >= 0 && j < doc.lineCount && lineVisible(ed, j);
