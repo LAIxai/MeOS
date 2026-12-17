@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1430 (2026-12-17)
+- Changed: removed the workarounds added in v5.1.1422–1427 (waiting for VS Code to re-read the folds, pausing the automatic folding of FC lines, folding again up to three times). The cause was a leftover manual fold, so a band now only removes manual folds on its first two lines and folds at once, with no delay.
+
 ### v5.1.1429 (2026-12-17)
 - Fixed: after a band's ▼ closed it, the blue ▲ and the closed picture did not appear until the next redraw. The band is now redrawn once the fold has finished.
 
