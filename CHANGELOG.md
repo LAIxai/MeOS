@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1426 (2026-12-17)
+- Fixed: a band's ▼ still folded its first and second lines. Right after the leftover fold was opened, MeOS's own automatic folding of FC lines folded it shut again before VS Code had dropped it. That automatic folding now waits while a band opens or closes.
+
 ### v5.1.1425 (2026-12-17)
 - Fixed: a band's ▼ still folded its first and second lines in a very long file. The leftover fold was dropped, but VS Code had not re-read the fold ranges yet (a fixed 250 ms wait was too short). The band now waits until the fold ranges have been handed over before it folds.
 
