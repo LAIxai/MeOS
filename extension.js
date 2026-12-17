@@ -8630,7 +8630,7 @@ async function meosShelfFollow(edArg) { await meosShelfFollow0(edArg); const ed 
 //   今まで= 画面に棚が見えていれば足さない・宿は一番近い線(日の境を見ない)→ 境の近くで隣の日に棚があると、カーソルの日に出なかった。
 //   → 日記の日の中では、棚の有無も宿もその日の中(日の膜の頭と終わりの間)だけで数える。片付けで残すのもその日の棚を先に
 // v5.1.1361: 線のすぐ下が開始膜(▼)= 膜の外側の線(-.- / ===)。棚の2本目は上(膜の外)へ足す
-function meosShelfAboveOpen(doc, i) { try { return i + 1 < doc.lineCount && meosMemEdgeAt(doc.lineAt(i + 1).text, false) === 1; } catch (_) { return false; } }
+function meosShelfAboveOpen(doc, i) { try { return i + 1 < doc.lineCount && (meosMemEdgeAt(doc.lineAt(i + 1).text, false) === 1 || (meosRule3Member(doc, i + 1) && !meosRule3Member(doc, i))); } catch (_) { return false; } }   // ★v5.1.1433: 帯の開始の外側の線(すぐ下が帯の2本目)も= 2本目は上へ(帯の間に割り込まない)
 function meosShelfDayAt(doc, ln) { try { for (const x of meosDayHeads(doc)) { if (x.line > ln) break; if (ln <= x.end) return x; } } catch (_) { } return null; }
 async function meosShelfFollow0(edArg) {
   const ed = edArg || vscode.window.activeTextEditor; if (!ed || !ed.document || ed.document.languageId !== 'markdown') return;
@@ -8725,7 +8725,7 @@ function meosShelfIsRule(doc, i) { try { if (i < 0 || i >= doc.lineCount) return
 function meosOrganWaveAt(doc, i) { try { if (!meosShelfIsRule(doc, i)) return false; const t = doc.lineAt(i).text, k = meosStopKindOf(t); return (k === 6 || k === 7) && !!meosOrganTitleOf(t); } catch (_) { return false; } }
 function meosOrganBandHead(doc, h) { try { const K = (i) => meosShelfIsRule(doc, i) ? meosStopKindOf(doc.lineAt(i).text) : -1;
     const W = (i) => { const k = K(i); return k === 6 || k === 7; }, T = (i) => i >= 0 && i < doc.lineCount && !!meosOrganTitleOf(doc.lineAt(i).text);   // v5.1.1110: 開始の題は3本目(-.-)・旧い並びは1本目
-    return (W(h) && K(h + 1) === 2 && K(h + 2) === 2 && (T(h) || T(h + 2))) || (K(h) === 2 && K(h + 1) === 2 && W(h + 2) && (T(h + 1) || T(h + 2))); } catch (_) { return false; } }   // v5.1.1111: 閉じの題は2本目・旧い並びは3本目
+    return (K(h) >= 0 && K(h + 1) === 2 && K(h + 2) === 2 && (T(h + 2) || (W(h) && T(h)))) || (K(h) === 2 && K(h + 1) === 2 && K(h + 2) >= 0 && ((T(h + 1) && !T(h + 2)) || (W(h + 2) && T(h + 2)))); } catch (_) { return false; } }   /* ★v5.1.1433(俊克 1432 改良1「外側の線は他の種類に書き替えることもできる」): 題の在る並び(開始=3本目・閉じ=2本目)は外側の線の種類を問わない */   // v5.1.1111: 閉じの題は2本目・旧い並びは3本目
 // ★v5.1.1112(俊克 12.04 改良2「大脳皮質膜と海馬膜にも、表のように、開閉ボタンを出して、通常は、折り畳んでおけばいい」→ pm00:32「その線をOFF状態で短くして、▶/▼ボタンを出す」→「A 畳んだ頭」):
 //   開始の帯(役 11/13)の畳んだ頭を短く描き、表の ▦ と同じ桁に ▶(閉)/▼(開)。閉= 開始の帯の頭から閉じの帯の3本目までを1つに畳む・開= 帯ごとの畳み(今まで)。本文の字は変えない・開いた帯だけ覚える(ファイルを開いた時は閉)
 const _meosOrganOpen = new Set(); let _meosOrganPicAt = null;   // 描く頭(札の絵が ▶/▼ を選ぶ)
@@ -8820,7 +8820,7 @@ async function meosOrganGo(ed, which, part) { try { _meosOwnJumpAt = Date.now();
     const _lk = MEOS_ORGAN_R[which] ? MEOS_ORGAN_R[which].last : which === 'hip' ? 'meosHippoLast' : which === 'dia' ? 'meosDiaryLast' : 'meosCortexLast';
     meosDbg('[organ] ' + (MEOS_ORGAN_R[which] ? MEOS_ORGAN_R[which].jp : which === 'hip' ? '海馬' : which === 'dia' ? '日記' : '大脳皮質') + 'へ 行=' + (line + 1) + ' 覚え=' + JSON.stringify((extensionContext.globalState.get(_lk) || {})[doc.uri.toString()] || null)); jumpMeDockTargetLine(String(line + 1), true);
     if (ch > 0 && ed.selection.active.line === line) { const q = new vscode.Position(line, ch); ed.selection = new vscode.Selection(q, q); } } catch (_) { } }
-function meosOrganBandMember(doc, i) { return meosOrganBandHead(doc, i) || meosOrganBandHead(doc, i - 1) || meosOrganBandHead(doc, i - 2); }
+function meosOrganBandMember(doc, i) { return (meosOrganBandHead(doc, i) || meosOrganBandHead(doc, i - 1) || meosOrganBandHead(doc, i - 2)) && meosRule3Member(doc, i); }   // ★v5.1.1433: 外側の線(開始の1本目・閉じの3本目)は帯の仲間でない= 中立地帯(棚の宿・🚦・線の種類の↻)
 // ★v5.1.1059(俊克 12.02 pm00:04「EOFボタンで、海馬膜に着地するようにすればいいよ・海馬膜の最後に居た場所に着地する・最近のことが思い出しやすいことを再現できる」):
 //   海馬= 開始 〜〜〜 〜〜〜 -.- の下〜終了 -.- 〜〜〜 〜〜〜 の上(終了が無ければ mMETA の手前まで)。末尾から上へ探す(海馬は mMETA の手前に置く決め)
 //   最後に居た場所= 海馬の開始からの行の差＋桁で覚える(上の日記が伸びても差は変わらない)。覚えが無ければ海馬の先頭(⏰DB)へ
@@ -8946,14 +8946,15 @@ function meosShelfNavKey(key, ed, head) {
 //   二重実線(Mew!UFC ===)がちょうど3本続く所= 日記全体の仕切り(鉄壁)。頭の行を6本線で描き、2本目と3本目は頭の下へ畳む(畳みの形は meosFcFoldShape の1か所)・棚は出さない
 let _meosRule3Idx = { uri: '', ver: -1, set: new Set() };
 function meosRule3Heads(doc) { try { const k = doc.uri.toString(); if (_meosRule3Idx.uri === k && _meosRule3Idx.ver === doc.version) return _meosRule3Idx.set;
-    const set = new Set(), role = new Map(), K = (i) => meosShelfIsRule(doc, i) ? meosStopKindOf(doc.lineAt(i).text) : -1;   // ★v5.1.1024(俊克 1023 バグ1「二重線2本の次に1本の一点鎖線で、これを畳んで5本線にするはず」): 本文は 開始= ══ ══ -.- / 終了= -.- ══ ══ の3行。並びで役を決める(上から数えない)
+    let _dLast = 0; const set = new Set(), role = new Map(), K = (i) => meosShelfIsRule(doc, i) ? meosStopKindOf(doc.lineAt(i).text) : -1;   // ★v5.1.1024(俊克 1023 バグ1「二重線2本の次に1本の一点鎖線で、これを畳んで5本線にするはず」): 本文は 開始= ══ ══ -.- / 終了= -.- ══ ══ の3行。並びで役を決める(上から数えない)
     for (const h0 of meosShelfHeads(doc)) for (let h = h0; meosShelfIsRule(doc, h + 2); ) { const a = K(h), b = K(h + 1), c = K(h + 2);   // ★v5.1.1025(1024 バグ1「終了の印が畳まれない」= 本文は -.- の下に === が4本続く→ 続きの行があっても見る): 線の並びの中を順に見る
-      const r = (a === 1 && b === 1 && c === 2) ? 9 : (a === 2 && b === 1 && c === 1) ? 10 : (h === h0 && a === 1 && b === 1 && c === 1 && !meosShelfIsRule(doc, h + 3)) ? 8 : 0; if (r) { set.add(h); role.set(h, r); h += 3; } else h++; }
+      const s9 = a >= 0 && b === 1 && c === 2 && /\/\/\s*Diary_/.test(doc.lineAt(h + 1).text), s10 = a === 2 && b === 1 && c >= 0 && /\/\/\s*Diary_/.test(doc.lineAt(h + 1).text);   /* ★v5.1.1433(俊克 1432 改良1): 外側の線(開始の1本目・閉じの3本目)は種類を問わない= 題(// Diary_)の在る2本目と内側の -.- で決める・両方に当たる時(外側も -.-)は上から 開始/閉じ を交互に */
+      const r = (s9 && s10) ? (_dLast === 9 ? 10 : 9) : (a === 1 && b === 1 && c === 2) || s9 ? 9 : (a === 2 && b === 1 && c === 1) || s10 ? 10 : (h === h0 && a === 1 && b === 1 && c === 1 && !meosShelfIsRule(doc, h + 3)) ? 8 : 0; if (r === 9 || r === 10) _dLast = r; if (r) { set.add(h); role.set(h, r); h += 3; } else h++; }
     try { meosCandEach(doc, 'ufc', (i, t) => { if (t.indexOf('//') < 0) return; const o = meosOrganTitleOf(t), A = { h: 11, c: 13, H: 15, C: 17 }[o]; if (!o) return;   // ★v5.1.1280(俊克 12.11「海馬は左右2個・🧠も左脳と右脳」): 右は題の R(HippocampusR_ / CerebralCortexR_)= 役 15/16・17/18   // ★v5.1.1061: 器官の帯= 題のある線だけ(題の無い線は帯にしない= 説明に書いても誤動作しない)
         const a = K(i), b = K(i + 1), c = K(i + 2), p = K(i - 1), q = K(i - 2);
         if (a === 2 && (p === 6 || p === 7) && b === 2 && !set.has(i - 1)) { set.add(i - 1); role.set(i - 1, A); }   // ★v5.1.1177(俊克 12.06「移して」): 開始= 波 -.-(題) -.-= 題は1本目に畳まれる2本目(3本目は見える行になった= 長い題が折り返していた)
-        else if (a === 2 && p === 2 && (q === 6 || q === 7) && !set.has(i - 2)) { set.add(i - 2); role.set(i - 2, A); }   // ★v5.1.1110(俊克 12.04「3本目へ移す」): 開始= 波 -.- -.-(題)= 題は畳むと隠れる3本目
-        else if (a === 2 && p === 2 && (b === 6 || b === 7) && !set.has(i - 1)) { set.add(i - 1); role.set(i - 1, A + 1); }   // ★v5.1.1111(俊克「2本目へ」): 終了= -.- -.-(題) 波
+        else if (a === 2 && p === 2 && (q === 6 || q === 7 || (q >= 0 && b < 0)) && !set.has(i - 2)) { set.add(i - 2); role.set(i - 2, A); }   /* v5.1.1433: 外側は種類を問わない */   // ★v5.1.1110(俊克 12.04「3本目へ移す」): 開始= 波 -.- -.-(題)= 題は畳むと隠れる3本目
+        else if (a === 2 && p === 2 && (b === 6 || b === 7 || (b >= 0 && q < 0)) && !set.has(i - 1)) { set.add(i - 1); role.set(i - 1, A + 1); }   // ★v5.1.1111(俊克「2本目へ」): 終了= -.- -.-(題) 波
         else if ((a === 6 || a === 7) && b === 2 && c === 2 && !set.has(i)) { set.add(i); role.set(i, A); }   // v5.1.1107: 旧い開始= 波(題) -.- -.-(移すまでの間)
         else if ((a === 6 || a === 7) && p === 2 && q === 2 && !set.has(i - 2)) { set.add(i - 2); role.set(i - 2, A + 1); } }); } catch (_) { }   // 終了= -.- -.- 波(題)
     set.role = role; _meosRule3Idx = { uri: k, ver: doc.version, set }; return set; } catch (_) { return new Set(); } }
@@ -8965,6 +8966,10 @@ function meosOrganHeads(doc, r) { const S = meosRule3Heads(doc), R = S.role || n
 function meosRule3At(doc, i) { return meosRule3Heads(doc).has(i); }
 // ★v5.1.1020(俊克 1019 改良1「6重線の開始と終了が分からない→開始は3本目が一点鎖線・終了は1本目が一点鎖線」): 6本線をファイルの上から順に 開始/終了/開始… と数える= 9(開始= 下の組が一点鎖線)/10(終了= 上の組が一点鎖線)。中の日記の側が一点鎖線になる
 // ★v5.1.1109(俊克 12.04 am10:37 改良1「まだ不完全」= カーソルが帯の上で開いているのに、頭だけ畳んだ姿(3本をまとめた絵)で描き、下の2本も見えて崩れていた): 畳んだ姿は本当に畳まれている時だけ(頭の次の行が見えていれば開いている= 1本ずつ描く)
+// ★v5.1.1433: 行が折り返すか(だいたい)。VS Code は折り返しを教えない→ 桁の設定(wordWrapColumn/bounded)と字数＋行頭の札(🛑↻⚫⚪と箱= 約8字)で見積もる。
+//   実測(12.17): 日記の帯の2本目(48字)は桁50で折り返す・題の無い線(約21字)は折り返さない
+const MEOS_RULE_HINT_CH = 8;
+function meosLineWrapsLikely(doc, j) { try { if (j < 0 || j >= doc.lineCount) return false; const c = vscode.workspace.getConfiguration('editor', { languageId: doc.languageId, uri: doc.uri }), w = c.get('wordWrap'); if (w !== 'wordWrapColumn' && w !== 'bounded') return false; const col = Number(c.get('wordWrapColumn')) || 80; return doc.lineAt(j).text.length + MEOS_RULE_HINT_CH > col; } catch (_) { return false; } }
 function meosBandPicRole(doc, i) { try { const R = meosRule3Heads(doc).role || new Map(), b = R.get(i - 1); if (b >= 9 && b <= 18) return b; } catch (_) { } return 0; }   // ★v5.1.1421(俊克 am09:40「合体を止めて、線同士を近づけるだけ= 通常膜と同じ構造」): 帯の2本目= 通常膜の▼/▲の行(絵・▼▲・開閉の口)。1本目と3本目は素の線   /* ★v5.1.1421(俊克 1420 改良1「外側の線は通常膜のように独立した線に・2本目以降が通常膜の▼▲の部分に相当」): 開始の合体= 2本目(2本目+3本目) */   // ★v5.1.1420(俊克 12.17 am08:04「外側の線はそのまま表示し、残りの線のみを合体= 通常膜と共通化・外界との境界線にツールバーや🚦を立てる」): 合体の絵を描く行= 開始の帯は3本目(2本目+3本目)・閉じの帯は1本目(1本目+2本目)。外側(開始の1本目・閉じの3本目)は素の線
 function meosRule3KindShut(editor, doc, i) { let k = meosRule3Kind(doc, i); if (k === 8) { try { if (editor && i + 1 < doc.lineCount && lineVisible(editor, i + 1)) return 0; } catch (_) { } return k; }
   return 0; }   // v5.1.1421: 合体の絵は無い(線はそれぞれ自分の行)   // v5.1.1420: 合体の相手(開始= 上の2本目・閉じ= 下の2本目)が畳まれている時だけ合体の絵
@@ -18171,7 +18176,7 @@ function meosApplyTimerLineDecorations(editor, fromHints) {
                   : _sign(MEOS_STOP_SIGN_URL, 'left') + ', ' + _sign(_nextU, 'right') + ', ' + meosStopLineCss((meosRule3KindShut(editor, doc, i) || meosStopKindOf(txt)), _S + 0.3, meosStopEdgeOf(doc, i));
               // ★v5.1.646(俊克 pm09:48 バグ1「開始膜の線がオンのときに、右の🛑上で選択指に変わらない。オフにすれば押せる」): 645 は右端の札の位置を詰め物の札(空白56個)の幅で見積もった= 札の字の幅と箱の ch がずれ、札が標識の下に来ていなかった。
               //   → 開始膜の線のオンは、箱そのものを札と札の間(桁2)に置き、左右に負の余白(札1つ分)= 箱は行頭から60ch に広がり、右の札は箱の右端(標識の所)から始まる。見積もりの詰め物は要らない
-              const _mid46 = !!(_sb45 && _sb45.pad > 0); let _up3 = false; try { const _r3 = i >= 2 ? meosOrganStartRole(doc, i - 2) : 0; if (_r3 && false) _up3 = (_r3 === 9 ? 5.5 : 7) + 'px - 1lh'; { const _S3 = meosRule3Heads(doc), _R3 = _S3.role || new Map(), _bd = (h) => { const r = _R3.get(h); return r >= 9 && r <= 18; }; if (_bd(i)) _up3 = MEOS_BAND_NEAR_LH + 'lh'; else if (_bd(i - 2)) _up3 = '-' + MEOS_BAND_NEAR_LH + 'lh'; }   /* ★v5.1.1421(俊克 am09:40「線同士を近づけるだけ」): 帯の1本目は行の下寄り・3本目は上寄り= 2本目(真ん中)に寄せて1つの帯に見せる */   /* v5.1.1420: 3本目は持ち上げない(自分の行で内側の合体の絵) */ } catch (_) { }   /* ★v5.1.1187(俊克 1186 改良1「3本目の線と合成した線との間を詰めて全体が1つに見えるように」): 3本目を1行ぶん上げ、1本目の絵から外した線の元の席(日記= 真ん中+5.5px/器官= +7px)へ置く= 絵の続きに見える */   /* ★v5.1.1178(俊克 1177「線を近づけて一体化させるのかと思っていた」= 1177 は書き込みを落としていて上寄せが入っていなかった): 帯の3本目(開閉の頭)の線を上へ= 1本目の帯の絵にくっつける */
+              const _mid46 = !!(_sb45 && _sb45.pad > 0); let _up3 = false; try { const _r3 = i >= 2 ? meosOrganStartRole(doc, i - 2) : 0; if (_r3 && false) _up3 = (_r3 === 9 ? 5.5 : 7) + 'px - 1lh'; { const _S3 = meosRule3Heads(doc), _R3 = _S3.role || new Map(), _bd = (h) => { const r = _R3.get(h); return r >= 9 && r <= 18; }; if (_bd(i)) _up3 = MEOS_BAND_NEAR_LH + 'lh'; else if (_bd(i - 2)) _up3 = '-' + (MEOS_BAND_NEAR_LH + (meosLineWrapsLikely(doc, i - 1) ? 1 : 0)) + 'lh'; }   /* ★v5.1.1433(俊克 1432 改良2「3行目・25行目が上と離れ過ぎ」= 上の行(題の在る2本目)が折り返して2段になり、3本目が1段下がっていた)→ 上が折り返す時は1段ぶん余計に上げる */   /* ★v5.1.1421(俊克 am09:40「線同士を近づけるだけ」): 帯の1本目は行の下寄り・3本目は上寄り= 2本目(真ん中)に寄せて1つの帯に見せる */   /* v5.1.1420: 3本目は持ち上げない(自分の行で内側の合体の絵) */ } catch (_) { }   /* ★v5.1.1187(俊克 1186 改良1「3本目の線と合成した線との間を詰めて全体が1つに見えるように」): 3本目を1行ぶん上げ、1本目の絵から外した線の元の席(日記= 真ん中+5.5px/器官= +7px)へ置く= 絵の続きに見える */   /* ★v5.1.1178(俊克 1177「線を近づけて一体化させるのかと思っていた」= 1177 は書き込みを落としていて上寄せが入っていなかった): 帯の3本目(開閉の頭)の線を上へ= 1本目の帯の絵にくっつける */
               let _os126 = ''; try { if (i > 0 && meosOrganStartRole(doc, i - 1)) _os126 = MEOS_BAND_PAIR_PULL + 'ch';   /* ★v5.1.1186(俊克 1185「少し戻し過ぎた」): U+2004 は実機で約1字幅= 戻すのは1174で細くした1字だけ */ } catch (_) { }   /* ★v5.1.1185(俊克 12.06「中央の大きい🧠が背景の黒い目隠し(線の切れ目)とずれている= ▲を左に寄せた時に絵をずらし忘れた」): 1174/1176 で帯の頭の🛑の札を 2字→ U+2004(1/3em)に細くした分、線の箱が左へずれ、中央の切れ目も左へ。絵は行頭から置くので動かなかった→ 箱を同じだけ右へ戻す(relative は left・absolute は margin-left= 字の流れは変えない) */
               const _bb46 = (_mk125 || _bt120) ? meosBandBtnAt(doc, i) : null;   /* v5.1.1420: 開始の ▼▲ は外側の線(1本目)のまま= 外界との境の門 */   // ★v5.1.1146: 左端の ▼▲(▼= 線の色・▲= 補色)= 押す所は🛑(桁1)と↻(桁2)の札
               if (_bb46) { const _arw = (ch, left, col, w, big) => items.push({ range: new vscode.Range(i, 0, i, 0), renderOptions: { before: { contentText: ch, textDecoration: 'none; position: absolute; left: ' + left + '; width: ' + w + '; text-align: center; top: 50%; transform: translateY(-50%); z-index: 4; pointer-events: none; line-height: 1; font-weight: 700; font-size: ' + (big ? '125%' : '100%') + '; display: inline-block; color: ' + col + ';' } } });   /* ★v5.1.1189: ▼= 🛑(桁1)の標識の真上に大きく・▲= ↻(桁2)の絵の真上(停止線の当たりはそのまま) */
@@ -45866,7 +45871,7 @@ function meosRawLines(editor, skipCaret, caretAt) {
     for (const ln of Array.from(out)) {
       if (_meosDdEdit.size && _meosDdEdit.has(_edU + ln)) continue;   // v5.1.722: 窓の中で直している⏰行は膜の▼▲・バッジ行へ広げない
       { const _g = meosGhostFoldMate(editor.document, ln); if (_g) for (let l = _g.from; l <= _g.to; l++) out.add(l); }   // v5.1.861: 👻の行を畳み込んだ頭(⋯の行・停止線)に居る= 隠した行とFC行も生(1回のクリックで見える)
-      { const _r3 = meosRule3HeadOf(editor.document, ln); if (_r3 >= 0) for (let l = _r3; l <= _r3 + 2; l++) out.add(l); }   // ★v5.1.1025(1024 改良4「開始の印は1行ずつRawになる→3つを同時にRawに・1つだけ消せるように」)
+      { const _r3 = meosRule3HeadOf(editor.document, ln); if (_r3 >= 0 && meosRule3Member(editor.document, ln)) for (let l = _r3; l <= _r3 + 2; l++) if (meosRule3Member(editor.document, l)) out.add(l); }   /* ★v5.1.1433(俊克 1432 改良1「外側の停止線は中立地帯」): 外側の線(開始の1本目・閉じの3本目)は帯の仲間でない= 居ても帯を Raw にせず、帯の中に居ても外側の線は Raw にしない */   // ★v5.1.1025(1024 改良4「開始の印は1行ずつRawになる→3つを同時にRawに・1つだけ消せるように」)
       const m = meosFcMate(editor.document, ln);
       { const _fm = meosFusenMateLines(editor.document, ln); if (_fm) for (let l = _fm.from; l <= _fm.to; l++) out.add(l); }   // v5.1.710: 付箋の縁に居る= 付箋ごと生
       if (m) for (const l of (m.lines || [])) if (l >= 0) out.add(l);

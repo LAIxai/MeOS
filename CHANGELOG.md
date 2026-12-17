@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1433 (2026-12-17)
+- Changed: the outer line of a band (the first line of an opening band, the third line of a closing band) is now neutral ground, like any plain stop line. Clicking it no longer turns the whole band to Raw, so the Anywhere Toolbar and 🚦 can appear there; the toolbar's second line goes above an opening band's outer line, never between band lines. The outer line may be changed to another kind with its ↻ — the band is still recognized (double lines `===` remain the default for the diary).
+- Fixed: on a band, the line after the titled line (the diary's opening inner line, and the outer line of a closing band) sat one row too low, because the titled line wraps at the wrap column. When that line is likely to wrap, the next line is now raised one more row.
+
 ### v5.1.1432 (2026-12-17)
 - Changed: a normal membrane's outer stop lines are now solid (`---`) instead of dash-dot (`-.-`); the inner lines stay two-dot (`-..-`). The diary band keeps double lines (`===`) outside and `-.-` inside, so the two no longer look alike, and both outer lines are solid-type lines. Wrapping an older membrane in its layers (🐱, or the command) turns its old `-.-` outer lines into `---` instead of adding new ones; year borders and band lines are left as they are. Cmd jumps treat both forms as outer lines.
 - Changed: New.md ⑨ — the sample membrane in the cerebral cortex now has its layers (`---` outside, `-..-` inside), the same as a membrane made with Create.
