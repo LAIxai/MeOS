@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1463 (2026-12-19)
+- Changed: in Navigate Me!, the Opt+↑/↓ switch ("Move Line Up/Down" / "Jump to === Line") now has its own row at the bottom, so the history row no longer breaks when Me Dock is narrow.
+
 ### v5.1.1462 (2026-12-19)
 - Changed: the Opt+↑/↓ switch now says what it does and which keys, in Navigate Me! and on the Anywhere Toolbar alike: "Move Line Up/Down (Opt+↑/↓)" when off (magenta) and "Jump to === Line (Opt+↑/↓)" when on (green). The toolbar makes room for the longer button.
 
