@@ -9453,7 +9453,7 @@ async function meosShelfTravel(ed, head, go) { try { const c = meosShelfTravelPr
 // ★v5.1.1029: 札ごとの幅(字)と、前/次の3列(日・月・年)の始まり= 上下2段で同じ桁(版の札をその分だけ伸び縮み)
 // ★v5.1.1092(俊克 1091 改良1「↩を#️⃣✏️の幅の中心に・緑の══の中心をLnと合わせて右へ・←を→に近づける(→の右端と版の右端は揃えたまま)」): 札の位置だけの補正(字)。次の札の位置は動かさない(スクショで測った= 1字≒27画素)
 const MEOS_SHELF_DX = { p: 0.37, J: 1.1, '<': 1.0 };
-function meosShelfStep(key) { return key === 'dia' ? 5.4 : key === 'ctx' || key === 'hip' || key === 'ctxR' || key === 'hipR' ? 2.7 : key === 'J' ? meosOptJumpChip(meosOptJumpOn()).length * 0.75 + 1.6 : key === 'L' ? 6 : key === 'v' ? 7.4 : '([{)]}'.indexOf(key) >= 0 ? 4.6 : 'MDcTeokf'.indexOf(key) >= 0 || key === 'help' ? 2.7 : 3.4; }   // ★v5.1.1084(1083 改良1「+Y が +M に少し被る・MDcⓉ↩ の間をもっと寄せれば」): 字の札(M D c Ⓣ / e o k ♥)の間 3.4→2.7字= 空いた分で ±W/M/Y の間を広げる(↩ と #️⃣✏️ は広いので 3.4 のまま)
+function meosShelfStep(key) { return key === 'dia' ? 5.4 : key === 'ctx' || key === 'hip' || key === 'ctxR' || key === 'hipR' ? 2.7 : key === 'J' ? (meosOptJumpOn() ? 5.4 : 6.8) : key === 'L' ? 6 : key === 'v' ? 7.4 : '([{)]}'.indexOf(key) >= 0 ? 4.6 : 'MDcTeokf'.indexOf(key) >= 0 || key === 'help' ? 2.7 : 3.4; }   // ★v5.1.1084(1083 改良1「+Y が +M に少し被る・MDcⓉ↩ の間をもっと寄せれば」): 字の札(M D c Ⓣ / e o k ♥)の間 3.4→2.7字= 空いた分で ±W/M/Y の間を広げる(↩ と #️⃣✏️ は広いので 3.4 のまま)
 const MEOS_HIP_BIG_CH = 4.4;   // v5.1.1282: 拡大したタツノオトシゴの顔の幅
 function meosShelfTrioX(doc, i) { try { const h = meosShelfHeadAt(doc, i) ? i : i - 1, w = (r) => meosShelfBtns(doc, r).filter(b => '([{)]}qrsQRSx'.indexOf(b.key) < 0).reduce((a, b) => a + meosShelfStep(b.key), 0); return 7 + Math.max(w(h), w(h + 1)); } catch (_) { return 40; } }
 function meosShelfCuts(doc, i) { const c = meosShelfBtns(doc, i).map(b => b.col); if (c.length && c[0] > MEOS_SHELF_COL0) c.push(MEOS_SHELF_COL0); return c; }   // ★v5.1.1230(俊克 1229 バグ1「また tip が右側に・1228 でも同様」): 1228 で札を桁8からにした→ 寄せの印(桁7)が隠す範囲(桁6〜8)の内側に入り、印ごと幅0= 寄せが効かなかった→ 桁7でも割る
@@ -44597,7 +44597,7 @@ function meosOptTrailOnSel(e) { try { const t = _meosOptTrail;
 function meosOptJumpSet(on, fromDock) { try { extensionContext.globalState.update('fmtOptJump', on); vscode.commands.executeCommand('setContext', 'meos.optJump', on); } catch (_) { }   // v5.1.995: 棚の ══ と Navigate Me! のボタンの両方から
   try { if (!fromDock && meDockPanel) meDockPanel.webview.postMessage({ type: 'ojState', on }); } catch (_) { } try { for (const ed of vscode.window.visibleTextEditors) meosShelfPaint(ed); } catch (_) { } }   // ★v5.1.1464(俊克 1463 改良1「Navigate Me! で切り替えても、どこでもツールバーが書き変わらない」): Me Dock を押した時は activeTextEditor が空= 見えている全部の窓を描き直す
 // ★v5.1.1464(俊克 1463 改良2「どこでもツールバーはコンパクトに= Jump to === / Move Line ↑/↓」): 棚は短く・Navigate Me! は長い文言(キー付き)
-function meosOptJumpChip(on) { return on ? 'Jump to ===' : 'Move Line ↑/↓'; }
+function meosOptJumpChip(on) { return on ? '══' : 'Line↑↓'; }   // ★v5.1.1465(俊克 1464 改良1「従来は ══ でしたね= ══(従来と同じ)/ Line↑↓」)
 // ★v5.1.1462(俊克 12.19 am01:58「Move Line Up/Dwn (Opt+↑/↓)・Jump to === Line (Opt+↑/↓)」): 棚の札と Navigate Me! のボタンは同じ文言(何をするか+キー)
 function meosOptJumpLabel(on) { return on ? 'Jump to === Line (Opt+↑/↓)' : 'Move Line Up/Down (Opt+↑/↓)'; }
 function meosOptJumpOn() { try { return extensionContext.globalState.get('fmtOptJump', true) !== false; } catch (_) { return true; } }   // v5.1.994: 既定= Jump to ══(自分でオフにした人はオフのまま)

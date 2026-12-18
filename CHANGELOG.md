@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1465 (2026-12-19)
+- Changed: the Anywhere Toolbar button for Opt+↑/↓ is "══" again when on (green, as before v5.1.1462) and "Line↑↓" when off (magenta).
+
 ### v5.1.1464 (2026-12-19)
 - Fixed: switching Opt+↑/↓ with the button in Navigate Me! did not redraw the Anywhere Toolbar. Every visible editor is now redrawn.
 - Changed: the Anywhere Toolbar button is short again: "Jump to ===" (green) / "Move Line ↑/↓" (magenta). Navigate Me! keeps the long label with the keys.
