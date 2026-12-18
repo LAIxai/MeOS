@@ -10841,6 +10841,7 @@ function applyPrettyLabels(editor) {
         const headComment = sp.comment;
         // auto-contrast: 暗い背景色 + 文字色未指定 → レベル規定色でなく白文字にして可読化
         if (bgKey && !sp.fgKey && DARK_BG_KEYS.has(bgKey)) colorKey = 'white';
+        const bgKeyH = bgKey ? meosHiBgKey(bgKey, colorKey) : bgKey;   // v5.1.1452: 白い字が乗る黄はハイライトと同じ濃い黄
         // 前の #{1,3}(-1|-)?[ を隠す
         headingMarkerRanges.push({ range: new vscode.Range(line, openStart, line, innerStart) });
         // v4.0.53(俊克): 見出し+箇条書き。マーカーを隠した位置に `• ` / `N. ` を描く(番号は生データに書かず自動採番)。
@@ -10849,7 +10850,7 @@ function applyPrettyLabels(editor) {
           const r = new vscode.Range(line, innerStart, line, bodyEnd);
           // サイズ装飾・背景色は本文全体に適用
           headingSizeRangesByLevel[level].push(r);
-          if (bgKey) { const _bl = (/^✅[ 　]?/.exec(sp.bodyText || '') || [''])[0].length; (highlightBodyRangesByColor[bgKey] || []).push({ range: _bl ? new vscode.Range(line, innerStart + _bl, line, bodyEnd) : r }); } // v0.9.99958: 先頭「✅ 」を背景色から外す
+          if (bgKeyH) { const _bl = (/^✅[ 　]?/.exec(sp.bodyText || '') || [''])[0].length; (highlightBodyRangesByColor[bgKeyH] || []).push({ range: _bl ? new vscode.Range(line, innerStart + _bl, line, bodyEnd) : r }); } // v0.9.99958: 先頭「✅ 」を背景色から外す
           // v0.9.701: 文字色は本文全体に適用するが、見出しコメントtipは「インライン(=={…}==/~~{…}~~)
           // 以外の素のテキスト部分」にだけ付ける。インライン部分は自前のtipを持つので、見出しtipと
           // 二重表示しないようにする(俊克 NG: ハイライト/取消線のtipに見出しtipも出る)。
@@ -10985,6 +10986,7 @@ function applyPrettyLabels(editor) {
             let ck = (sp && sp.fgKey) || HEADING_DEFAULT_COLOR[level];
             const bgk = sp && sp.bgKey;
             if (bgk && !(sp && sp.fgKey) && DARK_BG_KEYS.has(bgk)) ck = 'white';
+            const bgk2 = bgk ? meosHiBgKey(bgk, ck) : bgk;   // v5.1.1452(俊克「見出しの白/黄の黄を、ハイライトの色に共通化」): 白い字が乗る黄はハイライトと同じ濃い黄
             const it = { range: rP };
             if (sp && sp.comment) { const md = new vscode.MarkdownString('💬 ' + sp.comment); md.isTrusted = false; it.hoverMessage = md; }
             (headingColorItemsByKey[ck] || headingColorItemsByKey[HEADING_DEFAULT_COLOR[level]]).push(it);
@@ -10993,7 +10995,7 @@ function applyPrettyLabels(editor) {
             //   ([[feedback_one_source_for_mark_count_action]] 同じ規則が2か所で、片方だけ直されていた)。
             //   ★背景色だけ外す(字の色は✅にも掛ける= 殻あり形と同じ)。
             const _hbl = (/^\u2705[ \u3000]?/u.exec(dtext.slice(bodyStart, bodyEndP)) || [''])[0].length;
-            if (bgk) (highlightBodyRangesByColor[bgk] || []).push({ range: _hbl ? new vscode.Range(line, bodyStart + _hbl, line, bodyEndP) : rP });
+            if (bgk2) (highlightBodyRangesByColor[bgk2] || []).push({ range: _hbl ? new vscode.Range(line, bodyStart + _hbl, line, bodyEndP) : rP });
           }
         }
         if (bulletLen || (dir && dir.bullet)) { // 箇条書き: `- `(マーカー+空白)を丸ごと隠して • / N. を描く(番号は生データに書かない=自動採番)
@@ -11022,7 +11024,8 @@ function applyPrettyLabels(editor) {
             if (fk && highlightFgRangesByColor[fk]) _itemLayer.push({ fg: true, key: fk, item: itB });   // v4.2.203: 語に譲る(適用前にくり抜く)
             // ★v4.2.195: 見出し(v4.2.194)と同じ= 先頭の「✅ 」は背景色の外へ(埋もれ防止)。
             const _bbl = (/^\u2705[ \u3000]?/u.exec(dtext.slice(bodyStart, bodyEndP)) || [''])[0].length;
-            if (sp.bgKey && highlightBodyRangesByColor[sp.bgKey]) _itemLayer.push({ fg: false, key: sp.bgKey, item: { range: _bbl ? new vscode.Range(line, bodyStart + _bbl, line, bodyEndP) : rB } });
+            const _bkB = sp.bgKey ? meosHiBgKey(sp.bgKey, fk) : sp.bgKey;   // v5.1.1452: 白い字が乗る黄はハイライトと同じ濃い黄
+            if (_bkB && highlightBodyRangesByColor[_bkB]) _itemLayer.push({ fg: false, key: _bkB, item: { range: _bbl ? new vscode.Range(line, bodyStart + _bbl, line, bodyEndP) : rB } });
           }
         }
       }
