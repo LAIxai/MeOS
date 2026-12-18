@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1461 (2026-12-19)
+- Fixed: v5.1.1460 broke the Me Dock script (a quote in the new tip of the Move Line button). Navigate Me! and the rest of Me Dock work again.
+
 ### v5.1.1460 (2026-12-19)
 - Changed: the off state of the Opt+↑/↓ switch now uses the editor's own name for that action. The button reads "Move Line ⇅" in Navigate Me! and "Line⇅" on the Anywhere Toolbar (it read "Opt+↑/↓" / "Opt↑↓"), and the tips say Opt+↑/↓ = Move Line Up/Down.
 
