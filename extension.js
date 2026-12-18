@@ -9196,7 +9196,7 @@ async function meosCellEditOpen(editor, cell, prevSel) { try {
 async function meosCellEditDone(id, ok, text) { const me = _meosCellEdit; if (!me || me.id !== id) return; _meosCellEdit = null;
   try {
     const ed = vscode.window.visibleTextEditors.find(e => e.document.uri.toString() === me.uri && e.viewColumn === me.col) || vscode.window.visibleTextEditors.find(e => e.document.uri.toString() === me.uri);
-    if (!ed) return; const doc = ed.document;
+    if (!ed) return; const doc = ed.document; let top = (ed.visibleRanges[0] || { start: { line: -1 } }).start.line;   // v5.1.1455: 書き戻しで画面を動かさない(俊克 1454 改良1)
     if (ok) {
       if (me.line >= doc.lineCount || doc.lineAt(me.line).text !== me.text) { meosDbg('[cellEdit] 行が変わったので書かない'); vscode.window.setStatusBarMessage('MeOS: the row changed — the cell was not written', 2500); }
       else {
@@ -9207,11 +9207,15 @@ async function meosCellEditDone(id, ok, text) { const me = _meosCellEdit; if (!m
           const indent = (lines[0].match(/^\s*/) || [''])[0], W = meosFenceWrapColumn(doc);
           let out = lines; try { const cl = W > 0 ? meosTcwCompactLines(lines.map(l => l.trim()), W) : null; if (cl) out = cl.map(l => indent + l); } catch (_) { }
           const we = new vscode.WorkspaceEdit(); we.replace(doc.uri, new vscode.Range(me.blk.start, 0, me.blk.end, doc.lineAt(me.blk.end).text.length), out.join('\n'));
-          await vscode.workspace.applyEdit(we); meosDbg('[cellEdit] 書き戻した 行=' + (me.line + 1) + ' セル=' + (me.j + 1) + ' 詰め直し=' + (out !== lines));
+          const n0 = doc.lineCount; await vscode.workspace.applyEdit(we); if (top > me.blk.end) top += doc.lineCount - n0; meosDbg('[cellEdit] 書き戻した 行=' + (me.line + 1) + ' セル=' + (me.j + 1) + ' 詰め直し=' + (out !== lines));
         }
       }
     } else meosDbg('[cellEdit] やめた');
-    if (!me.noRefocus) await vscode.window.showTextDocument(doc, { viewColumn: ed.viewColumn, selection: me.sel, preserveFocus: false });
+    if (!me.noRefocus) {   // v5.1.1455: selection を渡すとカーソル行へ見せに行く(スクロール)= 渡さず焦点だけ戻す・カーソルは開く時に戻し済み
+      const e2 = await vscode.window.showTextDocument(doc, { viewColumn: ed.viewColumn, preserveFocus: false });
+      const t2 = (e2.visibleRanges[0] || { start: { line: -1 } }).start.line;
+      if (top >= 0 && t2 !== top) e2.revealRange(new vscode.Range(top, 0, top, 0), vscode.TextEditorRevealType.AtTop);
+    }
   } catch (e) { meosDbg('[cellEdit] err done ' + (e && e.message)); } }
 function meosCellEditOnSel(e) { try {
   const ed = e && e.textEditor; if (!ed || !ed.document) return; const uri = ed.document.uri.toString(), sel = ed.selection, prev = _meosSelPrev.get(uri); _meosSelPrev.set(uri, sel);

@@ -31,7 +31,7 @@ function mkdoc(lines){const cur=lines.slice();return {cur,uri:{toString:()=>'fil
  // ③ 書き戻し
  const c2=X.meosTcwCellAt(doc,2,atX(cl[2],L.c[0]+L.c[1]+7+1)); ok(c2&&c2.shown==='100','値のセル= 100',c2&&c2.shown);
  let applied=null; stub.workspace.applyEdit=async(we)=>{applied=we;const es=we.__edits||we.edits||[];return true;};
- const ED={document:doc,viewColumn:1,selection:new stub.Selection(4,0,4,0)}; stub.window.visibleTextEditors=[ED]; stub.window.showTextDocument=async()=>ED;
+ const ED={document:doc,viewColumn:1,selection:new stub.Selection(4,0,4,0),visibleRanges:[{start:{line:0}}],revealRange(){ED._rev=(ED._rev||0)+1;}}; stub.window.visibleTextEditors=[ED]; stub.window.showTextDocument=async()=>ED;
  X.setCE({id:7,uri:'file:///ce.md',line:2,text:cl[2],j:c2.j,cms:c2.cms,blk:c2.blk,col:1,sel:ED.selection});
  await X.meosCellEditDone(7,true,'2|00');
  const s=JSON.stringify(applied||{}); ok(applied&&s.indexOf('2\\\\|00')>=0,'書き戻す= | は \\| にして書く',s.slice(0,300));
