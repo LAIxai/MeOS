@@ -9,7 +9,7 @@ stub.workspace.getConfiguration=()=>({get:(k,d)=>(k in CFG?CFG[k]:d),inspect:(k)
 stub.WorkspaceEdit=class{constructor(){this.edits=[];}replace(u,r,t){this.edits.push({r,t});}insert(u,p,t){this.edits.push({p,t});}delete(u,r){this.edits.push({r,t:''});}};
 const o=Module._load; Module._load=function(r){if(r==='vscode')return stub;return o.apply(this,arguments);};
 const T='/tmp/ce_'+process.pid+'.js';
-fs.writeFileSync(T, fs.readFileSync(path.join(SRC,'extension.js'),'utf8')+'\nmodule.exports.__t={meosTcwSegStarts,meosTcwRowsOf,meosTcwCellAt,meosFenceWrapColumn,meosTcwCompactLines,meosCellEditDone,meosTcwLayout,meosTcwWidth,setCE:(v)=>{_meosCellEdit=v;},meosCellInEnter,meosCellInCaretXY,meosCellInOffAt,meosCellInHit,meosCellInSpan,meosCellInOpt,meosCellInOnChange,meosCellInMove,getCI:()=>_meosCellIn,setCI:(v)=>{_meosCellIn=v;},meosCellVMergeHead,meosCellClickAt,meosCellInOnSel,setVirt:(u,s)=>{_meosTcwVirtual.set(u,s);},setWys:(v)=>{_meosWys=v;},getHold:()=>_meosTcwHold};\n');
+fs.writeFileSync(T, fs.readFileSync(path.join(SRC,'extension.js'),'utf8')+'\nmodule.exports.__t={meosTcwSegStarts,meosTcwRowsOf,meosTcwCellAt,meosFenceWrapColumn,meosTcwCompactLines,meosCellEditDone,meosTcwLayout,meosTcwWidth,setCE:(v)=>{_meosCellEdit=v;},meosCellInEnter,meosCellInCaretXY,meosCellInOffAt,meosCellInHit,meosCellInSpan,meosCellInOpt,meosCellInOnChange,meosCellInMove,getCI:()=>_meosCellIn,setCI:(v)=>{_meosCellIn=v;},meosCellVMergeHead,meosCellClickAt,meosCellInOnSel,setVirt:(u,s)=>{_meosTcwVirtual.set(u,s);},setWys:(v)=>{_meosWys=v;},getHold:()=>_meosTcwHold,meosTcwPipeSpacers,meosRowPipePositions,meosCellInPad};\n');
 const X=require(T).__t; fs.unlinkSync(T);
 let ng=0;const ok=(b,m,x)=>{console.log((b?'  ok  ':' NG   ')+m);if(!b){ng++;if(x!==undefined)console.log(x);}};
 function mkdoc(lines){const cur=lines.slice();return {cur,uri:{toString:()=>'file:///ce.md',fsPath:'/ce.md',scheme:'file'},languageId:'markdown',get lineCount(){return cur.length;},lineAt:(n)=>({text:cur[n],range:new stub.Range(n,0,n,cur[n].length)}),getText:()=>cur.join('\n')};}
@@ -80,5 +80,19 @@ function mkdoc(lines){const cur=lines.slice();return {cur,uri:{toString:()=>'fil
    await new Promise(r=>setTimeout(r,30));
    const inT=E4.selection.active.line>=0&&E4.selection.active.line<=4; ok(!X.getCI()&&!inT,'直している間に結合の行を押す→ 表の外を押した扱いにしない(カーソルを表の中に残さない)',[X.getCI()&&X.getCI().line,E4.selection.active.line]);
    X.setCI(null); X.setCE(null); }
+ { // v5.1.1458: 短い行の右のセル・詰め物で縦線を揃える・古い選択の知らせ
+   const sl0=['| 項目 | 内容 | 状態 | 備考 |','|:-|:-|:-:|-:|','| 短い | あ | ✅ | 1 |','| 長い | セルの中で何度も折り返す長い文です。字を足していくと下へ伸びます。 | 試験中 | 下へ伸びる |'], sl=X.meosTcwCompactLines(sl0,50)||sl0;
+   const sd=mkdoc(sl.concat(['','後'])), SL=X.meosTcwLayout(sl,50,true), t=sl[2], ps=X.meosRowPipePositions(t);
+   ok(X.meosTcwRowsOf(t,50)===1,'短い行は1段');
+   const c4=X.meosTcwCellAt(sd,2,ps[3]+2); ok(c4&&c4.j===3,'短い行の「1」を押す→ 4列目(隣の「短い」/「✅」でない)',c4&&c4.j);
+   const cE=X.meosTcwCellAt(sd,2,ps[3]); ok(cE&&cE.j===2,'縦線の前(詰め物)を押す→ その左のセル',cE&&cE.j);
+   const sp=X.meosTcwPipeSpacers(t,SL,2,2); let add=0, bad=[]; for (let j=0;j<ps.length;j++){ const q=sp.find(z=>z.range.start.character===ps[j]); if(q) add+=parseFloat(q.renderOptions.before.textDecoration.match(/width: ([\d.]+)ch/)[1]); let g=0; for(let m=0;m<j;m++) g++; const x=X.meosTcwWidth(t.slice(0,ps[j]))+add; if(Math.abs(x-SL.rows[2].P[g])>0.02) bad.push([j,x,SL.rows[2].P[g]]); }
+   ok(sp.length>0&&bad.length===0,'詰め物を入れると本物の縦線が見せかけの縦線の桁に来る',bad);
+   let edits=[]; const E5={document:sd,viewColumn:1,_sel:null,get selection(){return this._sel;},set selection(v){this._sel=v;},get selections(){return [this._sel];},visibleRanges:[{start:{line:0}}],revealRange(){},edit(f){f({replace:(r,tt)=>edits.push({r,t:tt}),insert:(p,tt)=>edits.push({p,t:tt})});return Promise.resolve(true);}};
+   const PS=(l,c)=>{const p=new stub.Position(l,c);return new stub.Selection(p,p);}; E5._sel=PS(5,0); stub.window.visibleTextEditors=[E5];
+   ok(X.meosCellInEnter(E5,2,0,PS(5,0)),'短い行の「短い」で直す姿に入る'); await new Promise(r=>setTimeout(r,10));
+   ok(!edits.some(e=>e.p),'入っただけでは短い行に空白を足さない(2段にしない)',edits);
+   const old=PS(5,0), cur=E5.selection; X.meosCellInOnSel({kind:3,selections:[old]},E5,cur); ok(!!X.getCI(),'戻した選択の古い知らせ= 捨てる(抜けない)');
+   X.setCI(null); }
  console.log(ng?('NG '+ng+' 件'):'全項目 PASS'); process.exit(ng?1:0);
 })();

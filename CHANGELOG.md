@@ -4,6 +4,12 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1458 (2026-12-19)
+- Fixed: clicking another cell right after editing one (for example the header row) could switch the whole table to its raw source. A late selection event from leaving the first cell was read as a click outside the table; such stale events are now ignored.
+- Fixed: clicking a cell on the right side of a short, one-line row opened the wrong cell (for example "1" opened the first cell). In one-line rows the hidden source text now gets invisible spacers before each `|`, so every real `|` sits under the drawn one and a click lands in the right cell.
+- The blue and red frames in the header row now cover the whole header band.
+- Entering a short row no longer pads it to two lines.
+
 ### v5.1.1457 (2026-12-18)
 - The cell being edited in the Me Dock balloon now gets a red frame in the table (the in-place cell keeps its blue frame), so you can see which cell the balloon belongs to. A vertically merged cell is framed over all of its rows.
 - The balloon now shows the cell's raw text including its comments, such as the merge command `<!--🤝→2-->`, so you can change or delete the merge there.
