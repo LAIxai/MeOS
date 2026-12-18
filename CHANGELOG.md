@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1460 (2026-12-19)
+- Changed: the off state of the Opt+↑/↓ switch now uses the editor's own name for that action. The button reads "Move Line ⇅" in Navigate Me! and "Line⇅" on the Anywhere Toolbar (it read "Opt+↑/↓" / "Opt↑↓"), and the tips say Opt+↑/↓ = Move Line Up/Down.
+
 ### v5.1.1459 (2026-12-19)
 - Changed: when Opt+↑/↓ is switched off (the "Opt↑↓" button on the Anywhere Toolbar and in Navigate Me!), the button is now magenta instead of gray, a color no other button uses, so it is easy to notice that Jump to ══ is off.
 
