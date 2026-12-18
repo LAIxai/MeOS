@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1464 (2026-12-19)
+- Fixed: switching Opt+↑/↓ with the button in Navigate Me! did not redraw the Anywhere Toolbar. Every visible editor is now redrawn.
+- Changed: the Anywhere Toolbar button is short again: "Jump to ===" (green) / "Move Line ↑/↓" (magenta). Navigate Me! keeps the long label with the keys.
+
 ### v5.1.1463 (2026-12-19)
 - Changed: in Navigate Me!, the Opt+↑/↓ switch ("Move Line Up/Down" / "Jump to === Line") now has its own row at the bottom, so the history row no longer breaks when Me Dock is narrow.
 
