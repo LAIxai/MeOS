@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1454 (2026-12-18)
+- New: in WYSIWYW (👁️✏️), clicking a cell of a wrapped table opens a speech bubble in Me Dock at the height of the click, with the cell's text in a box as wide as the cell. Enter writes it back and re-packs the table, Esc cancels, and clicking outside the bubble also writes it back. The cursor stays where it was, so the table keeps its wrapped look. Without a visible Me Dock, an input box at the top of the window is used instead.
+- Changed: v5.1.1453 is undone. Its wrapped table stayed in place while the cursor was inside, but the cursor sat in the hidden text underneath and could not be seen. Moving into a table with the arrow keys shows the real table again, as in v5.1.1452.
+
 ### v5.1.1453 (2026-12-18)
 - Fixed: in WYSIWYW (👁️✏️), moving the cursor into a wrapped table turned the table back into its raw form. The table now stays drawn as it looks, the same as every other line in WYSIWYW.
 

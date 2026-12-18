@@ -9141,11 +9141,97 @@ const MEOS_TBL_BTN_LINE = '<!-- Mew!UFC ... 🚫 -->';
 function meosTblTail(doc, end) { let e = end; while (e + 1 < doc.lineCount && /^\s*<!--\s*Mew!FC\b/.test(doc.lineAt(e + 1).text)) e++; return e; }
 function meosTblBtnAt(doc, i) { try { if (i < 0 || i >= doc.lineCount || doc.lineAt(i).text.trim() !== MEOS_TBL_BTN_LINE) return false; const T = (k) => k >= 0 && k < doc.lineCount && meosIsTableLine(doc.lineAt(k).text); if (T(i + 1) || T(i - 1)) return true;
     let k = i - 1; while (k >= 0 && /^\s*<!--\s*Mew!FC\b/.test(doc.lineAt(k).text)) k--; return k < i - 1 && T(k); } catch (_) { return false; } }
+// {* ▼mCN=cell_edit // v5.1.1454 👁️✏️の折り返した表のセル= Me Dock の吹き出しで直す *}
+// ★v5.1.1454(俊克 12.18 pm02:34「吹き出し方式で、Me Dockの上で、セルの形を再現しようか」): 見せかけの表(セル折り返し)の下の字は透明= カーソルを置けない。
+//   👁️✏️(WYSIWYW)でセルをマウスで押す= カーソルは押す前の所へ戻し(表は見せかけのまま)、Me Dock に押した高さで吹き出し(セルの幅の入力欄)を出す。
+//   Enter= 書き戻して表を詰め直す・Esc= やめる・吹き出しの外を押す= 書き戻す。Me Dock が見えていない時は画面の上の入力欄。矢印で表に入る時は今まで通り本物の表(1452)。
+let _meosCellEdit = null, _meosTcwHold = null; const _meosSelPrev = new Map();
+function meosTcwHeld(uri, blk) { const h = _meosTcwHold, c = _meosCellEdit; if (c && c.uri === uri && c.line >= blk.start && c.line <= blk.end) return true; return !!(h && h.uri === uri && Date.now() < h.until && h.line >= blk.start && h.line <= blk.end); }
+function meosTcwSegStarts(text, W) {   // meosTcwRowsOf と同じ折り返しで、各段の頭の字の位置
+  const fw = (typeof _meosTableCjkW === 'number' && _meosTableCjkW > 1) ? _meosTableCjkW : 1.67;
+  const p = String(text || ''), v = p.length, out = [0]; if (v <= 1) return out;
+  const wOf = (c) => c === 9 ? 4 : ((meosTcwMonacoFull(c) || c < 32) ? fw : 1);
+  let last = 0, brk = 0, brkX = 0, lim = W, x, i0 = 1, pc = p.charCodeAt(0), pk;
+  if (pc >= 0xD800 && pc <= 0xDBFF) { x = 2; pc = p.charCodeAt(1); i0 = 2; pk = 0; } else { x = wOf(pc); pk = meosTcwBrkClass(pc); }
+  for (let i = i0; i < v; i++) {
+    const at = i; let c = p.charCodeAt(i), k, w;
+    if (c >= 0xD800 && c <= 0xDBFF) { i++; k = 0; w = 2; } else { k = meosTcwBrkClass(c); w = wOf(c); }
+    if (c !== 32 && ((pk === 2 && k !== 2) || (pk !== 1 && k === 1) || (pk === 3 && k !== 2) || (k === 3 && pk !== 1))) { brk = at; brkX = x; }
+    x += w;
+    if (x > lim + 1e-9) { if (brk === 0 || x - brkX > W) { brk = at; brkX = x - w; } if (brk > last) { out.push(brk); last = brk; lim = brkX + W; brk = 0; } }
+    pc = c; pk = k;
+  }
+  return out;
+}
+function meosTcwWidth(t) { const fw = (typeof _meosTableCjkW === 'number' && _meosTableCjkW > 1) ? _meosTableCjkW : 1.67; let x = 0; const p = String(t || '');
+  for (let i = 0; i < p.length; i++) { const c = p.charCodeAt(i); if (c >= 0xD800 && c <= 0xDBFF) { i++; x += 2; } else x += c === 9 ? 4 : ((meosTcwMonacoFull(c) || c < 32) ? fw : 1); } return x; }
+function meosTcwCellAt(doc, ln, ch) { try {
+  const W = meosFenceWrapColumn(doc); if (!(W > 0)) return null;
+  const blk = meosTableBlockRange(doc, ln); if (!blk) return null;
+  const lines = []; for (let i = blk.start; i <= blk.end; i++) lines.push(doc.lineAt(i).text);
+  const L = meosTcwLayout(lines, W, true); if (!L || !L.c) return null;
+  const i = ln - blk.start, row = L.rows[i]; if (!row || row.sep) return null;
+  const t = lines[i]; let s0 = 0; for (const a of meosTcwSegStarts(t, W)) if (a <= ch) s0 = a;
+  const x = meosTcwWidth(t.slice(s0, ch));
+  let X = 1, k = 0; for (; k < L.c.length - 1; k++) { const nx = X + L.c[k] + 3; if (x < nx - 1) break; X = nx; }
+  const ps = meosRowPipePositions(t); if (ps.length < 2) return null;
+  let g = 0, j = 0; for (; j < ps.length - 1; j++) { const span = Math.max(1, meosCellSpan(t.slice(ps[j] + 1, ps[j + 1]))); if (k < g + span) break; g += span; } if (j >= ps.length - 1) j = ps.length - 2;
+  const inner = t.slice(ps[j] + 1, ps[j + 1]), cms = inner.match(/<!--[\s\S]*?-->/g) || [];
+  const shown = inner.replace(/<!--[\s\S]*?-->/g, '').trim().replace(/\\\|/g, '|');
+  let cols = 0; { let gg = 0; for (let q = 0; q < j; q++) gg += Math.max(1, meosCellSpan(t.slice(ps[q] + 1, ps[q + 1]))); const sp = Math.max(1, meosCellSpan(inner)); for (let q = gg; q < gg + sp && q < L.c.length; q++) cols += L.c[q] + (q > gg ? 3 : 0); }
+  return { blk, line: ln, j, text: t, shown, cms, cols: cols || 20, head: i < (L.sep == null ? 1 : L.sep) };
+} catch (e) { meosDbg('[cellEdit] err cellAt ' + (e && e.message)); return null; } }
+function meosCellEditClose() { const c = _meosCellEdit; _meosCellEdit = null; if (!c) return; try { if (meDockPanel) meDockPanel.webview.postMessage({ type: 'stopMenuClose' }); } catch (_) { } }
+async function meosCellEditOpen(editor, cell, prevSel) { try {
+  const doc = editor.document; meosCellEditClose(); try { meosStopMenuClose(); } catch (_) { }
+  const me = { id: Date.now(), uri: doc.uri.toString(), line: cell.line, text: cell.text, j: cell.j, cms: cell.cms, blk: cell.blk, col: editor.viewColumn, sel: prevSel }; _meosCellEdit = me;
+  let dock = false; try { const o = meosDockTiles(); dock = !!(meDockPanel && meDockPanel.visible && (meDockPanel.viewColumn || 0) > (editor.viewColumn || 1) && !meosDockLocked(o) && !meosDockCrypt(o)); } catch (_) { }
+  meosDbg('[cellEdit] 開く 行=' + (cell.line + 1) + ' セル=' + (cell.j + 1) + ' 幅=' + cell.cols + ' 吹き出し=' + (dock ? 'Me Dock' : '入力欄') + ' 字=' + JSON.stringify(cell.shown).slice(0, 80));
+  if (!dock) { const v = await vscode.window.showInputBox({ value: cell.shown, prompt: 'Table cell — Enter: write back · Esc: cancel' }); if (_meosCellEdit === me) await meosCellEditDone(me.id, v !== undefined, v || ''); return; }
+  let _all = 0, _up = 0; for (const r of (editor.visibleRanges || [])) { _all += r.end.line - r.start.line + 1; _up += Math.max(0, Math.min(cell.line, r.end.line + 1) - r.start.line); }
+  const ratio = _all ? _up / _all : 0.3, p = await meosPointerAt(); if (_meosCellEdit !== me) return;
+  try { meDockPanel.reveal(meDockPanel.viewColumn, false); } catch (_) { }
+  meDockPanel.webview.postMessage({ type: 'cellEdit', id: me.id, text: cell.shown, cols: cell.cols, head: cell.head, ratio, sy: p ? p.y : null });
+} catch (e) { meosDbg('[cellEdit] err open ' + (e && e.message)); } }
+async function meosCellEditDone(id, ok, text) { const me = _meosCellEdit; if (!me || me.id !== id) return; _meosCellEdit = null;
+  try {
+    const ed = vscode.window.visibleTextEditors.find(e => e.document.uri.toString() === me.uri && e.viewColumn === me.col) || vscode.window.visibleTextEditors.find(e => e.document.uri.toString() === me.uri);
+    if (!ed) return; const doc = ed.document;
+    if (ok) {
+      if (me.line >= doc.lineCount || doc.lineAt(me.line).text !== me.text) { meosDbg('[cellEdit] 行が変わったので書かない'); vscode.window.setStatusBarMessage('MeOS: the row changed — the cell was not written', 2500); }
+      else {
+        const ps = meosRowPipePositions(me.text), v = String(text || '').replace(/[\r\n]+/g, ' ').trim().replace(/(?<!\\)\|/g, '\\|');
+        const body = ' ' + (me.cms.length ? me.cms.join('') + (v ? ' ' : '') : '') + v + ' ';
+        if (me.text.slice(ps[me.j] + 1, ps[me.j + 1]) !== body) {
+          const lines = []; for (let i = me.blk.start; i <= me.blk.end; i++) lines.push(i === me.line ? me.text.slice(0, ps[me.j] + 1) + body + me.text.slice(ps[me.j + 1]) : doc.lineAt(i).text);
+          const indent = (lines[0].match(/^\s*/) || [''])[0], W = meosFenceWrapColumn(doc);
+          let out = lines; try { const cl = W > 0 ? meosTcwCompactLines(lines.map(l => l.trim()), W) : null; if (cl) out = cl.map(l => indent + l); } catch (_) { }
+          const we = new vscode.WorkspaceEdit(); we.replace(doc.uri, new vscode.Range(me.blk.start, 0, me.blk.end, doc.lineAt(me.blk.end).text.length), out.join('\n'));
+          await vscode.workspace.applyEdit(we); meosDbg('[cellEdit] 書き戻した 行=' + (me.line + 1) + ' セル=' + (me.j + 1) + ' 詰め直し=' + (out !== lines));
+        }
+      }
+    } else meosDbg('[cellEdit] やめた');
+    if (!me.noRefocus) await vscode.window.showTextDocument(doc, { viewColumn: ed.viewColumn, selection: me.sel, preserveFocus: false });
+  } catch (e) { meosDbg('[cellEdit] err done ' + (e && e.message)); } }
+function meosCellEditOnSel(e) { try {
+  const ed = e && e.textEditor; if (!ed || !ed.document) return; const uri = ed.document.uri.toString(), sel = ed.selection, prev = _meosSelPrev.get(uri); _meosSelPrev.set(uri, sel);
+  { const c = _meosCellEdit, K = vscode.TextEditorSelectionChangeKind; if (c && c.uri === uri && (e.kind === K.Mouse || e.kind === K.Keyboard) && Date.now() - c.id > 700) { c.noRefocus = true; meosDbg('[cellEdit] 本文を押した/打った= 書き戻して閉じる'); try { meDockPanel.webview.postMessage({ type: 'cellEditFin' }); } catch (_) { } } }   // 吹き出しの外(本文)を押した= 書き戻す・カーソルはそのまま
+  if (e.kind !== vscode.TextEditorSelectionChangeKind.Mouse || ed.selections.length !== 1 || !sel.isEmpty || !meosWysOn()) return;
+  const ln = sel.active.line, vs = _meosTcwVirtual.get(uri); if (!vs || !vs.has(ln) || !meosGhostLineStaysCooked(ed.document, ln)) return;
+  const cell = meosTcwCellAt(ed.document, ln, sel.active.character); if (!cell) return;
+  _meosTcwHold = { uri, line: ln, until: Date.now() + 1500 };
+  let back = prev && !(prev.active.line >= cell.blk.start && prev.active.line <= cell.blk.end) ? prev : null;
+  if (!back) { const t = Math.min(ed.document.lineCount - 1, meosTblTail(ed.document, cell.blk.end) + 1); back = new vscode.Selection(t, 0, t, 0); }
+  _meosSelPrev.set(uri, back); ed.selection = back;
+  meosCellEditOpen(ed, cell, back);
+} catch (err) { meosDbg('[cellEdit] err sel ' + (err && err.message)); } }
+// {* ▲mCN=cell_edit *}
 let _meosTblPrev = { uri: '', ln: -1 }, _meosTblBusy = false, _meosTblLast = { uri: '', ln: -1 };
 async function meosTblBtnSync(ed, kind) {
   if (_meosTblBusy || !ed || !ed.document || ed.document.languageId !== 'markdown' || ed.selections.length !== 1) return;
   const doc = ed.document, uri = doc.uri.toString(), ln = ed.selection.active.line, prev = _meosTblPrev.uri === uri ? _meosTblPrev.ln : -1; _meosTblPrev = { uri, ln };
   if (MEOS_RELEASE_PHASE < 3 || _meosShelfWarping) return;
+  if (_meosCellEdit || (_meosTcwHold && _meosTcwHold.uri === uri && Date.now() < _meosTcwHold.until)) return;   // v5.1.1454: セルの吹き出しの間は札の線を足さない
   _meosTblBusy = true;
   try {
     // ★v5.1.1100(1099 改良1「表を出るとRawの線に▦が残る・出るのに矢印2回」): 矢印(マウス以外)で表から札の線に乗ったら= 出た→ 線ごと消し、同じ向きの次の行へ(1回で出る)。マウスで線を押すのは▦(meosShelfClick)
@@ -34886,6 +34972,7 @@ body.meos-optx .hp-red{display:none!important}   /* v4.2.567: 緑の × を出�
 .stop-menu .sm-ic{flex:0 0 28px;height:26px;display:flex;align-items:center;justify-content:center}.stop-menu .sm-ic img{max-width:28px;max-height:26px;display:block}
 .stop-menu .sm-tx{flex:1 1 auto;min-width:0}.stop-menu .sm-nt{display:block;font-size:10px;font-weight:400;opacity:.75}.stop-menu .sm-ck{flex:0 0 auto;color:#e0803a}
 .stop-menu .sm-sep{height:1px;margin:5px 6px;background:rgba(224,128,58,.6)}
+.stop-menu.cell-edit{width:auto;max-width:calc(100vw - 24px)}.stop-menu .ce-ta{display:block;box-sizing:content-box;resize:none;overflow:hidden;margin:2px 3px 3px;padding:4px 6px;border:1.5px solid #e0803a;border-radius:6px;background:#fffaf0;color:#33240f;font-family:var(--vscode-editor-font-family);font-size:var(--vscode-editor-font-size);line-height:1.5;white-space:pre-wrap;word-break:break-all;outline:none}   /* v5.1.1454 セルの吹き出し */
 .sm-drag{position:relative;z-index:3;opacity:.85;box-shadow:0 4px 12px rgba(0,0,0,.35)}
 .stop-menu .sm-row.sm-dg .sm-ic{cursor:var(--meos-palm)}
 .sm-dragging,.sm-dragging *{cursor:var(--meos-grip)!important}
@@ -40194,8 +40281,15 @@ r.dataset.k=it.key||'';if(!it.off)r.addEventListener('click',ev=>{ev.stopPropaga
 if(m.top){const sc=document.createElement('div');sc.className='sm-scroll';while(el.firstChild)sc.appendChild(el.firstChild);el.appendChild(sc);sc.style.maxHeight=Math.max(120,window.innerHeight-46-14)+'px';document.body.appendChild(el);if(ksc&&Date.now()-ksc.t<5000)sc.scrollTop=ksc.y;ksc=null;if(m.drag)dragOn(sc);el.style.top='46px';const t=document.createElementNS('http://www.w3.org/2000/svg','svg');t.setAttribute('class','sm-ul');t.setAttribute('viewBox','0 0 70 42');t.innerHTML='<polygon points="2,2 30,41.5 54,41.5" fill="#fff1cf"/><polyline points="30.5,39.6 2,2 54,39.6" fill="none" stroke="#e0803a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';el.appendChild(t);chk=null;return;}   // v5.1.1379(俊克 pm05:27「少し下に・吹き出しが左上に伸びる余地」): 突起はタブバーの方(左上)へ
 document.body.appendChild(el);const H=el.offsetHeight,my=mapY(m.sy),y=my===null?m.ratio*window.innerHeight:my,top=Math.max(6,Math.min(y-22,window.innerHeight-H-6));el.style.top=top+'px';
 const t=document.createElement('span');t.className='sm-tail';t.style.top=Math.max(10,Math.min(y-top-8,H-28))+'px';el.appendChild(t);chk=m.sy===null||m.sy===undefined?null:{sy:m.sy};}
-window.addEventListener('message',e=>{const m=e.data;if(m&&m.type==='stopMenu')open(m);else if(m&&m.type==='stopMenuClose')close(false);});
-document.addEventListener('pointerdown',ev=>{if(el&&!el.contains(ev.target))close(true);},true);document.addEventListener('keydown',ev=>{if(el&&ev.key==='Escape'){ev.stopPropagation();close(true);}},true);})();
+function cellOpen(m){close(false);cur=m.id;el=document.createElement('div');el.className='stop-menu cell-edit';el.id='stop-menu';let done=false;
+const ta=document.createElement('textarea');ta.className='ce-ta';ta.value=m.text||'';ta.spellcheck=false;ta.rows=1;ta.style.width='min('+Math.max(6,Math.min(80,(m.cols||20)+1))+'ch, calc(100vw - 60px))';if(m.head)ta.style.fontWeight='700';
+const fit=()=>{ta.style.height='auto';ta.style.height=(ta.scrollHeight+2)+'px';};const fin=(ok)=>{if(done)return;done=true;const id=cur,v=ta.value;close(false);vscode.postMessage({type:'cellEditDone',id:id,ok:ok,text:v});};el.__fin=fin;
+ta.addEventListener('input',fit);ta.addEventListener('keydown',ev=>{if(ev.isComposing||ev.keyCode===229)return;if(ev.key==='Enter'&&!ev.shiftKey){ev.preventDefault();ev.stopPropagation();fin(true);}});
+const hd=document.createElement('div');hd.className='sm-hd';hd.textContent='Cell · Enter = write · Esc = cancel';el.appendChild(hd);el.appendChild(ta);
+document.body.appendChild(el);fit();const H=el.offsetHeight,my=mapY(m.sy),y=my===null?m.ratio*window.innerHeight:my,top=Math.max(6,Math.min(y-22,window.innerHeight-H-6));el.style.top=top+'px';
+const t=document.createElement('span');t.className='sm-tail';t.style.top=Math.max(10,Math.min(y-top-8,H-28))+'px';el.appendChild(t);setTimeout(()=>{ta.focus();const n=ta.value.length;ta.setSelectionRange(n,n);fit();},40);}
+window.addEventListener('message',e=>{const m=e.data;if(m&&m.type==='stopMenu')open(m);else if(m&&m.type==='cellEdit')cellOpen(m);else if(m&&m.type==='cellEditFin'){if(el&&el.__fin)el.__fin(true);}else if(m&&m.type==='stopMenuClose')close(false);});
+document.addEventListener('pointerdown',ev=>{if(el&&!el.contains(ev.target)){if(el.__fin)el.__fin(true);else close(true);}},true);document.addEventListener('keydown',ev=>{if(el&&ev.key==='Escape'){ev.stopPropagation();if(el.__fin)el.__fin(false);else close(true);}},true);})();
 // {* ▲mCN=dock_js_stopmenu *}
 // {* ▼mCN=dock_js_logo // v4.2.721 MeOSロゴ= クリックでVSX(Shift=Git)・クリックドラッグで🔤 Jumble の出入り *}
 (function(){const lg=document.getElementById('meos-logo');if(!lg)return;let p=null;window.__mdJumble=true;/* v5.1.1269: 普段は並べ替え自由(__mdJumble=true)・ロゴのドラッグで固める/ほどく(拡張が覚えた状態で始める) */
@@ -42003,6 +42097,7 @@ function toggleMeDock(editorOverride) {
     if (message && message.type === 'stopMenuPick') { await meosStopMenuPick(message.id, String(message.key || '')); return; }
     if (message && message.type === 'stopMenuDrag') { const me = _meosStopMenu; if (me && me.id === message.id && me.kind === 'seat') { meosStopMenuClose(); await meosGateSeatMove(String(message.key || ''), String(message.before || '')); await meosGateSeatPick(me.sy, me.ed); await meosGateSeatRefocus(me.ed); } return; }   // ★v5.1.1404: 席メニューのドラッグ   // v5.1.1277
     if (message && message.type === 'stopCal') { const p = await meosPointerAt(); if (p && meDockPanel) meDockPanel.webview.postMessage({ type: 'stopCalR', n: message.n, y: p.y }); return; }   // v5.1.1278: 高さの物差し合わせ
+    if (message && message.type === 'cellEditDone') { await meosCellEditDone(message.id, !!message.ok, String(message.text == null ? '' : message.text)); return; }   // v5.1.1454
     if (message && message.type === 'stopMenuGone') { if (_meosStopMenu && _meosStopMenu.id === message.id) meosStopMenuClose(); return; }
     if (message && message.type === 'ptrWarp') { meosPtrWarp(message); return; }   // v5.1.237: 🔰に乗った時、膨らんだ図形の同じ所へポインターを運ぶ(V-helper)
     if (message && message.type === 'meosBeginnerLv') { try { extensionContext.globalState.update('meosBeginnerLv', [1, 2, 3].includes(message.lv) ? message.lv : 1); } catch (_) { } return; }   // v5.1.228: ①②
@@ -43700,7 +43795,7 @@ function meosApplyTableCellWrapDecorations(editor) {
         if (meosFenceLines(doc).has(blk.start)) continue; /* ★v5.1.1104(俊克 12.03 pm07:29「Claudeアプリの見せ方が正しい・コードブロックの中まで整形しているのは間違い」): 囲いの中は全部文字= 表として描かない */
         // ★v5.1.276(俊克 pm08:08「ワープで開始膜に着地した時のように、カーソルが表の外にあるように見せかければいい」): Me Dock に焦点がある間(折り返し幅の摘みを動かしている間)は、
         //   カーソルの表も見せかけで描く= 幅を変えるたびに整形し直した表(②)をその場で見られる。エディターへ戻れば本物の表(書く時)
-        if ((!_meosDockFocused || _meosTcwBtnQuiet) && cur.some(c => c >= blk.start && c <= blk.end && !(meosWysOn() && meosGhostLineStaysCooked(doc, c)))) continue;   // ★v5.1.1453(俊克 12.18 pm02:16 バグ1「WYSIWYWで表の中に入るとRawになる」): 👁️✏️の間は、カーソルが居ても見せかけの表のまま(Raw の行の判定 meosRawLines と同じ答え)   // 書く時= 本物の表 / v5.1.1079: ▦ の直後も
+        if ((!_meosDockFocused || _meosTcwBtnQuiet) && cur.some(c => c >= blk.start && c <= blk.end) && !meosTcwHeld(uri, blk)) continue;   // ★v5.1.1454(1453 バグ1「文字カーソルが表の中に出てこない」= 見せかけの下の字は透明): 1453 を戻し、👁️✏️でセルを押した直後(吹き出しを出す間)だけ見せかけのまま   // 書く時= 本物の表 / v5.1.1079: ▦ の直後も
         try { if (meosModeAtLine(doc, blk.start) === 'raw') continue; } catch (_) { }
         const lines = []; for (let i = blk.start; i <= blk.end; i++) lines.push(doc.lineAt(i).text);
         const L = meosTcwLayout(lines, W, true); if (!L) continue;
@@ -50686,6 +50781,7 @@ function activate(context) {
   context.subscriptions.push(vscode.window.onDidChangeTextEditorSelection(e => { try { const ln = e.selections && e.selections[0] ? e.selections[0].active.line : -1; if (_meosWysHover && (_meosWysHover.line !== ln || _meosWysHover.uri !== e.textEditor.document.uri.toString())) _meosWysHover = null; meosWysPaintSoon(e.textEditor, 60); meosShelfTidySoon(e.textEditor); meosHippoRecordSoon(e.textEditor); meosRawBadgePaintSoon(e.textEditor); } catch (_) { } }));   // v5.1.1057: 一時の棚は1つに / v5.1.1059: 海馬の最後に居た場所
   context.subscriptions.push(vscode.window.onDidChangeActiveTextEditor(ed => { _meosWysHover = null; meosWysPaintSoon(ed, 60); if (ed) setTimeout(() => meosOrganAutoInsert(ed), 1500); }));   // v5.1.1061: 器官の帯を自動で組み込む
   try { const _ae61 = vscode.window.activeTextEditor; if (_ae61) setTimeout(() => meosOrganAutoInsert(_ae61), 2500); } catch (_) { }
+  context.subscriptions.push(vscode.window.onDidChangeTextEditorSelection(e => meosCellEditOnSel(e)));   // v5.1.1454: 👁️✏️の折り返した表のセルを押す→ Me Dock の吹き出し
   context.subscriptions.push(vscode.window.onDidChangeTextEditorSelection(e => { meosShelfOnRuleClick(e); try { const te = e && e.textEditor; const kd = e && e.kind; setTimeout(() => { meosTblBtnSync(te, kd).catch(() => { }); }, 0); } catch (_) { } }));   // v5.1.1097: 表の札の線   // v5.1.1089: 1本の停止線を押す→ 棚
   context.subscriptions.push(vscode.window.onDidChangeTextEditorVisibleRanges(e => { try { if (e.textEditor === vscode.window.activeTextEditor) { meosWysPaintSoon(e.textEditor, 200); meosShelfTidySoon(e.textEditor); } } catch (_) { } }));   // v5.1.948: 巻いたら近場の停止線を選び直す
   context.subscriptions.push(vscode.workspace.onDidChangeTextDocument(e => { try { const w = _meosMeLinkWatch; if (w && Date.now() < w.until && e.document.uri.toString() === w.uri) for (const c of e.contentChanges) meosDbg('[meLinkTbl] 書き換え 版=' + e.document.version + ' 行' + (c.range.start.line + 1) + ':' + c.range.start.character + '〜行' + (c.range.end.line + 1) + ':' + c.range.end.character + ' → ' + JSON.stringify(String(c.text).slice(0, 140)) + ' 理由=' + (e.reason || '-')); } catch (_) { } meosMeLinkPasteFix(e); }));   // v5.1.1346: 測る口   // v5.1.1342: 🔗のリンクを文の途中に貼った
