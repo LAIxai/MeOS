@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1453 (2026-12-18)
+- Fixed: in WYSIWYW (👁️✏️), moving the cursor into a wrapped table turned the table back into its raw form. The table now stays drawn as it looks, the same as every other line in WYSIWYW.
+
 ### v5.1.1452 (2026-12-18)
 - Changed: a heading with white text on yellow (白/黄) now uses the same deeper yellow as a highlight with white text, so the white text stays readable. Headings, shell headings and colored bullet items share the one rule the highlight uses.
 

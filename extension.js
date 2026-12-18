@@ -43700,7 +43700,7 @@ function meosApplyTableCellWrapDecorations(editor) {
         if (meosFenceLines(doc).has(blk.start)) continue; /* ★v5.1.1104(俊克 12.03 pm07:29「Claudeアプリの見せ方が正しい・コードブロックの中まで整形しているのは間違い」): 囲いの中は全部文字= 表として描かない */
         // ★v5.1.276(俊克 pm08:08「ワープで開始膜に着地した時のように、カーソルが表の外にあるように見せかければいい」): Me Dock に焦点がある間(折り返し幅の摘みを動かしている間)は、
         //   カーソルの表も見せかけで描く= 幅を変えるたびに整形し直した表(②)をその場で見られる。エディターへ戻れば本物の表(書く時)
-        if ((!_meosDockFocused || _meosTcwBtnQuiet) && cur.some(c => c >= blk.start && c <= blk.end)) continue;   // 書く時= 本物の表 / v5.1.1079: ▦ の直後も
+        if ((!_meosDockFocused || _meosTcwBtnQuiet) && cur.some(c => c >= blk.start && c <= blk.end && !(meosWysOn() && meosGhostLineStaysCooked(doc, c)))) continue;   // ★v5.1.1453(俊克 12.18 pm02:16 バグ1「WYSIWYWで表の中に入るとRawになる」): 👁️✏️の間は、カーソルが居ても見せかけの表のまま(Raw の行の判定 meosRawLines と同じ答え)   // 書く時= 本物の表 / v5.1.1079: ▦ の直後も
         try { if (meosModeAtLine(doc, blk.start) === 'raw') continue; } catch (_) { }
         const lines = []; for (let i = blk.start; i <= blk.end; i++) lines.push(doc.lineAt(i).text);
         const L = meosTcwLayout(lines, W, true); if (!L) continue;
