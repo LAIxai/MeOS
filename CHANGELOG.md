@@ -4,6 +4,12 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1456 (2026-12-18)
+- Table cell editing in place (WYSIWYW): clicking a cell of a wrapped table now edits it right in the table, the same way the ⏸️ timer fields work. The real caret sits in the hidden source text of the cell, while the cell is redrawn as raw text inside a blue frame with its own caret. Column widths stay as they were while you type, and the cell grows downward.
+- Enter / Esc leave the cell and re-pack the table. ↑↓ move between the rows of the cell. Leaving the cell with ←→ or clicking outside also leaves it. Clicking another cell of the same table moves there.
+- A typed `|` becomes `\|`. Keys that would delete a cell border, and multi-line pastes, are undone.
+- Cells with comments (merges, ⏰ …) still use the Me Dock balloon. The balloon is kept: run "MeOS: Toggle Table Cell Editing" to switch between the two.
+
 ### v5.1.1455
 - Cell balloon: writing a cell back (Enter) no longer scrolls the editor to the caret. The view stays where it was.
 
