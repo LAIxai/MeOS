@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1459 (2026-12-19)
+- Changed: when Opt+↑/↓ is switched off (the "Opt↑↓" button on the Anywhere Toolbar and in Navigate Me!), the button is now magenta instead of gray, a color no other button uses, so it is easy to notice that Jump to ══ is off.
+
 ### v5.1.1458 (2026-12-19)
 - Fixed: clicking another cell right after editing one (for example the header row) could switch the whole table to its raw source. A late selection event from leaving the first cell was read as a click outside the table; such stale events are now ignored.
 - Fixed: clicking a cell on the right side of a short, one-line row opened the wrong cell (for example "1" opened the first cell). In one-line rows the hidden source text now gets invisible spacers before each `|`, so every real `|` sits under the drawn one and a click lands in the right cell.
