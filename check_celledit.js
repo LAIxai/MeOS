@@ -9,7 +9,7 @@ stub.workspace.getConfiguration=()=>({get:(k,d)=>(k in CFG?CFG[k]:d),inspect:(k)
 stub.WorkspaceEdit=class{constructor(){this.edits=[];}replace(u,r,t){this.edits.push({r,t});}insert(u,p,t){this.edits.push({p,t});}delete(u,r){this.edits.push({r,t:''});}};
 const o=Module._load; Module._load=function(r){if(r==='vscode')return stub;return o.apply(this,arguments);};
 const T='/tmp/ce_'+process.pid+'.js';
-fs.writeFileSync(T, fs.readFileSync(path.join(SRC,'extension.js'),'utf8')+'\nmodule.exports.__t={meosTcwSegStarts,meosTcwRowsOf,meosTcwCellAt,meosFenceWrapColumn,meosTcwCompactLines,meosCellEditDone,meosTcwLayout,meosTcwWidth,setCE:(v)=>{_meosCellEdit=v;},meosCellInEnter,meosCellInCaretXY,meosCellInOffAt,meosCellInHit,meosCellInSpan,meosCellInOpt,meosCellInOnChange,meosCellInMove,getCI:()=>_meosCellIn,setCI:(v)=>{_meosCellIn=v;}};\n');
+fs.writeFileSync(T, fs.readFileSync(path.join(SRC,'extension.js'),'utf8')+'\nmodule.exports.__t={meosTcwSegStarts,meosTcwRowsOf,meosTcwCellAt,meosFenceWrapColumn,meosTcwCompactLines,meosCellEditDone,meosTcwLayout,meosTcwWidth,setCE:(v)=>{_meosCellEdit=v;},meosCellInEnter,meosCellInCaretXY,meosCellInOffAt,meosCellInHit,meosCellInSpan,meosCellInOpt,meosCellInOnChange,meosCellInMove,getCI:()=>_meosCellIn,setCI:(v)=>{_meosCellIn=v;},meosCellVMergeHead,meosCellClickAt,meosCellInOnSel,setVirt:(u,s)=>{_meosTcwVirtual.set(u,s);},setWys:(v)=>{_meosWys=v;},getHold:()=>_meosTcwHold};\n');
 const X=require(T).__t; fs.unlinkSync(T);
 let ng=0;const ok=(b,m,x)=>{console.log((b?'  ok  ':' NG   ')+m);if(!b){ng++;if(x!==undefined)console.log(x);}};
 function mkdoc(lines){const cur=lines.slice();return {cur,uri:{toString:()=>'file:///ce.md',fsPath:'/ce.md',scheme:'file'},languageId:'markdown',get lineCount(){return cur.length;},lineAt:(n)=>({text:cur[n],range:new stub.Range(n,0,n,cur[n].length)}),getText:()=>cur.join('\n')};}
@@ -62,5 +62,23 @@ function mkdoc(lines){const cur=lines.slice();return {cur,uri:{toString:()=>'fil
    X.meosCellInOnChange({document:d3,reason:undefined,contentChanges:[{range:new stub.Range(2,p0,2,p0+1),text:''}]});
    ok(edits.length===1&&edits[0].t===cl[2],'縦線を消す→ 行を元に戻す',edits.map(e=>e.t&&e.t.slice(0,30)));
    await new Promise(r=>setTimeout(r,5)); d3.cur[2]=cl[2]; X.setCI(null); }
+ { // v5.1.1457: 結合= 吹き出しに命令を生で・縦の結合の下を押す→ 頭のセル・結合の行/区切りを押してもカーソルを表の中に残さない
+   const ml0=['| 項目 | 内容 | 状態 |','| :--- | :--- | :---: |','| <!--🤝→2--> 横に2列つないだセル | | ⏳ |','| 長い | セルの中で何度も折り返す長い文です。字を足していくと下へ伸びます。 | <!--🤝↓2--> 縦のセル |','| 太字 | 字 | |'], ml=X.meosTcwCompactLines(ml0,50)||ml0;
+   const md=mkdoc(ml.concat(['','後の行'])); const ML=X.meosTcwLayout(ml,50,true);
+   const atX=(t,x)=>{let c=0;while(c<t.length&&X.meosTcwWidth(t.slice(0,c))<x)c++;return c;};
+   const h=X.meosTcwCellAt(md,2,atX(ml[2],3)); ok(h&&h.shown.indexOf('<!--🤝→2-->')===0&&h.k0===0&&h.ks===2,'横の結合を押す→ 吹き出しの字に結合の命令が生で入る',h&&[h.shown,h.k0,h.ks]);
+   const lo=X.meosTcwCellAt(md,4,2); if (lo) lo.k0=2;   // 行5の3列目(縦の結合の下の段)を押した物として
+   ok(lo&&lo.line===4,'行5のセルを取る',lo&&[lo.line,lo.j]);
+   const up=lo&&X.meosCellVMergeHead(md,lo); ok(up&&up.line===3&&up.vs===2&&up.shown.indexOf('<!--🤝↓2-->')===0,'縦の結合の下を押す→ 頭のセル(命令の在る行4)を開く',up&&[up.line,up.vs,up.shown]);
+   const n0=X.meosCellVMergeHead(md,X.meosTcwCellAt(md,4,atX(ml[4],3))); ok(n0===null,'結合でないセル= そのまま',n0);
+   let edits=[]; const E4={document:md,viewColumn:1,_sel:new stub.Selection(6,0,6,0),get selection(){return this._sel;},set selection(v){this._sel=v;},get selections(){return [this._sel];},visibleRanges:[{start:{line:0}}],revealRange(){},edit(f){f({replace:(r,t)=>edits.push({r,t}),insert:(p,t)=>edits.push({p,t})});return Promise.resolve(true);}};
+   stub.window.visibleTextEditors=[E4]; stub.TextEditorSelectionChangeKind=stub.TextEditorSelectionChangeKind||{Keyboard:1,Mouse:2,Command:3}; X.setWys(true); X.setVirt('file:///ce.md',new Set([0,1,2,3,4]));
+   const PS=(l,c)=>{const p=new stub.Position(l,c);return new stub.Selection(p,p);}; const back=PS(6,0); E4._sel=PS(1,2); X.meosCellClickAt(E4,1,2,back,false);
+   ok(E4.selection.active.line===6,'区切りの行を押す→ カーソルを表の外へ(Rawにしない)',E4.selection.active);
+   ok(X.meosCellInEnter(E4,4,0,back),'行5の1列目でその場で直す姿に入る');
+   const s2=PS(2,3); E4._sel=s2; X.meosCellInOnSel({kind:stub.TextEditorSelectionChangeKind.Mouse},E4,s2);
+   await new Promise(r=>setTimeout(r,30));
+   const inT=E4.selection.active.line>=0&&E4.selection.active.line<=4; ok(!X.getCI()&&!inT,'直している間に結合の行を押す→ 表の外を押した扱いにしない(カーソルを表の中に残さない)',[X.getCI()&&X.getCI().line,E4.selection.active.line]);
+   X.setCI(null); X.setCE(null); }
  console.log(ng?('NG '+ng+' 件'):'全項目 PASS'); process.exit(ng?1:0);
 })();

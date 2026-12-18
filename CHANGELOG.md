@@ -4,6 +4,12 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1457 (2026-12-18)
+- The cell being edited in the Me Dock balloon now gets a red frame in the table (the in-place cell keeps its blue frame), so you can see which cell the balloon belongs to. A vertically merged cell is framed over all of its rows.
+- The balloon now shows the cell's raw text including its comments, such as the merge command `<!--🤝→2-->`, so you can change or delete the merge there.
+- Clicking the lower part of a vertically merged cell opens the merged cell itself (the one that holds the command).
+- Fixed: after clicking several cells, the whole table sometimes switched to its raw source. Clicking a merged row, the separator row, or double-clicking while editing a cell was taken as a click outside the table, and left the caret inside it. Clicks inside the table now always open a cell, or put the caret back outside the table.
+
 ### v5.1.1456 (2026-12-18)
 - Table cell editing in place (WYSIWYW): clicking a cell of a wrapped table now edits it right in the table, the same way the ⏸️ timer fields work. The real caret sits in the hidden source text of the cell, while the cell is redrawn as raw text inside a blue frame with its own caret. Column widths stay as they were while you type, and the cell grows downward.
 - Enter / Esc leave the cell and re-pack the table. ↑↓ move between the rows of the cell. Leaving the cell with ←→ or clicking outside also leaves it. Clicking another cell of the same table moves there.
