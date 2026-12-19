@@ -8662,6 +8662,8 @@ async function meosShelfFollow0(edArg) {
 //   Opt+クリックは Monaco が「カーソルを足す」= 選択が2つになる(足したカーソルの行= 停止線が Raw に開いていた)→ それを Opt+クリックと読み、タブ右の札の Opt と同じ別の役(ロゴ= 終了)へ・カーソルは1つに戻す
 const MEOS_SHELF_ALT = { logo: 'laiMembrane.gateQuit', M: 'laiMembrane.gate_M_alt', D: 'laiMembrane.gate_D_alt', c: 'laiMembrane.gate_c_alt', T: 'laiMembrane.gate_T_alt', f: 'laiMembrane.gateFofAlt', e: 'laiMembrane.gate_e_alt', o: 'laiMembrane.gate_o_alt', k: 'laiMembrane.gate_k_alt' };
 let _meosGateSt = null, _meosGateTOn = false, _meosGatePinG = '', _meosShelfImgs = {}, _meosShelfTbl = false;
+// ★v5.1.1478(俊克 12.19 pm10:33「表を素の状態に戻すボタン・表ボタンの右に・Uの字の右の線の上端を矢印に」): 灰色の板に白いU(右上が矢印)
+const MEOS_SHELF_UNTABLE_IMG = 'data:image/svg+xml;base64,' + Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><rect x="0.5" y="0.5" width="15" height="13" rx="3" fill="#5f6672" stroke="#3f4550"/><path d="M4.6 2.9V7.6A2.95 2.95 0 0 0 10.5 7.6V5.2" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/><path d="M10.5 2.2L13.2 5.8H7.8Z" fill="#fff"/></svg>').toString('base64');
 const MEOS_SHELF_TABLE_IMG = 'data:image/svg+xml;base64,' + Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><rect x="0.5" y="0.5" width="15" height="13" rx="3" fill="#217346" stroke="#17552f"/><g transform="translate(2.6 1.9) scale(0.6)" fill="none" stroke="#fff"><path d="M1.4 0.6H16.6" stroke-width="1"/><path d="M0.8 1.3V6.5M11.7 1.3V6.5M17.2 1.3V6.5" stroke-width="1.8"/><path d="M1.4 7.3H16.6" stroke-width="1.6"/><path d="M0.8 8.1V13.9M6.3 8.1V13.9M11.7 8.1V13.9M17.2 8.1V13.9" stroke-width="1.8"/><path d="M1.4 14.8H16.6" stroke-width="1"/></g></svg>').toString('base64');
 const meosShelfArrowImg = (left) => 'data:image/svg+xml;base64,' + Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.2" fill="#e09b37" stroke="#6b4310" stroke-width="0.9"/><g fill="none" stroke="#111" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" transform="' + (left ? '' : 'translate(16 0) scale(-1 1)') + '"><path d="M11.8 8H4.6"/><path d="M7.6 4.9L4.5 8l3.1 3.1"/></g></svg>').toString('base64');   // ★v5.1.997(俊克 996 改良1「Navigate Me と同じ丸いボタンに」): 橙の丸＋黒い矢印
 const MEOS_SHELF_BACK_IMG = meosShelfArrowImg(true), MEOS_SHELF_FWD_IMG = meosShelfArrowImg(false);
@@ -8685,7 +8687,7 @@ function meosShelfDimCss(css, pc) { let c = css.replace('cursor: ' + meosHandCur
 function meosShelfOrganHere(doc, i, key) { try { { const _ae = vscode.window.activeTextEditor; if (_ae && _ae.document === doc && _ae.selection) i = _ae.selection.active.line; }   /* ★v5.1.1393(俊克 12.16 am00:22「カレント行がどこかが問題・どこに出ているⓉボタンも平等に使える分身」): 札の行でなくカーソルの行で決める= 棚・タブバー・Me Dock が同じ答え */
     if (key === 'T') return !!(meosDiaryRange(doc) && meosDiaryInToday(doc, i));   // v5.1.1391: 今日の日記の中のⓉも同じ(薄く・押しても何もしない)
      const r = key === 'ctx' ? meosCortexRange(doc) : key === 'hip' ? meosHippoRange(doc) : MEOS_ORGAN_R[key] ? meosOrganRRange(doc, key) : null; return !!r && i >= r.head && i <= r.e + 1; } catch (_) { return false; } }
-function meosShelfBtns0(doc, i) { try { if (meosTblBtnAt(doc, i)) return [{ col: MEOS_SHELF_COL0, key: 't' }]; /* ★v5.1.1146(俊克 1145 改良1「開閉ボタンを通常の膜同様に左端へ」): 右端の ▼/▲(棚の札)はやめた= 左端の🛑/↻の札の桁で押す(1145 実測: 右端の▲は押しても桁が行の終わりに落ち、▲と分からなかった) */   /* ★v5.1.1145(俊克 1144 改良1「線指定の膜を畳んでいる時も通常の膜と同様に▼▲・どっちを押すかで開き方を変える・開いている時の閉じ線は▲」): 閉じた開始の頭= ▼(organR)+▲(organU) / 開いた開始= ▼ / 閉じの頭= ▲ */   // ★v5.1.1144(俊克 1143 改良1「🧠と海馬の閉じ線にも開閉ボタン」)   // v5.1.1116(1115 バグ1「▶/▼ボタンが右端に表示されない」): 右端にも → ★v5.1.1117(1116 バグ2「左と右に二重に出ている」): 右端の1つだけ   // v5.1.1113: 'o' は棚の既存の札(gate_o)と重なっていた→ 'organ' / v5.1.1112: 器官の帯の頭= ▶/▼ だけ   // v5.1.1097: 表の札の線= ▦ だけ
+function meosShelfBtns0(doc, i) { try { if (meosTblBtnAt(doc, i)) return [{ col: MEOS_SHELF_COL0, key: 't' }, { col: MEOS_SHELF_COL0 + 1, key: 'tu' }]; /* ★v5.1.1146(俊克 1145 改良1「開閉ボタンを通常の膜同様に左端へ」): 右端の ▼/▲(棚の札)はやめた= 左端の🛑/↻の札の桁で押す(1145 実測: 右端の▲は押しても桁が行の終わりに落ち、▲と分からなかった) */   /* ★v5.1.1145(俊克 1144 改良1「線指定の膜を畳んでいる時も通常の膜と同様に▼▲・どっちを押すかで開き方を変える・開いている時の閉じ線は▲」): 閉じた開始の頭= ▼(organR)+▲(organU) / 開いた開始= ▼ / 閉じの頭= ▲ */   // ★v5.1.1144(俊克 1143 改良1「🧠と海馬の閉じ線にも開閉ボタン」)   // v5.1.1116(1115 バグ1「▶/▼ボタンが右端に表示されない」): 右端にも → ★v5.1.1117(1116 バグ2「左と右に二重に出ている」): 右端の1つだけ   // v5.1.1113: 'o' は棚の既存の札(gate_o)と重なっていた→ 'organ' / v5.1.1112: 器官の帯の頭= ▶/▼ だけ   // v5.1.1097: 表の札の線= ▦ だけ
     const r = meosShelfHeadAt(doc, i) ? 0 : (meosShelfHeadAt(doc, i - 1) ? 1 : -1); if (r < 0) return []; if (meosRule3Member(doc, i)) return [];   // v5.1.1013: 6本線(3本)に棚は出さない
     const keys = MEOS_SHELF_ROWS[r].filter(k => (k !== 'T' || _meosGateTOn) && (k !== 'ctx' || !!meosCortexRange(doc)) && (k !== 'hip' || !!meosHippoRange(doc)) && (!MEOS_ORGAN_R[k] || !!meosOrganRRange(doc, k)) && (k !== 'dia' || !!meosDiaryRange(doc)) && (k !== 'p' || !!_meosGatePinG) && (k !== 't' || _meosShelfTbl) && ('[]{}'.indexOf(k) < 0 || (meosCalHas(doc) && meosCalIn(doc, i))) && ('()qrsQRS'.indexOf(k) < 0 || (meosCalIn(doc, i) && meosDayHeads(doc).length > 0))); const sw = meosDiaryNewestFirst(doc) ? { '(': ')', ')': '(' } : null; const fl = (k) => _meosCalFlip.has('qrs'.indexOf(k) >= 0 ? 'q' : '[{'.indexOf(k) >= 0 ? '[' : k) ? MEOS_CAL_FUTURE[k] : k;   /* ★v5.1.1160(俊克 1159 バグ1「過去ではなく、なぜ未来が表示される・こんなに間が空いている」= 新しい日が上の日記では札を入れ替えていた(1030)→ 過去だけにした 1159 で未来の札 ]}QRS が出た・その札は並びの表に無く位置が NaN→ 右端へ飛んでいた): 入れ替えるのは📅(前日/翌日)だけ= 月/年/W/M/Y はいつも過去 */ const hd = r === 0 ? i : i - 1; if (r === 0 && keys.length > 12) { const _hp = keys.indexOf('help'); if (_hp >= 0) keys.splice(_hp, 1); }   /* v5.1.1280: 札が13個だと行の終わりの桁に当たる→ ? を外す */ return keys.map(key => (sw && sw[key]) || key).map(k => k === 'q' ? _meosCalKindSel : k === '[' ? _meosCalKindSel2 : k).map(k => { const f = fl(k); return (f !== k && 'QRS'.indexOf(f) >= 0 && !meosDaySameTarget(doc, hd + 2, f)) ? k : f; }).filter(k => 'qrsQRS'.indexOf(k) < 0 || !meosCalKind(doc, hd))   /* ★v5.1.1221: 1本にしたので行き先が無くても席は残す(Opt で種類を替えられるように) */   /* ★v5.1.1091(1090 改良1「境界線に W/M があるのは意味が通じない・日の中ではない・境界線は年と月のみ」): 月/年の境の棚には ±W/M/Y を出さない */.map((key, n) => ({ col: MEOS_SHELF_COL0 + 1 + n, key }));   /* ★v5.1.1228(俊克 1227 バグ1「M と e だけ tip が出ない」= 1227 の寄せの印(桁7の手前)と M/e の札が同じ桁7に重なっていた): 棚の札は桁8から・桁7の手前は寄せの印だけ */   /* ★v5.1.1047(俊克「押せない +W +M +Y を出さなければ、停止線の右端のボタンも見える」): 行き先の無い ±W/M/Y は出さない(位置は列の番号で決まるので他は動かない) */   /* ★v5.1.1030(1029 改良1「過去が下の日記では翌日を1段目・前日を2段目に」): 新しい日が上の日記= 次(翌日/翌月/翌年)を上段へ */ } catch (_) { return []; } }
 function meosShelfPic(key) {   // { img } か { text }
@@ -8696,6 +8698,7 @@ function meosShelfPic(key) {   // { img } か { text }
   if (key === 'w' && meosNibUrl()) return { tile: meosWysPenText(), tilePen: true };   // v5.1.1303: ペン先の絵
   if (key === 'w') return meosWysHandOn() ? { tile: '\u270f\ufe0f', tileHand: true } : { tile: meosWysGlyph() };   // v5.1.1062: 🩻= 手の絵＋✏️   // ★v5.1.990(俊克 989 改良1「#️⃣✏️は、メニューバーのように、角丸四角の絵を使えないのか?」): mGATE と同じ白い角丸の板＋灰色の縁
   if (key === 't') return { img: MEOS_SHELF_TABLE_IMG };
+  if (key === 'tu') return { img: MEOS_SHELF_UNTABLE_IMG };   // v5.1.1478
   if (key === 'sig') return { tile: '\ud83d\udea6' };
   if (key === 'x') return { text: '\u00d7', xdel: true };   // v5.1.1267: 仮設の点線を消す   // v5.1.1252: 仮の🚦(パズルの膜の最後に居た場所)
   if (key === 'hip') return { img: meosShelfImg('gate/hippo.png') };   // ★v5.1.1124(俊克 改良2「海馬膜、大脳皮質膜に行く為のボタン・海馬は GPT に作成してもらった・大脳皮質は🧠」): 渡された絵は大きさだけ揃える
@@ -9489,6 +9492,7 @@ function meosShelfPaint(ed) {
           /* ★v5.1.1027(1026 改良1「フォントとサイズを変えて、ボタンの四角の幅の範囲に」): 札と同じ幅(0.75×3.4em÷0.5) / ★v5.1.1028(1027 改良2「tipの左端が本体の札と合っていない」): 真因= 細い字(system-ui)にしたので left の ch がその字の幅で測られた→ 字は札と同じ等幅のまま(0.5em) */ if (lb) ro.after = { contentText: lb, textDecoration: 'none; position: absolute; left: ' + (L / 0.5).toFixed(2) + 'ch; ' + (zi === 6 ? 'top: calc(50% - 2.35em)' : 'top: calc(50% + 0.95em)') + '; font-size: 0.5em; font-weight: 700; letter-spacing: -0.03em; width: ' + (pc.same ? '2.85em' : '5.1em') + '; box-sizing: border-box; overflow: hidden; text-align: center; line-height: 1.25; padding: 0; border-radius: 0.4em; color: #f0e2b8; background: rgba(57,47,28,0.92); z-index: 7; pointer-events: none; white-space: nowrap;' };
           if (lb && lb.indexOf('|') >= 0) out.push({ range: new vscode.Range(i, b.col, i, b.col), renderOptions: { after: { contentText: lb.replace(/[^|]/g, '\u00a0'), textDecoration: ro.after.textDecoration.replace('color: #f0e2b8; background: rgba(57,47,28,0.92); z-index: 7;', 'color: ' + (u === 'm' ? '#ff5c5c' : '#5aa9ff') + '; background: transparent; z-index: 8;') } } });   /* ★v5.1.1087(1086 改良3「月と年の区切り | を赤や青に」): 同じ所に | だけの字(他は空白)を重ねる= 月は赤・年は青 */ }   /* ★v5.1.1045(1044 改良1「上のtipは効かない・下は札に近い所だけ効く→手は本体のボタンだけに」): 1044 を戻した= tip は押せない飾り(手も出ない) */
         out.push({ range: new vscode.Range(i, b.col, i, b.col), renderOptions: ro }); { const _bigR = _isBigR, _bigD = !!(pc.img && pc.wide && _meosArm.on), _w = pc.wide ? 5 : 2.67; _meosShelfGeo.set(i + ':' + b.col, { ro, L: _Lb, key: b.key, line: i, col: b.col, x0: _isBigH ? _Lb : _bigR ? _Lb - 1.33 : L, x1: _isBigH ? _Lb + MEOS_HIP_BIG_CH : _bigR ? _Lb + 4 : _bigD ? L + 7.5 : L + _w, big: _bigR || _bigD || _isBigH }); }   /* v5.1.1240: 押した所の絵の範囲(字=0.6em)= 拡大した札が別の段の札に被った時の押し分けに使う */ { const tp = meosShelfTip(b.key); if (tp && !meosEditorTipsOff() && b.col <= len) out.push({ range: new vscode.Range(i, b.col, i, b.col), hoverMessage: tp }); } });   /* ★v5.1.1226(俊克 1225 改良2「tip が離れたり出ない物も」= スクショ: 🧠で見開き+🧠・←で Line+Back): 真因= 札の上の当たりは札の桁の点(col)で決まる・範囲を col..col+1 にすると右隣の札の桁 col+1 にも触れていた→ 空の範囲 col..col */   /* ★v5.1.1225: 棚の札に操作の tip(緑の間は出さない) */
+      if (bs[0].key === 't') out.push({ range: new vscode.Range(i, len, i, len), renderOptions: { after: { contentText: '\u200b', textDecoration: 'none; display: inline-block; width: 16ch; pointer-events: none;' } } });   /* ★v5.1.1478: OFF の線の字は幅0= どこを押しても行の終わりに落ちる(実測 桁23)→ 見えない幅を足し、▦ と U を桁で押し分ける */
       if (sp.on && sp.pad > 0 && !meosOneBtnLine(doc, i) && bs[0].key !== 'organR' && bs[0].key !== 'organU' && MEOS_SHELF_COL0 <= len) { const P = MEOS_STOP_BOX_CH - MEOS_SHELF_COL0; out.push({ range: new vscode.Range(i, MEOS_SHELF_COL0, i, MEOS_SHELF_COL0), renderOptions: { before: { contentText: '\u200b', textDecoration: 'none; display: inline-block; width: 0; margin-left: -' + P + 'ch; pointer-events: none;' } } }); out.push({ range: new vscode.Range(i, len, i, len), renderOptions: { after: { contentText: '\u200b', textDecoration: 'none; display: inline-block; width: 0; margin-left: ' + P + 'ch; pointer-events: none;' } } }); }   /* ★v5.1.1227(俊克 1226「見出しのtipのように左端固定の位置に」): VS Code の tip の横位置= 当たりの桁の字の位置(マウスの位置は使わない)・棚の桁7〜の字は停止線の箱(60字)の右の外= tip が右端に出ていた→ 桁7の手前に負の余白(箱の幅−7字)で棚の字(隠れて幅0)を M の下へ寄せる・行末に同じ幅を足して行の幅(押す当たり)は60字のまま */
     }
     for (const v of _meosShelfGeo.values()) { if (!v.big || v.key === 'dia' || v.key === 'hip' || v.key === 'hipR') continue; const hd = meosShelfHeadAt(doc, v.line) ? v.line : v.line - 1; for (const d of _meosShelfGeo.values()) if (d.key === 'dia' && d.big && d.line === hd && v.x1 > d.x0 && v.x0 < d.x1) { const nL = d.x0 - 4, t = v.ro.before.textDecoration; v.ro.before.textDecoration = t.replace('left: ' + v.L.toFixed(2) + 'ch', 'left: ' + nL.toFixed(2) + 'ch'); v.x0 = nL - 1.33; v.x1 = nL + 4; v.L = nL; break; } }   /* ★v5.1.1242(俊克 1241 改良2「見開きは常に同じ位置で拡大・🔴の付いたボタンをその左側に」): 見開きに掛かる🔴の札は、段に関わらず見開きの左へ */
@@ -9561,7 +9565,7 @@ function meosShelfClick(e, prevSel) {
       if (hit) { const b = meosShelfBtns(d0, hit.active.line).find(x => x.col === hit.active.character), rest = e.selections.find(x => x !== hit), head = meosShelfHeadAt(d0, hit.active.line) ? hit.active.line : hit.active.line - 1;
         try { ed0.selection = rest || prevSel; } catch (_) { }
         _meosShelfPressAt = Date.now(); const thaw0 = meosShelfHistFreeze(ed0); const alt = MEOS_SHELF_ALT[b.key]; meosDbg('[shelf] Opt+押した ' + b.key + ' → ' + (alt || MEOS_SHELF_CMD[b.key]));
-        setTimeout(() => { try { thaw0(); if (b.key === 'dia') { meosShelfLnStartDate(ed0, head); return; } if ('qrsQRS'.indexOf(b.key) >= 0) { _meosCalKindSel = { q: 'r', r: 's', s: 'q' }[_meosCalKindSel] || 'q'; meosDbg('[shelf] Opt+±W/M/Y→ 種類 ' + _meosCalKindSel); meosShelfPaint(ed0); return; } if ('[]{}'.indexOf(b.key) >= 0) { _meosCalKindSel2 = _meosCalKindSel2 === '[' ? '{' : '['; meosDbg('[shelf] Opt+🌔/☀️→ 種類 ' + _meosCalKindSel2); meosShelfPaint(ed0); return; } if (meosShelfNavKey(b.key, ed0, head)) return; if (b.key === 't') meosFormatTableAtCursor(ed0); else if (MEOS_SHELF_WARP.indexOf(b.key) >= 0) meosShelfWarp(ed0, head, b.key, alt); else vscode.commands.executeCommand(alt || MEOS_SHELF_CMD[b.key]); } catch (_) { } }, 40);
+        setTimeout(() => { try { thaw0(); if (b.key === 'dia') { meosShelfLnStartDate(ed0, head); return; } if ('qrsQRS'.indexOf(b.key) >= 0) { _meosCalKindSel = { q: 'r', r: 's', s: 'q' }[_meosCalKindSel] || 'q'; meosDbg('[shelf] Opt+±W/M/Y→ 種類 ' + _meosCalKindSel); meosShelfPaint(ed0); return; } if ('[]{}'.indexOf(b.key) >= 0) { _meosCalKindSel2 = _meosCalKindSel2 === '[' ? '{' : '['; meosDbg('[shelf] Opt+🌔/☀️→ 種類 ' + _meosCalKindSel2); meosShelfPaint(ed0); return; } if (meosShelfNavKey(b.key, ed0, head)) return; if (b.key === 'tu') { meosTableToPlain(ed0); return; } if (b.key === 't') meosFormatTableAtCursor(ed0); else if (MEOS_SHELF_WARP.indexOf(b.key) >= 0) meosShelfWarp(ed0, head, b.key, alt); else vscode.commands.executeCommand(alt || MEOS_SHELF_CMD[b.key]); } catch (_) { } }, 40);
         return true; } }
   } catch (_) { }
   try { const ed1 = e && e.textEditor, s1 = e && e.selections && e.selections[0];   // v5.1.1157: Shift+クリック= 選択が伸びて、動いた端(active)が見開きの札の桁
@@ -9591,7 +9595,7 @@ function meosShelfClick(e, prevSel) {
     _meosShelfPressAt = Date.now(); const thaw = meosShelfHistFreeze(ed); try { if (prevSel) ed.selection = prevSel; } catch (_) { }
     meosDbg('[shelf] 押した ' + b.key + ' → ' + MEOS_SHELF_CMD[b.key]); /* ★v5.1.1212(俊克 12.08 am00:11「+Mで移動するとボタンが−Mに戻り、連続して逆方向に進めない→ 方向を変更したらずっと替えない・替えたくなったらShiftクリック」): 飛んでも向きを保つ(v5.1.1161 の「飛んだら過去へ戻す」はやめた) */
     const head = meosShelfHeadAt(doc, ln) ? ln : ln - 1;
-    setTimeout(() => { try { thaw(); if (meosShelfOrganHere(doc, ln, b.key)) { meosDbg('[shelf] ' + b.key + ' は今居る器官の札(薄い)= 何もしない'); return; } if (b.key === 'x') { meosStopDelete(ed, ln, prevSel); return; } if (b.key === 'help') { meosTipsCycle(); return; } if (b.key === 'organ' || b.key === 'organR') { meosOrganToggle(ed, ln); return; } if (b.key === 'organU') { meosOrganOpenToEnd(ed, ln); return; } if (b.key === 'hip' || b.key === 'ctx' || MEOS_ORGAN_R[b.key] || b.key === 'dia') { const _pk = _pkNow; if (b.key === 'dia') { _meosDiaOv = null; if (_meosDiaWarpT) { clearTimeout(_meosDiaWarpT); _meosDiaWarpT = null; } } if (b.key === 'dia') meosDiaGo(ed, head, _pk); else meosShelfWarp(ed, head, b.key, () => meosOrganGo(ed, b.key, _pk)); return; } if (meosShelfNavKey(b.key, ed, head)) return; if (b.key === 't') meosFormatTableAtCursor(ed); else if (MEOS_SHELF_WARP.indexOf(b.key) >= 0) meosShelfWarp(ed, head, b.key); else vscode.commands.executeCommand(MEOS_SHELF_CMD[b.key]); } catch (_) { } }, 40);   // v5.1.1001: 0→40ms= 元へ戻した知らせが済んでから   // v5.1.982: タブ右の札と同じコマンド
+    setTimeout(() => { try { thaw(); if (meosShelfOrganHere(doc, ln, b.key)) { meosDbg('[shelf] ' + b.key + ' は今居る器官の札(薄い)= 何もしない'); return; } if (b.key === 'x') { meosStopDelete(ed, ln, prevSel); return; } if (b.key === 'help') { meosTipsCycle(); return; } if (b.key === 'organ' || b.key === 'organR') { meosOrganToggle(ed, ln); return; } if (b.key === 'organU') { meosOrganOpenToEnd(ed, ln); return; } if (b.key === 'hip' || b.key === 'ctx' || MEOS_ORGAN_R[b.key] || b.key === 'dia') { const _pk = _pkNow; if (b.key === 'dia') { _meosDiaOv = null; if (_meosDiaWarpT) { clearTimeout(_meosDiaWarpT); _meosDiaWarpT = null; } } if (b.key === 'dia') meosDiaGo(ed, head, _pk); else meosShelfWarp(ed, head, b.key, () => meosOrganGo(ed, b.key, _pk)); return; } if (meosShelfNavKey(b.key, ed, head)) return; if (b.key === 'tu') { meosTableToPlain(ed); return; } if (b.key === 't') meosFormatTableAtCursor(ed); else if (MEOS_SHELF_WARP.indexOf(b.key) >= 0) meosShelfWarp(ed, head, b.key); else vscode.commands.executeCommand(MEOS_SHELF_CMD[b.key]); } catch (_) { } }, 40);   // v5.1.1001: 0→40ms= 元へ戻した知らせが済んでから   // v5.1.982: タブ右の札と同じコマンド
     return true;
   } catch (_) { return false; }
 }
@@ -34712,6 +34716,7 @@ const MEOS_SHELF_TIPS = {
   ctx: '**Cerebral cortex** — the band right after the diary.', hip: '**Hippocampus** — the band near the end; the ⏰ database lives at its top.',
   ctxR: '**Right brain** — your last place in the right cerebral cortex band.', hipR: '**Right hippocampus** — your last place in the right hippocampus band.',
   '<': 'Back', '>': 'Forward',
+  tu: '**Table → plain text** — for a paste that became a table by mistake. Brings back the text as it was pasted; otherwise removes the bars (cells are separated by tabs). Cmd+Z = the table again.',   /* v5.1.1478 */
   sig: '**🚦 You were here** — a bookmark in this puzzle membrane. It stays put; delete the dotted line to move it.\n\n- Click: to the next 🚥 relay point (none: to the opening ▼).\n- The letter and the P label on ▲ bring you back here.',   /* v5.1.1252 */
   p: '**📌 / ↩** — to the pinned file; from inside it, back to the file you came from.',   /* ★v5.1.1226(俊克 1225 改良3「Me Dock や mGATE のように各ピースに tip」) */
   w: '**#️⃣✏️ / 👁️✏️** — switch between seeing the marks and the clean view.',
@@ -43681,8 +43686,39 @@ function meosPasteRowsFromText(lines) {
   const n = Math.max(...rows.map(r => r.length));
   return rows.map(r => { const c = r.map(x => x.replace(/\|/g, '\\|')); while (c.length < n) c.push(''); return c; });
 }
+// ★v5.1.1478(俊克 12.19 pm10:33「ブラウザーから部分的にコピーして貼った時、表のつもりじゃないのに、表になってしまうことが時々ある→ 素に戻すボタン」):
+//   MeOS が表にした物は、元の字を覚えておき(この窓の間だけ・20個・ファイルにも設定にも書かない)そのまま返す。▦ で整形し直しても中身が同じなら見つかる。
+//   覚えの無い表・中身を直した表= 区切りの行と縦線を外し、セルの間はタブ(選んで ▦ を押せばまた表になる)。
+//   ★返した字はクリップボードと同じ= 放っておくと貼り付けと見なされてまた表になる→ _meosTblPlainAt の間は表にしない
+const _meosTblOrig = new Map(); let _meosTblPlainAt = 0;
+function meosTblSig(rows) { return rows.map(r => r.join('\u0001')).join('\u0002'); }
+function meosTblOrigKeep(rows, raw) { try { const k = meosTblSig(rows); _meosTblOrig.delete(k); _meosTblOrig.set(k, raw.slice()); while (_meosTblOrig.size > 20) _meosTblOrig.delete(_meosTblOrig.keys().next().value); } catch (_) { } }
+function meosTablePlainLines(lines) {   // → { out, orig } / 表でなければ null
+  const all = lines.map(l => meosSplitTableRow(l)), hasSep = all.some((c, i) => i > 0 && meosIsTableSeparator(c));
+  if (!hasSep && !lines.every(l => /^\s*\|/.test(l))) return null;   // 縦線を含むだけの文= 触らない
+  let cut = false; const rows = all.filter((c, i) => { if (!cut && i > 0 && meosIsTableSeparator(c)) { cut = true; return false; } return true; });
+  const og = _meosTblOrig.get(meosTblSig(rows)); if (og) return { out: og.slice(), orig: true };
+  const ind = (lines[0].match(/^\s*/) || [''])[0];
+  return { out: rows.map(r => ind + r.map(c => meosStripMergeMarker(c).replace(new RegExp(MEOS_CALC_RE.source, 'gu'), '').replace(/\\\|/g, '|').trim()).join('\t').replace(/\t+$/, '')), orig: false };
+}
+async function meosTableToPlain(ed) { try {
+  if (!ed) return; const doc = ed.document, blk = meosTableBlockRange(doc, ed.selection.active.line); if (!blk) return;
+  const lines = []; for (let i = blk.start; i <= blk.end; i++) lines.push(doc.lineAt(i).text);
+  const r = meosTablePlainLines(lines); if (!r) { vscode.window.setStatusBarMessage('MeOS: this is not a table (no |---| line)', 2800); return; }
+  const we = new vscode.WorkspaceEdit(), L = (i) => doc.lineAt(i).text.length, tail = meosTblTail(doc, blk.end); let up = 0;
+  if (meosTblBtnAt(doc, blk.start - 1)) { we.delete(doc.uri, new vscode.Range(blk.start - 1, 0, blk.start, 0)); up = 1; }   // ボタンの線も同じ1手で消す= Cmd+Z 1回で表に戻る
+  we.replace(doc.uri, new vscode.Range(blk.start, 0, blk.end, L(blk.end)), r.out.join('\n'));
+  if (meosTblBtnAt(doc, tail + 1)) we.delete(doc.uri, new vscode.Range(tail, L(tail), tail + 1, L(tail + 1)));
+  _meosTblPlainAt = Date.now(); _meosTblBusy = true;
+  try { await meosShelfEditNoHist(ed, () => vscode.workspace.applyEdit(we), blk.start, r.out.length - lines.length - up);
+    const p = new vscode.Position(Math.min(blk.start - up, doc.lineCount - 1), 0); ed.selection = new vscode.Selection(p, p); _meosTblPrev = { uri: doc.uri.toString(), ln: p.line };
+  } finally { _meosTblBusy = false; }
+  try { await meosFocusBack(ed, ed.selection); } catch (_) { } try { refresh(ed); } catch (_) { }
+  meosDbg('[tblPlain] 表を素に戻した 行' + (blk.start + 1) + '〜' + (blk.end + 1) + ' ' + (r.orig ? '貼った時の字' : 'タブ区切り'));
+  vscode.window.setStatusBarMessage('MeOS: table → plain text (' + (r.orig ? 'as pasted' : 'cells separated by tabs') + ') — Cmd+Z = the table again', 5000);
+} catch (e) { _meosTblBusy = false; meosDbg('[tblPlain] err ' + (e && e.message)); } }
 async function meosPasteToTableMaybe(e) {
-  if (e.reason) return;   // Undo/Redo では動かない
+  if (e.reason) return; if (Date.now() - _meosTblPlainAt < 1500) return;   // Undo/Redo では動かない
   const doc = e.document; if (!doc || doc.languageId !== 'markdown') return;
   const chs = e.contentChanges || []; if (chs.length !== 1) return;
   const t = String(chs[0].text || '').replace(/\r\n/g, '\n');
@@ -43702,6 +43738,7 @@ async function meosPasteToTableMaybe(e) {
   const we = new vscode.WorkspaceEdit();
   we.replace(doc.uri, new vscode.Range(s0, 0, e0, doc.lineAt(e0).text.length), out.join('\n'));
   if (doc.version !== v) return;
+  meosTblOrigKeep(rows, raw);
   await vscode.workspace.applyEdit(we);
   vscode.window.setStatusBarMessage('MeOS: pasted lines → table ▦ (' + rows.length + ' rows × ' + rows[0].length + ' columns) — Cmd+Z = as pasted', 5000);
 }
@@ -43714,7 +43751,7 @@ async function meosTableFromSelection(editor) {
   try { meosDbg('[tblSel] 行=' + s0 + '〜' + e0 + ' タブ行=' + raw.filter(l => l.indexOf('\t') >= 0).length + '/' + raw.length + ' → ' + (rows ? rows.length + '×' + rows[0].length : '表にしない')); } catch (_) { }   // v4.2.545
   if (!rows) return false;
   const indent = (raw.find(l => l.trim() !== '').match(/^[ ]*/) || [''])[0];
-  const out = meosTableMdFromRows(rows, indent, doc);
+  const out = meosTableMdFromRows(rows, indent, doc); meosTblOrigKeep(rows, raw);
   const we = new vscode.WorkspaceEdit();
   we.replace(doc.uri, new vscode.Range(s0, 0, e0, doc.lineAt(e0).text.length), out.join('\n'));
   await vscode.workspace.applyEdit(we);
