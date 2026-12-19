@@ -2,12 +2,12 @@
 const fs = require('fs'), path = require('path'); let ng = 0; const ok = (c, m, x) => { if (!c) { ng++; console.log('NG ' + m, x === undefined ? '' : JSON.stringify(x)); } };
 const hs = fs.readFileSync(path.join(__dirname, 'helper', 'meos-helper.js'), 'utf8'), xs = fs.readFileSync(path.join(__dirname, 'extension.js'), 'utf8');
 const cut = (s, a, b) => { const i = s.indexOf(a), j = s.indexOf(b, i); if (i < 0 || j < 0) throw new Error('切り出せない ' + a); return s.slice(i, j); };
-const W = { now: 1e6, run: true, asleep: false, req: null, warps: [], shows: 0, near: false, on: false, alive: false, canOpen: true };
+const W = { now: 1e6, run: true, asleep: false, req: null, warps: [], shows: 0, near: false, on: false, alive: false, ver: null, canOpen: true };
 const rect = { origin: { x: 600, y: 1000 }, size: { width: 300, height: 24 } }, win = { isNil: () => false, isVisible: false, frame: { origin: { x: 590, y: 946 }, size: { width: 56, height: 52 } }, convertRectToScreen: () => rect };
 const urls = []; let paints = 0; const pzl = { ch: 'c' };
-const $ = Object.assign(() => null, { NSFileManager: { defaultManager: { fileExistsAtPath: () => !!W.req, removeItemAtPathError: () => { W.req = null; } } }, NSString: { stringWithContentsOfFileEncodingError: () => W.req }, NSScreen: { screens: { objectAtIndex: () => ({ frame: { size: { height: 1024 } } }) } },
+const $ = Object.assign(() => null, { NSFileManager: { defaultManager: { fileExistsAtPath: p => /gate-piece/.test(p) ? !!W.ver : !!W.req, removeItemAtPathError: p => { if (/gate-piece/.test(p)) W.ver = null; else W.req = null; } } }, NSString: { stringWithContentsOfFileEncodingError: p => /gate-piece/.test(p) ? W.ver : W.req }, NSScreen: { screens: { objectAtIndex: () => ({ frame: { size: { height: 1024 } } }) } },
   CGWarpMouseCursorPosition: p => W.warps.push(p), CGAssociateMouseAndMouseCursorPosition: () => { }, CGDisplayIsAsleep: () => W.asleep ? 1 : 0, CGMainDisplayID: () => 1 });
-const src = 'const DOCK_OUT_HIDDEN = true, DOCK_OUT_LOGO = true, DO_LG = 44, DO_LX = 6, logoW = 20, imgAllW = 200, dir = "", menuUp = false, owner = 1, scheme = "s", ext = "e";\n' + cut(hs, '  let gateStay = null;', '  const dockOutTick = ') + cut(hs, '  let gateWant = null;', '  const modsTick = ') + '\nreturn { tick: () => { gatePtr(); dockOutTickLogo(); }, stay: () => gateStay, press: () => { gateStay = null; dockOutHide(); }, pzShow: gatePzShow, pzPress: gatePzPress, pz: gatePz };';
+const src = 'const DOCK_OUT_HIDDEN = true, DOCK_OUT_LOGO = true, DO_LG = 44, DO_LX = 6, logoW = 20, imgAllW = 200, dir = "", menuUp = false, owner = 1, scheme = "s", ext = "e";\n' + cut(hs, '  let gateStay = null;', '  const dockOutTick = ') + cut(hs, '  let gateWant = null;', '  const modsTick = ') + '\nreturn { tick: () => { gatePtr(); dockOutTickLogo(); }, stay: () => gateStay, press: () => { gateStay = null; dockOutHide(); }, pzShow: gatePzShow, pzPress: gatePzPress, verEnd: gateVerEnd, pz: gatePz };';
 const dockOut = { logo: true, pz: 0, shown: false, win, leaveAt: 0, downAt: -1 }, show = () => { if (!W.canOpen) return; W.shows++; dockOut.pz = 0; dockOut.shown = true; win.isVisible = true; }, hide = () => { dockOut.shown = false; dockOut.pz = 0; win.isVisible = false; dockOut.leaveAt = 0; };
 const G = new Function('$', 'ObjC', 'Date', 'hlog', 'edRunning', 'dockOut', 'dockOutShowLogo', 'dockOutHide', 'dockOutNearLogo', 'dockOutOnWin', 'pieceHit', 'tracking', 'item', 'pzl', 'dockOutPaint', 'openWarp', 'ownerAlive', src)($, { unwrap: x => x }, { now: () => W.now }, () => { }, () => W.run, dockOut, show, hide, () => W.near, () => W.on, () => '', () => false, { button: { window: win, bounds: {}, convertRectToView: () => rect } }, pzl, () => { paints++; }, u => urls.push(u), () => W.alive);
 const go = (ms) => { for (let i = 0; i < ms; i += 100) { W.now += 100; G.tick(); } };
@@ -25,7 +25,14 @@ W.canOpen = true; W.run = false; W.req = JSON.stringify({ t: W.now }); go(3000);
 ok(G.pzShow(false) && G.pz() && !G.stay() && paints === 1, '押したら🔴のピースへ'); W.run = true; go(300); ok(G.pzPress() && !urls.length && G.pz(), 'ダブルクリックの2つ目は受けない');
 go(20000); ok(dockOut.shown && G.pz(), '起動待ちの間は離れても消えない'); W.alive = true; go(5000); ok(dockOut.shown, '用意が出来て直ぐは消えない'); go(7000); ok(!dockOut.shown && !G.pz(), '10秒過ぎて離れていれば隠れる');
 W.near = true; go(200); ok(dockOut.shown && !G.pz(), '近づけ直すと M'); G.pzShow(true); go(1000); ok(G.pzPress() && urls.join() === 's://e/puzzle?ch=c' && !dockOut.shown, 'ピースを押すと🔴の所へ', urls); go(200); ok(dockOut.shown && !G.pz(), 'その後は M に戻る');
-G.pzShow(true); W.near = false; go(1000); ok(!dockOut.shown, '動いていた時は離れたら直ぐ隠れる'); pzl.ch = ''; dockOut.shown = true; ok(!G.pzShow(true), '🔴が無ければ今まで通り');
+G.pzShow(true); W.near = false; go(1000); ok(!dockOut.shown, '動いていた時は離れたら直ぐ隠れる'); 
+// v5.1.1468: 版が上がったら🔴のピースをぶら下げる
+const nw = W.warps.length; go(2000); W.ver = String(W.now); W.alive = false; go(500); ok(!dockOut.shown && W.ver, '拡張が起きるまで待つ'); W.alive = true; go(1000); ok(dockOut.shown && G.pz() && W.ver, '版が上がったら🔴のピース(印はまだ残す= 係の起こし直しに備える)');
+hide(); go(200); ok(dockOut.shown && G.pz(), 'メニューで隠れても出し直す'); go(3000); ok(!W.ver && dockOut.shown, '3秒で印を消す'); go(40000); ok(dockOut.shown, '離れていても出たまま'); go(20000); ok(!dockOut.shown, '60秒で隠れる'); ok(W.warps.length === nw, 'ポインターは運ばない');
+W.ver = String(W.now); go(1000); urls.length = 0; ok(G.pzPress() && urls.length === 1, '押したらワープ'); go(3000); ok(!dockOut.shown && !W.ver, '押した後は出直さない');
+W.ver = String(W.now); go(1000); G.verEnd(); hide(); go(3000); ok(!dockOut.shown, 'Shift で隠したら出直さない'); W.ver = String(W.now - 700000); go(500); ok(!dockOut.shown && !W.ver, '古い印では出さない');
+ok(/'gate-piece'\), String\(Date\.now\(\)\)/.test(xs), '拡張が印を置く'); ok(/if \(dockOut\.logo\) \{ gateVerEnd\(\);/.test(hs), 'Shift/Cmd で終わる');
+pzl.ch = ''; dockOut.shown = true; ok(!G.pzShow(true), '🔴が無ければ今まで通り');
 ok(/分身のロゴを押した→ 隠す'\); gateStay = null; dockOutHide\(\)/.test(hs), '分身を押すと出しっぱなしを解く');
 (async () => {
   const J = new Function(cut(xs, 'const _meosSaveJobs = ', 'async function meosAwayLeave(') + '\nreturn { jobs: _meosSaveJobs, done: meosSaveJobsDone };')();

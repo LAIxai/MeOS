@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1468 (2026-12-19)
+- Added (menu bar): after MeOS is updated, the puzzle piece with the red dot drops down under the menu bar for 60 seconds. Click it to go to that piece, or Shift+click to hide it. The pointer is not moved.
+
 ### v5.1.1467 (2026-12-19)
 - Added (menu bar): after you click the large mGATE button, it turns into the puzzle piece with the red dot. Click again at the same place to go to that piece. After a cold start the piece stays until 10 seconds after the editor is ready, and a click made while the editor is still starting is kept and runs when it is ready.
 
