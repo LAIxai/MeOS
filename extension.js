@@ -52140,6 +52140,7 @@ vscode.languages.registerInlayHintsProvider(foldingSelector, {
     vscode.commands.registerCommand('laiMembrane.gate_o', (u) => meosGateGo('/puzzle?ch=o', u)),
     vscode.commands.registerCommand('laiMembrane.gate_o_alt', (u) => meosGateGo('/puzzle?alt=1&ch=o', u)),
     vscode.commands.registerCommand('laiMembrane.gate_T__dim', () => { meosDbg('[gate] タブ右 Ⓣ(薄い)= 今日の日記の中なので何もしない'); }),   // v5.1.1391
+    ...['w', 'r1', 'r2', 'r3'].map(k => vscode.commands.registerCommand('laiMembrane.gate_T__dim_' + k, () => { meosDbg('[gate] タブ右 Ⓣ(薄い)= 今日の日記の中なので何もしない'); })),   // ★v5.1.1477(俊克 12.19 pm04:22「なぜか、タブバーのⓉに赤が表示されない」): 薄い絵は点の無い1枚だけだった→ ⚪/🔴の付いた薄い絵も(🔴の点は薄くしない= 今ここの印)
     vscode.commands.registerCommand('laiMembrane.gate_c', (u) => meosGateGo('/puzzle?ch=c', u)),
     vscode.commands.registerCommand('laiMembrane.gate_c_alt', (u) => meosGateGo('/puzzle?alt=1&ch=c', u)),
     vscode.commands.registerCommand('laiMembrane.gate_k', (u) => meosGateGo('/puzzle?ch=k', u)),

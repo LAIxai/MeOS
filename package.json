@@ -2,7 +2,7 @@
   "name": "lai-membrane",
   "displayName": "MeOS — Membrane OS",
   "description": "MeW — Me Writer: a fountain pen for one-file writers. A membrane is just a comment — so it structures, folds, warps, and encrypts your notes and code without touching your data, not by a millimeter. One file, one brain: warp from mGATE by ⏰ timer, sticky note or tag — when a ⏰ rings, it takes you to the spot, even with VSCodium closed; ✅ searchable checklists, 🐙 one-tap GitHub backup (Octopush), 🔐 AES-256 Encrypt Me. M↓Ⓦ↗ — Markdown Warpup: down to lighten, up to warp. MeOS for VSCm — the VSCodium implementation of MeOS (part of MeOS for anywhere, the universal membrane notation; abbreviated μOS). ／ それは、コメント文が命令文になる新世界。あなたのコードや原稿を1mmも汚さない。最軽量のOS。mGATEから、タイマー・付箋・タグでワープ。タイマーが鳴ったら、あなたをその現場に連れて行く。たとえ、VSCodiumを閉じていても。あなたのコードは卵割 (Cleavage) し、1つの生命体になる。最高の創作環境を提供します!!! 1ファイル生涯日記は現実世界に降臨する。全世界の膜を双方向リンクする未来も見えている。 I, My, MeOS 🐣",
-  "version": "5.1.1476",
+  "version": "5.1.1477",
   "publisher": "lai",
   "engines": {
     "vscode": "^1.85.0"
@@ -225,6 +225,30 @@
         "title": "mGATE: Ⓣ (you are in today's diary)",
         "category": "MeOS Gate",
         "icon": "media/gate/T_dim.svg"
+      },
+      {
+        "command": "laiMembrane.gate_T__dim_w",
+        "title": "mGATE: Ⓣ (you are in today's diary)",
+        "category": "MeOS Gate",
+        "icon": "media/gate/T_dim_w.svg"
+      },
+      {
+        "command": "laiMembrane.gate_T__dim_r1",
+        "title": "mGATE: Ⓣ (you are in today's diary)",
+        "category": "MeOS Gate",
+        "icon": "media/gate/T_dim_r1.svg"
+      },
+      {
+        "command": "laiMembrane.gate_T__dim_r2",
+        "title": "mGATE: Ⓣ (you are in today's diary)",
+        "category": "MeOS Gate",
+        "icon": "media/gate/T_dim_r2.svg"
+      },
+      {
+        "command": "laiMembrane.gate_T__dim_r3",
+        "title": "mGATE: Ⓣ (you are in today's diary)",
+        "category": "MeOS Gate",
+        "icon": "media/gate/T_dim_r3.svg"
       },
       {
         "command": "laiMembrane.gate_e_alt",
@@ -1021,7 +1045,27 @@
         },
         {
           "command": "laiMembrane.gate_T__dim",
-          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.s1 == T && !laiMembrane.spR1",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && (!laiMembrane.gd_T || laiMembrane.gd_T == n) && laiMembrane.s1 == T && !laiMembrane.spR1",
+          "group": "navigation@1"
+        },
+        {
+          "command": "laiMembrane.gate_T__dim_w",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.gd_T == w && laiMembrane.s1 == T && !laiMembrane.spR1",
+          "group": "navigation@1"
+        },
+        {
+          "command": "laiMembrane.gate_T__dim_r1",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.gd_T == r1 && laiMembrane.s1 == T && !laiMembrane.spR1",
+          "group": "navigation@1"
+        },
+        {
+          "command": "laiMembrane.gate_T__dim_r2",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.gd_T == r2 && laiMembrane.s1 == T && !laiMembrane.spR1",
+          "group": "navigation@1"
+        },
+        {
+          "command": "laiMembrane.gate_T__dim_r3",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.gd_T == r3 && laiMembrane.s1 == T && !laiMembrane.spR1",
           "group": "navigation@1"
         },
         {
@@ -1291,7 +1335,27 @@
         },
         {
           "command": "laiMembrane.gate_T__dim",
-          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.s2 == T && !laiMembrane.spR2",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && (!laiMembrane.gd_T || laiMembrane.gd_T == n) && laiMembrane.s2 == T && !laiMembrane.spR2",
+          "group": "navigation@2"
+        },
+        {
+          "command": "laiMembrane.gate_T__dim_w",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.gd_T == w && laiMembrane.s2 == T && !laiMembrane.spR2",
+          "group": "navigation@2"
+        },
+        {
+          "command": "laiMembrane.gate_T__dim_r1",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.gd_T == r1 && laiMembrane.s2 == T && !laiMembrane.spR2",
+          "group": "navigation@2"
+        },
+        {
+          "command": "laiMembrane.gate_T__dim_r2",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.gd_T == r2 && laiMembrane.s2 == T && !laiMembrane.spR2",
+          "group": "navigation@2"
+        },
+        {
+          "command": "laiMembrane.gate_T__dim_r3",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.gd_T == r3 && laiMembrane.s2 == T && !laiMembrane.spR2",
           "group": "navigation@2"
         },
         {
@@ -1561,7 +1625,27 @@
         },
         {
           "command": "laiMembrane.gate_T__dim",
-          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.s3 == T && !laiMembrane.spR3",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && (!laiMembrane.gd_T || laiMembrane.gd_T == n) && laiMembrane.s3 == T && !laiMembrane.spR3",
+          "group": "navigation@3"
+        },
+        {
+          "command": "laiMembrane.gate_T__dim_w",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.gd_T == w && laiMembrane.s3 == T && !laiMembrane.spR3",
+          "group": "navigation@3"
+        },
+        {
+          "command": "laiMembrane.gate_T__dim_r1",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.gd_T == r1 && laiMembrane.s3 == T && !laiMembrane.spR3",
+          "group": "navigation@3"
+        },
+        {
+          "command": "laiMembrane.gate_T__dim_r2",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.gd_T == r2 && laiMembrane.s3 == T && !laiMembrane.spR3",
+          "group": "navigation@3"
+        },
+        {
+          "command": "laiMembrane.gate_T__dim_r3",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.gd_T == r3 && laiMembrane.s3 == T && !laiMembrane.spR3",
           "group": "navigation@3"
         },
         {
@@ -1831,7 +1915,27 @@
         },
         {
           "command": "laiMembrane.gate_T__dim",
-          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.s4 == T && !laiMembrane.spR4",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && (!laiMembrane.gd_T || laiMembrane.gd_T == n) && laiMembrane.s4 == T && !laiMembrane.spR4",
+          "group": "navigation@4"
+        },
+        {
+          "command": "laiMembrane.gate_T__dim_w",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.gd_T == w && laiMembrane.s4 == T && !laiMembrane.spR4",
+          "group": "navigation@4"
+        },
+        {
+          "command": "laiMembrane.gate_T__dim_r1",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.gd_T == r1 && laiMembrane.s4 == T && !laiMembrane.spR4",
+          "group": "navigation@4"
+        },
+        {
+          "command": "laiMembrane.gate_T__dim_r2",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.gd_T == r2 && laiMembrane.s4 == T && !laiMembrane.spR4",
+          "group": "navigation@4"
+        },
+        {
+          "command": "laiMembrane.gate_T__dim_r3",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.gd_T == r3 && laiMembrane.s4 == T && !laiMembrane.spR4",
           "group": "navigation@4"
         },
         {
@@ -2101,7 +2205,27 @@
         },
         {
           "command": "laiMembrane.gate_T__dim",
-          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.s5 == T && !laiMembrane.spR5",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && (!laiMembrane.gd_T || laiMembrane.gd_T == n) && laiMembrane.s5 == T && !laiMembrane.spR5",
+          "group": "navigation@5"
+        },
+        {
+          "command": "laiMembrane.gate_T__dim_w",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.gd_T == w && laiMembrane.s5 == T && !laiMembrane.spR5",
+          "group": "navigation@5"
+        },
+        {
+          "command": "laiMembrane.gate_T__dim_r1",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.gd_T == r1 && laiMembrane.s5 == T && !laiMembrane.spR5",
+          "group": "navigation@5"
+        },
+        {
+          "command": "laiMembrane.gate_T__dim_r2",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.gd_T == r2 && laiMembrane.s5 == T && !laiMembrane.spR5",
+          "group": "navigation@5"
+        },
+        {
+          "command": "laiMembrane.gate_T__dim_r3",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.gd_T == r3 && laiMembrane.s5 == T && !laiMembrane.spR5",
           "group": "navigation@5"
         },
         {
@@ -2371,7 +2495,27 @@
         },
         {
           "command": "laiMembrane.gate_T__dim",
-          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.s6 == T && !laiMembrane.spR6",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && (!laiMembrane.gd_T || laiMembrane.gd_T == n) && laiMembrane.s6 == T && !laiMembrane.spR6",
+          "group": "navigation@6"
+        },
+        {
+          "command": "laiMembrane.gate_T__dim_w",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.gd_T == w && laiMembrane.s6 == T && !laiMembrane.spR6",
+          "group": "navigation@6"
+        },
+        {
+          "command": "laiMembrane.gate_T__dim_r1",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.gd_T == r1 && laiMembrane.s6 == T && !laiMembrane.spR6",
+          "group": "navigation@6"
+        },
+        {
+          "command": "laiMembrane.gate_T__dim_r2",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.gd_T == r2 && laiMembrane.s6 == T && !laiMembrane.spR6",
+          "group": "navigation@6"
+        },
+        {
+          "command": "laiMembrane.gate_T__dim_r3",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.gd_T == r3 && laiMembrane.s6 == T && !laiMembrane.spR6",
           "group": "navigation@6"
         },
         {
@@ -2641,7 +2785,27 @@
         },
         {
           "command": "laiMembrane.gate_T__dim",
-          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.s7 == T && !laiMembrane.spR7",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && (!laiMembrane.gd_T || laiMembrane.gd_T == n) && laiMembrane.s7 == T && !laiMembrane.spR7",
+          "group": "navigation@7"
+        },
+        {
+          "command": "laiMembrane.gate_T__dim_w",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.gd_T == w && laiMembrane.s7 == T && !laiMembrane.spR7",
+          "group": "navigation@7"
+        },
+        {
+          "command": "laiMembrane.gate_T__dim_r1",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.gd_T == r1 && laiMembrane.s7 == T && !laiMembrane.spR7",
+          "group": "navigation@7"
+        },
+        {
+          "command": "laiMembrane.gate_T__dim_r2",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.gd_T == r2 && laiMembrane.s7 == T && !laiMembrane.spR7",
+          "group": "navigation@7"
+        },
+        {
+          "command": "laiMembrane.gate_T__dim_r3",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.gd_T == r3 && laiMembrane.s7 == T && !laiMembrane.spR7",
           "group": "navigation@7"
         },
         {
@@ -2911,7 +3075,27 @@
         },
         {
           "command": "laiMembrane.gate_T__dim",
-          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && !laiMembrane.seatT",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && (!laiMembrane.gd_T || laiMembrane.gd_T == n) && !laiMembrane.seatT",
+          "group": "navigation@200023"
+        },
+        {
+          "command": "laiMembrane.gate_T__dim_w",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.gd_T == w && !laiMembrane.seatT",
+          "group": "navigation@200023"
+        },
+        {
+          "command": "laiMembrane.gate_T__dim_r1",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.gd_T == r1 && !laiMembrane.seatT",
+          "group": "navigation@200023"
+        },
+        {
+          "command": "laiMembrane.gate_T__dim_r2",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.gd_T == r2 && !laiMembrane.seatT",
+          "group": "navigation@200023"
+        },
+        {
+          "command": "laiMembrane.gate_T__dim_r3",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.gd_T == r3 && !laiMembrane.seatT",
           "group": "navigation@200023"
         },
         {
@@ -3206,7 +3390,27 @@
         },
         {
           "command": "laiMembrane.gate_T__dim",
-          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.s1 == T && laiMembrane.spR1",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && (!laiMembrane.gd_T || laiMembrane.gd_T == n) && laiMembrane.s1 == T && laiMembrane.spR1",
+          "group": "navigation@100001"
+        },
+        {
+          "command": "laiMembrane.gate_T__dim_w",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.gd_T == w && laiMembrane.s1 == T && laiMembrane.spR1",
+          "group": "navigation@100001"
+        },
+        {
+          "command": "laiMembrane.gate_T__dim_r1",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.gd_T == r1 && laiMembrane.s1 == T && laiMembrane.spR1",
+          "group": "navigation@100001"
+        },
+        {
+          "command": "laiMembrane.gate_T__dim_r2",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.gd_T == r2 && laiMembrane.s1 == T && laiMembrane.spR1",
+          "group": "navigation@100001"
+        },
+        {
+          "command": "laiMembrane.gate_T__dim_r3",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.gd_T == r3 && laiMembrane.s1 == T && laiMembrane.spR1",
           "group": "navigation@100001"
         },
         {
@@ -3476,7 +3680,27 @@
         },
         {
           "command": "laiMembrane.gate_T__dim",
-          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.s2 == T && laiMembrane.spR2",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && (!laiMembrane.gd_T || laiMembrane.gd_T == n) && laiMembrane.s2 == T && laiMembrane.spR2",
+          "group": "navigation@100002"
+        },
+        {
+          "command": "laiMembrane.gate_T__dim_w",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.gd_T == w && laiMembrane.s2 == T && laiMembrane.spR2",
+          "group": "navigation@100002"
+        },
+        {
+          "command": "laiMembrane.gate_T__dim_r1",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.gd_T == r1 && laiMembrane.s2 == T && laiMembrane.spR2",
+          "group": "navigation@100002"
+        },
+        {
+          "command": "laiMembrane.gate_T__dim_r2",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.gd_T == r2 && laiMembrane.s2 == T && laiMembrane.spR2",
+          "group": "navigation@100002"
+        },
+        {
+          "command": "laiMembrane.gate_T__dim_r3",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.gd_T == r3 && laiMembrane.s2 == T && laiMembrane.spR2",
           "group": "navigation@100002"
         },
         {
@@ -3746,7 +3970,27 @@
         },
         {
           "command": "laiMembrane.gate_T__dim",
-          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.s3 == T && laiMembrane.spR3",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && (!laiMembrane.gd_T || laiMembrane.gd_T == n) && laiMembrane.s3 == T && laiMembrane.spR3",
+          "group": "navigation@100003"
+        },
+        {
+          "command": "laiMembrane.gate_T__dim_w",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.gd_T == w && laiMembrane.s3 == T && laiMembrane.spR3",
+          "group": "navigation@100003"
+        },
+        {
+          "command": "laiMembrane.gate_T__dim_r1",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.gd_T == r1 && laiMembrane.s3 == T && laiMembrane.spR3",
+          "group": "navigation@100003"
+        },
+        {
+          "command": "laiMembrane.gate_T__dim_r2",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.gd_T == r2 && laiMembrane.s3 == T && laiMembrane.spR3",
+          "group": "navigation@100003"
+        },
+        {
+          "command": "laiMembrane.gate_T__dim_r3",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.gd_T == r3 && laiMembrane.s3 == T && laiMembrane.spR3",
           "group": "navigation@100003"
         },
         {
@@ -4016,7 +4260,27 @@
         },
         {
           "command": "laiMembrane.gate_T__dim",
-          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.s4 == T && laiMembrane.spR4",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && (!laiMembrane.gd_T || laiMembrane.gd_T == n) && laiMembrane.s4 == T && laiMembrane.spR4",
+          "group": "navigation@100004"
+        },
+        {
+          "command": "laiMembrane.gate_T__dim_w",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.gd_T == w && laiMembrane.s4 == T && laiMembrane.spR4",
+          "group": "navigation@100004"
+        },
+        {
+          "command": "laiMembrane.gate_T__dim_r1",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.gd_T == r1 && laiMembrane.s4 == T && laiMembrane.spR4",
+          "group": "navigation@100004"
+        },
+        {
+          "command": "laiMembrane.gate_T__dim_r2",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.gd_T == r2 && laiMembrane.s4 == T && laiMembrane.spR4",
+          "group": "navigation@100004"
+        },
+        {
+          "command": "laiMembrane.gate_T__dim_r3",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.gd_T == r3 && laiMembrane.s4 == T && laiMembrane.spR4",
           "group": "navigation@100004"
         },
         {
@@ -4286,7 +4550,27 @@
         },
         {
           "command": "laiMembrane.gate_T__dim",
-          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.s5 == T && laiMembrane.spR5",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && (!laiMembrane.gd_T || laiMembrane.gd_T == n) && laiMembrane.s5 == T && laiMembrane.spR5",
+          "group": "navigation@100005"
+        },
+        {
+          "command": "laiMembrane.gate_T__dim_w",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.gd_T == w && laiMembrane.s5 == T && laiMembrane.spR5",
+          "group": "navigation@100005"
+        },
+        {
+          "command": "laiMembrane.gate_T__dim_r1",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.gd_T == r1 && laiMembrane.s5 == T && laiMembrane.spR5",
+          "group": "navigation@100005"
+        },
+        {
+          "command": "laiMembrane.gate_T__dim_r2",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.gd_T == r2 && laiMembrane.s5 == T && laiMembrane.spR5",
+          "group": "navigation@100005"
+        },
+        {
+          "command": "laiMembrane.gate_T__dim_r3",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.gd_T == r3 && laiMembrane.s5 == T && laiMembrane.spR5",
           "group": "navigation@100005"
         },
         {
@@ -4556,7 +4840,27 @@
         },
         {
           "command": "laiMembrane.gate_T__dim",
-          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.s6 == T && laiMembrane.spR6",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && (!laiMembrane.gd_T || laiMembrane.gd_T == n) && laiMembrane.s6 == T && laiMembrane.spR6",
+          "group": "navigation@100006"
+        },
+        {
+          "command": "laiMembrane.gate_T__dim_w",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.gd_T == w && laiMembrane.s6 == T && laiMembrane.spR6",
+          "group": "navigation@100006"
+        },
+        {
+          "command": "laiMembrane.gate_T__dim_r1",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.gd_T == r1 && laiMembrane.s6 == T && laiMembrane.spR6",
+          "group": "navigation@100006"
+        },
+        {
+          "command": "laiMembrane.gate_T__dim_r2",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.gd_T == r2 && laiMembrane.s6 == T && laiMembrane.spR6",
+          "group": "navigation@100006"
+        },
+        {
+          "command": "laiMembrane.gate_T__dim_r3",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.gd_T == r3 && laiMembrane.s6 == T && laiMembrane.spR6",
           "group": "navigation@100006"
         },
         {
@@ -4826,7 +5130,27 @@
         },
         {
           "command": "laiMembrane.gate_T__dim",
-          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.s7 == T && laiMembrane.spR7",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && (!laiMembrane.gd_T || laiMembrane.gd_T == n) && laiMembrane.s7 == T && laiMembrane.spR7",
+          "group": "navigation@100007"
+        },
+        {
+          "command": "laiMembrane.gate_T__dim_w",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.gd_T == w && laiMembrane.s7 == T && laiMembrane.spR7",
+          "group": "navigation@100007"
+        },
+        {
+          "command": "laiMembrane.gate_T__dim_r1",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.gd_T == r1 && laiMembrane.s7 == T && laiMembrane.spR7",
+          "group": "navigation@100007"
+        },
+        {
+          "command": "laiMembrane.gate_T__dim_r2",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.gd_T == r2 && laiMembrane.s7 == T && laiMembrane.spR7",
+          "group": "navigation@100007"
+        },
+        {
+          "command": "laiMembrane.gate_T__dim_r3",
+          "when": "resourceLangId == markdown && config.laiMembrane.tabGate && laiMembrane.inTodayDia && laiMembrane.gd_T == r3 && laiMembrane.s7 == T && laiMembrane.spR7",
           "group": "navigation@100007"
         },
         {

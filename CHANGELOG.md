@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1477 (2026-12-19)
+- Fixed: the dimmed Ⓣ on the tab bar (shown while you are in today's diary) now keeps its dot. When Ⓣ is the last piece, its red dot is visible there too.
+
 ### v5.1.1476 (2026-12-19)
 - Fixed: the red dot now returns to the right piece whichever way you come back to a place (a timer, a link, a click, the diary buttons), not only with ← / →. The places follow your edits and are kept after a restart.
 - Fixed (menu bar): the large button no longer shakes by a point while the countdown digits change.
