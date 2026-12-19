@@ -20635,7 +20635,7 @@ async function meosClockUndoStop() {
 // ★v5.1.1471(俊克 12.19 pm03:18「🚢指定の時は強制連行・文字入力途中だと、飛んだ先に文字が出ることがあった・離席タイマーの進み具合を見て、触ってなさそうなら、強制連行するってのはどうか?」):
 //   🚢の⏰が鳴った時、Mac 全体の無操作(離席タイマーと同じ HIDIdleTime)が20秒以上なら今まで通り連れて行く。触っていれば飛ばず、メニューバーの下に⏰をぶら下げて待つ(置き場の gate-clock= 係が読む)。
 //   待つ間に手が20秒止まったら、その時に連れて行く。⏰を押す= すぐ行く・Shift= 行かない。★v5.1.1472(俊克 pm03:30「10分待機することにどんな意味があるのか?」): 10分の区切りはやめた= 手が止まるまで待ち、必ず連れて行く。無操作を測れない時(Mac でない等)は今まで通り直ぐ飛ぶ
-const MEOS_SHIP_IDLE_MS = 20000;
+const MEOS_SHIP_IDLE_MS = 5000;   // ★v5.1.1473(俊克 pm03:34「離席タイマーが、5秒以上経過していたら、即、連行すればいい」): 20→5秒(係の SHIP_IDLE と揃える)
 let _meosShip = null;   // { go, at, timer, file }
 function meosHandIdle() { return new Promise(res => { try { if (!meosRealHost() || process.platform !== 'darwin') return res(-1);
     require('child_process').execFile('ioreg', ['-c', 'IOHIDSystem', '-d', '4'], { timeout: 3000, maxBuffer: 4 * 1024 * 1024 }, (err, out) => { const m = err ? null : /"HIDIdleTime"\s*=\s*(\d+)/.exec(String(out || '')); res(m ? Number(m[1]) / 1e6 : -1); }); } catch (_) { res(-1); } }); }

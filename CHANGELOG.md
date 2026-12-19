@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1473 (2026-12-19)
+- Changed (macOS): a 🚢 timer takes you to the membrane when the Mac has been untouched for 5 seconds (was 20), both at the bell and while the ⏰ is waiting.
+
 ### v5.1.1472 (2026-12-19)
 - Changed (macOS): a waiting 🚢 timer no longer gives up after 10 minutes. It waits until you pause for 20 seconds and then always takes you there (unless you Shift+click the ⏰).
 

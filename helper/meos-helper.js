@@ -1183,7 +1183,7 @@ function run(argv) {
   const gateFollow = () => { if (dockOutOnWin()) return; const s = gateSeat(); try { const f = dockOut.win.frame, y = s ? s.y - f.size.height : 0; if (s && Math.round(s.x) + ',' + Math.round(s.y) !== gateCalm.k) { gateCalm.k = Math.round(s.x) + ',' + Math.round(s.y);   /* v5.1.1470: 前の席と比べる(macOS が窓の高さを2ほど下げるので、窓の実物と比べると0.1秒ごとに動かし続けた) */ dockOut.win.setFrameOrigin($.NSMakePoint(s.x, y)); hlog('[dockOut] 札が動いた→ ピースも席へ ' + Math.round(s.x) + ',' + Math.round(y)); } } catch (e) {} };
   // ★v5.1.1471(俊克 12.19 pm03:18「離席タイマーの進み具合を見て、触ってなさそうなら、強制連行する」): 🚢の⏰が鳴った時に触っていたら、連れて行かずに⏰をぶら下げる。ポインターは運ばない(打っている最中)
   //   エディターが居る時(live)= 拡張が gate-clock を置く/消す・手が止まったのを見て飛ぶのも拡張。閉じている時= 係が自分で待ち、手が20秒止まったら起こす(gateClkWait)
-  const SHIP_IDLE = 20;
+  const SHIP_IDLE = 5;   // v5.1.1473: 20→5秒(拡張の MEOS_SHIP_IDLE_MS と揃える)
   let gateClk = null;   // { t, name, url, live, at: 出した時刻 }
   const gateClkFile = () => dir + '/gate-clock', gateClkIdle = () => { try { return Number($.CGEventSourceSecondsSinceLastEventType(1, 0xFFFFFFFF)); } catch (e) { return 1e9; } };   // 測れなければ今まで通り連れて行く
   const gateClkOn = () => !!(dockOut.logo && gateClk);

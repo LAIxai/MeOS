@@ -16,7 +16,8 @@ const cut = (s, a, b) => { const i = s.indexOf(a), j = s.indexOf(b, i); if (i < 
   ok(H.press() && urls.join() === 's://warp?key=a&ship=1' && !W.file && stops === 1 && !dockOut.shown, '押す= ワープ・鐘も止める', urls); go(1000); ok(!H.on(), '押した後は出直さない');
   put('b'); go(100); W.now += 100; ok(H.press() && urls.length === 1 && H.on(), '出た直後(0.5秒)の押しは受けない'); go(1000); put('c'); go(200); W.now += 600; ok(H.press() && /key=c/.test(urls[1]), '次の⏰が鳴ったら新しい方へ', urls);
   put('d'); go(1000); W.file = null; go(200); ok(!H.on(), '拡張が連れて行ったら消える'); put('e'); go(1000); H.end(); ok(!W.file && !H.on(), 'Shift= 行かない(拡張にも伝わる)'); put('f'); go(1800000); ok(W.file && H.on(), '打ち続けている間は、いつまでも待つ'); W.alive = false; go(200); ok(!W.file && !H.on(), '待っていた拡張が閉じたら消える'); W.alive = true;
-  urls.length = 0; W.idle = 30; ok(H.wait({ key: 'g' }) === false, '閉じている時・手が止まっていれば今まで通り起こす'); W.idle = 2; ok(H.wait({ key: 'g' }) === true, '触っていれば待つ'); go(3000); ok(H.on() && dockOut.shown && !urls.length, '閉じていても⏰をぶら下げる'); W.idle = 21; go(200); ok(urls.join() === 's://warp?key=g&bell=1' && !H.on(), '手が止まったら起こす', urls);
+  urls.length = 0; W.idle = 30; ok(H.wait({ key: 'g' }) === false, '閉じている時・手が止まっていれば今まで通り起こす'); W.idle = 2; ok(H.wait({ key: 'g' }) === true, '触っていれば待つ'); go(3000); ok(H.on() && dockOut.shown && !urls.length, '閉じていても⏰をぶら下げる'); W.idle = 4.9; go(300); ok(!urls.length, '5秒までは待つ'); W.idle = 5; go(200); ok(urls.join() === 's://warp?key=g&bell=1' && !H.on(), '手が止まったら起こす', urls);
+  ok(/SHIP_IDLE = 5;/.test(hs) && /MEOS_SHIP_IDLE_MS = 5000;/.test(xs), '拡張と係の秒数が揃っている');
   ok(/if \(!a\.anchor && !gateClkWait\(a\)\) openWarp\(warpUrl\(a, true\)\)/.test(hs) && /else \{ if \(gateClkPress\(\)\) return; if \(gatePzPress\(\)\) return;/.test(hs) && hs.indexOf('if (gateClkTick()) return;') < hs.indexOf('if (gateStay) { if (edRunning())'), '係の繋ぎ'); }
 // ---- 拡張
 (async () => {
@@ -25,9 +26,9 @@ const cut = (s, a, b) => { const i = s.indexOf(a), j = s.indexOf(b, i); if (i < 
   let now = 1e6; const X = new Function('idle_', 'vscode', 'meosScopeRangeNow', 'meosHelperOn', 'meosHelperDir', 'meosDbg', 'meosIsRinging', 'meosStopRinging', 'setTimeout', 'clearTimeout', 'Date', 'require', src + '\nreturn { hold: meosShipHold, press: meosShipPress, cur: () => _meosShip };')
     (() => idle, { window: { activeTextEditor: ed } }, () => ({ from: 100, to: 200 }), () => true, () => dir, () => { }, () => ringing, () => { stops++; ringing = false; }, f => { timers.push(f); return 1; }, () => { timers = []; }, { now: () => now }, require);
   const f = path.join(dir, 'gate-clock'), sc = { uri: 'u', key: 'k', name: 'n' }, g = async () => { goes++; };
-  idle = -1; ok(await X.hold(sc, g) === '', '測れない時は今まで通り直ぐ'); idle = 25000; ok(await X.hold(sc, g) === '' && !fs.existsSync(f), '20秒触っていなければ直ぐ連れて行く');
+  idle = -1; ok(await X.hold(sc, g) === '', '測れない時は今まで通り直ぐ'); idle = 5000; ok(await X.hold(sc, g) === '' && !fs.existsSync(f), '5秒触っていなければ直ぐ連れて行く');
   idle = 500; line = 150; ok(await X.hold(sc, g) === 'inside' && !X.cur(), 'その膜で打っている時は動かさない'); line = 5;
-  ok(await X.hold(sc, g) === 'wait' && JSON.parse(fs.readFileSync(f, 'utf8')).key === 'k', '触っていれば⏰を頼む'); idle = 3000; await fired(); ok(!goes && X.cur() && timers.length === 1, '打ち続けている間は待つ'); idle = 20100; await fired(); ok(goes === 1 && !X.cur() && !fs.existsSync(f) && !timers.length, '手が止まったら1度だけ連れて行く', goes);
+  ok(await X.hold(sc, g) === 'wait' && JSON.parse(fs.readFileSync(f, 'utf8')).key === 'k', '触っていれば⏰を頼む'); idle = 3000; await fired(); ok(!goes && X.cur() && timers.length === 1, '打ち続けている間は待つ'); idle = 5100; await fired(); ok(goes === 1 && !X.cur() && !fs.existsSync(f) && !timers.length, '手が止まったら1度だけ連れて行く', goes);
   idle = 0; await X.hold(sc, g); ok(await X.press() && goes === 2 && stops === 1 && !fs.existsSync(f), '押したら直ぐ・鐘も止める'); ok(await X.press() === false, '待っていない時の押しは ふつうのワープへ');
   await X.hold(sc, g); fs.unlinkSync(f); idle = 30000; await fired(); ok(goes === 2 && !X.cur(), 'Shift で隠したら連れて行かない'); idle = 0; await X.hold(sc, g); now += 1800000; await fired(); ok(goes === 2 && fs.existsSync(f), '30分打ち続けても待つ'); idle = 20100; await fired(); ok(goes === 3 && !fs.existsSync(f), '手が止まれば必ず連れて行く');
   idle = 0; await X.hold(sc, g); await X.hold({ uri: 'u', key: 'k2' }, g); ok(JSON.parse(fs.readFileSync(f, 'utf8')).key === 'k2' && timers.length === 1, '次の⏰が鳴ったら入れ替わる'); fs.rmSync(dir, { recursive: true });
