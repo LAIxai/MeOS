@@ -22137,6 +22137,10 @@ function meosAwayCheck() {
     });
   } catch (_) { }
 }
+// ★v5.1.1466: 離席の保存→ 保存後の書き込み(バッジのアクセス回数・✅)と2度目の保存が走っている最中に quit を頼み、VS Code が「編集の途中」と確認の窓を出して閉じなかった
+//   (renderer.log「Shutdown was prevented (id: veto.blukEditService)」= 12.17〜19 の離席で毎回)。→ 走っている書き込みが終わるまで待ってから鍵を捨てて閉じる(最長15秒)
+const _meosSaveJobs = new Set();
+async function meosSaveJobsDone(maxMs) { const t0 = Date.now(); while (_meosSaveJobs.size && Date.now() - t0 < maxMs) { let h; await Promise.race([Promise.allSettled([..._meosSaveJobs]), new Promise(r => { h = setTimeout(r, Math.max(1, maxMs - (Date.now() - t0))); })]); clearTimeout(h); } return !_meosSaveJobs.size; }
 async function meosAwayLeave(idle) {
   if (_meosAwayBusy) return;
   if (_meosAwayRinging) { _meosAwayRinging = false; try { meosStopRinging(); } catch (_) { } }   // v5.1.52: 自分の先鐘は止めてから閉じる
@@ -22146,6 +22150,7 @@ async function meosAwayLeave(idle) {
     for (const d of (vscode.workspace.textDocuments || [])) {
       if (meosIsVaultDoc(d) && d.isDirty) { try { await d.save(); } catch (_) { } }
     }
+    { const t0 = Date.now(), n = _meosSaveJobs.size, ok = await meosSaveJobsDone(15000); if (n) meosDbg('[away] 保存後の書き込みを待った ' + (Date.now() - t0) + 'ms' + (ok ? '' : ' = 時間切れ')); }   // v5.1.1466
     // 保存できなかった入口の文書は、平文を控えに残さないよう元に戻す(書きかけは捨てる)
     for (const d of (vscode.workspace.textDocuments || [])) {
       if (meosIsVaultDoc(d) && d.isDirty) {
@@ -51929,8 +51934,9 @@ function activate(context) {
         const we = new vscode.WorkspaceEdit();
         for (const ed of edits) we.replace(doc.uri, ed.range, ed.newText);
         try {
-          const ok = await vscode.workspace.applyEdit(we);
-          if (ok) { __headDoneResaving.add(__k); await doc.save(); __headDoneResaving.delete(__k); } // 再保存でディスクへ(冪等なので2回目は差分0)
+          const _job = (async () => { const ok = await vscode.workspace.applyEdit(we);
+          if (ok) { __headDoneResaving.add(__k); await doc.save(); __headDoneResaving.delete(__k); } })(); _meosSaveJobs.add(_job); try { await _job; } finally { _meosSaveJobs.delete(_job); }   // v5.1.1466: 離席の終了が待てるように控える
+          // 再保存でディスクへ(冪等なので2回目は差分0)
         } catch (_) { __headDoneResaving.delete(__k); }
       }
       try { // v3.1.67: 保存で確定した変化セルを緑ハイライト(auto時=「保存で何が更新されたか」が見える=他に無い利点)

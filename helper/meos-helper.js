@@ -1063,7 +1063,7 @@ function run(argv) {
     if (dn > dockOut.dnN) { dockOut.dnN = dn; dockOut.downT = Date.now(); dockOut.downMenu = menuUp || (Date.now() - menuClosedAt < 600) || (() => { try { const f = item.button.window.frame, p = $.NSEvent.mouseLocation; return p.x >= f.origin.x && p.x <= f.origin.x + f.size.width && p.y >= f.origin.y && p.y <= f.origin.y + f.size.height; } catch (e) { return false; } })(); dockOut.downFront = dockOutFront(); dockOut.downAt = dockOutHandAt(); if (dockOut.downAt === -1 && dockOutOnGrip()) { dockOut.glide = null; if (!dockOut.pin) dockOut.pin = 'seat'; dockOut.drag = { mx: $.NSEvent.mouseLocation.x, ox: dockOut.win.frame.origin.x, moved: false }; } }
     if (dockOut.drag) { dockOutDragMove(); if (up > dockOut.upN) { dockOut.upN = up; dockOutDragEnd(); } return; } if (dockOut.glide) dockOutGlideStep();
     if (up > dockOut.upN) { dockOut.upN = up; const d = dockOut.downAt; dockOut.downAt = -1; if (d === -1) return; if (!dockOutPressMine(dockOut.ever, dockOut.gotAt || 0, dockOut.downT || 0)) { if (!dockOut.downFront) { hlog('[dockOut] 窓に届いていない押し(手前は別のアプリ)→ 受けない'); return; } if (dockOut.downMenu || menuUp || (Date.now() - menuClosedAt < 600)) { dockOut.downMenu = false; hlog('[dockOut] 窓に届いていない押し= メニューが開いている/閉じた直後/札の上→ メニューの物= 受けない'); return; } try { const mp = $.NSEvent.mouseLocation, f = dockOut.win.frame, bf = item.button.window.frame; hlog('[dockOut] 押しは届いていないが、押した所の一番手前は mGATE→ 受ける ポインター=' + Math.round(mp.x) + ',' + Math.round(mp.y) + ' mGATE=' + Math.round(f.origin.x) + ',' + Math.round(f.origin.y) + ' ' + Math.round(f.size.width) + 'x' + Math.round(f.size.height) + ' 札=' + Math.round(bf.origin.x) + ',' + Math.round(bf.origin.y) + ' ' + Math.round(bf.size.width) + 'x' + Math.round(bf.size.height) + ' 押してから' + (Date.now() - (dockOut.downT || 0)) + 'ms'); } catch (e) { hlog('[dockOut] 押しは届いていないが、押した所の一番手前は mGATE→ 受ける'); } }   /* v5.1.818 計測: 版を上げた直後の1回目が c へ化ける件(どこを押したか) */ let i = dockOutHandAt(); if (i === -1) i = d; if (i >= 0) { try { dockOutFire(i); } catch (e) { hlog('[dockOut] 例外 ' + e); } } else { let sh = false; try { sh = (Number($.NSEvent.modifierFlags) & 0x20000) !== 0; } catch (e) {} let cm = false; try { cm = (Number($.NSEvent.modifierFlags) & 0x100000) !== 0; } catch (e) {}   // v5.1.447: ⌘クリック= 終了
-      if (cm) { hlog('[dockOut] ロゴを ⌘ クリック→ エディターを終える(mGATE はそのまま)'); edQuit(); } else if (sh) { hlog('[dockOut] ロゴを Shift クリック→ 閉じる'); dockOutHide(); } else { hlog('[dockOut] ロゴを押した→ エディターを前へ/起こす'); edLaunch(); } if (dockOut.logo) { hlog('[dockOut] 分身のロゴを押した→ 隠す'); dockOutHide(); } } } };   /* ★v5.1.1443: 分身は押したら直ぐ隠す */   // v5.1.446: メニューバーの地を押しても消さない
+      if (cm) { hlog('[dockOut] ロゴを ⌘ クリック→ エディターを終える(mGATE はそのまま)'); edQuit(); } else if (sh) { hlog('[dockOut] ロゴを Shift クリック→ 閉じる'); dockOutHide(); } else { hlog('[dockOut] ロゴを押した→ エディターを前へ/起こす'); edLaunch(); } if (dockOut.logo) { hlog('[dockOut] 分身のロゴを押した→ 隠す'); gateStay = null; dockOutHide(); } } } };   /* ★v5.1.1443: 分身は押したら直ぐ隠す */   // v5.1.446: メニューバーの地を押しても消さない
 // {* ▲mCN=1420_MGATE_SEATS // end [cGJF=h] *}
 // {* ▼mCN=1430_MGATE_WINDOW // mGATE の窓を作る・描く・出す・閉じる・Shift クリック / dockOutTick / 札のロゴの Cmd (📊⊕0+0D0W) [oGJF=h] [tRJF=h] *}
   // ★v5.1.767(俊克 pm11:20「普通にクリックドラッグすると握りにならない・押したまま数秒待つと握りになる・この遅延の原因を」): 測り= 0.02秒ごとのはずの見張りが実際に何秒ごとに回り、1回に何ミリ秒かかるか(部品ごと)を10秒ごとに events.log へ
@@ -1160,7 +1160,12 @@ function run(argv) {
   // ★v5.1.1444(俊克 1443 改良1「小さい mGATE ボタンの上にホーバーした時に出る→ 拡大ロゴの大きさの範囲内に近づいたら出す」): 分身が出る四角(札のロゴの真下・幅 DO_LOGO_W)を上へメニューバーの上端まで伸ばした範囲に入ったら出す
   const dockOutNearLogo = () => { try { const b = item.button, bw = b.window; if (!bw || bw.isNil() || !logoW || !imgAllW) return false; const r = bw.convertRectToScreen(b.convertRectToView(b.bounds, $())), p = $.NSEvent.mouseLocation, cx = r.origin.x + Math.max(0, (r.size.width - imgAllW) / 2) + logoW / 2, H = DO_TH + DO_PAD * 2;
     return p.x >= cx - DO_LOGO_W / 2 && p.x <= cx + DO_LOGO_W / 2 && p.y >= r.origin.y - H - 2 && p.y <= r.origin.y + r.size.height; } catch (e) { return false; } };
+  // ★v5.1.1466(俊克 12.19 am10:35 改良1「再起動時などのときは、強制的に、ぶら下がった大きいmGATEボタンを出して、そこにポインターを出すように・あとはクリック1発で起動」):
+  //   離席で閉じた後(gatePtr)は分身を出し、エディターが起きるか分身を押すまで出したまま(gateStay)。画面を起こす時にマウスを動かすと谷から外れる→ 画面が眠りから覚めたら1秒後にもう1度だけ谷へ運ぶ
+  let gateStay = null;   // {asleep: 画面が眠っていたか, wokeAt: 覚めた時刻}
+  const gateAsleep = () => { try { return Number($.CGDisplayIsAsleep($.CGMainDisplayID())) !== 0; } catch (e) { return false; } };
   const dockOutTickLogo = () => { let tr = false; try { tr = tracking(); } catch (e) {} if (tr || menuUp) { if (dockOut.shown) dockOutHide(); return; }
+    if (gateStay) { if (edRunning()) { gateStay = null; hlog('[ptrGate] エディターが起きた→ 分身はいつもの出し方へ'); } else { if (!dockOut.shown) dockOutShowLogo(); dockOut.leaveAt = 0; return; } }   // v5.1.1466
     if (pieceHit() === '\u0000logo' || dockOutNearLogo()) { if (!dockOut.shown) { dockOutShowLogo(); hlog('[dockOut] 札のロゴに近づいた→ 分身を出す'); } dockOut.leaveAt = 0; return; }
     if (!dockOut.shown) return; if (dockOutOnWin() || dockOut.downAt !== -1) { dockOut.leaveAt = 0; return; }
     const now = Date.now(); if (!dockOut.leaveAt) dockOut.leaveAt = now; else if (now - dockOut.leaveAt > 300) { hlog('[dockOut] 分身から離れて0.3秒→ 隠す'); dockOutHide(); } };   // ★v5.1.1443
@@ -1486,7 +1491,14 @@ function run(argv) {
   //   拡張は閉じる直前に ptr-gate.json を置くだけ。運ぶのはエディターが居なくなって札を描き直した後(閉じると札の幅が変わり、真中寄せのロゴの位置も動く)。
   //   行き先= 札の左端の小さいロゴ(pieceHit の '\u0000logo' と同じ物差し)の M の谷= ロゴの横の真中・上から 3/4。
   let gateWant = null;
+  // v5.1.1466: 分身(大きいロゴ)の M の谷へ運ぶ。出ていなければ先に出す。運べたら true
+  const gateBig = () => { try { if (DOCK_OUT_HIDDEN && DOCK_OUT_LOGO) dockOutShowLogo();   /* もう出ていても席を取り直す(閉じると札の幅が変わる) */
+      if (!dockOut.win || dockOut.win.isNil() || !dockOut.win.isVisible) return false; const f = dockOut.win.frame, H0 = $.NSScreen.screens.objectAtIndex(0).frame.size.height, x = f.origin.x + DO_LX + DO_LG / 2, y = f.origin.y + (f.size.height - DO_LG) / 2 + DO_LG * (1 - 0.68);
+      if (!isFinite(x) || !isFinite(y)) return false; $.CGWarpMouseCursorPosition({ x: x, y: H0 - y }); $.CGAssociateMouseAndMouseCursorPosition(true); hlog('[ptrGate] 大きいロゴの谷へ ' + x.toFixed(1) + ',' + (H0 - y).toFixed(1)); return true; } catch (e) { hlog('[ptrGate] 大きいロゴ 失敗 ' + e); return false; } };
+  const gateWake = () => { if (!gateStay) return; if (gateAsleep()) { gateStay.asleep = true; gateStay.wokeAt = 0; return; } if (!gateStay.asleep) return; const now = Date.now();
+    if (!gateStay.wokeAt) { gateStay.wokeAt = now; return; } if (now - gateStay.wokeAt < 1000) return; gateStay.asleep = false; gateStay.wokeAt = 0; if (edRunning()) return; hlog('[ptrGate] 画面が起きた→ もう1度'); gateBig(); };
   const gatePtr = () => {
+    gateWake();
     const gp = dir + '/ptr-gate.json', fm = $.NSFileManager.defaultManager;
     if (!gateWant) { if (!fm.fileExistsAtPath(gp)) return; let o = null; try { o = JSON.parse(ObjC.unwrap($.NSString.stringWithContentsOfFileEncodingError(gp, $.NSUTF8StringEncoding, null))); } catch (e) {} try { fm.removeItemAtPathError(gp, null); } catch (e) {}
       if (!o || !(Date.now() - Number(o.t) < 120000)) return; gateWant = { t: Date.now(), gone: 0 }; hlog('[ptrGate] 頼まれた= エディターが閉じたらロゴの谷へ'); }
@@ -1497,9 +1509,8 @@ function run(argv) {
     gateWant = null;
     // ★v5.1.765(俊克 pm10:34 改良1「小さい方でなく、その下の大きなmGATEロゴに移動して欲しかった。ここなら位置は変わらない」): ぶら下がりの mGATE の大きいロゴ(mgate-big.png)の M の谷を先に。
     //   ロゴの箱= dockOutOnLogo と同じ物差し(窓の左から DO_LX・幅 DO_LG・縦は真中)。谷= 横の真中・上から 0.68(絵の V の先 125/176 の少し上= 白い所・押せる台形の中)
-    try { if (dockOut.win && !dockOut.win.isNil() && dockOut.win.isVisible) { const f = dockOut.win.frame, H0 = $.NSScreen.screens.objectAtIndex(0).frame.size.height, x = f.origin.x + DO_LX + DO_LG / 2, y = f.origin.y + (f.size.height - DO_LG) / 2 + DO_LG * (1 - 0.68);
-      $.CGWarpMouseCursorPosition({ x: x, y: H0 - y }); $.CGAssociateMouseAndMouseCursorPosition(true); hlog('[ptrGate] 大きいロゴの谷へ ' + x.toFixed(1) + ',' + (H0 - y).toFixed(1)); return; } } catch (e) { hlog('[ptrGate] 大きいロゴ 失敗 ' + e); }
-    // mGATE を閉じている時だけ、札の左端の小さいロゴへ
+    if (gateBig()) { gateStay = { asleep: gateAsleep(), wokeAt: 0 }; return; }   // v5.1.1466
+    // 大きいロゴを出せなかった時だけ、札の左端の小さいロゴへ
     try { const b = item.button, w = b.window; if (!w || w.isNil() || !logoW || !imgAllW) { hlog('[ptrGate] ロゴが無い'); return; }
       const r = w.convertRectToScreen(b.convertRectToView(b.bounds, $())), H0 = $.NSScreen.screens.objectAtIndex(0).frame.size.height, LH = 18;
       const x = r.origin.x + Math.max(0, (r.size.width - imgAllW) / 2) + LH / 2, y = r.origin.y + (r.size.height - LH) / 2 + LH / 4;   // 下からの物差し(ロゴの下から 1/4 = 上から 3/4)
