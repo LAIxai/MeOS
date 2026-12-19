@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1467 (2026-12-19)
+- Added (menu bar): after you click the large mGATE button, it turns into the puzzle piece with the red dot. Click again at the same place to go to that piece. After a cold start the piece stays until 10 seconds after the editor is ready, and a click made while the editor is still starting is kept and runs when it is ready.
+
 ### v5.1.1466 (2026-12-19)
 - Changed (menu bar): after the away timer closes the editor, the large mGATE button now drops down by itself and the pointer is placed on it, so one click starts the editor again. The button stays until it is clicked or the editor starts. When the display wakes from sleep, the pointer is placed on it once more.
 - Fixed: the away timer often could not close the editor. It asked the editor to quit while the access counts were still being written after the save, so the editor stopped at a confirmation dialog. It now waits for that write to finish first.
