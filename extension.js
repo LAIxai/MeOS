@@ -20640,7 +20640,7 @@ let _meosShip = null;   // { go, at, timer, file }
 function meosHandIdle() { return new Promise(res => { try { if (!meosRealHost() || process.platform !== 'darwin') return res(-1);
     require('child_process').execFile('ioreg', ['-c', 'IOHIDSystem', '-d', '4'], { timeout: 3000, maxBuffer: 4 * 1024 * 1024 }, (err, out) => { const m = err ? null : /"HIDIdleTime"\s*=\s*(\d+)/.exec(String(out || '')); res(m ? Number(m[1]) / 1e6 : -1); }); } catch (_) { res(-1); } }); }
 function meosShipDrop() { const s = _meosShip; _meosShip = null; if (!s) return null; clearTimeout(s.timer); if (s.file) { try { require('fs').unlinkSync(s.file); } catch (_) { } } return s; }
-async function meosShipHold(scope, go) {   // 戻り値= ''(直ぐ飛んでよい) / 'inside'(もうその膜に居る) / 'wait'(⏰をぶら下げた)
+async function meosShipHold(scope, go) {   // 戻り値= ''(直ぐ飛んでよい) / 'inside'(もうその膜に居る) / 'hang'(⏰をぶら下げた) / 'wait'(係が居ない= 待つだけ)
   const idle = await meosHandIdle(); if (idle < 0 || idle >= MEOS_SHIP_IDLE_MS) { meosShipDrop(); return ''; }
   try { const ed = vscode.window.activeTextEditor; if (ed && scope.key && ed.document.uri.toString() === scope.uri) { const r = meosScopeRangeNow(ed.document, scope.key), l = ed.selection.active.line; if (r && l >= r.from && l <= r.to) { meosDbg('[ship] 打っている所がその膜→ 動かさない'); return 'inside'; } } } catch (_) { }
   meosShipDrop(); const s = _meosShip = { go, at: Date.now(), timer: null, file: '' };
@@ -20651,7 +20651,7 @@ async function meosShipHold(scope, go) {   // 戻り値= ''(直ぐ飛んでよ�
     const i = await meosHandIdle(); if (_meosShip !== s) return;
     if (i >= MEOS_SHIP_IDLE_MS) { meosDbg('[ship] 手が止まった→ 連れて行く'); meosShipDrop(); await s.go(); return; }
     s.timer = setTimeout(look, Math.max(1000, MEOS_SHIP_IDLE_MS - Math.max(0, i) + 200)); };
-  s.timer = setTimeout(look, Math.max(1000, MEOS_SHIP_IDLE_MS - idle + 200)); return 'wait';
+  s.timer = setTimeout(look, Math.max(1000, MEOS_SHIP_IDLE_MS - idle + 200)); return s.file ? 'hang' : 'wait';
 }
 async function meosShipPress() { const s = meosShipDrop(); if (!s) return false; meosDbg('[ship] ⏰を押した→ 連れて行く'); try { if (meosIsRinging()) meosStopRinging(); } catch (_) { } await s.go(); return true; }
 async function meosPseudoTimeUp(key) {
@@ -20752,9 +20752,10 @@ async function meosPseudoTimeUp(key) {
   } catch (_) { }
   const name = _say49 || scope.name || 'this file';
   try { if (_say49) meosDbg('[chainSay] ' + _say49 + ' (\u819c=' + (scope.name || '') + ' \u884c=' + ((scope.line || 0) + 1) + ')'); } catch (_) { }
+  if (_ship1471 === 'hang') return;   // ★v5.1.1474(俊克 1473 改良1「飛べなかった理由を出すまでもない・大きな⏰がぶら下がるのを見れば意味は分かる」): ⏰が出ている時は知らせを出さない(係が居なくて⏰を出せない時だけ出す)
   vscode.window.showInformationMessage('MeOS: Time is up \u2014 ' + name + '.' + _dg + (scope.hold
     ? ' Back to the normal view: your 👻 answers are showing again, exactly where you wrote them.'
-    : _ship1471 === 'wait' ? ' You are typing, so MeOS stays here. Click \u23f0 under the menu bar to go there, or pause for ' + (MEOS_SHIP_IDLE_MS / 1000) + ' seconds.'
+    : _ship1471 === 'wait' ? ' You are typing, so MeOS stays here. It takes you there when you pause for ' + (MEOS_SHIP_IDLE_MS / 1000) + ' seconds.'
     : _ship1471 ? '' : ' Here is the membrane you asked for.'), ...(_ship1471 === 'wait' ? ['Go now'] : [])).then(r => { if (r === 'Go now') meosShipPress().catch(() => { }); }, () => { });
 }
 // ★★★v4.1.76(俊克 バグ1「タグリストの一番上の\u2610をクリックしても、チェックthat付かない。

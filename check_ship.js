@@ -21,17 +21,18 @@ const cut = (s, a, b) => { const i = s.indexOf(a), j = s.indexOf(b, i); if (i < 
   ok(/if \(!a\.anchor && !gateClkWait\(a\)\) openWarp\(warpUrl\(a, true\)\)/.test(hs) && /else \{ if \(gateClkPress\(\)\) return; if \(gatePzPress\(\)\) return;/.test(hs) && hs.indexOf('if (gateClkTick()) return;') < hs.indexOf('if (gateStay) { if (edRunning())'), '係の繋ぎ'); }
 // ---- 拡張
 (async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ship-')); let idle = 0, goes = 0, stops = 0, ringing = true, line = 5, timers = []; const fired = async () => { const t = timers; timers = []; for (const f of t) await f(); };
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ship-')); let helper = true, idle = 0, goes = 0, stops = 0, ringing = true, line = 5, timers = []; const fired = async () => { const t = timers; timers = []; for (const f of t) await f(); };
   const ed = { document: { uri: 'u' }, selection: { active: { get line() { return line; } } } }, src = cut(xs, 'const MEOS_SHIP_IDLE_MS', 'function meosHandIdle()') + 'const meosHandIdle = async () => idle_();\n' + cut(xs, 'function meosShipDrop()', 'async function meosPseudoTimeUp(');
   let now = 1e6; const X = new Function('idle_', 'vscode', 'meosScopeRangeNow', 'meosHelperOn', 'meosHelperDir', 'meosDbg', 'meosIsRinging', 'meosStopRinging', 'setTimeout', 'clearTimeout', 'Date', 'require', src + '\nreturn { hold: meosShipHold, press: meosShipPress, cur: () => _meosShip };')
-    (() => idle, { window: { activeTextEditor: ed } }, () => ({ from: 100, to: 200 }), () => true, () => dir, () => { }, () => ringing, () => { stops++; ringing = false; }, f => { timers.push(f); return 1; }, () => { timers = []; }, { now: () => now }, require);
+    (() => idle, { window: { activeTextEditor: ed } }, () => ({ from: 100, to: 200 }), () => helper, () => dir, () => { }, () => ringing, () => { stops++; ringing = false; }, f => { timers.push(f); return 1; }, () => { timers = []; }, { now: () => now }, require);
   const f = path.join(dir, 'gate-clock'), sc = { uri: 'u', key: 'k', name: 'n' }, g = async () => { goes++; };
   idle = -1; ok(await X.hold(sc, g) === '', '測れない時は今まで通り直ぐ'); idle = 5000; ok(await X.hold(sc, g) === '' && !fs.existsSync(f), '5秒触っていなければ直ぐ連れて行く');
   idle = 500; line = 150; ok(await X.hold(sc, g) === 'inside' && !X.cur(), 'その膜で打っている時は動かさない'); line = 5;
-  ok(await X.hold(sc, g) === 'wait' && JSON.parse(fs.readFileSync(f, 'utf8')).key === 'k', '触っていれば⏰を頼む'); idle = 3000; await fired(); ok(!goes && X.cur() && timers.length === 1, '打ち続けている間は待つ'); idle = 5100; await fired(); ok(goes === 1 && !X.cur() && !fs.existsSync(f) && !timers.length, '手が止まったら1度だけ連れて行く', goes);
+  ok(await X.hold(sc, g) === 'hang' && JSON.parse(fs.readFileSync(f, 'utf8')).key === 'k', '触っていれば⏰を頼む'); idle = 3000; await fired(); ok(!goes && X.cur() && timers.length === 1, '打ち続けている間は待つ'); idle = 5100; await fired(); ok(goes === 1 && !X.cur() && !fs.existsSync(f) && !timers.length, '手が止まったら1度だけ連れて行く', goes);
   idle = 0; await X.hold(sc, g); ok(await X.press() && goes === 2 && stops === 1 && !fs.existsSync(f), '押したら直ぐ・鐘も止める'); ok(await X.press() === false, '待っていない時の押しは ふつうのワープへ');
   await X.hold(sc, g); fs.unlinkSync(f); idle = 30000; await fired(); ok(goes === 2 && !X.cur(), 'Shift で隠したら連れて行かない'); idle = 0; await X.hold(sc, g); now += 1800000; await fired(); ok(goes === 2 && fs.existsSync(f), '30分打ち続けても待つ'); idle = 20100; await fired(); ok(goes === 3 && !fs.existsSync(f), '手が止まれば必ず連れて行く');
-  idle = 0; await X.hold(sc, g); await X.hold({ uri: 'u', key: 'k2' }, g); ok(JSON.parse(fs.readFileSync(f, 'utf8')).key === 'k2' && timers.length === 1, '次の⏰が鳴ったら入れ替わる'); fs.rmSync(dir, { recursive: true });
+  idle = 0; await X.hold(sc, g); await X.hold({ uri: 'u', key: 'k2' }, g); ok(JSON.parse(fs.readFileSync(f, 'utf8')).key === 'k2' && timers.length === 1, '次の⏰が鳴ったら入れ替わる'); helper = false; ok(await X.hold(sc, g) === 'wait' && !fs.existsSync(f), '係が居なければ⏰は無い→ 知らせは出す'); X.press(); fs.rmSync(dir, { recursive: true });
+  ok(/if \(_ship1471 === 'hang'\) return;[^\n]*\n  vscode\.window\.showInformationMessage\('MeOS: Time is up/.test(xs), '⏰が出ている時は知らせを出さない');
   const up = cut(xs, 'async function meosPseudoTimeUp(', '// ★★★v4.1.76'), a = up.indexOf('if (meosClockAnchoredNow(scope))'), b = up.indexOf('const _go1471 ='), c = up.indexOf('await meosShipHold(scope, _go1471)'); ok(a > 0 && a < b && b < c && up.indexOf('meosRevealAgainAfterBell(') > b && up.indexOf('meosRevealAgainAfterBell(') < c, '⚓の後・見せ直しも連れて行った時だけ', [a, b, c]);
   console.log(ng ? 'NG ' + ng + '件' : '全項目 PASS');
 })();
