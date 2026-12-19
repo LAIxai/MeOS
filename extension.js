@@ -17119,17 +17119,29 @@ function meosDotLvOf(ms) { return ms <= 3000 ? 1 : ms <= 6000 ? 2 : 3; }
 //   最後の字を変える口を1つに(meosPuzzleLastSet)= 違う字になった時だけ、それまでの最後を1つ前(meosPuzzlePrev)へ送る。Me Dock の字・数字の2連打・メニューバーのピースの3つの入口が全部ここを通る
 // ★v5.1.1469(俊克 12.19 pm02:39 バグ1「🔴が付いているのが Ⓣ・再インストール前には確かに c の場所に居た」): 真因= Ⓣ を押して今日へ行き、Navigate Me の ← で c の所へ戻っても、🔴は「最後に押した字」の Ⓣ のままだった。
 //   → 🔴が替わる時・← → で動く時に「この行に居た時の🔴」を控え、← → の着地の1画面以内に控えがあれば、🔴もその字へ戻す
-const _meosRedNotes = [];   // [{u, l, ch}] 新しい順
+// ★v5.1.1476(俊克 1474 改良1「c に居たのに、立ち上がると Ⓣ ボタンが出た。なぜ?」): Ⓣ を押した後、c の所へ戻したのが ← → でなく⏰の連行だった= 1469 は ← → の口だけに付けていた。
+//   → 道ごとに付けるのをやめ、カーソルの移動を全部見ている1か所(選択の知らせ)で、40行より大きい移動の度に見る= ← →・⏰・🔗・見開き・クリック、どの道で戻っても🔴が戻る。
+//   控えの決まり: ピースで着いた所= そのピース(上書き) / 🔴が替わる前に居た所= 前の🔴(上書き) / それ以外で離れた所= 控えが無い時だけ今の🔴。先頭10行と起動の位置戻しは控えない。行は編集に合わせてずらし、再起動しても残す
+const _meosRedNotes = [], MEOS_RED_NEAR = 40;   // [{u, l, ch}] 新しい順
+let _meosRedBootAt = Date.now(), _meosRedPressAt = 0, _meosRedLandT = null, _meosRedLoaded = false, _meosRedSaveT = null;
 const _redEd = () => { try { return getMeDockTargetEditor() || vscode.window.activeTextEditor || null; } catch (_) { return null; } };
-function meosRedNote(ed, ch) { try { if (!ed || !ed.document || !ed.selection || !ch) return; const u = String(ed.document.uri), l = ed.selection.active.line;
-    for (let i = _meosRedNotes.length - 1; i >= 0; i--) if (_meosRedNotes[i].u === u && Math.abs(_meosRedNotes[i].l - l) <= 40) _meosRedNotes.splice(i, 1);
-    _meosRedNotes.unshift({ u, l, ch }); if (_meosRedNotes.length > 50) _meosRedNotes.pop(); } catch (_) { } }
+function meosRedLoad() { if (_meosRedLoaded) return; _meosRedLoaded = true; try { for (const n of (extensionContext.globalState.get('meosRedNotes') || [])) if (n && n.u && n.ch && Number.isInteger(n.l)) _meosRedNotes.push(n); } catch (_) { } }
+function meosRedSave() { clearTimeout(_meosRedSaveT); _meosRedSaveT = setTimeout(() => { try { extensionContext.globalState.update('meosRedNotes', _meosRedNotes.slice(0, 50)); } catch (_) { } }, 1000); }
+function meosRedAt(u, l) { meosRedLoad(); let hit = null; for (const n of _meosRedNotes) if (n.u === u && Math.abs(n.l - l) <= MEOS_RED_NEAR && (!hit || Math.abs(n.l - l) < Math.abs(hit.l - l))) hit = n; return hit; }
+function meosRedNote(u, l, ch) { if (!u || !ch || !(l >= 10)) return; meosRedLoad();
+    for (let i = _meosRedNotes.length - 1; i >= 0; i--) if (_meosRedNotes[i].u === u && Math.abs(_meosRedNotes[i].l - l) <= MEOS_RED_NEAR) _meosRedNotes.splice(i, 1);
+    _meosRedNotes.unshift({ u, l, ch }); if (_meosRedNotes.length > 50) _meosRedNotes.pop(); meosRedSave(); }
 function meosRedNow() { try { return String(extensionContext.globalState.get('meosPuzzleLast') || ''); } catch (_) { return ''; } }
-function meosRedFollow(ed, line) { try { const u = String(ed.document.uri); let hit = null; for (const n of _meosRedNotes) if (n.u === u && Math.abs(n.l - line) <= 40 && (!hit || Math.abs(n.l - line) < Math.abs(hit.l - line))) hit = n;
-    if (!hit || hit.ch === meosRedNow()) return; meosDbg('[red] ← → で行' + (line + 1) + 'へ戻った→ 🔴も ' + hit.ch + ' へ'); meosPuzzleLastSet(hit.ch, true); if (meDockPanel) meDockPanel.webview.postMessage({ type: 'mdLast', ch: hit.ch }); } catch (_) { } }
+function meosRedMove(ed, from, to) { try { if (!_meosLastLineDone) _meosRedBootAt = Date.now(); if (Date.now() - _meosRedBootAt < 3000 || !(from >= 0) || !(to >= 0) || Math.abs(to - from) <= MEOS_RED_NEAR) return; const u = String(ed.document.uri), red = meosRedNow();
+    if (Date.now() - _meosRedPressAt < 3000) { clearTimeout(_meosRedLandT); _meosRedLandT = setTimeout(() => { try { meosRedNote(u, ed.selection.active.line, meosRedNow()); } catch (_) { } }, 800); return; }   // ピースで飛んでいる最中= 着いた所をそのピースの物に
+    if (red && !meosRedAt(u, from)) meosRedNote(u, from, red);
+    const hit = meosRedAt(u, to); if (!hit || hit.ch === red) return; meosDbg('[red] 行' + (to + 1) + 'へ戻った→ 🔴も ' + red + ' から ' + hit.ch + ' へ'); meosPuzzleLastSet(hit.ch, true); if (meDockPanel) meDockPanel.webview.postMessage({ type: 'mdLast', ch: hit.ch }); } catch (_) { } }
+function meosRedShift(e) { try { if (!e || !e.contentChanges || !e.contentChanges.length || !_meosRedNotes.length) return; const u = String(e.document.uri); let hit = false;
+    for (const c of e.contentChanges) { const d = c.text.split('\n').length - 1 - (c.range.end.line - c.range.start.line); if (!d) continue; for (const n of _meosRedNotes) if (n.u === u && n.l > c.range.start.line) { n.l = n.l >= c.range.end.line ? n.l + d : c.range.start.line; hit = true; } } if (hit) meosRedSave(); } catch (_) { } }
 function meosPuzzleLastSet(ch, noNote) {
   try { const gs = extensionContext.globalState, old = String(gs.get('meosPuzzleLast') || ''); ch = String(ch || '').slice(0, 1);
-    if (ch && old && ch !== old) { if (!noNote) meosRedNote(_redEd(), old); gs.update('meosPuzzlePrev', old); }   // v5.1.1469: 🔴が替わる前に居た所を控える
+    if (!noNote) _meosRedPressAt = Date.now();
+    if (ch && old && ch !== old) { if (!noNote) { const _e = _redEd(); if (_e && _e.selection) meosRedNote(String(_e.document.uri), _e.selection.active.line, old); } gs.update('meosPuzzlePrev', old); }   // v5.1.1469: 🔴が替わる前に居た所を控える
     gs.update('meosPuzzleLast', ch);
     // v5.1.1269: [M][e] で並べ替えを開ける入口(v5.1.419〜420)は廃止(俊克 12.10 pm11:27「1ヶ月で忘れるくらい・Mのピースをほとんど使っていない」)
   } catch (_) { }
@@ -33281,7 +33293,6 @@ function goMeDockLineHistory(delta) {
   if (wrapped && meDockPanel) { try { meDockPanel.webview.postMessage({ type: 'headWrap' }); } catch (_) {} }
   const line = Math.min(Math.max(h.stack[h.index], 0), editor.document.lineCount - 1);
   const pos = new vscode.Position(line, 0);
-  meosRedNote(editor, meosRedNow());   // v5.1.1469
   meDockSuppressHistory = true;
   try {
     editor.selection = new vscode.Selection(pos, pos);
@@ -33292,7 +33303,6 @@ function goMeDockLineHistory(delta) {
   } finally {
     meDockSuppressHistory = false;
   }
-  meosRedFollow(editor, line);   // v5.1.1469
   return true;
 }
 
@@ -33308,7 +33318,6 @@ function goMeDockLineHistoryTo(index1) {
   h.activeInsertionRun = false;
   const line = Math.min(Math.max(h.stack[h.index], 0), editor.document.lineCount - 1);
   const pos = new vscode.Position(line, 0);
-  meosRedNote(editor, meosRedNow());   // v5.1.1469
   meDockSuppressHistory = true;
   try {
     editor.selection = new vscode.Selection(pos, pos);
@@ -33319,7 +33328,6 @@ function goMeDockLineHistoryTo(index1) {
   } finally {
     meDockSuppressHistory = false;
   }
-  meosRedFollow(editor, line);   // v5.1.1469
   return true;
 }
 function clearMeDockLineHistory() {
@@ -51000,6 +51008,7 @@ function activate(context) {
     for (const c of e.contentChanges) { const add = (c.text.match(/\n/g) || []).length, del = c.range.end.line - c.range.start.line; if (add || del) { st.ch.push({ at: c.range.start.line, add, del }); _meosGhostChAt = Date.now(); } } } } catch (_) { } }));   // v5.1.882: 範囲の後の行の増減   // ★v5.1.874: 身代りの👻= 押すと字を見せる/隠す(Raw にしない)。他の選択の口より先に抑止を張る
   context.subscriptions.push(vscode.window.onDidChangeTextEditorSelection(() => { if (_meosCaretProbing) return; meosPostCaretDay(false); }));
   context.subscriptions.push(vscode.workspace.onDidChangeTextDocument(e => { try { if (e && e.contentChanges && e.contentChanges.length) meosDdCycleSyncSoon(e.document); } catch (_) { } }));
+  context.subscriptions.push(vscode.workspace.onDidChangeTextDocument(e => meosRedShift(e)));   // v5.1.1476
   context.subscriptions.push(vscode.workspace.onDidChangeTextDocument(e => meosNameWatchShift(e)));   // v5.1.1360
   // v5.1.781 計測: Shift+↓ の選択が膜の所で外れる真因探し= 選択が「範囲あり→空」になった瞬間を、kind と行で記録(前後の他の札と並べて読む)
   { const _selW = new WeakMap(); context.subscriptions.push(vscode.window.onDidChangeTextEditorSelection(e => { try { const s0 = e.selections && e.selections[0], p = _selW.get(e.textEditor); _selW.set(e.textEditor, s0);
@@ -52272,6 +52281,7 @@ vscode.languages.registerInlayHintsProvider(foldingSelector, {
       const _prevKey = caretKeyForEditor(e.textEditor);
       const _prevCaret = lastCaretByEditorKey.get(_prevKey);
       prevLineBeforeSelectionChange = _prevCaret ? _prevCaret.line : -1;
+      if (_prevCaret && e.selections && e.selections[0]) meosRedMove(e.textEditor, _prevCaret.line, e.selections[0].active.line);   // v5.1.1476
       _meosPrevCaretPos = _prevCaret ? { line: _prevCaret.line, character: _prevCaret.character } : null;   // v5.1.104: 桁も(ボタンの後に戻す先)
       // ★v5.1.216(俊克 am02:17「日記へ戻る時、その行を表示した瞬間ファイル先頭に飛ぶ」): 測る= 500行より大きいカーソルの跳びを、VS Code の言う種類(1=キー 2=マウス 3=命令 無し=拡張/復元)と共に [caretJump] へ
       try { const _nl = e.selections && e.selections[0] ? e.selections[0].active.line : -1; if (_prevCaret && _nl >= 0 && Math.abs(_nl - _prevCaret.line) > 500) { meosDbg('[caretJump] ' + (_prevCaret.line + 1) + '→' + (_nl + 1) + ' kind=' + (e.kind === undefined ? '無し' : e.kind) + ' ' + e.textEditor.document.uri.scheme + ':' + require('path').basename(e.textEditor.document.uri.path)); if (e.kind !== 1 && e.kind !== 2) meosJumpViewGuard(e.textEditor); } } catch (_) { }

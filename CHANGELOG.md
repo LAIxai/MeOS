@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1476 (2026-12-19)
+- Fixed: the red dot now returns to the right piece whichever way you come back to a place (a timer, a link, a click, the diary buttons), not only with ← / →. The places follow your edits and are kept after a restart.
+- Fixed (menu bar): the large button no longer shakes by a point while the countdown digits change.
+
 ### v5.1.1475 (2026-12-19)
 - Fixed: when a 🚢 timer took you away in the middle of a Japanese (IME) conversion, the conversion went on at the destination and could overwrite a character there. MeOS now ends the conversion first, so the text stays where you were typing.
 
