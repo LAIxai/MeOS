@@ -20631,6 +20631,28 @@ async function meosClockUndoStop() {
   _meosLastStopped = null;
   try { return await meosClockSetEnabled(r.uri, r.key, true); } catch (_) { return false; }
 }
+// ★v5.1.1471(俊克 12.19 pm03:18「🚢指定の時は強制連行・文字入力途中だと、飛んだ先に文字が出ることがあった・離席タイマーの進み具合を見て、触ってなさそうなら、強制連行するってのはどうか?」):
+//   🚢の⏰が鳴った時、Mac 全体の無操作(離席タイマーと同じ HIDIdleTime)が20秒以上なら今まで通り連れて行く。触っていれば飛ばず、メニューバーの下に⏰をぶら下げて待つ(置き場の gate-clock= 係が読む)。
+//   待つ間に手が20秒止まったら、その時に連れて行く。⏰を押す= すぐ行く・Shift= 行かない。10分で諦める。無操作を測れない時(Mac でない等)は今まで通り直ぐ飛ぶ
+const MEOS_SHIP_IDLE_MS = 20000, MEOS_SHIP_MAX_MS = 600000;
+let _meosShip = null;   // { go, at, timer, file }
+function meosHandIdle() { return new Promise(res => { try { if (!meosRealHost() || process.platform !== 'darwin') return res(-1);
+    require('child_process').execFile('ioreg', ['-c', 'IOHIDSystem', '-d', '4'], { timeout: 3000, maxBuffer: 4 * 1024 * 1024 }, (err, out) => { const m = err ? null : /"HIDIdleTime"\s*=\s*(\d+)/.exec(String(out || '')); res(m ? Number(m[1]) / 1e6 : -1); }); } catch (_) { res(-1); } }); }
+function meosShipDrop() { const s = _meosShip; _meosShip = null; if (!s) return null; clearTimeout(s.timer); if (s.file) { try { require('fs').unlinkSync(s.file); } catch (_) { } } return s; }
+async function meosShipHold(scope, go) {   // 戻り値= ''(直ぐ飛んでよい) / 'inside'(もうその膜に居る) / 'wait'(⏰をぶら下げた)
+  const idle = await meosHandIdle(); if (idle < 0 || idle >= MEOS_SHIP_IDLE_MS) { meosShipDrop(); return ''; }
+  try { const ed = vscode.window.activeTextEditor; if (ed && scope.key && ed.document.uri.toString() === scope.uri) { const r = meosScopeRangeNow(ed.document, scope.key), l = ed.selection.active.line; if (r && l >= r.from && l <= r.to) { meosDbg('[ship] 打っている所がその膜→ 動かさない'); return 'inside'; } } } catch (_) { }
+  meosShipDrop(); const s = _meosShip = { go, at: Date.now(), timer: null, file: '' };
+  try { if (meosHelperOn()) { const f = require('path').join(meosHelperDir(), 'gate-clock'); require('fs').writeFileSync(f, JSON.stringify({ t: s.at, uri: scope.uri, key: scope.key || '', name: scope.name || scope.key || '' })); s.file = f; } } catch (_) { }
+  meosDbg('[ship] 触っている(無操作 ' + Math.round(idle / 1000) + '秒)→ 連れて行かず⏰をぶら下げる ' + (scope.key || ''));
+  const look = async () => { if (_meosShip !== s) return; if (Date.now() - s.at > MEOS_SHIP_MAX_MS) { meosDbg('[ship] 10分たった→ やめる'); meosShipDrop(); return; }
+    if (s.file && !require('fs').existsSync(s.file)) { meosDbg('[ship] ⏰を隠した→ 連れて行かない'); meosShipDrop(); return; }
+    const i = await meosHandIdle(); if (_meosShip !== s) return;
+    if (i >= MEOS_SHIP_IDLE_MS) { meosDbg('[ship] 手が止まった→ 連れて行く'); meosShipDrop(); await s.go(); return; }
+    s.timer = setTimeout(look, Math.max(1000, MEOS_SHIP_IDLE_MS - Math.max(0, i) + 200)); };
+  s.timer = setTimeout(look, Math.max(1000, MEOS_SHIP_IDLE_MS - idle + 200)); return 'wait';
+}
+async function meosShipPress() { const s = meosShipDrop(); if (!s) return false; meosDbg('[ship] ⏰を押した→ 連れて行く'); try { if (meosIsRinging()) meosStopRinging(); } catch (_) { } await s.go(); return true; }
 async function meosPseudoTimeUp(key) {
   const _sc0 = _meosPseudoScopes.get(key);
   if (_sc0 && meosIsFofClockKey(_sc0.key) && meosFofClockOneShot(_sc0)) {   // v5.1.609: 鳴り続けない・飛ばない= プシューの1音で印だけ消える
@@ -20660,6 +20682,7 @@ async function meosPseudoTimeUp(key) {
   // ★★v4.2.312(俊克 改良3「20分サイクリックタイマーを使っていて、膜に飛ばない指定もできるといいね」→ pm02:33「⚓ でもいいけど」):
   //   ★⚓= **停泊中の船はワープしない**(iWarpShip)。鐘・メニューバー・ステータスバーはそのまま、飛ぶのだけやめる。
   if (meosClockAnchoredNow(scope)) { meosDbg('[anchor] \u2693 ' + (scope.key || '') + ' 鳴らすだけ(飛ばない)'); return; }
+  const _go1471 = async () => {
   await meosJumpToScope(scope, true);
   // v4.1.50: 飛んだ直後から6秒、カーソルthat動いたら「いつ・どこへ・誰that」を残す。
   try {
@@ -20673,6 +20696,8 @@ async function meosPseudoTimeUp(key) {
   //   ★★→ **落ち着いてから、もう一度そこを見せる**。畳み直しの後に上書きするので、どちらthat先でも勝てる。
   //     ついでに、その時の**見えている範囲**を記録する= 戻されたかどうかthat数字で残る。
   try { meosRevealAgainAfterBell(scope.uri, scope.key, _meosLastJumpLine); } catch (_) { }   // v4.1.164: 見張るのも降りた行
+  };
+  const _ship1471 = await meosShipHold(scope, _go1471); if (!_ship1471) await _go1471();   // v5.1.1471: 触っている間は連れて行かない
   // ★★★v4.1.51(俊克「そのメッセージthat出てこないよ」): ステータスバーは鐘の表示に押し出されていた。
   //   → **必ず読まれる所**(「時間です」の知らせ)に載せる。
   let _dg = '';
@@ -20680,7 +20705,7 @@ async function meosPseudoTimeUp(key) {
     const _ed2 = vscode.window.visibleTextEditors.find(e => e.document && e.document.uri.toString() === scope.uri);
     const _av = vscode.window.activeTextEditor;
     // v4.1.52: 知らせの窓は開かないと全文that読めないso、**短くして1行に収める**。
-    _dg = ' \u3010' + (_meosLastJump || 'no jump').replace('went to line ', 'L')
+    if (!_ship1471) _dg = ' \u3010' + (_meosLastJump || 'no jump').replace('went to line ', 'L')
       + '\u2192' + (_ed2 && _ed2.selection ? (_ed2.selection.active.line + 1) : '?')
       + ' ' + (_av && _av.document ? (_av.document.uri.toString() === scope.uri ? 'same' : 'OTHER') : 'none') + '\u3011';
   } catch (_) { }
@@ -20728,7 +20753,8 @@ async function meosPseudoTimeUp(key) {
   try { if (_say49) meosDbg('[chainSay] ' + _say49 + ' (\u819c=' + (scope.name || '') + ' \u884c=' + ((scope.line || 0) + 1) + ')'); } catch (_) { }
   vscode.window.showInformationMessage('MeOS: Time is up \u2014 ' + name + '.' + _dg + (scope.hold
     ? ' Back to the normal view: your 👻 answers are showing again, exactly where you wrote them.'
-    : ' Here is the membrane you asked for.'));
+    : _ship1471 === 'wait' ? ' You are typing, so MeOS stays here. Click \u23f0 under the menu bar to go there, or pause for ' + (MEOS_SHIP_IDLE_MS / 1000) + ' seconds.'
+    : _ship1471 ? '' : ' Here is the membrane you asked for.'), ...(_ship1471 === 'wait' ? ['Go now'] : [])).then(r => { if (r === 'Go now') meosShipPress().catch(() => { }); }, () => { });
 }
 // ★★★v4.1.76(俊克 バグ1「タグリストの一番上の\u2610をクリックしても、チェックthat付かない。
 //   オンオフできない。**しかし、動いている**。\u2190でメインリストに戻ってみると、正しく動作していて、
@@ -51696,6 +51722,7 @@ function activate(context) {
         }
         if (!u || u.path !== '/warp') return;
         const q = new URLSearchParams(u.query || '');
+        if (q.get('ship') === '1' && await meosShipPress()) return;   // v5.1.1471: ぶら下がった⏰を押した(待っていなければ下= ふつうのワープ)
         const sc = { uri: q.get('uri') || '', key: q.get('key') || '', name: q.get('name') || '' };
         if (!sc.uri || !sc.key) return;
         meosDbg('[helper] warp ' + sc.key + (q.get('bell') === '1' ? ' (bell)' : ''));

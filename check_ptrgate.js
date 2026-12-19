@@ -31,7 +31,7 @@ const nw = W.warps.length; go(2000); W.seat = { x: 632, y: 946 }; W.ver = String
 hide(); go(200); ok(dockOut.shown && G.pz(), 'メニューで隠れても出し直す'); go(3000); ok(!W.ver && dockOut.shown, '3秒で印を消す'); go(40000); ok(dockOut.shown, '離れていても出たまま'); go(20000); ok(!dockOut.shown, '60秒で隠れる'); ok(W.warps.length === nw + 1, 'ポインターを1度だけ運ぶ', W.warps.length - nw);
 W.ver = String(W.now); go(1000); urls.length = 0; ok(G.pzPress() && urls.length === 1, '押したらワープ'); go(3000); ok(!dockOut.shown && !W.ver, '押した後は出直さない');
 W.ver = String(W.now); go(1000); G.verEnd(); hide(); go(3000); ok(!dockOut.shown, 'Shift で隠したら出直さない'); W.ver = String(W.now - 700000); go(500); ok(!dockOut.shown && !W.ver, '古い印では出さない');
-ok(/'gate-piece'\), String\(Date\.now\(\)\)/.test(xs), '拡張が印を置く'); ok(/if \(dockOut\.logo\) \{ gateVerEnd\(\);/.test(hs), 'Shift/Cmd で終わる');
+ok(/'gate-piece'\), String\(Date\.now\(\)\)/.test(xs), '拡張が印を置く'); ok(/if \(dockOut\.logo\) \{ gateClkEnd\(\); gateVerEnd\(\);/.test(hs), 'Shift/Cmd で終わる');
 pzl.ch = ''; dockOut.shown = true; ok(!G.pzShow(true), '🔴が無ければ今まで通り');
 ok(/分身のロゴを押した→ 隠す'\); gateStay = null; dockOutHide\(\)/.test(hs), '分身を押すと出しっぱなしを解く');
 // v5.1.1469: ← → で戻ったら🔴もその字へ

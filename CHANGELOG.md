@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1471 (2026-12-19)
+- Changed (macOS): a 🚢 timer no longer carries you away while you are typing. If the Mac has been untouched for 20 seconds, it takes you to the membrane as before. Otherwise a large ⏰ drops down under the menu bar: click it to go, Shift+click to stay, or pause for 20 seconds and MeOS takes you there. The same rule applies while the editor is closed. ⚓ timers are unchanged.
+
 ### v5.1.1470 (2026-12-19)
 - Changed (menu bar): when the puzzle piece drops down after an update, the pointer is now placed on it once, so one click takes you to the piece with the red dot.
 - Fixed: while the piece was shown, its position was set again every 0.1 seconds even when the menu bar item had not moved.
