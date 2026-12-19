@@ -20653,6 +20653,9 @@ async function meosShipHold(scope, go) {   // 戻り値= ''(直ぐ飛んでよ�
     s.timer = setTimeout(look, Math.max(1000, MEOS_SHIP_IDLE_MS - Math.max(0, i) + 200)); };
   s.timer = setTimeout(look, Math.max(1000, MEOS_SHIP_IDLE_MS - idle + 200)); return s.file ? 'hang' : 'wait';
 }
+// ★v5.1.1475(俊克 12.19 pm03:54「未確定の時に連行されると、連行先で変換されて未確定・元居た場所にはひらがなのまま。逆なら良い」): 変換の途中でカーソルだけ動かすと、かな漢字変換が飛んだ先で続く(試験の窓で再現= 飛んだ先の字を1つ食べた)。
+//   → 飛ぶ前に焦点をステータスバーへ一瞬移す= 変換はそこで終わり、見えていた字が元の場所に残る。窓が前に無い時は、変換はもう終わっているので何もしない
+async function meosImeSettle() { try { if (!vscode.window.state.focused || !vscode.window.activeTextEditor) return; await vscode.commands.executeCommand('workbench.action.focusStatusBar'); await new Promise(r => setTimeout(r, 120)); await vscode.commands.executeCommand('workbench.action.focusActiveEditorGroup'); await new Promise(r => setTimeout(r, 50)); } catch (_) { } }
 async function meosShipPress() { const s = meosShipDrop(); if (!s) return false; meosDbg('[ship] ⏰を押した→ 連れて行く'); try { if (meosIsRinging()) meosStopRinging(); } catch (_) { } await s.go(); return true; }
 async function meosPseudoTimeUp(key) {
   const _sc0 = _meosPseudoScopes.get(key);
@@ -20684,6 +20687,7 @@ async function meosPseudoTimeUp(key) {
   //   ★⚓= **停泊中の船はワープしない**(iWarpShip)。鐘・メニューバー・ステータスバーはそのまま、飛ぶのだけやめる。
   if (meosClockAnchoredNow(scope)) { meosDbg('[anchor] \u2693 ' + (scope.key || '') + ' 鳴らすだけ(飛ばない)'); return; }
   const _go1471 = async () => {
+  await meosImeSettle();   // v5.1.1475
   await meosJumpToScope(scope, true);
   // v4.1.50: 飛んだ直後から6秒、カーソルthat動いたら「いつ・どこへ・誰that」を残す。
   try {

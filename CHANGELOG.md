@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1475 (2026-12-19)
+- Fixed: when a 🚢 timer took you away in the middle of a Japanese (IME) conversion, the conversion went on at the destination and could overwrite a character there. MeOS now ends the conversion first, so the text stays where you were typing.
+
 ### v5.1.1474 (2026-12-19)
 - Changed (macOS): when the large ⏰ drops down for a 🚢 timer, the "Time is up" message is no longer shown. The ⏰ says enough.
 

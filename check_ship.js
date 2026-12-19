@@ -33,6 +33,9 @@ const cut = (s, a, b) => { const i = s.indexOf(a), j = s.indexOf(b, i); if (i < 
   await X.hold(sc, g); fs.unlinkSync(f); idle = 30000; await fired(); ok(goes === 2 && !X.cur(), 'Shift で隠したら連れて行かない'); idle = 0; await X.hold(sc, g); now += 1800000; await fired(); ok(goes === 2 && fs.existsSync(f), '30分打ち続けても待つ'); idle = 20100; await fired(); ok(goes === 3 && !fs.existsSync(f), '手が止まれば必ず連れて行く');
   idle = 0; await X.hold(sc, g); await X.hold({ uri: 'u', key: 'k2' }, g); ok(JSON.parse(fs.readFileSync(f, 'utf8')).key === 'k2' && timers.length === 1, '次の⏰が鳴ったら入れ替わる'); helper = false; ok(await X.hold(sc, g) === 'wait' && !fs.existsSync(f), '係が居なければ⏰は無い→ 知らせは出す'); X.press(); fs.rmSync(dir, { recursive: true });
   ok(/if \(_ship1471 === 'hang'\) return;[^\n]*\n  vscode\.window\.showInformationMessage\('MeOS: Time is up/.test(xs), '⏰が出ている時は知らせを出さない');
+  { const calls = [], V = { window: { state: { focused: true }, activeTextEditor: {} }, commands: { executeCommand: async c => { calls.push(c.split('.').pop()); } } }, S = new Function('vscode', cut(xs, 'async function meosImeSettle()', 'async function meosShipPress()') + '\nreturn meosImeSettle;')(V);
+    await S(); ok(calls.join() === 'focusStatusBar,focusActiveEditorGroup', '飛ぶ前に焦点を外して戻す= 変換を確定', calls); V.window.state.focused = false; await S(); ok(calls.length === 2, '窓が前に無い時は触らない');
+    ok(/const _go1471 = async \(\) => \{\n\s*await meosImeSettle\(\);[^\n]*\n\s*await meosJumpToScope\(scope, true\);/.test(xs), '連行の直前に確定'); }
   const up = cut(xs, 'async function meosPseudoTimeUp(', '// ★★★v4.1.76'), a = up.indexOf('if (meosClockAnchoredNow(scope))'), b = up.indexOf('const _go1471 ='), c = up.indexOf('await meosShipHold(scope, _go1471)'); ok(a > 0 && a < b && b < c && up.indexOf('meosRevealAgainAfterBell(') > b && up.indexOf('meosRevealAgainAfterBell(') < c, '⚓の後・見せ直しも連れて行った時だけ', [a, b, c]);
   console.log(ng ? 'NG ' + ng + '件' : '全項目 PASS');
 })();
