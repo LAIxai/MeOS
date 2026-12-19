@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1472 (2026-12-19)
+- Changed (macOS): a waiting 🚢 timer no longer gives up after 10 minutes. It waits until you pause for 20 seconds and then always takes you there (unless you Shift+click the ⏰).
+
 ### v5.1.1471 (2026-12-19)
 - Changed (macOS): a 🚢 timer no longer carries you away while you are typing. If the Mac has been untouched for 20 seconds, it takes you to the membrane as before. Otherwise a large ⏰ drops down under the menu bar: click it to go, Shift+click to stay, or pause for 20 seconds and MeOS takes you there. The same rule applies while the editor is closed. ⚓ timers are unchanged.
 

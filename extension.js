@@ -17316,6 +17316,7 @@ function meosHelperEnsure() {
     fs.mkdirSync(dir, { recursive: true });
     const src = fs.readFileSync(path.join(extensionContext.extensionPath, 'helper', 'meos-helper.js'), 'utf8');
     const js = path.join(dir, 'meos-helper.js');
+    if (!_meosShip) { try { fs.unlinkSync(path.join(dir, 'gate-clock')); } catch (_) { } }   // v5.1.1472: 前の窓が待ったまま閉じた残り
     let old = ''; try { old = fs.readFileSync(js, 'utf8'); } catch (_) { }
     if (old !== src) fs.writeFileSync(js, src);
     try { const vf = path.join(dir, 'meos-version'), v = String(extensionContext.extension.packageJSON.version || ''); let ov = null; try { ov = fs.readFileSync(vf, 'utf8'); } catch (_) { } const o1 = ov == null ? '' : String(ov).split('\n')[0].trim(); if (v && o1 !== v) { fs.writeFileSync(vf, v + '\n' + (o1 || 'none')); try { fs.writeFileSync(path.join(dir, 'meos-version-new'), String(Date.now())); fs.writeFileSync(path.join(dir, 'gate-piece'), String(Date.now())); /* v5.1.1468: 版が上がった→ 🔴のピースをぶら下げる */ } catch (_) { } } } catch (_) { }   /* v5.1.978: 係へ「版が変わった」の合図(速い見張りが休んでいても すぐ点滅) */   /* ★v5.1.685(俊克 am09:06「meos-version-seenを別枠で作らなくても、それを見ればいい・初期値は none」): 版が変わった時だけ、2行目に前の版(無ければ none)を添える= mGATE の係が点滅に使い、点滅したら2行目を消す */   // ★v5.1.674: mGATEの♥の下に出す版(MeOSが閉じていても読める所に)
@@ -20633,8 +20634,8 @@ async function meosClockUndoStop() {
 }
 // ★v5.1.1471(俊克 12.19 pm03:18「🚢指定の時は強制連行・文字入力途中だと、飛んだ先に文字が出ることがあった・離席タイマーの進み具合を見て、触ってなさそうなら、強制連行するってのはどうか?」):
 //   🚢の⏰が鳴った時、Mac 全体の無操作(離席タイマーと同じ HIDIdleTime)が20秒以上なら今まで通り連れて行く。触っていれば飛ばず、メニューバーの下に⏰をぶら下げて待つ(置き場の gate-clock= 係が読む)。
-//   待つ間に手が20秒止まったら、その時に連れて行く。⏰を押す= すぐ行く・Shift= 行かない。10分で諦める。無操作を測れない時(Mac でない等)は今まで通り直ぐ飛ぶ
-const MEOS_SHIP_IDLE_MS = 20000, MEOS_SHIP_MAX_MS = 600000;
+//   待つ間に手が20秒止まったら、その時に連れて行く。⏰を押す= すぐ行く・Shift= 行かない。★v5.1.1472(俊克 pm03:30「10分待機することにどんな意味があるのか?」): 10分の区切りはやめた= 手が止まるまで待ち、必ず連れて行く。無操作を測れない時(Mac でない等)は今まで通り直ぐ飛ぶ
+const MEOS_SHIP_IDLE_MS = 20000;
 let _meosShip = null;   // { go, at, timer, file }
 function meosHandIdle() { return new Promise(res => { try { if (!meosRealHost() || process.platform !== 'darwin') return res(-1);
     require('child_process').execFile('ioreg', ['-c', 'IOHIDSystem', '-d', '4'], { timeout: 3000, maxBuffer: 4 * 1024 * 1024 }, (err, out) => { const m = err ? null : /"HIDIdleTime"\s*=\s*(\d+)/.exec(String(out || '')); res(m ? Number(m[1]) / 1e6 : -1); }); } catch (_) { res(-1); } }); }
@@ -20645,7 +20646,7 @@ async function meosShipHold(scope, go) {   // 戻り値= ''(直ぐ飛んでよ�
   meosShipDrop(); const s = _meosShip = { go, at: Date.now(), timer: null, file: '' };
   try { if (meosHelperOn()) { const f = require('path').join(meosHelperDir(), 'gate-clock'); require('fs').writeFileSync(f, JSON.stringify({ t: s.at, uri: scope.uri, key: scope.key || '', name: scope.name || scope.key || '' })); s.file = f; } } catch (_) { }
   meosDbg('[ship] 触っている(無操作 ' + Math.round(idle / 1000) + '秒)→ 連れて行かず⏰をぶら下げる ' + (scope.key || ''));
-  const look = async () => { if (_meosShip !== s) return; if (Date.now() - s.at > MEOS_SHIP_MAX_MS) { meosDbg('[ship] 10分たった→ やめる'); meosShipDrop(); return; }
+  const look = async () => { if (_meosShip !== s) return;
     if (s.file && !require('fs').existsSync(s.file)) { meosDbg('[ship] ⏰を隠した→ 連れて行かない'); meosShipDrop(); return; }
     const i = await meosHandIdle(); if (_meosShip !== s) return;
     if (i >= MEOS_SHIP_IDLE_MS) { meosDbg('[ship] 手が止まった→ 連れて行く'); meosShipDrop(); await s.go(); return; }

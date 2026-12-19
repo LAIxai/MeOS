@@ -1183,7 +1183,7 @@ function run(argv) {
   const gateFollow = () => { if (dockOutOnWin()) return; const s = gateSeat(); try { const f = dockOut.win.frame, y = s ? s.y - f.size.height : 0; if (s && Math.round(s.x) + ',' + Math.round(s.y) !== gateCalm.k) { gateCalm.k = Math.round(s.x) + ',' + Math.round(s.y);   /* v5.1.1470: 前の席と比べる(macOS が窓の高さを2ほど下げるので、窓の実物と比べると0.1秒ごとに動かし続けた) */ dockOut.win.setFrameOrigin($.NSMakePoint(s.x, y)); hlog('[dockOut] 札が動いた→ ピースも席へ ' + Math.round(s.x) + ',' + Math.round(y)); } } catch (e) {} };
   // ★v5.1.1471(俊克 12.19 pm03:18「離席タイマーの進み具合を見て、触ってなさそうなら、強制連行する」): 🚢の⏰が鳴った時に触っていたら、連れて行かずに⏰をぶら下げる。ポインターは運ばない(打っている最中)
   //   エディターが居る時(live)= 拡張が gate-clock を置く/消す・手が止まったのを見て飛ぶのも拡張。閉じている時= 係が自分で待ち、手が20秒止まったら起こす(gateClkWait)
-  const SHIP_IDLE = 20, SHIP_MAX = 610000;
+  const SHIP_IDLE = 20;
   let gateClk = null;   // { t, name, url, live, at: 出した時刻 }
   const gateClkFile = () => dir + '/gate-clock', gateClkIdle = () => { try { return Number($.CGEventSourceSecondsSinceLastEventType(1, 0xFFFFFFFF)); } catch (e) { return 1e9; } };   // 測れなければ今まで通り連れて行く
   const gateClkOn = () => !!(dockOut.logo && gateClk);
@@ -1193,7 +1193,7 @@ function run(argv) {
     if (has) { let o = null; try { o = JSON.parse(ObjC.unwrap($.NSString.stringWithContentsOfFileEncodingError(gateClkFile(), $.NSUTF8StringEncoding, null))); } catch (e) {}
       if (o && Number(o.t) && !(gateClk && gateClk.live && gateClk.t === Number(o.t))) { gateClk = { t: Number(o.t), name: String(o.name || ''), url: warpUrl(o, false) + '&ship=1', live: true, at: 0 }; } }
     if (!gateClk) return false;
-    if ((gateClk.live && !has) || now - gateClk.t > SHIP_MAX) { gateClkEnd(); return false; }
+    if (gateClk.live && (!has || !ownerAlive(owner))) {   /* v5.1.1472: 10分の区切りはやめた・待っていた拡張が閉じたら終わり */ gateClkEnd(); return false; }
     if (!gateClk.live && gateClkIdle() >= SHIP_IDLE) { const u = gateClk.url; hlog('[ship] 手が止まった→ 連れて行く'); gateClkEnd(); openWarp(u); return false; }
     if (!gateClk.at) { if (!gateSeat()) return false; if (!dockOut.shown) dockOutShowLogo(); gateClk.at = now; dockOutPaint(); hlog('[ship] ⏰をぶら下げた'); } else if (!dockOut.shown) { dockOutShowLogo(); dockOutPaint(); }
     dockOut.leaveAt = 0; gateFollow(); return true; };
