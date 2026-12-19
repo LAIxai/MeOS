@@ -1172,7 +1172,7 @@ function run(argv) {
   const gatePzPress = () => { if (!gatePz()) return false; if (Date.now() - dockOut.pz < 500) return true;   /* M のダブルクリックの2つ目は受けない */ const ch = pzl.ch; hlog('[dockOut] 分身の🔴のピース ' + ch + ' を押した→ ワープ'); gateVerEnd(); dockOutHide(); openWarp(scheme + '://' + ext + '/puzzle?ch=' + encodeURIComponent(ch)); return true; };
   const gatePzHold = () => { if (!gatePz() || !dockOut.pzCold) return false; const now = Date.now(); if (!dockOut.pzReady) { if (ownerAlive(owner)) dockOut.pzReady = now; else return now - dockOut.pz < 90000; } return now - dockOut.pzReady < 10000; };
   const gatePzPic = () => { const im = $.NSImage.alloc.initWithSize($.NSMakeSize(DO_LG, DO_LG)), S = 2.36; im.lockFocus; try { const tf = $.NSAffineTransform.transform; tf.translateXByYBy(0, 1); tf.scaleXByYBy(S, S); tf.concat; drawPiece((DO_LG / S - 14) / 2, 18, pzl.ch); } catch (e) {} im.unlockFocus; return im; };
-  // ★v5.1.1468(俊克 12.19 pm02:31 改良1「バージョンアップした時も、🔴付きのパズルをぶら下げようよ」): 拡張が版を書き換えた時に置く gate-piece を見たら、🔴のピースをぶら下げる(60秒・押す/Shift で隠すまで)。ポインターは運ばない。
+  // ★v5.1.1468(俊克 12.19 pm02:31 改良1「バージョンアップした時も、🔴付きのパズルをぶら下げようよ」): 拡張が版を書き換えた時に置く gate-piece を見たら、🔴のピースをぶら下げる(60秒・押す/Shift で隠すまで)。
   //   印は3秒出してから消す= 版を上げると係も起こし直される→ 古い係が先に受けて消すと、新しい係が出せない
   // ★v5.1.1469(俊克 1468 バグ1「出なかったね」): 真因= 係が起き直した直後に席を決めていた。札は作られて約0.15秒、画面の外(y=-11〜-26)や仮の所に居る(実測)→ ピースも見えない所に出て、そのまま60秒。
   //   → 札がメニューバーの上に収まり、0.5秒動かないのを待ってから出す・出している間も札のロゴの真下へ合わせ直す(ポインターが上にある間は動かさない)
@@ -1187,11 +1187,13 @@ function run(argv) {
     if (!gateVer) { if (!pzl.ch || !logoW || !imgAllW || !ownerAlive(owner) || !$.NSFileManager.defaultManager.fileExistsAtPath(gateVerFile())) return false;
       let t = 0; try { t = Number(ObjC.unwrap($.NSString.stringWithContentsOfFileEncodingError(gateVerFile(), $.NSUTF8StringEncoding, null))); } catch (e) {} if (!(now - t < 600000)) { gateVerDel(); return false; }
       const s = gateSeat(), k = s ? Math.round(s.x) + ',' + Math.round(s.y) : ''; if (!k || k !== gateCalm.k) { gateCalm.k = k; gateCalm.at = now; return false; } if (now - gateCalm.at < 500) return false;
-      gateVer = { t: now, del: false }; hlog('[dockOut] 版が上がった→ 🔴のピースをぶら下げる 席=' + k); }
+      try { if ((Number($.NSEvent.pressedMouseButtons) & 3) !== 0) return false; } catch (e) {}   // 押している/ドラッグの途中は待つ
+      gateVer = { t: now, del: false }; hlog('[dockOut] 版が上がった→ 🔴のピースをぶら下げる 席=' + k);
+      gateBig(); }   // ★v5.1.1470(俊克 12.19 pm03:00 改良1「やはり、ポインターを拡大ボタンの上に自動移動した方が使い易いよ」): 出した時に1度だけ運ぶ(起動の M と同じ所)
     if (now - gateVer.t > 60000 || !edRunning()) { gateVerEnd(); return false; }
     if (!gateVer.del && now - gateVer.t > 3000) { gateVer.del = true; gateVerDel(); }
     if (!dockOut.shown) dockOutShowLogo(); if (!gatePz()) gatePzShow(true); dockOut.leaveAt = 0;
-    if (!dockOutOnWin()) { const s = gateSeat(); try { const f = dockOut.win.frame, y = s ? s.y - f.size.height : 0; if (s && (Math.abs(f.origin.x - s.x) > 1 || Math.abs(f.origin.y - y) > 1)) { dockOut.win.setFrameOrigin($.NSMakePoint(s.x, y)); hlog('[dockOut] 札が動いた→ ピースも席へ ' + Math.round(s.x) + ',' + Math.round(y)); } } catch (e) {} } return true; };
+    if (!dockOutOnWin()) { const s = gateSeat(); try { const f = dockOut.win.frame, y = s ? s.y - f.size.height : 0; if (s && Math.round(s.x) + ',' + Math.round(s.y) !== gateCalm.k) { gateCalm.k = Math.round(s.x) + ',' + Math.round(s.y);   /* v5.1.1470: 前の席と比べる(macOS が窓の高さを2ほど下げるので、窓の実物と比べると0.1秒ごとに動かし続けた) */ dockOut.win.setFrameOrigin($.NSMakePoint(s.x, y)); hlog('[dockOut] 札が動いた→ ピースも席へ ' + Math.round(s.x) + ',' + Math.round(y)); } } catch (e) {} } return true; };
   const dockOutTickLogo = () => { let tr = false; try { tr = tracking(); } catch (e) {} if (tr || menuUp) { if (dockOut.shown) dockOutHide(); return; }
     if (gateStay) { if (edRunning()) { gateStay = null; hlog('[ptrGate] エディターが起きた→ 分身はいつもの出し方へ'); } else { if (!dockOut.shown) dockOutShowLogo(); dockOut.leaveAt = 0; return; } }   // v5.1.1466
     if (gateVerTick()) return;   // v5.1.1468

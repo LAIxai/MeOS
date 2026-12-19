@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1470 (2026-12-19)
+- Changed (menu bar): when the puzzle piece drops down after an update, the pointer is now placed on it once, so one click takes you to the piece with the red dot.
+- Fixed: while the piece was shown, its position was set again every 0.1 seconds even when the menu bar item had not moved.
+
 ### v5.1.1469 (2026-12-19)
 - Fixed (menu bar): after an update, the puzzle piece dropped down at an invisible place, because its position was taken before macOS had placed the menu bar item. It now waits for the item to settle and follows it.
 - Fixed: the red dot stayed on the last pressed piece after you went back with ← / → in Navigate Me!. It now returns to the piece that had the red dot when you were at that place.
