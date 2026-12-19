@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1479 (2026-12-19)
+- Changed: the U-turn button next to the table button is now red on the left half and light blue on the right half, so it is easier to notice.
+
 ### v5.1.1478 (2026-12-19)
 - Added: a U-turn button to the right of the table button that appears when the caret is in a table. It turns the table back into plain text, for a paste from a web page that became a table by mistake. If MeOS made the table, you get the text exactly as it was pasted; otherwise the bars are removed and the cells are separated by tabs. Cmd+Z brings the table back.
 
