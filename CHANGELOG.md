@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1469 (2026-12-19)
+- Fixed (menu bar): after an update, the puzzle piece dropped down at an invisible place, because its position was taken before macOS had placed the menu bar item. It now waits for the item to settle and follows it.
+- Fixed: the red dot stayed on the last pressed piece after you went back with ← / → in Navigate Me!. It now returns to the piece that had the red dot when you were at that place.
+
 ### v5.1.1468 (2026-12-19)
 - Added (menu bar): after MeOS is updated, the puzzle piece with the red dot drops down under the menu bar for 60 seconds. Click it to go to that piece, or Shift+click to hide it. The pointer is not moved.
 

@@ -17117,9 +17117,19 @@ function meosDotLvOf(ms) { return ms <= 3000 ? 1 : ms <= 6000 ? 2 : 3; }
 //   最後の字(meosPuzzleLast)と🔴の段(meosDotLv)を置き場の puzzle-last へ= V-helper が札の右端に白いピース＋色の字＋下に🔴(段の大きさ・位置は Me Dock と同じ)。変わった時だけ書く
 // ★v5.1.407(俊克 11.02 pm00:00「メニューバーのパズルボタンを1つ前のも追加しよう。[Ⓣ][c]のように、1つ前、最後に飛んだ場所の順に…[Ⓣ]をクリックすれば[c][Ⓣ]のように入れ替る= ポインターを動かさずに連続して切り替えられる」):
 //   最後の字を変える口を1つに(meosPuzzleLastSet)= 違う字になった時だけ、それまでの最後を1つ前(meosPuzzlePrev)へ送る。Me Dock の字・数字の2連打・メニューバーのピースの3つの入口が全部ここを通る
-function meosPuzzleLastSet(ch) {
+// ★v5.1.1469(俊克 12.19 pm02:39 バグ1「🔴が付いているのが Ⓣ・再インストール前には確かに c の場所に居た」): 真因= Ⓣ を押して今日へ行き、Navigate Me の ← で c の所へ戻っても、🔴は「最後に押した字」の Ⓣ のままだった。
+//   → 🔴が替わる時・← → で動く時に「この行に居た時の🔴」を控え、← → の着地の1画面以内に控えがあれば、🔴もその字へ戻す
+const _meosRedNotes = [];   // [{u, l, ch}] 新しい順
+const _redEd = () => { try { return getMeDockTargetEditor() || vscode.window.activeTextEditor || null; } catch (_) { return null; } };
+function meosRedNote(ed, ch) { try { if (!ed || !ed.document || !ed.selection || !ch) return; const u = String(ed.document.uri), l = ed.selection.active.line;
+    for (let i = _meosRedNotes.length - 1; i >= 0; i--) if (_meosRedNotes[i].u === u && Math.abs(_meosRedNotes[i].l - l) <= 40) _meosRedNotes.splice(i, 1);
+    _meosRedNotes.unshift({ u, l, ch }); if (_meosRedNotes.length > 50) _meosRedNotes.pop(); } catch (_) { } }
+function meosRedNow() { try { return String(extensionContext.globalState.get('meosPuzzleLast') || ''); } catch (_) { return ''; } }
+function meosRedFollow(ed, line) { try { const u = String(ed.document.uri); let hit = null; for (const n of _meosRedNotes) if (n.u === u && Math.abs(n.l - line) <= 40 && (!hit || Math.abs(n.l - line) < Math.abs(hit.l - line))) hit = n;
+    if (!hit || hit.ch === meosRedNow()) return; meosDbg('[red] ← → で行' + (line + 1) + 'へ戻った→ 🔴も ' + hit.ch + ' へ'); meosPuzzleLastSet(hit.ch, true); if (meDockPanel) meDockPanel.webview.postMessage({ type: 'mdLast', ch: hit.ch }); } catch (_) { } }
+function meosPuzzleLastSet(ch, noNote) {
   try { const gs = extensionContext.globalState, old = String(gs.get('meosPuzzleLast') || ''); ch = String(ch || '').slice(0, 1);
-    if (ch && old && ch !== old) gs.update('meosPuzzlePrev', old);
+    if (ch && old && ch !== old) { if (!noNote) meosRedNote(_redEd(), old); gs.update('meosPuzzlePrev', old); }   // v5.1.1469: 🔴が替わる前に居た所を控える
     gs.update('meosPuzzleLast', ch);
     // v5.1.1269: [M][e] で並べ替えを開ける入口(v5.1.419〜420)は廃止(俊克 12.10 pm11:27「1ヶ月で忘れるくらい・Mのピースをほとんど使っていない」)
   } catch (_) { }
@@ -33239,6 +33249,7 @@ function goMeDockLineHistory(delta) {
   if (wrapped && meDockPanel) { try { meDockPanel.webview.postMessage({ type: 'headWrap' }); } catch (_) {} }
   const line = Math.min(Math.max(h.stack[h.index], 0), editor.document.lineCount - 1);
   const pos = new vscode.Position(line, 0);
+  meosRedNote(editor, meosRedNow());   // v5.1.1469
   meDockSuppressHistory = true;
   try {
     editor.selection = new vscode.Selection(pos, pos);
@@ -33249,6 +33260,7 @@ function goMeDockLineHistory(delta) {
   } finally {
     meDockSuppressHistory = false;
   }
+  meosRedFollow(editor, line);   // v5.1.1469
   return true;
 }
 
@@ -33264,6 +33276,7 @@ function goMeDockLineHistoryTo(index1) {
   h.activeInsertionRun = false;
   const line = Math.min(Math.max(h.stack[h.index], 0), editor.document.lineCount - 1);
   const pos = new vscode.Position(line, 0);
+  meosRedNote(editor, meosRedNow());   // v5.1.1469
   meDockSuppressHistory = true;
   try {
     editor.selection = new vscode.Selection(pos, pos);
@@ -33274,6 +33287,7 @@ function goMeDockLineHistoryTo(index1) {
   } finally {
     meDockSuppressHistory = false;
   }
+  meosRedFollow(editor, line);   // v5.1.1469
   return true;
 }
 function clearMeDockLineHistory() {

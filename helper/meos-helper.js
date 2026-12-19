@@ -1174,16 +1174,24 @@ function run(argv) {
   const gatePzPic = () => { const im = $.NSImage.alloc.initWithSize($.NSMakeSize(DO_LG, DO_LG)), S = 2.36; im.lockFocus; try { const tf = $.NSAffineTransform.transform; tf.translateXByYBy(0, 1); tf.scaleXByYBy(S, S); tf.concat; drawPiece((DO_LG / S - 14) / 2, 18, pzl.ch); } catch (e) {} im.unlockFocus; return im; };
   // ★v5.1.1468(俊克 12.19 pm02:31 改良1「バージョンアップした時も、🔴付きのパズルをぶら下げようよ」): 拡張が版を書き換えた時に置く gate-piece を見たら、🔴のピースをぶら下げる(60秒・押す/Shift で隠すまで)。ポインターは運ばない。
   //   印は3秒出してから消す= 版を上げると係も起こし直される→ 古い係が先に受けて消すと、新しい係が出せない
+  // ★v5.1.1469(俊克 1468 バグ1「出なかったね」): 真因= 係が起き直した直後に席を決めていた。札は作られて約0.15秒、画面の外(y=-11〜-26)や仮の所に居る(実測)→ ピースも見えない所に出て、そのまま60秒。
+  //   → 札がメニューバーの上に収まり、0.5秒動かないのを待ってから出す・出している間も札のロゴの真下へ合わせ直す(ポインターが上にある間は動かさない)
+  const gateSeat = () => { try { const b = item.button, bw = b.window; if (!bw || bw.isNil() || !logoW || !imgAllW) return null; const r = bw.convertRectToScreen(b.convertRectToView(b.bounds, $())), sc = $.NSScreen.screens; let on = false;
+      for (let k = 0; k < Number(sc.count); k++) { const f = sc.objectAtIndex(k).frame, top = f.origin.y + f.size.height; if (r.origin.x >= f.origin.x && r.origin.x < f.origin.x + f.size.width && r.origin.y > top - 60 && r.origin.y + r.size.height <= top + 4) on = true; }
+      return on ? { x: r.origin.x + Math.max(0, (r.size.width - imgAllW) / 2) + logoW / 2 - DO_LX - DO_LG / 2, y: r.origin.y - 2 } : null; } catch (e) { return null; } };
+  const gateCalm = { k: '', at: 0 };
   let gateVer = null;   // {t: 出し始め, del: 印を消したか}
   const gateVerFile = () => dir + '/gate-piece', gateVerDel = () => { try { const fm = $.NSFileManager.defaultManager; if (fm.fileExistsAtPath(gateVerFile())) fm.removeItemAtPathError(gateVerFile(), null); } catch (e) {} };
   const gateVerEnd = () => { if (gateVer) { gateVer = null; gateVerDel(); } };
   const gateVerTick = () => { const now = Date.now();
     if (!gateVer) { if (!pzl.ch || !logoW || !imgAllW || !ownerAlive(owner) || !$.NSFileManager.defaultManager.fileExistsAtPath(gateVerFile())) return false;
       let t = 0; try { t = Number(ObjC.unwrap($.NSString.stringWithContentsOfFileEncodingError(gateVerFile(), $.NSUTF8StringEncoding, null))); } catch (e) {} if (!(now - t < 600000)) { gateVerDel(); return false; }
-      gateVer = { t: now, del: false }; hlog('[dockOut] 版が上がった→ 🔴のピースをぶら下げる'); }
+      const s = gateSeat(), k = s ? Math.round(s.x) + ',' + Math.round(s.y) : ''; if (!k || k !== gateCalm.k) { gateCalm.k = k; gateCalm.at = now; return false; } if (now - gateCalm.at < 500) return false;
+      gateVer = { t: now, del: false }; hlog('[dockOut] 版が上がった→ 🔴のピースをぶら下げる 席=' + k); }
     if (now - gateVer.t > 60000 || !edRunning()) { gateVerEnd(); return false; }
     if (!gateVer.del && now - gateVer.t > 3000) { gateVer.del = true; gateVerDel(); }
-    if (!dockOut.shown) dockOutShowLogo(); if (!gatePz()) gatePzShow(true); dockOut.leaveAt = 0; return true; };
+    if (!dockOut.shown) dockOutShowLogo(); if (!gatePz()) gatePzShow(true); dockOut.leaveAt = 0;
+    if (!dockOutOnWin()) { const s = gateSeat(); try { const f = dockOut.win.frame, y = s ? s.y - f.size.height : 0; if (s && (Math.abs(f.origin.x - s.x) > 1 || Math.abs(f.origin.y - y) > 1)) { dockOut.win.setFrameOrigin($.NSMakePoint(s.x, y)); hlog('[dockOut] 札が動いた→ ピースも席へ ' + Math.round(s.x) + ',' + Math.round(y)); } } catch (e) {} } return true; };
   const dockOutTickLogo = () => { let tr = false; try { tr = tracking(); } catch (e) {} if (tr || menuUp) { if (dockOut.shown) dockOutHide(); return; }
     if (gateStay) { if (edRunning()) { gateStay = null; hlog('[ptrGate] エディターが起きた→ 分身はいつもの出し方へ'); } else { if (!dockOut.shown) dockOutShowLogo(); dockOut.leaveAt = 0; return; } }   // v5.1.1466
     if (gateVerTick()) return;   // v5.1.1468
