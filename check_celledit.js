@@ -9,7 +9,7 @@ stub.workspace.getConfiguration=()=>({get:(k,d)=>(k in CFG?CFG[k]:d),inspect:(k)
 stub.WorkspaceEdit=class{constructor(){this.edits=[];}replace(u,r,t){this.edits.push({r,t});}insert(u,p,t){this.edits.push({p,t});}delete(u,r){this.edits.push({r,t:''});}};
 const o=Module._load; Module._load=function(r){if(r==='vscode')return stub;return o.apply(this,arguments);};
 const T='/tmp/ce_'+process.pid+'.js';
-fs.writeFileSync(T, fs.readFileSync(path.join(SRC,'extension.js'),'utf8')+'\nmodule.exports.__t={meosTcwSegStarts,meosTcwRowsOf,meosTcwCellAt,meosFenceWrapColumn,meosTcwCompactLines,meosCellEditDone,meosTcwLayout,meosTcwWidth,setCE:(v)=>{_meosCellEdit=v;},meosCellInEnter,meosCellInCaretXY,meosCellInOffAt,meosCellInHit,meosCellInSpan,meosCellInOpt,meosCellInOnChange,meosCellInMove,getCI:()=>_meosCellIn,setCI:(v)=>{_meosCellIn=v;},meosCellVMergeHead,meosCellClickAt,meosCellInOnSel,setVirt:(u,s)=>{_meosTcwVirtual.set(u,s);},setWys:(v)=>{_meosWys=v;},getHold:()=>_meosTcwHold,meosTcwPipeSpacers,meosRowPipePositions,meosCellInPad};\n');
+fs.writeFileSync(T, fs.readFileSync(path.join(SRC,'extension.js'),'utf8')+'\nmodule.exports.__t={meosTcwSpreadX,meosTcwXAt,meosTcwSegStarts,meosTcwRowsOf,meosTcwCellAt,meosFenceWrapColumn,meosTcwCompactLines,meosCellEditDone,meosTcwLayout,meosTcwWidth,setCE:(v)=>{_meosCellEdit=v;},meosCellInEnter,meosCellInCaretXY,meosCellInOffAt,meosCellInHit,meosCellInSpan,meosCellInOpt,meosCellInOnChange,meosCellInMove,getCI:()=>_meosCellIn,setCI:(v)=>{_meosCellIn=v;},meosCellVMergeHead,meosCellClickAt,meosCellInOnSel,setVirt:(u,s)=>{_meosTcwVirtual.set(u,s);},setWys:(v)=>{_meosWys=v;},getHold:()=>_meosTcwHold,meosTcwPipeSpacers,meosRowPipePositions,meosCellInPad};\n');
 const X=require(T).__t; fs.unlinkSync(T);
 let ng=0;const ok=(b,m,x)=>{console.log((b?'  ok  ':' NG   ')+m);if(!b){ng++;if(x!==undefined)console.log(x);}};
 function mkdoc(lines){const cur=lines.slice();return {cur,uri:{toString:()=>'file:///ce.md',fsPath:'/ce.md',scheme:'file'},languageId:'markdown',get lineCount(){return cur.length;},lineAt:(n)=>({text:cur[n],range:new stub.Range(n,0,n,cur[n].length)}),getText:()=>cur.join('\n')};}
@@ -94,5 +94,15 @@ function mkdoc(lines){const cur=lines.slice();return {cur,uri:{toString:()=>'fil
    ok(!edits.some(e=>e.p),'入っただけでは短い行に空白を足さない(2段にしない)',edits);
    const old=PS(5,0), cur=E5.selection; X.meosCellInOnSel({kind:3,selections:[old]},E5,cur); ok(!!X.getCI(),'戻した選択の古い知らせ= 捨てる(抜けない)');
    X.setCI(null); }
+ { // v5.1.1492: 別のセルへ移る= 外へ戻した分の遅れた知らせで抜けない・段の途中を押しても見えているセルが開く
+   const l0=['| 項目 | 内容 | 状態 | 備考 |','|-|-|:-:|-:|','| 短い | あ | ✅ | 1 |','| 長い日本語 | セルの中で何度も折り返す長い文です。字を足していくと、セルが下へ伸びていくかどうかを確かめます。 | ⏳ | 下へ伸びる |'], l=X.meosTcwCompactLines(l0,50)||l0, d=mkdoc(l.concat(['','後'])), L9=X.meosTcwLayout(l,50,true);
+   const PS=(a,c)=>{const p=new stub.Position(a,c);return new stub.Selection(p,p);}, K=stub.TextEditorSelectionChangeKind;
+   const E6={document:d,viewColumn:1,_sel:PS(5,0),get selection(){return this._sel;},set selection(v){this._sel=v;},get selections(){return [this._sel];},visibleRanges:[{start:{line:0}}],revealRange(){},edit(f){return Promise.resolve(true);}}; stub.window.visibleTextEditors=[E6];
+   X.meosCellInEnter(E6,0,1,PS(5,0)); const inn=E6.selection; E6._sel=PS(5,0); X.meosCellInOnSel({kind:3,selections:[PS(5,0)]},E6,PS(5,0)); ok(!!X.getCI(),'★1492 外へ戻した分の遅れた知らせ= 抜けない');
+   E6._sel=inn; X.meosCellInOnSel({kind:3,selections:[inn]},E6,inn); ok(!!X.getCI(),'入れた所の知らせ= そのまま'); E6._sel=PS(5,0); X.meosCellInOnSel({kind:3,selections:[PS(5,0)]},E6,PS(5,0)); ok(!X.getCI(),'その後に外へ動いた= 抜ける'); X.setCI(null);
+   const t=l[3], st=X.meosTcwSegStarts(t,50), P=L9.rows[3].P; let bad=[];   // 各段×各セルの真ん中を押す= 一番近い字の位置に着く→ そのセルが開く
+   for (let r=0;r<st.length;r++) { const a=st[r], b=r+1<st.length?st[r+1]:t.length, sp=X.meosTcwSpreadX(t.slice(a,b),P,50); const at=[]; let q=0; for (let c=a;c<b;c+=(t.codePointAt(c)>0xffff?2:1)) at.push([c, sp?sp.xs[q++]:X.meosTcwWidth(t.slice(a,c))]);
+     for (let k=0;k<4;k++) { const mid=P[k]+L9.c[k]/2+1.5, hit=at.reduce((m,z)=>Math.abs(z[1]-mid)<Math.abs(m[1]-mid)?z:m), c=X.meosTcwCellAt(d,3,hit[0]); if(!c||c.j!==k) bad.push([r,k,c&&c.j,mid,hit]); } }
+   ok(bad.length===0,'★1492 どの段のどのセルを押しても、見えているセルが開く',JSON.stringify(bad)); }
  console.log(ng?('NG '+ng+' 件'):'全項目 PASS'); process.exit(ng?1:0);
 })();

@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1492 (2026-12-20)
+- Fixed: in WYSIWYW (👁️✏️), clicking another cell while editing one still turned the whole table raw. The caret is moved out of the table and into the new cell, and the late notice of the first move was read as a click outside the table. It is now ignored until the caret has arrived in the new cell.
+- Fixed: in a row with several lines, clicking the lower part of a cell could open the cell to its left. The hidden source text of short lines is now spread out under the drawn cells, so the click lands in the cell you see.
+
 ### v5.1.1491 (2026-12-20)
 - Changed: after you click a link to a membrane or a table, the Back button returns to the line where the caret was before the click. It used to return to the line of the link, which then opened as raw text.
 
