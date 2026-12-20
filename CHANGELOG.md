@@ -4,6 +4,12 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1482 (2026-12-20)
+- Added: an eye button on table membranes. Open eye: the two lines stay visible. Slashed eye: the lines are hidden while the caret is outside the table. The choice is kept for each table in the text (`-t.-` / `_t._`).
+- Added: Cmd+↑/↓ now stops at the lines of a table membrane. Hidden lines do not stop it from outside.
+- Changed: the closing line carries the same name as the opening line. Rename one and leave the line, and the other follows.
+- Changed: the buttons and the name are shown only while the caret is inside the table. They used to stay on the line just below it.
+
 ### v5.1.1481 (2026-12-20)
 - Added: table membranes now have a name with a timestamp, and an optional comment: `<!-- Mew!UFC -t.- tCN=table_20261220S092920JST // comment -->`. The name is shown in grey next to the line; click it to edit. Search for `tCN=` to list your tables. The closing line stays plain.
 - Added: a link button on table membranes. It copies a link to the table; paste it anywhere and Cmd+click it to come back to the table.
