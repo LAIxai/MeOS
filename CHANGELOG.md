@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1484 (2026-12-20)
+- Changed: Cmd+Shift+↓ now extends the selection to the start of the next visible line when it stops at a line. Folded `Mew!FC` lines and the closing line of a table are included, so nothing is lost when you copy. The places where it stops are the same as before.
+
 ### v5.1.1483 (2026-12-20)
 - Changed: the hidden lines of a table membrane are now `Mew!FC` lines and fold away, so no blank rows remain around the table. They unfold while the caret is inside the table. Lines hidden by v5.1.1482 (`_t._`) are converted when the caret leaves the table.
 - Changed: Cmd+↑/↓ stops at the hidden lines of a table membrane too.

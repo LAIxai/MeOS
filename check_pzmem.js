@@ -10,7 +10,7 @@ const fs = require('fs'); const path = require('path'); const Module = require('
 const stub = {
   Position: class { constructor(l, c) { this.line = l; this.character = c; } },
   Range: class { constructor(a, b, c, d) { if (typeof a === 'object') { this.start = a; this.end = b; } else { this.start = { line: a, character: b }; this.end = { line: c, character: d }; } } },
-  Selection: class { constructor(a, b) { this.anchor = a; this.active = b; this.start = a; this.end = b; this.isEmpty = true; } },
+  Selection: class { constructor(a, b) { this.anchor = a; this.active = b; this.start = a; this.end = b; this.isEmpty = !a || !b || (a.line === b.line && a.character === b.character); } },
   MarkdownString: class { constructor(v) { this.value = v; } }, ThemeColor: class { }, Diagnostic: class { },
   EventEmitter: class { constructor() { this.event = () => ({ dispose() { } }); } fire() { } dispose() { } },
   DecorationRangeBehavior: { ClosedClosed: 1, OpenOpen: 0, ClosedOpen: 2, OpenClosed: 3 },
@@ -198,6 +198,15 @@ const S = (sel) => sel;
     const at = (ln, ch) => { const ed = mkEd(d, { start: { line: ln, character: ch }, end: { line: ln, character: ch }, active: { line: ln, character: ch }, isEmpty: true }); ed.selections = [ed.selection]; ed.revealRange = () => { }; stub.window.activeTextEditor = ed; return ed; };
     let ed = at(2, 3); await T.meosMembraneEdge(true); ok(ed.selection.active.line === 2 && ed.selection.active.character === L[2].length, 'v5.1.666 手前の行の途中で Cmd+↓= 行末へ(線を越えない)', [ed.selection.active.line, ed.selection.active.character]);
     ed = at(2, 3); await T.meosMembraneEdge(false); ok(ed.selection.active.line === 2 && ed.selection.active.character === 0, 'v5.1.666 手前の行の途中で Cmd+↑= 行頭へ', [ed.selection.active.line, ed.selection.active.character]); }
+  // 13d. v5.1.1484: Cmd+Shift+↓= 止まった行の次の行頭まで(畳んだ FC・表の閉じ線も入る)・もう一度押しても止まる所は同じ
+  { const FC = '<!-- Mew!FC ** (白/青)//t -->', TO = '<!-- Mew!FC -t.- tCN=a_1 -->', TC = '<!-- Mew!FC -.t- tCN=a_1 -->', U = R;
+    const run = async (L, hid, ln, ch, n, down = true) => { const d = mkDoc(L), p = { line: ln, character: ch }; const ed = mkEd(d, { start: p, end: p, active: p, anchor: p, isEmpty: true }); ed.selections = [ed.selection]; ed.revealRange = () => { };
+      const v = []; let a = 0; for (let i = 0; i <= L.length; i++) if (i === L.length || hid.includes(i)) { if (i > a) v.push({ start: { line: a }, end: { line: i - 1 } }); a = i + 1; } ed.visibleRanges = v; stub.window.activeTextEditor = ed; const out = [];
+      for (let i = 0; i < n; i++) { await T.meosMembraneEdge(down, true); out.push(ed.selection.active.line + ':' + ed.selection.active.character); } return out.join(' '); };
+    let r = await run(['文', '本文', FC, U, '下', U, '終'], [2], 0, 0, 2); ok(r === '3:0 5:0', 'v5.1.1484 畳んだ FC を含めて停止線の頭まで・もう一度で次の停止線', r);
+    r = await run(['文', TO, '| a |', '| - |', '| 1 |', TC, '', U, '終'], [1, 5], 2, 0, 2); ok(r === '6:0 7:0', 'v5.1.1484 表の中から= 閉じ線まで入る', r);
+    r = await run(['文', TO, '| a |', '| - |', '| 1 |', TC, U, '終'], [1, 5], 0, 0, 2); ok(r === '0:1 6:0', 'v5.1.1484 隠れた表の開始線の手前= 行末のまま・次で表ごと', r);
+    r = await run(['文', U, '中'], [], 0, 0, 1, true); ok(r === '1:0', 'v5.1.1484 ふつうの停止線も次の行頭', r); }
   // 14. v5.1.600 膜の境の一時停止線= 開始膜の下(1)・閉じ膜の上(-1)・中(0)
   { const d = mkDoc([P1O, R, '中', R, '中2', '', R, P1C, H1, R, 'x', '', R, H2, '<!-- {* ▼mCN=親_1 // c *} -->', R, 'y', R, '<!-- {* ▲mCN=親_1 // c *} -->']);
     const g = [1, 3, 6, 9, 12, 15, 17].map(i => T.meosStopEdgeOf(d, i));

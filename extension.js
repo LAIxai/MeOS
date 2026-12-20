@@ -44799,16 +44799,24 @@ function meosOptJumpChip(on) { return on ? '══' : 'Line↑↓'; }   // ★v5
 function meosOptJumpLabel(on) { return on ? 'Jump to === Line (Opt+↑/↓)' : 'Move Line Up/Down (Opt+↑/↓)'; }
 function meosOptJumpOn() { try { return extensionContext.globalState.get('fmtOptJump', true) !== false; } catch (_) { return true; } }   // v5.1.994: 既定= Jump to ══(自分でオフにした人はオフのまま)
 // ★v5.1.813(俊克 812「Shift+↓の選択は停止線で止まる。Cmd+Shift+↓/↑でも停止するように。これができれば完璧」): sel= 選択を伸ばす(錨は動かさず、着く所は Cmd+↓/↑ と同じ)
+// ★v5.1.1484(俊克 12.20 am11:21「Cmd+Shift+↓で停止線のところまで広げた時は、自動で次の行頭までを選択範囲に」= 行末で止まると、その行に畳まれている FC や表の閉じ線がコピーから漏れる・表に限らない):
+//   次の行頭= 続く FC の行・表の閉じ線・畳まれて見えない行を含めた、その次の行の頭。隠れた表の開始線は次の表の物= 含めない(すぐ下なら行末のまま)。文書の最後の行も行末のまま
+function meosSelNextHead(ed, to) { const doc = ed.document, n = doc.lineCount; let l = to + 1;
+  for (; l < n; l++) { const t = doc.lineAt(l).text, m = meosTblMark(t); if (m === 1) break; if (m === -1 || /^\s*<!--\s*Mew!FC\b/.test(t) || meosRuleHidden(ed, l)) continue; break; }
+  if (l >= n) return n - 1 > to ? new vscode.Position(n - 1, doc.lineAt(n - 1).text.length) : null; if (l === to + 1 && meosRuleHidden(ed, l)) return null; return new vscode.Position(l, 0); }
+let _meosSelHead = null;   // 今の選択の端が「次の行頭」に伸ばした物なら、元の止まった行= もう一度押した時は、そこから数える(止まる所は前と同じ)
 async function meosMembraneEdge(down, sel) {
   const ed = vscode.window.activeTextEditor, native = down ? (sel ? 'cursorBottomSelect' : 'cursorBottom') : (sel ? 'cursorTopSelect' : 'cursorTop');
-  const _to = (p) => { ed.selection = new vscode.Selection(sel ? ed.selection.anchor : p, p); ed.revealRange(new vscode.Range(p, p), vscode.TextEditorRevealType.InCenterIfOutsideViewport); };
+  const _to = (p) => { if (sel && down) { const q = meosSelNextHead(ed, p.line); if (q) { _meosSelHead = { uri: ed.document.uri.toString(), ver: ed.document.version, line: q.line, ch: q.character, from: p.line }; p = q; } }
+    ed.selection = new vscode.Selection(sel ? ed.selection.anchor : p, p); ed.revealRange(new vscode.Range(p, p), vscode.TextEditorRevealType.InCenterIfOutsideViewport); };
   try {
     if (ed && meosIsProseDoc(ed.document) && ed.selections.length === 1) {
-      const doc = ed.document, cur = ed.selection.active.line, edge = meosMemEdgeAt(doc.lineAt(cur).text, false), head = down ? 1 : -1;
+      const doc = ed.document, _a84 = ed.selection.active, _h84 = _meosSelHead, _k84 = !!(sel && down && _h84 && !ed.selection.isEmpty && _h84.uri === doc.uri.toString() && _h84.ver === doc.version && _h84.line === _a84.line && _h84.ch === _a84.character),
+        cur = _k84 ? _h84.from : _a84.line, edge = meosMemEdgeAt(doc.lineAt(cur).text, false), head = down ? 1 : -1;
       // ★v5.1.666(俊克 11.12 am11:03 改良1「1つ手前の行から Cmd+↓/↑ を実行すると、その停止線を飛び越えて次の停止線にワープしてしまう…行頭以外にいるときは一旦行頭に飛ぶ。入力枠で↑/↓キーで頭と最後に移動するのと同じ」):
       //   停止線のすぐ手前の行に居て、まだ着地点(下へは行末・上へは行頭= Cmd+↓/↑ が着く所)でなければ、先にそこへ。もう一度押すと線を越える
       { const nx = cur + head, col = down ? doc.lineAt(cur).text.length : 0;
-        if (nx >= 0 && nx < doc.lineCount && ((MEOS_RULE_LINE_RE.test(doc.lineAt(nx).text) && !meosRuleHidden(ed, nx)) || meosTblJumpStop(doc, nx, ed) || meosPzIsSigLine(doc, nx)) && (sel || ed.selection.isEmpty) && ed.selection.active.character !== col) {
+        if (nx >= 0 && nx < doc.lineCount && ((MEOS_RULE_LINE_RE.test(doc.lineAt(nx).text) && !meosRuleHidden(ed, nx)) || meosTblJumpStop(doc, nx, ed) || meosPzIsSigLine(doc, nx)) && (sel || ed.selection.isEmpty) && !_k84 && ed.selection.active.character !== col) {
           _to(new vscode.Position(cur, col)); return; } }
       // ★v5.1.1367(俊克 1366 改良1「Cmd+↑で膜の中から膜の1つ上の行にジャンプする時、行頭に着地するが行末のほうがいい・折り返されている時は、次のジャンプで行頭に行けば最高」):
       //   ↑で線の束のすぐ上の行(= 膜を出た所)に着く時は行末へ。そこで次に ↑ を押した時、その行が折り返して見えていれば、先に同じ行の行頭へ(もう一度で次へ)
