@@ -8105,7 +8105,7 @@ async function meosMembraneLayer(edArg, quiet) { const ed = edArg || vscode.wind
   const ok = await ed.edit(eb => { for (const x of r.ins) { if (x.rep) eb.replace(new vscode.Range(x.at, 0, x.at, doc.lineAt(x.at).text.length), x.text); else if (x.eof) eb.insert(doc.lineAt(doc.lineCount - 1).range.end, '\n' + x.text.replace(/\n$/, '')); else eb.insert(new vscode.Position(x.at, 0), x.text); } });
   meosDbg('[layer] 層の形へ 膜=' + r.pair.id + (r.sealed ? ' (暗号= === だけ)' : '') + ' 足した=' + r.ins.length + '本 ok=' + ok); return ok; }
 async function meosSigPut(doc, k, key, L, ed) { try {
-    const run = async (we, at, d) => { if (ed && ed.document === doc) await meosShelfEditNoHist(ed, () => vscode.workspace.applyEdit(we), at, d); else await vscode.workspace.applyEdit(we); };
+    const run = async (we, at, d) => { if (ed && ed.document === doc) await meosShelfEditNoHist(ed, () => vscode.workspace.applyEdit(we), at, d); else { _meosOwnEdit++; try { await vscode.workspace.applyEdit(we); } finally { _meosOwnEdit--; } } };
     if (L >= 0) { const tb = meosTableBlockRange(doc, L); if (tb) L = tb.end; const fb = (meosFenceBlocks(doc) || []).find(b => L >= b.open && L < b.close); if (fb) L = fb.close; while (L + 1 < doc.lineCount && /^\s*<!--\s*Mew!FC\b/.test(doc.lineAt(L + 1).text)) L++; }   /* ★v5.1.1290(俊克 1289 バグ1「閉じている時に🚦が下に漏れ出ている」= UFC(線・閉じの帯)まで越えて帯の外へ書いていた)→ 越えるのは見出しの FC だけ */
     const old = meosSigList(doc).filter(q => q.k === k && (k === 'C' || (k === 'P' ? q.n === key : q.name.slice(0, 2) === key))).map(q => q.line); if (L >= 0 && old.length === 1 && old[0] === L + 1) return;
     for (let q = old.length - 1; q >= 0; q--) { const i = old[q], we = new vscode.WorkspaceEdit(); we.delete(doc.uri, new vscode.Range(i, 0, Math.min(i + 1, doc.lineCount), 0)); await run(we, i, -1); if (i <= L) L--; }
@@ -9503,7 +9503,8 @@ async function meosShelfTidy(ed) {
     await meosShelfEditNoHist(ed, () => vscode.workspace.applyEdit(we), from, -(to - from));
     meosDbg('[shelf] 一時の棚が' + tmp.length + 'つ見えている→ 行' + (h + 1) + 'の点線を消した(残す= 行' + (keep + 1) + ')'); }
 }
-async function meosShelfEditNoHist(ed, fn, at, delta) { const thaw = meosShelfHistFreeze(ed); try { await fn(); } catch (_) { } await new Promise(r => setTimeout(r, 40)); thaw(); meosShelfHistShift(ed, at, delta); }
+let _meosOwnEdit = 0;   // v5.1.1490: MeOS が自分で書いている間(🚦・棚・▦ の線)= 人の編集に数えない
+async function meosShelfEditNoHist(ed, fn, at, delta) { const thaw = meosShelfHistFreeze(ed); _meosOwnEdit++; try { await fn(); } catch (_) { } try { await new Promise(r => setTimeout(r, 40)); } finally { _meosOwnEdit--; } thaw(); meosShelfHistShift(ed, at, delta); }
 function meosShelfHistShift(ed, at, delta) { try { const h = meDockHistoryForEditor(ed); if (!h || !Array.isArray(h.stack) || !delta) return;
     h.stack = h.stack.map(v => { if (typeof v !== 'number') return v; if (delta > 0) return v >= at ? v + delta : v; const n = -delta; return v >= at + n ? v - n : (v >= at ? at : v); }); } catch (_) { } }
 function meosShelfTravelFromDock(go) {   // v5.1.999: Me Dock の TOP / EOF も棚の旅= 着地の近くに棚・元の一時の点線(画面に見えていた棚)は片付ける
@@ -26370,12 +26371,15 @@ function startMeVisit(document, id) {
     if (_meVisit === visit && !visit.counted) { visit.counted = true; bumpMeAccess(document, visit.id); try { postFixedWorkingTocSnapshot(); } catch (_) {} try { for (const ed of vscode.window.visibleTextEditors) if (ed.document.uri.toString() === visit.uri) refresh(ed); } catch (_) {} /* v5.1.1489: 分銅の字も今の数に */ } // v0.9.955: 計上後にピンを即更新(タイマー発火はスナップショットを呼ばないため表示が遅れていた)
   }, ME_DWELL_MS);
 }
+function meosEditIsHuman(e, ed) { const cs = e.contentChanges || []; return cs.some(c => { const t = String(c.text || ''); if (t.indexOf('\ud83d\udea6m') >= 0) return false; const a = c.range.start.line - 1, b = Math.max(c.range.end.line, c.range.start.line + t.split('\n').length - 1) + 1; return (ed.selections || [ed.selection]).some(q => q.active.line >= a && q.active.line <= b); }); }
 function noteMeEditForAccess(e) {
   try {
     if (!_meVisit || _meVisit.counted) return;
     const ed = vscode.window.activeTextEditor;
     if (!ed || !e || e.document !== ed.document) return;
     if (ed.document.uri.toString() !== _meVisit.uri) return;
+    // ★v5.1.1490(俊克 1489 バグ1「リンクで膜へ飛んだ瞬間に分銅が+1」= ログ: 着地の0.9秒後に MeOS が🚦C を書き、それを編集と数えていた): 数えるのは人の編集だけ= MeOS が書いている間・🚦の行・カーソルの近くでない変更(時計の書き換え等)は数えない
+    if (_meosOwnEdit > 0 || !meosEditIsHuman(e, ed)) return;
     _meVisit.counted = true;
     if (_meVisitTimer) { clearTimeout(_meVisitTimer); _meVisitTimer = null; }
     bumpMeAccess(ed.document, _meVisit.id);

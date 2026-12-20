@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1490 (2026-12-20)
+- Fixed: following a link into a membrane raised its access weight at once. MeOS writes its own "last place" mark about a second after you land, and that was counted as an edit of yours. Only your own edits count now, or a stay of 10 seconds.
+
 ### v5.1.1489 (2026-12-20)
 - Fixed: deleting a row in a table membrane could add one `<!-- Mew!FC not -->` line per table row, because the closing line of the membrane was counted as a comment line of the table.
 - Changed: when the caret leaves a table whose comment lines are all `not`, those lines are removed. They carry no setting.
