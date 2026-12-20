@@ -9221,7 +9221,7 @@ function meosTcwCellObj(blk, L, ln, t, j) {   // 行 ln の j 番目のセル(�
 function meosCellEditClose() { const c = _meosCellEdit; _meosCellEdit = null; if (!c) return; meosCellEditRedraw(c); try { if (meDockPanel) meDockPanel.webview.postMessage({ type: 'stopMenuClose' }); } catch (_) { } }
 async function meosCellEditOpen(editor, cell, prevSel) { try {
   const doc = editor.document; meosCellEditClose(); try { meosStopMenuClose(); } catch (_) { }
-  const me = { id: Date.now(), uri: doc.uri.toString(), line: cell.line, text: cell.text, j: cell.j, cms: cell.cms, blk: cell.blk, col: editor.viewColumn, sel: prevSel, k0: cell.k0, ks: cell.ks, vs: cell.vs }; _meosCellEdit = me;
+  const me = { id: Date.now(), uri: doc.uri.toString(), line: cell.line, text: cell.text, j: cell.j, cms: cell.cms, blk: cell.blk, col: editor.viewColumn, sel: prevSel, k0: cell.k0, ks: cell.ks, vs: cell.vs }; _meosCellEdit = me; try { const q = meosTblCellAt(doc, cell.line, 0, cell.j); if (q) meosTblLastPut(q); } catch (_) { }   /* v5.1.1485: 吹き出しで直したセルも「最後に居たセル」 */
   try { meosApplyTableCellWrapDecorations(editor); } catch (_) { }   // v5.1.1457: 赤い枠を出す
   let dock = false; try { const o = meosDockTiles(); dock = !!(meDockPanel && meDockPanel.visible && (meDockPanel.viewColumn || 0) > (editor.viewColumn || 1) && !meosDockLocked(o) && !meosDockCrypt(o)); } catch (_) { }
   meosDbg('[cellEdit] 開く 行=' + (cell.line + 1) + ' セル=' + (cell.j + 1) + ' 幅=' + cell.cols + ' 吹き出し=' + (dock ? 'Me Dock' : '入力欄') + ' 字=' + JSON.stringify(cell.shown).slice(0, 80));
@@ -9389,6 +9389,7 @@ function meosCellInMove(dir) { const ed = vscode.window.activeTextEditor, ci = _
 // {* ▲mCN=cell_edit *}
 let _meosTblPrev = { uri: '', ln: -1 }, _meosTblBusy = false, _meosTblLast = { uri: '', ln: -1 };
 async function meosTblBtnSync(ed, kind) {
+  if (ed && ed.document && ed.document.languageId === 'markdown' && ed.selections.length === 1) meosTblNote(ed, kind);   // v5.1.1485: 表で最後に居たセル
   if (_meosTblBusy || !ed || !ed.document || ed.document.languageId !== 'markdown' || ed.selections.length !== 1) return;
   const doc = ed.document, uri = doc.uri.toString(), ln = ed.selection.active.line, prev = _meosTblPrev.uri === uri ? _meosTblPrev.ln : -1; _meosTblPrev = { uri, ln };
   if (MEOS_RELEASE_PHASE < 3 || _meosShelfWarping) return;
@@ -34757,7 +34758,7 @@ const MEOS_SHELF_TIPS = {
   ctxR: '**Right brain** — your last place in the right cerebral cortex band.', hipR: '**Right hippocampus** — your last place in the right hippocampus band.',
   '<': 'Back', '>': 'Forward',
   te: '**👁 The lines stay visible.** Click to hide them while the caret is outside the table.', th: '**👁 The lines are hidden while the caret is outside the table.** Click to keep them visible.',   /* v5.1.1482 */
-  tl: '**🔗 Copy a link to this table** — paste it anywhere, then Cmd+click it to warp back here. The link finds the table by its name (tCN=…), so rename the table before you copy.',   /* v5.1.1481 */
+  tl: '**🔗 Copy a link to this table** — paste it anywhere, then Cmd+click it to warp back to the cell where you were last. The link finds the table by its name (tCN=…), so rename the table before you copy.',   /* v5.1.1481 */
   tu: '**Table → plain text** — for a paste that became a table by mistake. Brings back the text as it was pasted; otherwise removes the bars (cells are separated by tabs). Cmd+Z = the table again.',   /* v5.1.1478 */
   sig: '**🚦 You were here** — a bookmark in this puzzle membrane. It stays put; delete the dotted line to move it.\n\n- Click: to the next 🚥 relay point (none: to the opening ▼).\n- The letter and the P label on ▲ bring you back here.',   /* v5.1.1252 */
   p: '**📌 / ↩** — to the pinned file; from inside it, back to the file you came from.',   /* ★v5.1.1226(俊克 1225 改良3「Me Dock や mGATE のように各ピースに tip」) */
@@ -43793,9 +43794,24 @@ async function meosTblEnsure(ed, z, hid) { const doc = ed.document, o = doc.line
 async function meosTblSyncName(ed, z, from) { const doc = ed.document, to = from === z.o ? z.c : z.o, a = meosTblInfo(doc.lineAt(from).text, true), t = doc.lineAt(to).text, b = meosTblInfo(t, true); if (!a || !b || !a.name || !b.name || a.name === b.name) return; const at = meosTblNameCol(t), we = new vscode.WorkspaceEdit(); we.replace(doc.uri, new vscode.Range(to, at, to, at + b.name.length), a.name); await vscode.workspace.applyEdit(we); meosDbg('[tblZone] 名前を揃えた 行' + (to + 1) + ' ' + b.name + ' → ' + a.name); }
 async function meosTblCopyLink(ed, z) { const doc = ed.document, n = await meosTblEnsure(ed, z);
   const name = meosTblInfo(n).name, t = meosMeLinkText(doc, name); await vscode.env.clipboard.writeText(t); _meosMeLinkCopied = t; meosDbg('[meLink] 表のリンクをコピー ' + t); vscode.window.setStatusBarMessage('MeOS: 🔗 link to the table “' + name + '” copied — paste it into any file and Cmd+click to warp here', 5000); try { meosShelfPaint(ed); } catch (_) { } }
+// ★v5.1.1485(俊克 12.20 am11:32 改良1「表の中から別のところに移動した時に、リンクボタンで、最後に居たセルに着地するようにしようよ」):
+//   表の名前ごとに [開始線からの行の段差, 何番目のセル, セルの字の頭から何字目, 時刻] を覚える(閉じても残る・300個まで)。中身の字は控えない・暗号の入口の文書は閉じるまで。
+//   マウスで押した・字を打った= すぐ覚える。矢印などの移動= 0.7秒居たら覚える(Cmd+↓ や ↓ で通り抜けた行は数えない)。マウスで外を押した時は、居たセルをその場で覚える
+const MEOS_TBL_LAST_KEY = 'meosTblLast'; let _meosTblLastMem = null, _meosTblLastT = null, _meosTblPend = null, _meosTblPendT = null;
+function meosTblLastMap() { if (_meosTblLastMem) return _meosTblLastMem; let o = null; try { o = extensionContext && extensionContext.globalState.get(MEOS_TBL_LAST_KEY); } catch (_) { } return (_meosTblLastMem = (o && typeof o === 'object') ? Object.assign({}, o) : {}); }
+function meosTblLastPut(p) { const m = meosTblLastMap(); m[p.nm] = [p.r, p.j, p.off, Date.now()]; if (p.vault) (meosTblLastPut.v = meosTblLastPut.v || new Set()).add(p.nm); const ks = Object.keys(m); if (ks.length > 300) { ks.sort((a, b) => m[a][3] - m[b][3]); for (const k of ks.slice(0, ks.length - 300)) delete m[k]; }
+  clearTimeout(_meosTblLastT); _meosTblLastT = setTimeout(() => { try { const o = {}, v = meosTblLastPut.v; for (const k of Object.keys(m)) if (!v || !v.has(k)) o[k] = m[k]; if (extensionContext) extensionContext.globalState.update(MEOS_TBL_LAST_KEY, o); } catch (_) { } }, 1200); }
+function meosTblCellAt(doc, ln, ch, j0) { const t = doc.lineAt(ln).text; if (!meosIsTableLine(t) || meosIsTableSeparator(meosSplitTableRow(t))) return null; const z = meosTblZone(doc, ln), nm = z ? (meosTblInfo(doc.lineAt(z.o).text) || {}).name : ''; if (!nm) return null;
+  const j = j0 == null ? meosTcwPipeCell(t, ch) : j0, ps = meosRowPipePositions(t), at = j < 0 ? 0 : ps[j] + 1 + /^\s*/.exec(t.slice(ps[j] + 1, ps[j + 1]))[0].length; return { nm, r: ln - z.o, j, off: j0 == null ? Math.max(0, ch - at) : 0, vault: doc.uri.scheme !== 'file' }; }
+function meosTblNote(ed, kind) { try { const doc = ed.document, uri = doc.uri.toString(), M = kind === vscode.TextEditorSelectionChangeKind.Mouse, p = _meosTblPend; if (p && M) meosTblLastPut(p); clearTimeout(_meosTblPendT); _meosTblPend = null;
+    const a = ed.selection.active, prev = meosTblNote.p; meosTblNote.p = { uri, ver: doc.version, ln: a.line }; if (!ed.selection.isEmpty) return; const jp = _meosEdgeLand; if (!M && jp && jp.uri === uri && jp.ver === doc.version && jp.line === a.line && jp.ch === a.character) return;   /* Cmd+↑/↓ で表の端に止まっただけ= 居た事にしない */ const q = meosTblCellAt(doc, a.line, a.character); if (!q) return;
+    if (M || (prev && prev.uri === uri && prev.ver !== doc.version && prev.ln === a.line)) { meosTblLastPut(q); return; }
+    _meosTblPend = q; _meosTblPendT = setTimeout(() => { if (_meosTblPend === q) { _meosTblPend = null; meosTblLastPut(q); } }, 700); } catch (_) { } }
+function meosTblLastPos(doc, o) { try { const z = meosTblZone(doc, o), nm = z && (meosTblInfo(doc.lineAt(z.o).text) || {}).name, r = nm ? meosTblLastMap()[nm] : null; if (!r) return null; let l = Math.min(z.o + r[0], z.c - 1); while (l > z.o && !meosIsTableLine(doc.lineAt(l).text)) l--; if (l <= z.o) return null;
+    const t = doc.lineAt(l).text, ps = meosRowPipePositions(t); if (r[1] < 0 || ps.length < 2) return new vscode.Position(l, Math.min(r[2], t.length)); const j = Math.min(r[1], ps.length - 2), s = t.slice(ps[j] + 1, ps[j + 1]), tr = s.trim(), lead = tr ? s.indexOf(tr) : Math.min(1, s.length); return new vscode.Position(l, ps[j] + 1 + lead + Math.min(r[2], tr.length)); } catch (_) { return null; } }
 async function meosTblLand(ed, o) { const nm = (meosTblInfo(ed.document.lineAt(o).text) || {}).name; try { await vscode.commands.executeCommand('editor.unfold', { levels: 20, direction: 'up', selectionLines: [o] }); } catch (_) { }   // 表へ着地= 開始線の次の行(線の上だと Raw に開く)
   await new Promise(r => setTimeout(r, 60)); { const q = nm ? meosTblFind(ed.document, nm) : -1; if (q >= 0) o = q; }   // 離れた表の ▦ の仮の線が、この間に消えて行がずれる→ 名前で引き直す
-  const l = Math.min(ed.document.lineCount - 1, o + 1), c = Math.min(2, ed.document.lineAt(l).text.length), r = new vscode.Range(l, c, l, c); ed.selection = new vscode.Selection(l, c, l, c); ed.revealRange(r, vscode.TextEditorRevealType.InCenter); meosDbg('[meLink] 表へ着地 行' + (l + 1)); }
+  const lp = meosTblLastPos(ed.document, o), l = lp ? lp.line : Math.min(ed.document.lineCount - 1, o + 1), c = lp ? lp.character : Math.min(2, ed.document.lineAt(l).text.length), r = new vscode.Range(l, c, l, c); ed.selection = new vscode.Selection(l, c, l, c); ed.revealRange(r, vscode.TextEditorRevealType.InCenter); meosDbg('[meLink] 表へ着地 行' + (l + 1) + (lp ? ' 最後に居たセル' : '')); }
 // 表膜をコピーして貼った= 同じ名前が2つ→ 貼った方に新しいTS(膜と同じ約束・切り取って貼ったなら触らない)
 async function meosTblRestampPasted(ed, from, to) { const doc = ed.document, jobs = [], full = meosDocText(doc); if (full.indexOf('tCN=') < 0) return; const taken = new Set();
   for (let i = from; i <= to && i < doc.lineCount; i++) { const t = doc.lineAt(i).text, n = meosTblInfo(t); if (!n || !n.name || meosFenceLines(doc).has(i)) continue; let cnt = 0; for (let p = full.indexOf('tCN=' + n.name); p >= 0; p = full.indexOf('tCN=' + n.name, p + 1)) { const q = meosTblInfo(doc.lineAt(doc.positionAt(p).line).text); if (q && q.name === n.name) cnt++; } if (cnt < 2) continue;
@@ -44804,10 +44820,12 @@ function meosOptJumpOn() { try { return extensionContext.globalState.get('fmtOpt
 function meosSelNextHead(ed, to) { const doc = ed.document, n = doc.lineCount; let l = to + 1;
   for (; l < n; l++) { const t = doc.lineAt(l).text, m = meosTblMark(t); if (m === 1) break; if (m === -1 || /^\s*<!--\s*Mew!FC\b/.test(t) || meosRuleHidden(ed, l)) continue; break; }
   if (l >= n) return n - 1 > to ? new vscode.Position(n - 1, doc.lineAt(n - 1).text.length) : null; if (l === to + 1 && meosRuleHidden(ed, l)) return null; return new vscode.Position(l, 0); }
+let _meosEdgeLand = null;   // v5.1.1485: Cmd+↑/↓ で着いた所
 let _meosSelHead = null;   // 今の選択の端が「次の行頭」に伸ばした物なら、元の止まった行= もう一度押した時は、そこから数える(止まる所は前と同じ)
 async function meosMembraneEdge(down, sel) {
   const ed = vscode.window.activeTextEditor, native = down ? (sel ? 'cursorBottomSelect' : 'cursorBottom') : (sel ? 'cursorTopSelect' : 'cursorTop');
   const _to = (p) => { if (sel && down) { const q = meosSelNextHead(ed, p.line); if (q) { _meosSelHead = { uri: ed.document.uri.toString(), ver: ed.document.version, line: q.line, ch: q.character, from: p.line }; p = q; } }
+    _meosEdgeLand = { uri: ed.document.uri.toString(), ver: ed.document.version, line: p.line, ch: p.character };
     ed.selection = new vscode.Selection(sel ? ed.selection.anchor : p, p); ed.revealRange(new vscode.Range(p, p), vscode.TextEditorRevealType.InCenterIfOutsideViewport); };
   try {
     if (ed && meosIsProseDoc(ed.document) && ed.selections.length === 1) {
