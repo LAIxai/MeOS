@@ -4,6 +4,13 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1488 (2026-12-20)
+- Changed: the fold state of a table is now written on its closing line: `-.t⊖-` when folded, `-.t⊕-` when open. The opening line is always `-t.-`. Tables folded by v5.1.1487 (`-t⊖-`) are still read, and are rewritten the next time you fold or open them.
+- Changed: a folded table shows ▼▲, a table icon (not a button), its name, and a link button, so you can copy the link without opening the table. The dash-dot line is not drawn while it is folded.
+- Changed: on membranes with an outer line, the access weight and the link button moved from the inner line to the outer line, so they stay visible when the membrane is folded. The toolbar now appears on two dotted lines outside the outer line. Membranes without an outer line are unchanged.
+- Fixed: the grid of a folded table could be drawn over the folded line and the line below it when long wrapped paragraphs were on screen.
+- Fixed: when a comment made the opening line of a table wrap, its buttons did not react and the line opened as text instead.
+
 ### v5.1.1487 (2026-12-20)
 - Added: table membranes fold. ▼ on the opening line or ▲ on the closing line folds the table into a single line with its name; on the folded line ▼ opens it at the top and ▲ at the bottom. The state is kept in the text (`-t⊖-`), so a folded table stays folded when you reopen the file. Following a link to a folded table opens it.
 
