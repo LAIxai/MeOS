@@ -9,7 +9,7 @@ stub.workspace.getConfiguration=()=>({get:(k,d)=>(k in CFG?CFG[k]:d),inspect:(k)
 stub.WorkspaceEdit=class{constructor(){this.edits=[];}replace(u,r,t){this.edits.push({r,t});}insert(u,p,t){this.edits.push({p,t});}delete(u,r){this.edits.push({r,t:''});}};
 const o=Module._load; Module._load=function(r){if(r==='vscode')return stub;return o.apply(this,arguments);};
 const T='/tmp/ce_'+process.pid+'.js';
-fs.writeFileSync(T, fs.readFileSync(path.join(SRC,'extension.js'),'utf8')+'\nmodule.exports.__t={meosTcwSpreadX,meosTcwXAt,meosTcwSegStarts,meosTcwRowsOf,meosTcwCellAt,meosFenceWrapColumn,meosTcwCompactLines,meosCellEditDone,meosTcwLayout,meosTcwWidth,setCE:(v)=>{_meosCellEdit=v;},meosCellInEnter,meosCellInCaretXY,meosCellInOffAt,meosCellInHit,meosCellInSpan,meosCellInOpt,meosCellInOnChange,meosCellInMove,getCI:()=>_meosCellIn,setCI:(v)=>{_meosCellIn=v;},meosCellVMergeHead,meosCellClickAt,meosCellInOnSel,setVirt:(u,s)=>{_meosTcwVirtual.set(u,s);},setWys:(v)=>{_meosWys=v;},getHold:()=>_meosTcwHold,meosTcwPipeSpacers,meosRowPipePositions,meosCellInPad};\n');
+fs.writeFileSync(T, fs.readFileSync(path.join(SRC,'extension.js'),'utf8')+'\nmodule.exports.__t={meosCellInView,meosCellInTidy,meosTcwHeadOf,meosTcwCmdZones,meosCellInSpan,meosTcwSpreadX,meosTcwXAt,meosTcwSegStarts,meosTcwRowsOf,meosTcwCellAt,meosFenceWrapColumn,meosTcwCompactLines,meosCellEditDone,meosTcwLayout,meosTcwWidth,setCE:(v)=>{_meosCellEdit=v;},meosCellInEnter,meosCellInCaretXY,meosCellInOffAt,meosCellInHit,meosCellInSpan,meosCellInOpt,meosCellInOnChange,meosCellInMove,getCI:()=>_meosCellIn,setCI:(v)=>{_meosCellIn=v;},meosCellVMergeHead,meosCellClickAt,meosCellInOnSel,setVirt:(u,s)=>{_meosTcwVirtual.set(u,s);},setWys:(v)=>{_meosWys=v;},getHold:()=>_meosTcwHold,meosTcwPipeSpacers,meosRowPipePositions,meosCellInPad};\n');
 const X=require(T).__t; fs.unlinkSync(T);
 let ng=0;const ok=(b,m,x)=>{console.log((b?'  ok  ':' NG   ')+m);if(!b){ng++;if(x!==undefined)console.log(x);}};
 function mkdoc(lines){const cur=lines.slice();return {cur,uri:{toString:()=>'file:///ce.md',fsPath:'/ce.md',scheme:'file'},languageId:'markdown',get lineCount(){return cur.length;},lineAt:(n)=>({text:cur[n],range:new stub.Range(n,0,n,cur[n].length)}),getText:()=>cur.join('\n')};}
@@ -78,7 +78,7 @@ function mkdoc(lines){const cur=lines.slice();return {cur,uri:{toString:()=>'fil
    ok(X.meosCellInEnter(E4,4,0,back),'行5の1列目でその場で直す姿に入る');
    const s2=PS(2,3); E4._sel=s2; X.meosCellInOnSel({kind:stub.TextEditorSelectionChangeKind.Mouse},E4,s2);
    await new Promise(r=>setTimeout(r,30));
-   const inT=E4.selection.active.line>=0&&E4.selection.active.line<=4; ok(!X.getCI()&&!inT,'直している間に結合の行を押す→ 表の外を押した扱いにしない(カーソルを表の中に残さない)',[X.getCI()&&X.getCI().line,E4.selection.active.line]);
+   ok(X.getCI()&&X.getCI().line===2&&X.getCI().sig==='🤝→','直している間に結合の行を押す→ 結合のセルをその場で開く(v5.1.1493)',X.getCI()&&X.getCI().line);
    X.setCI(null); X.setCE(null); }
  { // v5.1.1458: 短い行の右のセル・詰め物で縦線を揃える・古い選択の知らせ
    const sl0=['| 項目 | 内容 | 状態 | 備考 |','|:-|:-|:-:|-:|','| 短い | あ | ✅ | 1 |','| 長い | セルの中で何度も折り返す長い文です。字を足していくと下へ伸びます。 | 試験中 | 下へ伸びる |'], sl=X.meosTcwCompactLines(sl0,50)||sl0;
@@ -104,5 +104,23 @@ function mkdoc(lines){const cur=lines.slice();return {cur,uri:{toString:()=>'fil
    for (let r=0;r<st.length;r++) { const a=st[r], b=r+1<st.length?st[r+1]:t.length, sp=X.meosTcwSpreadX(t.slice(a,b),P,50); const at=[]; let q=0; for (let c=a;c<b;c+=(t.codePointAt(c)>0xffff?2:1)) at.push([c, sp?sp.xs[q++]:X.meosTcwWidth(t.slice(a,c))]);
      for (let k=0;k<4;k++) { const mid=P[k]+L9.c[k]/2+1.5, hit=at.reduce((m,z)=>Math.abs(z[1]-mid)<Math.abs(m[1]-mid)?z:m), c=X.meosTcwCellAt(d,3,hit[0]); if(!c||c.j!==k) bad.push([r,k,c&&c.j,mid,hit]); } }
    ok(bad.length===0,'★1492 どの段のどのセルを押しても、見えているセルが開く',JSON.stringify(bad)); }
+ { // v5.1.1493: 命令のあるセルもその場で・直せるのは数字と字だけ
+   const eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b), v=X.meosCellInView('<!--🤝→2-->横に',false);
+   ok(v.text==='🤝→2 横に'&&v.cmd==='🤝→','★1493 結合の見せ方= 🤝→2 横に',v.text);
+   const rt=[]; for(let d=0;d<=v.text.length;d++){const o=v.toRaw(d); if(v.snap(o,o)!==o) rt.push([d,o]);} ok(!rt.length,'見せた字のどこを押しても直せる所へ着く',rt);
+   const dg='<!--🤝→'.length; ok(v.toD(dg+1)==='🤝→2'.length&&v.snap(dg+2,dg+1)==='<!--🤝→2-->'.length&&v.snap('<!--🤝→2-->'.length-1,'<!--🤝→2-->'.length)===dg+1,'数字の右から→で字の頭へ・字の頭から←で数字の右へ',[v.snap(dg+2,dg+1),v.snap(10,11)]);
+   ok(v.snap(dg-1,dg)===dg,'数字の左から←= 動かない(記号に入らない)');
+   const c=X.meosCellInView('<!--Σ↑-->600',true); ok(c.text==='Σ↑'&&c.home==='<!--Σ↑'.length,'計算= 結果は見せず、数字を打つ所から始まる',[c.text,c.home]);
+   ok(X.meosCellInTidy('<!--🤝→３-->x','<!--🤝→2-->x')==='<!--🤝→3-->x'&&X.meosCellInTidy('<!--🤝→1-->x','<!--🤝→2-->x')==='x'&&X.meosCellInTidy('<!--🤝→-->x','<!--🤝→2-->x')==='<!--🤝→2-->x'&&X.meosCellInTidy('<!--Σ↑3-->6','<!--Σ↑-->6')==='<!--Σ↑3-->6','抜ける時の後始末= 全角→半角・1は解く・空は元の数');
+   const l=X.meosTcwCompactLines(['| 項目 | 内容 | 状態 | 備考 |','|-|-|-|-:|','| <!--🤝→2-->横に2列つないだセル。項目と内容の2列にまたがる長い見出しです。 | | ⏳ | 横結合 |','| 上の段 | セルの中で何度も折り返す長い文です。縦の結合の隣にあります。 | <!--🤝↓2-->縦に2行つないだセル | 上 |','| 下の段 | 短い文 | | 下 |'],50), d=mkdoc(l.concat(['','後'])), L=X.meosTcwLayout(l,50,true); let bad=[];
+   for (const i of [2,3,4]) { const t=l[i], st=X.meosTcwSegStarts(t,50), P=L.rows[i].P; if (st.length<2) continue; for (let r=0;r<st.length;r++) { const at=[]; const a=st[r], b=r+1<st.length?st[r+1]:t.length; for(let q=a;q<b;q++) at.push([q,X.meosTcwXAt(t,50,P,q).x]); for (let k=0;k<4;k++) { const mid=P[k]+L.c[k]/2+1.5, hit=at.reduce((m,z)=>Math.abs(z[1]-mid)<Math.abs(m[1]-mid)?z:m), h=X.meosTcwHeadOf(L,i,k), c=X.meosTcwCellAt(d,i,hit[0]); if(!c||c.j!==h.k||c.line!==h.i) bad.push([i,r,k,c&&[c.line,c.j]]); } } }
+   ok(!bad.length,'★1493 結合の行= 見えているセル(覆われた所は頭)が開く',JSON.stringify(bad));
+   const PS=(a,c2)=>{const p=new stub.Position(a,c2);return new stub.Selection(p,p);}; const E={document:d,viewColumn:1,_sel:PS(6,0),get selection(){return this._sel;},set selection(v2){this._sel=v2;},get selections(){return [this._sel];},visibleRanges:[{start:{line:0}}],revealRange(){},edit(f){f({replace:(r,t)=>ed.push({r,t}),insert:(p,t)=>ed.push({p,t})});return Promise.resolve(true);}}; let ed=[]; stub.window.visibleTextEditors=[E];
+   ok(X.meosCellInEnter(E,2,0,PS(6,0))&&X.getCI().sig==='🤝→','結合のセルをその場で開く'); const ci=X.getCI(), w0=L.c.slice(), n=d.cur[2].indexOf('2');
+   ok(E._sel.isEmpty,'結合のセル= 字を選ばずに開く(打っても字が消えない)');
+   const chg=(a,del,txt)=>{const was=d.cur[2]; d.cur[2]=was.slice(0,a)+txt+was.slice(a+del); ed=[]; X.meosCellInOnChange({document:d,reason:undefined,contentChanges:[{range:new stub.Range(2,a,2,a+del),text:txt}]}); return ed;};
+   ok(!chg(n,1,'3').length&&ci.text===d.cur[2],'2→3 は通る'); ok(!chg(n,1,'').length,'数字を消した途中も通る'); chg(n,0,'2');
+   const good=d.cur[2], e1=chg(n-1,1,''); ok(e1.length===1&&e1[0].t===good,'矢印を消す= 戻す',e1.map(z=>z.t&&z.t.slice(0,20)));
+   await new Promise(q=>setTimeout(q,5)); X.setCI(null); }
  console.log(ng?('NG '+ng+' 件'):'全項目 PASS'); process.exit(ng?1:0);
 })();

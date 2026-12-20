@@ -4,6 +4,14 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1493 (2026-12-20)
+- New: the table menu (▾ next to the table button) can put a calculation into the cell at the cursor: "Sum the cells above", "Sum the cells to the left", "Multiply the 2 cells to the left", and "Remove the calculation". There is no need to remember how the marks are written.
+- Changed: in WYSIWYW (👁️✏️), every cell is now edited in place, including merged cells, the other cells of their rows, and cells with a calculation. The command shows in a short form such as `🤝→2` or `Σ↑`; only its number and the cell's text can be changed, so the mark cannot be broken. The table keeps its shape while you type the number and changes when you leave the cell. The Me Dock balloon is still available with "MeOS: Toggle Table Cell Editing".
+- Changed: the merge button and the row and column items of the table menu now work on the cell you are editing.
+- Fixed: in a row with a merged cell, clicking a cell to its right could open the wrong cell.
+- Fixed: a short table row with commands could take two lines after saving and leave a blank gap under the table.
+- Fixed: one Undo after leaving a cell now takes back the edit itself, not only the re-packing of the table.
+
 ### v5.1.1492 (2026-12-20)
 - Fixed: in WYSIWYW (👁️✏️), clicking another cell while editing one still turned the whole table raw. The caret is moved out of the table and into the new cell, and the late notice of the first move was read as a click outside the table. It is now ignored until the caret has arrived in the new cell.
 - Fixed: in a row with several lines, clicking the lower part of a cell could open the cell to its left. The hidden source text of short lines is now spread out under the drawn cells, so the click lands in the cell you see.
