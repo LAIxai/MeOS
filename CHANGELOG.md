@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1486 (2026-12-20)
+- Added: a C button on table membranes. It takes you back to the cell where you were last, for example after jumping to the top or bottom of the table with Cmd+↑/↓.
+
 ### v5.1.1485 (2026-12-20)
 - Added: a link to a table now lands on the cell where you were last, at the same character. Each table remembers its own cell, also after VSCodium is restarted. Rows you only pass through with the arrow keys are not counted. Only positions are stored, never the text of the table.
 
