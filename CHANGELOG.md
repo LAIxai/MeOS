@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1491 (2026-12-20)
+- Changed: after you click a link to a membrane or a table, the Back button returns to the line where the caret was before the click. It used to return to the line of the link, which then opened as raw text.
+
 ### v5.1.1490 (2026-12-20)
 - Fixed: following a link into a membrane raised its access weight at once. MeOS writes its own "last place" mark about a second after you land, and that was counted as an edit of yours. Only your own edits count now, or a stay of 10 seconds.
 

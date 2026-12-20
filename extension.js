@@ -9462,9 +9462,14 @@ async function meosTblBtnSync(ed, kind, act) {
     _meosTblLast = { uri, ln: at }; meosShelfPaint(ed); meosDbg('[tblBtn] 表に' + (below ? '下' : '上') + 'から入った→ 行' + (at + 1) + ' に表の札の線(▦)');
   } catch (e) { meosDbg('[tblBtn] err ' + (e && e.message)); } finally { try { if (prev >= 0 && prev !== ln && ed.selection.isEmpty && !(await meosFcNotTidy(ed, prev)) && prev > 0) await meosFcNotTidy(ed, prev - 1); } catch (_) { } /* v5.1.1489: 表を出た= 置き石(not)だけの群を片付ける。prev-1= 仮の▦の線を消した分のずれ */ try { _meosTblPrev = { uri, ln: ed.selection.active.line }; } catch (_) { } _meosTblBusy = false; } }   // ★v5.1.1101(1100 バグ1「上から入った時は出ても駄目」= 上に線を足すとカーソルが1行下へずれ、その知らせは作業中で捨てられ前の行の控えが古いまま→↑で線に乗っても「動いていない」に見えた): 終わりに今の行を控え直す
 let _meosShelfRuleClickT = null;
+// ★v5.1.1491(俊克 1490 改良1「リンクで飛んで戻るボタンで戻ると、文字カーソルがクリックした行に移って Raw になる→ 元居た行に戻るべき」): リンクを押すと VS Code がカーソルをその行へ移す→ 飛ぶ前に、押す前の所へ戻す(履歴の出発点も元居た行になる)
+let _meosClickFrom = null;
+function meosLinkClickBack(ed) { try { const c = _meosClickFrom; _meosClickFrom = null; if (!c || !ed || c.ed !== ed || ed.document.uri.toString() !== c.uri || Date.now() - c.at > 1500) return false;
+    const a = ed.selection.active, n = c.now.active, w = c.was; if (a.line !== n.line || a.character !== n.character || w.active.line === a.line || w.active.line >= ed.document.lineCount) return false;
+    const p = new vscode.Position(w.active.line, Math.min(w.active.character, ed.document.lineAt(w.active.line).text.length)); ed.selection = new vscode.Selection(p, p); meosDbg('[meLink] 出発点= 押す前の行' + (p.line + 1) + '(押した行' + (n.line + 1) + ')'); return true; } catch (_) { return false; } }
 const _meosShelfPrevSel = new WeakMap();   // v5.1.1292: 線を押す前のカーソル(棚を出したら戻す)
 function meosShelfOnRuleClick(e) { try {
-    const ed = e && e.textEditor; let _was = null; if (ed && e.selections) { _was = _meosShelfPrevSel.get(ed) || null; _meosShelfPrevSel.set(ed, { uri: ed.document.uri.toString(), ver: ed.document.version, sel: e.selections[0] }); }
+    const ed = e && e.textEditor; let _was = null; if (ed && e.selections) { _was = _meosShelfPrevSel.get(ed) || null; _meosShelfPrevSel.set(ed, { uri: ed.document.uri.toString(), ver: ed.document.version, sel: e.selections[0] }); if (e.kind === vscode.TextEditorSelectionChangeKind.Mouse) _meosClickFrom = _was && _was.sel && _was.uri === ed.document.uri.toString() && e.selections.length === 1 ? { ed, uri: _was.uri, was: _was.sel, now: e.selections[0], at: Date.now() } : null; }
     if (!ed || !ed.document || ed.document.languageId !== 'markdown' || e.kind !== vscode.TextEditorSelectionChangeKind.Mouse || e.selections.length !== 1 || !e.selections[0].isEmpty) return;
     const doc = ed.document, i = e.selections[0].active.line, c = e.selections[0].active.character;
     if (!meosShelfIsRule(doc, i)) return; { const _d = meosStopBtnSpots(doc, i); if (_d && ((_d.del > 0 && c === _d.del) || (_d.lk > 0 && c === _d.lk))) return; if (meosShelfBtns(doc, i).some(b => b.key === 'x' && b.col === c)) return; }   // v5.1.1266: ×を押した= 片付け/棚足しはしない
@@ -33272,6 +33277,7 @@ function meDockHistoryForEditor(editor) {
 function meDockCurrentLineIndex(editor) {
   return editor && editor.selection ? editor.selection.active.line : -1;
 }
+let _meosLinkLandUntil = 0;   // ★v5.1.1491: リンクで飛んだ着地は、出発点と同じ画面でも積む= 戻るボタンは必ず出発点へ(画面の中の移動は積まない決め 1124 は、リンクには当てない)
 function pushMeDockLineHistory(editor, lineNo0) {
   if (meDockSuppressHistory) return;
   if (!editor || typeof lineNo0 !== 'number' || lineNo0 < 0) return;
@@ -33283,7 +33289,7 @@ function pushMeDockLineHistory(editor, lineNo0) {
   // Insert the new point immediately after the current index.
   if (h.index >= 0 && h.stack[h.index] === lineNo0) return;
   // ★v5.1.1124(俊克 12.04 pm05:15 改良1「戻る/進むボタンの履歴は、一画面内の移動は、記録しないようにしよう」): 今の履歴の行と行き先が両方とも画面に見えている= 同じ画面の中の移動→ 積まずに今の履歴の行を置き換える
-  try { const cur = h.index >= 0 ? h.stack[h.index] : -1, vis = (l) => (editor.visibleRanges || []).some(r => l >= r.start.line && l <= r.end.line); if (cur >= 0 && vis(cur) && vis(lineNo0)) { h.stack[h.index] = lineNo0; return; } } catch (_) { }
+  try { const cur = h.index >= 0 ? h.stack[h.index] : -1, vis = (l) => (editor.visibleRanges || []).some(r => l >= r.start.line && l <= r.end.line); if (Date.now() > _meosLinkLandUntil && cur >= 0 && vis(cur) && vis(lineNo0)) { h.stack[h.index] = lineNo0; return; } } catch (_) { }
 
   const insertAt = Math.max(0, h.index + 1);
 
@@ -43855,7 +43861,7 @@ function meosTblLastPos(doc, o) { try { const z = meosTblZone(doc, o), nm = z &&
     const t = doc.lineAt(l).text, ps = meosRowPipePositions(t); if (r[1] < 0 || ps.length < 2) return new vscode.Position(l, Math.min(r[2], t.length)); const j = Math.min(r[1], ps.length - 2), s = t.slice(ps[j] + 1, ps[j + 1]), tr = s.trim(), lead = tr ? s.indexOf(tr) : Math.min(1, s.length); return new vscode.Position(l, ps[j] + 1 + lead + Math.min(r[2], tr.length)); } catch (_) { return null; } }
 async function meosTblLand(ed, o, near) { const nm = (meosTblInfo(ed.document.lineAt(o).text) || {}).name; try { await vscode.commands.executeCommand('editor.unfold', { levels: 20, direction: 'up', selectionLines: [o] }); } catch (_) { }   // 表へ着地= 開始線の次の行(線の上だと Raw に開く)
   await new Promise(r => setTimeout(r, 60)); { const q = nm ? meosTblFind(ed.document, nm) : -1; if (q >= 0) o = q; }   // 離れた表の ▦ の仮の線が、この間に消えて行がずれる→ 名前で引き直す
-  const lp = meosTblLastPos(ed.document, o), l = lp ? lp.line : Math.min(ed.document.lineCount - 1, o + 1), c = lp ? lp.character : Math.min(2, ed.document.lineAt(l).text.length), r = new vscode.Range(l, c, l, c); ed.selection = new vscode.Selection(l, c, l, c); ed.revealRange(r, near ? vscode.TextEditorRevealType.InCenterIfOutsideViewport : vscode.TextEditorRevealType.InCenter); meosDbg('[meLink] 表へ着地 行' + (l + 1) + (lp ? ' 最後に居たセル' : '')); }
+  const lp = meosTblLastPos(ed.document, o), l = lp ? lp.line : Math.min(ed.document.lineCount - 1, o + 1), c = lp ? lp.character : Math.min(2, ed.document.lineAt(l).text.length), r = new vscode.Range(l, c, l, c); if (!near) { try { pushMeDockLineHistory(ed, l); updateMeDockMode(); } catch (_) { } }   /* v5.1.1491: 着地も積む= 戻るで出発点へ */ ed.selection = new vscode.Selection(l, c, l, c); ed.revealRange(r, near ? vscode.TextEditorRevealType.InCenterIfOutsideViewport : vscode.TextEditorRevealType.InCenter); meosDbg('[meLink] 表へ着地 行' + (l + 1) + (lp ? ' 最後に居たセル' : '')); }
 // 表膜をコピーして貼った= 同じ名前が2つ→ 貼った方に新しいTS(膜と同じ約束・切り取って貼ったなら触らない)
 async function meosTblRestampPasted(ed, from, to) { const doc = ed.document, jobs = [], full = meosDocText(doc); if (full.indexOf('tCN=') < 0) return; const taken = new Set();
   for (let i = from; i <= to && i < doc.lineCount; i++) { const t = doc.lineAt(i).text, n = meosTblInfo(t); if (!n || !n.name || meosFenceLines(doc).has(i)) continue; let cnt = 0; for (let p = full.indexOf('tCN=' + n.name); p >= 0; p = full.indexOf('tCN=' + n.name, p + 1)) { const q = meosTblInfo(doc.lineAt(doc.positionAt(p).line).text); if (q && q.name === n.name) cnt++; } if (cnt < 2) continue;
@@ -51688,13 +51694,13 @@ function activate(context) {
   }));
   context.subscriptions.push(vscode.commands.registerCommand('laiMembrane.jumpMeLink', (name) => {
     try {
-      const ed = vscode.window.activeTextEditor; if (!ed) return;
+      const ed = vscode.window.activeTextEditor; if (!ed) return; meosLinkClickBack(ed); try { pushMeDockLineHistory(ed, ed.selection.active.line); } catch (_) { } _meosLinkLandUntil = Date.now() + 1500;   // v5.1.1491
       { const fm = meosFileMeParse(name); if (fm) { meosJumpFileMe(ed, fm.file, fm.name); return; } }   // ★v5.1.1340: [膜名](ファイル#膜名)= ファイル越し
       const line = meosFindMembraneLineByName(ed.document, name);
       // v4.0.27(俊克「戻る手段がない」): 飛ぶ前に**発射地点を履歴へ積む**(膜名ジャンプ tryActivateSelectedNameJump と同じ流儀)。
       // これで Me Dock の履歴◀で元の場所へ戻れる=リンクが片道切符でなくなる(帰りの第一歩・恒久のバックリンクは段階C)。
       if (line >= 0) { try { pushMeDockLineHistory(ed, ed.selection.active.line); } catch (_) {} if (meosTblInfo(ed.document.lineAt(line).text)) { meosTblLand(ed, line); return; } }   // v5.1.1481: 表
-      if (line >= 0) { const p = new vscode.Position(line, 0); ed.selection = new vscode.Selection(p, p); ed.revealRange(new vscode.Range(p, p), vscode.TextEditorRevealType.InCenter); }
+      if (line >= 0) { const p = new vscode.Position(line, 0); ed.selection = new vscode.Selection(p, p); ed.revealRange(new vscode.Range(p, p), vscode.TextEditorRevealType.InCenter); pushMeDockLineHistory(ed, line); updateMeDockMode(); }
       else vscode.window.showInformationMessage('MeOS: membrane not found: ' + name);
     } catch (_) {}
   }));
