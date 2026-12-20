@@ -4,6 +4,11 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1483 (2026-12-20)
+- Changed: the hidden lines of a table membrane are now `Mew!FC` lines and fold away, so no blank rows remain around the table. They unfold while the caret is inside the table. Lines hidden by v5.1.1482 (`_t._`) are converted when the caret leaves the table.
+- Changed: Cmd+↑/↓ stops at the hidden lines of a table membrane too.
+- Note: if the built-in Markdown Language Features extension is enabled, the closing line is not folded, because the two fold ranges would collide and fold the whole table.
+
 ### v5.1.1482 (2026-12-20)
 - Added: an eye button on table membranes. Open eye: the two lines stay visible. Slashed eye: the lines are hidden while the caret is outside the table. The choice is kept for each table in the text (`-t.-` / `_t._`).
 - Added: Cmd+↑/↓ now stops at the lines of a table membrane. Hidden lines do not stop it from outside.
