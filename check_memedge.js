@@ -127,7 +127,7 @@ const ddoc={uri:{toString:()=>'file:///d.md',fsPath:'/d.md',scheme:'file'},langu
 (async () => { const ed={document:ddoc,selection:new stub.Selection(new stub.Position(3,1),new stub.Position(3,1)),selections:[1],revealRange(){},viewColumn:1};
   stub.window.activeTextEditor=ed; stub.window.showTextDocument=()=>Promise.resolve(); const at=()=>ed.selection.active.line;
   await T.meosOptJump(true); await T.meosOptJump(true); await T.meosOptJump(true); const way=[at()];
-  ok(JSON.stringify(way)==='[8]'&&T.trail().at&&T.trail().at.line===8,'v5.1.994: Opt+↓ 3回= 二重線の内側を渡って8行で止まる・着地点だけ控える(足跡は積まない)',[way,T.trail()]);
+  ok(JSON.stringify(way)==='[11]'&&T.trail().at&&T.trail().at.line===11,'v5.1.994/1489: Opt+↓ 3回= 二重線の内側を渡り、本物の線が尽きたらファイルの尻(11行)へ・着地点だけ控える(足跡は積まない)',[way,T.trail()]);
   ed.selection=new stub.Selection(new stub.Position(3,0),new stub.Position(3,0)); T.meosOptTrailOnSel({textEditor:ed}); ok(!('stack' in T.trail()),'v5.1.994: U-turn の足跡は無い',T.trail());
   console.log(ng?'NG '+ng:'全項目 PASS(Opt ジャンプ後)'); })();
 ok(T.meosMemEdgeAt(Q,false)===0,'`…` の中の♥は膜の行でない',T.meosMemEdgeAt(Q,false));

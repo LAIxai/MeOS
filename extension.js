@@ -9460,7 +9460,7 @@ async function meosTblBtnSync(ed, kind, act) {
     const at = below ? tail + 1 : tb.start, ind = (doc.lineAt(tb.start).text.match(/^\s*/) || [''])[0], last = at >= doc.lineCount;
     await meosShelfEditNoHist(ed, () => ed.edit(eb => { if (last) eb.insert(doc.lineAt(doc.lineCount - 1).range.end, '\n' + ind + MEOS_TBL_BTN_LINE); else eb.insert(new vscode.Position(at, 0), ind + MEOS_TBL_BTN_LINE + '\n'); }), at, 1);
     _meosTblLast = { uri, ln: at }; meosShelfPaint(ed); meosDbg('[tblBtn] 表に' + (below ? '下' : '上') + 'から入った→ 行' + (at + 1) + ' に表の札の線(▦)');
-  } catch (e) { meosDbg('[tblBtn] err ' + (e && e.message)); } finally { try { _meosTblPrev = { uri, ln: ed.selection.active.line }; } catch (_) { } _meosTblBusy = false; } }   // ★v5.1.1101(1100 バグ1「上から入った時は出ても駄目」= 上に線を足すとカーソルが1行下へずれ、その知らせは作業中で捨てられ前の行の控えが古いまま→↑で線に乗っても「動いていない」に見えた): 終わりに今の行を控え直す
+  } catch (e) { meosDbg('[tblBtn] err ' + (e && e.message)); } finally { try { if (prev >= 0 && prev !== ln && ed.selection.isEmpty && !(await meosFcNotTidy(ed, prev)) && prev > 0) await meosFcNotTidy(ed, prev - 1); } catch (_) { } /* v5.1.1489: 表を出た= 置き石(not)だけの群を片付ける。prev-1= 仮の▦の線を消した分のずれ */ try { _meosTblPrev = { uri, ln: ed.selection.active.line }; } catch (_) { } _meosTblBusy = false; } }   // ★v5.1.1101(1100 バグ1「上から入った時は出ても駄目」= 上に線を足すとカーソルが1行下へずれ、その知らせは作業中で捨てられ前の行の控えが古いまま→↑で線に乗っても「動いていない」に見えた): 終わりに今の行を控え直す
 let _meosShelfRuleClickT = null;
 const _meosShelfPrevSel = new WeakMap();   // v5.1.1292: 線を押す前のカーソル(棚を出したら戻す)
 function meosShelfOnRuleClick(e) { try {
@@ -26367,7 +26367,7 @@ function startMeVisit(document, id) {
   _meVisit = { uri: uri, id: id, counted: false };
   const visit = _meVisit;
   _meVisitTimer = setTimeout(() => {
-    if (_meVisit === visit && !visit.counted) { visit.counted = true; bumpMeAccess(document, visit.id); try { postFixedWorkingTocSnapshot(); } catch (_) {} } // v0.9.955: 計上後にピンを即更新(タイマー発火はスナップショットを呼ばないため表示が遅れていた)
+    if (_meVisit === visit && !visit.counted) { visit.counted = true; bumpMeAccess(document, visit.id); try { postFixedWorkingTocSnapshot(); } catch (_) {} try { for (const ed of vscode.window.visibleTextEditors) if (ed.document.uri.toString() === visit.uri) refresh(ed); } catch (_) {} /* v5.1.1489: 分銅の字も今の数に */ } // v0.9.955: 計上後にピンを即更新(タイマー発火はスナップショットを呼ばないため表示が遅れていた)
   }, ME_DWELL_MS);
 }
 function noteMeEditForAccess(e) {
@@ -26395,7 +26395,7 @@ let _metaFolding = false; // v0.9.966: メタ膜フォールド中の再入防�
 function recordMeCursor(editor) {
   if (!editor || !editor.document || !editor.selection) return;
   let pair = null; try { pair = findCurrentPair(editor); } catch (_) { pair = null; }
-  if (!pair) return;
+  if (!pair) { if (_meVisit) { if (_meVisitTimer) { clearTimeout(_meVisitTimer); _meVisitTimer = null; } _meVisit = null; } return; }   // ★v5.1.1489(俊克 1488 バグ2「何度ジャンプして10秒以上居ても重みが1のまま」): 膜の外に出ても訪問が終わらず、戻っても「同じ訪問の続き」で数えていなかった→ 外に出たら訪問を終える
   const id = String(pair.id || '').trim();
   if (!id) return;
   // v0.9.954: 膜に入ったら訪問開始(計上は編集 OR 10秒滞在の時のみ)。
@@ -44834,11 +44834,17 @@ function meosDoubleRuleTarget(doc, cur, down, ed) {
 }
 // ★v5.1.939(俊克 11.27 pm00:19「Cmd+Shift+↑/↓ で選べるように、Opt+Shift+↑/↓ で選択範囲を選べるように」): sel= 錨は動かさず、着く所は Opt+↑/↓ と同じ(二重線の次の行)。
 //   選ぶ時は足跡を積まない(U-turn はカーソルを動かす= 選択を壊す)。Jump でない時の Opt+Shift+↑/↓ は VSCodium 本来の「行を上/下に複製」のまま(鍵の when で分ける)
+// ★v5.1.1489(俊克 1488 改良1「二重実線がまったくないと飛ばない→ ファイルの頭と尻には、仮想の二重実線があるものとしよう」): 本物の線はもう無い時、頭= 1行目 / 尻= 最後の行へ。
+//   控えの膜(mMETA)の中と、畳んで隠れた行には着かない(その手前の見える行へ)。もうそこに居たら動かない(-1)
+function meosOptFileEdge(ed, down) { try { const doc = ed.document, N = doc.lineCount, dir = down ? -1 : 1; let i = down ? N - 1 : 0; const metas = collectPairs(doc, { excludeIndex: false }).filter(p => isMetaMembraneId(p.id));
+    for (let moved = true; moved && i >= 0 && i < N;) { moved = false; const m = metas.find(p => i >= p.start && i <= p.end); if (m) { i = down ? m.start - 1 : m.end + 1; moved = true; } else if (meosRuleHidden(ed, i)) { i += dir; moved = true; } }
+    const a = ed.selection.active; return i < 0 || i >= N || (down ? i < a.line : i > a.line) || (i === a.line && a.character === (down ? doc.lineAt(i).text.length : 0)) ? -1 : i; } catch (_) { return -1; } }
 async function meosOptJump(down, sel) {
   const ed = vscode.window.activeTextEditor;
   try {
     if (ed && meosIsProseDoc(ed.document) && ed.selections.length === 1) {
-      const to = meosDoubleRuleTarget(ed.document, ed.selection.active.line, down, ed);   // v5.1.938: 膜の端でなく二重線
+      let to = meosDoubleRuleTarget(ed.document, ed.selection.active.line, down, ed);   // v5.1.938: 膜の端でなく二重線
+      if (to < 0) to = meosOptFileEdge(ed, down);   // v5.1.1489
       if (to >= 0) { const p = new vscode.Position(to, down ? ed.document.lineAt(to).text.length : 0);   // v5.1.940: ↓は線の前の行の末尾・↑は線の次の行の頭(Cmd+↑/↓ と同じ)
         if (sel) ed.selection = new vscode.Selection(ed.selection.anchor, p);
         else { _meosOptTrail.uri = ed.document.uri.toString(); meosOptTrailLanded(p); ed.selection = new vscode.Selection(p, p); }
@@ -47252,9 +47258,12 @@ async function meosSyncFcFoldForCursor(editor) {
     //   ★★→ v4.2.46 と**同じ物差し**にする= 望む姿(it.open)と今の姿(終わりthat見えているか)を
     //     突き合わせ、違う所だけ打つ。2本の道that同じ答えを出すので、どちらthat先でも同じ所へ落ち着く。
     //   ★覚えは**打った後に揃えるだけ**(決めるのには使わない)。
-    const _isOpenNow47 = (it) => _visible(it.end);                     // 終わりthat見えている= 開いている
+    const _isOpenNow47 = (it) => _visible(it.end) || _visible(it.head + 1);   /* v5.1.1489: 長い塊(_endVis と同じ物差し) */                     // 終わりthat見えている= 開いている
     const _toOpen47 = _shape.filter(it => it.hasRange && it.open && _visible(it.head) && !_isOpenNow47(it) && !(it.b.open != null && meosMemRecentlyFolded(it.b.open))).map(it => it.head);   // v5.1.648: 今しがた畳んだ膜のFCは開けない
-    const _toFold47 = _shape.filter(it => it.hasRange && !it.open && _visible(it.head) && _isOpenNow47(it) && !meosFcRecentlyFolded(it.head)).map(it => it.head);
+    const _toFold47 = _shape.filter(it => it.hasRange && !it.open && _visible(it.head) && _isOpenNow47(it) && !meosFcRecentlyFolded(it.head)).map(it => it.head)
+    // ★v5.1.1489(俊克 1488 バグ1 の続き): 表が一画面より長いと、カーソルが外に居る時は群の頭がいつも画面の外= 頭が見えるのを待つと永久に畳まれない。
+    //   → カーソルが中に居て開けていた表の群(_meosFcOpenSet)は、出た時に畳む。カーソルが画面の中に在る時だけ(VS Code は畳んだ後にカーソルを見せに行く= 画面の外だと飛ぶ)
+    if (_visible(line)) for (const it of _shape) if (it.hasRange && !it.open && it.b.open == null && !it.b.rule3 && !it.b.tblBig && _meosFcOpenSet.has(it.b.start) && !_visible(it.head) && it.end - it.head > 1 && !_toFold47.includes(it.head) && !meosFcRecentlyFolded(it.head) && meosIsTableLine(editor.document.lineAt(Math.max(0, it.head - (meosTblMark(editor.document.lineAt(it.head).text) === -1 ? 1 : 0))).text)) _toFold47.push(it.head);
     if (_toOpen47.length) { try { meosDbg('[fcOne] 開ける ' + _toOpen47.map(x => x + 1).join(',')); } catch (_) { } try { for (const _h of _toOpen47) _meosFoldedAt48.delete(_h); } catch (_) { } await unfold(_toOpen47); }
     if (_toFold47.length) { try { meosDbg('[fcOne] 畳む ' + _toFold47.map(x => x + 1).join(',')); } catch (_) { } for (const h of _toFold47) meosFcNoteFolded(h); await fold(_toFold47); }
     try { _meosFcOpenSet.clear(); for (const it of _shape) if (it.hasRange && it.open) _meosFcOpenSet.add(it.b.start); } catch (_) { }
@@ -47507,7 +47516,7 @@ async function meosAutoFoldSpecLines(editor, force) {
     //   ★畳むのは「開いていると分かっている物」だけ= 既に畳まれた物へ fold を打たない
     //     (v4.0.188 の「内側that無いと外側=膜を畳む」事故を原理的に起こさない)。
     _shape46 = meosFcFoldShape(editor.document, _cur).filter(it => it.hasRange && it.b.fc);
-    const _endVis = (it) => it.b.organBig ? _vis(it.head + 1) : _vis(it.end);   /* v5.1.1175: 器官の帯の頭は3本目= 直ぐ下(中身の1行目)が見えていれば開いている */   // v5.1.1112: 閉じた器官の帯は長い= 終わりは画面の外でも、頭の下が見えていれば開いている
+    const _endVis = (it) => it.b.organBig ? _vis(it.head + 1) : _vis(it.end) || _vis(it.head + 1);   /* ★v5.1.1489(俊克 1488 バグ1「短い表の FC は消えるのに長いと消えない= トリガーが起動しないんじゃないか」): 頭と終わりが同時に画面に入らない長い塊は、いつまでも畳まれなかった→ 頭の直ぐ下が見えていれば開いている */   /* v5.1.1175: 器官の帯の頭は3本目= 直ぐ下(中身の1行目)が見えていれば開いている */   // v5.1.1112: 閉じた器官の帯は長い= 終わりは画面の外でも、頭の下が見えていれば開いている
     _open46 = _shape46.filter(it => it.open && _vis(it.head) && !_endVis(it) && !(it.b.open != null && meosMemRecentlyFolded(it.b.open))).map(it => it.head);   // 開けるべきなのに畳んである / ★v5.1.650(俊克 am02:23「▲で閉じようとすると、まだ直ぐに展開される」= ログ [fcOpen] 170167 を開ける): 648 は個別の道(fcOne)だけ塞いだ。一括の道も今しがた畳んだ膜のFCは開けない(門番は両側に・v4.0.466 と同じ教訓)
     heads = _shape46
       .filter(it => !it.open && _vis(it.head) && _endVis(it) && !meosFcRecentlyFolded(it.head))     // 畳むべきなのに開いている
@@ -47523,7 +47532,7 @@ async function meosAutoFoldSpecLines(editor, force) {
       if (_all.length) {
         const _o = _all.filter(it => it.open).length;
         const _rf = _all.filter(it => meosFcRecentlyFolded(it.head)).length;
-        const _nv = _all.filter(it => !(_vis2(it.head) && _vis2(it.end))).length;
+        const _nv = _all.filter(it => !(_vis2(it.head) && (_vis2(it.end) || _vis2(it.head + 1)))).length;
         meosFoldWhy('畳む相手that無い 塊=' + _all.length + ' 開けたい=' + _o + ' 今しがた畳んだ=' + _rf
           + ' 画面外=' + _nv + ' カーソル行=' + (editor.selection.active.line + 1));
       } else meosFoldWhy('FCの塊that1つも無い カーソル行=' + (editor.selection.active.line + 1));
@@ -48426,8 +48435,15 @@ function meosCheckStampWatch(editor) {
 //     → **本文行が空になった時**も、消したと見なす（②を待たない）。
 let _meosOrphanFcBusy = false;
 function meosFcSpecRun(doc, ln) {                 // lnから下へ続くFC行の枚数
-  let n = 0; while (ln + n < doc.lineCount && meosIsSpecLine(doc.lineAt(ln + n).text)) n++; return n;
+  let n = 0; while (ln + n < doc.lineCount && meosFcIsRowSpec(doc.lineAt(ln + n).text)) n++; return n;
 }
+// ★v5.1.1489(俊克 1488 バグ1「80行の表の下に FC not が81枚」): 表膜の線(-t.-/-.t⊕-)と罫線は、行ごとの指定ではない= 枚数に数えない・持ち主を失った物として消さない
+function meosFcIsRowSpec(t) { return meosIsBoundSpecLine(t) && !meosTblMark(t); }
+// 置き石(not)だけの群= 何も指定していない→ 群の終わりを返す(無ければ -1)
+function meosFcOnlyNotEnd(doc, fc0) { let i = fc0; for (; i < doc.lineCount; i++) { const t = doc.lineAt(i).text; if (!meosFcIsRowSpec(t)) break; const p = meosSpecLinePayloads(t); if (!p || !p.length || !p.every(x => MEOS_SPEC_LINE_NONE_RE.test(String(x && x.text != null ? x.text : x).trim()))) return -1; } return i > fc0 ? i - 1 : -1; }
+async function meosFcNotTidy(ed, ln) { try { const doc = ed.document; if (!(ln >= 0 && ln < doc.lineCount)) return false; let k = ln; while (k > 0 && meosFcIsRowSpec(doc.lineAt(k).text)) k--; if (k > 0 && meosTblMark(doc.lineAt(k).text) === -1) k--; if (!meosIsTableLine(doc.lineAt(k).text)) return false;
+    const b = meosTableBlockRange(doc, k); if (!b || meosFenceLines(doc).has(b.start)) return false; let f = b.end + 1; if (f < doc.lineCount && meosTblMark(doc.lineAt(f).text) === -1) f++; const e = meosFcOnlyNotEnd(doc, f), c = ed.selection.active.line; if (e < 0 || (c >= b.start && c <= e)) return false;
+    const we = new vscode.WorkspaceEdit(); we.delete(doc.uri, e + 1 < doc.lineCount ? new vscode.Range(f, 0, e + 1, 0) : new vscode.Range(f - 1, doc.lineAt(f - 1).text.length, e, doc.lineAt(e).text.length)); await vscode.workspace.applyEdit(we); meosDbg('[fcRepair] 表を出た→ 置き石だけの群を消した ' + (f + 1) + '..' + (e + 1)); return true; } catch (e) { meosDbg('[fcRepair] not err ' + (e && e.message)); return false; } }
 function meosFcBlockAt(doc, ln) {
   try { if (ln < 0 || ln >= doc.lineCount || !meosFcIsBlockLine(doc.lineAt(ln).text)) return null;
         const L = meosDocLines(doc); return meosTableBlockFor(L, ln) || meosListBlockFor(L, ln); } catch (_) { return null; }
@@ -48436,7 +48452,7 @@ function meosFcBlockAt(doc, ln) {
 function meosFcRepairPlan(doc, P) {
   try {
     if (P < 0 || P >= doc.lineCount) return null;
-    const specHere = meosIsSpecLine(doc.lineAt(P).text);
+    const specHere = meosFcIsRowSpec(doc.lineAt(P).text);   // v5.1.1489: 表膜の線・罫線は行の指定でない
     // v4.0.330: 膜のバッジ行は**本文行の指定ではない**(塊ぜんぶの名札)ので、道連れにしない。
     if (specHere && meosIsPairBadgeSpec(doc.lineAt(P).text)) return null;
     // ★消えた位置が群の途中のこともある（FC行を抜いた時）ので、まず群を遡って持ち主を見に行く。
@@ -48448,7 +48464,7 @@ function meosFcRepairPlan(doc, P) {
       if (P > 0 && meosFcIsBlockLine(doc.lineAt(P - 1).text)) return null;
       return { del: { from: P, to: P + meosFcSpecRun(doc, P) - 1 } };  // 持ち主を失った群ごと
     }
-    const fc0 = blk.end + 1;                                       // ─ 表/箇条書き ─
+    let fc0 = blk.end + 1; if (fc0 < doc.lineCount && meosTblMark(doc.lineAt(fc0).text) === -1) fc0++;   // ─ 表/箇条書き ─ v5.1.1489: 表膜の閉じ線は飛ばす
     const nFc = meosFcSpecRun(doc, fc0), nBody = blk.end - blk.start + 1;
     if (!nFc) return null;                                         // 群が無い(元から/全部消した)なら触らない
     if (nFc > nBody) {                                             // 行が減った= その位置の枚数だけ抜く

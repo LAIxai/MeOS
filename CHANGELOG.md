@@ -4,6 +4,13 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1489 (2026-12-20)
+- Fixed: deleting a row in a table membrane could add one `<!-- Mew!FC not -->` line per table row, because the closing line of the membrane was counted as a comment line of the table.
+- Changed: when the caret leaves a table whose comment lines are all `not`, those lines are removed. They carry no setting.
+- Fixed: the `Mew!FC` lines under a table did not fold again when there were more of them than fit on one screen. They now fold when the caret leaves the table.
+- Changed: Opt+↑/↓ treats the top and the bottom of the file as if a double line were there, so it also works in a file without any double line.
+- Fixed: the access weight of a membrane stayed at 1. Leaving a membrane did not end the visit, so coming back was not counted. The number on the weight is now redrawn as soon as it changes.
+
 ### v5.1.1488 (2026-12-20)
 - Changed: the fold state of a table is now written on its closing line: `-.t⊖-` when folded, `-.t⊕-` when open. The opening line is always `-t.-`. Tables folded by v5.1.1487 (`-t⊖-`) are still read, and are rewritten the next time you fold or open them.
 - Changed: a folded table shows ▼▲, a table icon (not a button), its name, and a link button, so you can copy the link without opening the table. The dash-dot line is not drawn while it is folded.
