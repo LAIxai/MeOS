@@ -4,6 +4,12 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1481 (2026-12-20)
+- Added: table membranes now have a name with a timestamp, and an optional comment: `<!-- Mew!UFC -t.- tCN=table_20261220S092920JST // comment -->`. The name is shown in grey next to the line; click it to edit. Search for `tCN=` to list your tables. The closing line stays plain.
+- Added: a link button on table membranes. It copies a link to the table; paste it anywhere and Cmd+click it to come back to the table.
+- Changed: the table button now adds the two lines whenever the table has none: a new empty table, a table made from a selection, or an existing table. Cmd+Z undoes it in one step. If you removed the lines with × and the table is unchanged, the same name comes back (while the window is open).
+- Changed: when you copy and paste a table membrane, the pasted one gets a new timestamp, so links stay unique.
+
 ### v5.1.1480 (2026-12-19)
 - Added: table membranes. Two quiet lines, `<!-- Mew!UFC -t.- -->` and `<!-- Mew!UFC -.t- -->`, mark where a table begins and ends. MeOS draws them when a paste becomes a table, and when you press the U-turn button. While the caret is inside, the lines carry the buttons: table, U-turn and × (× removes the two lines and keeps the contents).
 - Changed: the U-turn button now selects the restored text, and the table button stays. Edit the text without the bars, then press the table button to make it a table again. Separate the cells with a tab or two spaces. If nothing was changed, the same table comes back.
