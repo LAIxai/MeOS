@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1487 (2026-12-20)
+- Added: table membranes fold. ▼ on the opening line or ▲ on the closing line folds the table into a single line with its name; on the folded line ▼ opens it at the top and ▲ at the bottom. The state is kept in the text (`-t⊖-`), so a folded table stays folded when you reopen the file. Following a link to a folded table opens it.
+
 ### v5.1.1486 (2026-12-20)
 - Added: a C button on table membranes. It takes you back to the cell where you were last, for example after jumping to the top or bottom of the table with Cmd+↑/↓.
 
