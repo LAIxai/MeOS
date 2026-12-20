@@ -833,7 +833,7 @@ nothing is proprietary. Open it in MeOS and the comments disappear: you read pro
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/hero/v3.1-table-calc.png" alt="Spreadsheet totals with no cell addresses — the formula is one HTML comment, the result is plain text" width="58%"><br>
-  <sub><b>NEW in v3.1 — spreadsheet totals without cell addresses.</b> Sum and product by <b>direction</b>, not coordinates: <code>&lt;!--Σ↑--&gt;</code> sums the column above, <code>&lt;!--Π←2--&gt;</code> multiplies the two cells to the left. No <code>SUM</code>, no <code>B2:B4</code>. The formula hides in a comment; the result stays plain text in the cell, so it reads on GitHub and with grep — all in the <b>main editor</b>, not a preview.</sub>
+  <sub><b>NEW in v3.1 — spreadsheet totals without cell addresses.</b> Sum and product by <b>direction</b>, not coordinates: <code>&lt;!--Σ↑--&gt;</code> sums the column above, <code>&lt;!--✖←2--&gt;</code> multiplies the two cells to the left. No <code>SUM</code>, no <code>B2:B4</code>. The formula hides in a comment; the result stays plain text in the cell, so it reads on GitHub and with grep — all in the <b>main editor</b>, not a preview.</sub>
 </p>
 
 <p align="center">

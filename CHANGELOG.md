@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1494 (2026-12-20)
+- Changed: the sign for multiplication in a table is now ✖, e.g. `<!--✖←2-->`. You can also type `×`, `x`, `*` or the emoji ✖️; it becomes ✖ when the table is formatted or saved, or when you leave the cell. Tables that already use `Π` keep calculating and are not rewritten; while you edit such a cell it shows ✖.
+
 ### v5.1.1493 (2026-12-20)
 - New: the table menu (▾ next to the table button) can put a calculation into the cell at the cursor: "Sum the cells above", "Sum the cells to the left", "Multiply the 2 cells to the left", and "Remove the calculation". There is no need to remember how the marks are written.
 - Changed: in WYSIWYW (👁️✏️), every cell is now edited in place, including merged cells, the other cells of their rows, and cells with a calculation. The command shows in a short form such as `🤝→2` or `Σ↑`; only its number and the cell's text can be changed, so the mark cannot be broken. The table keeps its shape while you type the number and changes when you leave the cell. The Me Dock balloon is still available with "MeOS: Toggle Table Cell Editing".

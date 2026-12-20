@@ -9,7 +9,7 @@ stub.workspace.getConfiguration=()=>({get:(k,d)=>(k in CFG?CFG[k]:d),inspect:(k)
 stub.WorkspaceEdit=class{constructor(){this.edits=[];}replace(u,r,t){this.edits.push({r,t});}insert(u,p,t){this.edits.push({p,t});}delete(u,r){this.edits.push({r,t:''});}};
 const o=Module._load; Module._load=function(r){if(r==='vscode')return stub;return o.apply(this,arguments);};
 const T='/tmp/ce_'+process.pid+'.js';
-fs.writeFileSync(T, fs.readFileSync(path.join(SRC,'extension.js'),'utf8')+'\nmodule.exports.__t={meosCellInView,meosCellInTidy,meosTcwHeadOf,meosTcwCmdZones,meosCellInSpan,meosTcwSpreadX,meosTcwXAt,meosTcwSegStarts,meosTcwRowsOf,meosTcwCellAt,meosFenceWrapColumn,meosTcwCompactLines,meosCellEditDone,meosTcwLayout,meosTcwWidth,setCE:(v)=>{_meosCellEdit=v;},meosCellInEnter,meosCellInCaretXY,meosCellInOffAt,meosCellInHit,meosCellInSpan,meosCellInOpt,meosCellInOnChange,meosCellInMove,getCI:()=>_meosCellIn,setCI:(v)=>{_meosCellIn=v;},meosCellVMergeHead,meosCellClickAt,meosCellInOnSel,setVirt:(u,s)=>{_meosTcwVirtual.set(u,s);},setWys:(v)=>{_meosWys=v;},getHold:()=>_meosTcwHold,meosTcwPipeSpacers,meosRowPipePositions,meosCellInPad};\n');
+fs.writeFileSync(T, fs.readFileSync(path.join(SRC,'extension.js'),'utf8')+'\nmodule.exports.__t={meosFormatTableLines,meosCalcMarker,meosStrWidth,meosCellInView,meosCellInTidy,meosTcwHeadOf,meosTcwCmdZones,meosCellInSpan,meosTcwSpreadX,meosTcwXAt,meosTcwSegStarts,meosTcwRowsOf,meosTcwCellAt,meosFenceWrapColumn,meosTcwCompactLines,meosCellEditDone,meosTcwLayout,meosTcwWidth,setCE:(v)=>{_meosCellEdit=v;},meosCellInEnter,meosCellInCaretXY,meosCellInOffAt,meosCellInHit,meosCellInSpan,meosCellInOpt,meosCellInOnChange,meosCellInMove,getCI:()=>_meosCellIn,setCI:(v)=>{_meosCellIn=v;},meosCellVMergeHead,meosCellClickAt,meosCellInOnSel,setVirt:(u,s)=>{_meosTcwVirtual.set(u,s);},setWys:(v)=>{_meosWys=v;},getHold:()=>_meosTcwHold,meosTcwPipeSpacers,meosRowPipePositions,meosCellInPad};\n');
 const X=require(T).__t; fs.unlinkSync(T);
 let ng=0;const ok=(b,m,x)=>{console.log((b?'  ok  ':' NG   ')+m);if(!b){ng++;if(x!==undefined)console.log(x);}};
 function mkdoc(lines){const cur=lines.slice();return {cur,uri:{toString:()=>'file:///ce.md',fsPath:'/ce.md',scheme:'file'},languageId:'markdown',get lineCount(){return cur.length;},lineAt:(n)=>({text:cur[n],range:new stub.Range(n,0,n,cur[n].length)}),getText:()=>cur.join('\n')};}
@@ -122,5 +122,14 @@ function mkdoc(lines){const cur=lines.slice();return {cur,uri:{toString:()=>'fil
    ok(!chg(n,1,'3').length&&ci.text===d.cur[2],'2→3 は通る'); ok(!chg(n,1,'').length,'数字を消した途中も通る'); chg(n,0,'2');
    const good=d.cur[2], e1=chg(n-1,1,''); ok(e1.length===1&&e1[0].t===good,'矢印を消す= 戻す',e1.map(z=>z.t&&z.t.slice(0,20)));
    await new Promise(q=>setTimeout(q,5)); X.setCI(null); }
+ { // v5.1.1494: ×→✖️
+   const M='\u2716', f=(y)=>(X.meosFormatTableLines(['| 単価 | 個数 | 金額 |','|-:|-:|-:|','| 120 | 3 | <!--'+y+'←2--> |'])||[])[2]||'';
+   for (const y of ['×','x','*',M,'\u2716\uFE0F']) ok(f(y).includes('<!--'+M+'←2-->360'),'★1494 '+y+' → ✖️ に変えて 360',f(y));
+   ok(f('Π').includes('<!--Π←2-->360'),'Π と書いた表は書き換えない・計算はする',f('Π'));
+   ok(f(M)===X.meosFormatTableLines(['| 単価 | 個数 | 金額 |','|-:|-:|-:|',f(M)])[2],'もう一度整形しても変わらない');
+   ok(f(M).replace(M,'Π')===f('Π'),'列の幅は Π の時と同じ',f(M));
+   for (const y of ['×','Π',M]) { const v=X.meosCellInView('<!--'+y+'←2-->360',true); ok(v.text===M+'←2'&&v.toRaw(v.text.length)===('<!--'+y+'←2').length,y+' のセルは ✖️←2 と見せ、末尾は数字の後ろ',[v.text,v.toRaw(v.text.length)]); }
+   ok(X.meosCellInTidy('<!--×←3-->360','<!--×←2-->360')==='<!--'+M+'←3-->360','セルを抜ける時も ✖️ に');
+   ok(X.meosCalcMarker('3 × 4')===null&&X.meosCalcMarker('<!--×-->')===null,'ふつうの × は計算にしない'); }
  console.log(ng?('NG '+ng+' 件'):'全項目 PASS'); process.exit(ng?1:0);
 })();
