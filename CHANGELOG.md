@@ -4,7 +4,11 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
-### v5.1.1520 (2026-12-21)
+### v5.1.1521 (2026-12-22)
+- New (tables, WYSIWYW): arrows can be combined. `ins←→` (or `ins<>`) inserts a column on both sides, `ins↓↑` a row above and below, and `ins←→2` two on each side.
+- Changed: after `ins`, the editor no longer closes `<` as `<>`, so `ins<` (left only) and `ins<>` (both sides) can be told apart.
+
+### v5.1.1520 (2026-12-22)
 - Changed (tables): after `ins→` / `ins↓` and Return, or after the two insert buttons, you stay in the cell where you were instead of jumping to the new one. Tab, Cmd+→ and Cmd+↓ still take you there.
 - Fixed (tables): `ins<` did nothing, because the editor closes `<` as `<>`.
 
