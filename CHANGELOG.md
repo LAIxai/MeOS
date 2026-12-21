@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1501 (2026-12-21)
+- Changed: the selection color on highlights, inline code and colored headings is now translucent, so a fully selected highlight no longer looks as if it had been given another color.
+- Fixed (menu bar, macOS): clicking the hint under the menu bar went through to the editor window behind it. A click now just hides the hint.
+
 ### v5.1.1500 (2026-12-21)
 - Changed: selected text on a blue, navy or light blue background is now orange with black letters, because the blue selection was hard to tell from the background.
 - Changed (menu bar, macOS): the hint under the menu bar now starts at the left edge of the MeOS item, has the mGATE logo at its left end, is pastel green, and blinks three times when it appears.

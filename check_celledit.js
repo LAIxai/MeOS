@@ -163,6 +163,8 @@ function mkdoc(lines){const cur=lines.slice();return {cur,uri:{toString:()=>'fil
    ok(ci(4,1)===true&&!ci(4,0)&&!ci(3,1),'青い枠= 最後のセルだけ'); stub.window.state={focused:false}; ok(!at(4,8),'ほかのアプリへ移ったら出さない'); stub.window.state=st0;
    const hs=fs.readFileSync(path.join(SRC,'helper','meos-helper.js'),'utf8'), src=hs.match(/const gateHintAt = [^\n]*/)[0], f=new Function('DO_LX','DO_LG','logoW',src+'\nreturn gateHintAt;')(6,44,20), sf={origin:{x:0,y:0},size:{width:1000,height:700}};
    const c1=f({x:500,y:698},sf,200,null), c2=f({x:5,y:698},sf,200,null), c3=f({x:960,y:698},sf,200,640); const al=new Function(hs.match(/const gateHintAlpha = [^\n]*/)[0]+'\nreturn gateHintAlpha;')(); let bl=0; for(let m=0,o=1;m<4000;m+=100){const v=al(m); if(v<1&&o===1)bl++; o=v;} ok(bl===3&&al(1600)===1,'★1500 3回点滅して止まる',bl);
+   const P=new Function(hs.match(/const gateHintPress = [^\n]*/)[0]+'\nreturn gateHintPress;')(), H={over:false,pr:false,dn:5};
+   ok(!P(H,false,true,6,false)&&!P(H,true,true,6,false)&&!P(H,true,false,6,false),'★1501 よそで押したまま来た・乗っただけでは消えない'); ok(P(H,true,true,6,false)&&!P(H,true,true,6,false)&&!P(H,true,false,6,false)&&P(H,true,false,7,false)&&P(H,true,false,7,true),'押した・素早い押し・届いた押し= 消す');
    ok(c1.x===518&&c1.top===694&&c2.x===23&&c3.x===796&&c3.top===636,'係= 左端を札のロゴの左端に・画面からはみ出さない・M が出ていればその下',[c1,c2,c3]); }
  console.log(ng?('NG '+ng+' 件'):'全項目 PASS'); process.exit(ng?1:0);
 })();
