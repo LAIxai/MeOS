@@ -4,6 +4,11 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1518 (2026-12-21)
+- New (tables): two buttons on the lines above and below a table insert a column to the right of, or a row below, the cell where you were last.
+- New (tables, WYSIWYW): type `ins→`, `ins←`, `ins↓` or `ins↑` at the end of a cell and leave it to insert a column or a row there. `ins→2` inserts two. The arrows can be typed as `>`, `<`, `v`, `^`.
+- Merged cells grow when something is inserted inside them, and counted formulas such as `Σ↑2` keep pointing at the same cells.
+
 ### v5.1.1517 (2026-12-21)
 - Changed (tables): in the last cell, Cmd+→ (Ctrl+→ on Windows/Linux) now adds a column on the right instead of a row. Tab still adds a row.
 - New (tables, WYSIWYW): while you edit a cell, Cmd+↓ / Cmd+↑ goes to the cell below / above, and Cmd+↓ in the bottom row adds a row. Outside a cell these keys keep their membrane jump.
