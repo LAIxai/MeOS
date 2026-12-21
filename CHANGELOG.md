@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1520 (2026-12-21)
+- Changed (tables): after `ins→` / `ins↓` and Return, or after the two insert buttons, you stay in the cell where you were instead of jumping to the new one. Tab, Cmd+→ and Cmd+↓ still take you there.
+- Fixed (tables): `ins<` did nothing, because the editor closes `<` as `<>`.
+
 ### v5.1.1519 (2026-12-21)
 - Changed (tables, WYSIWYW): when the text you type no longer fits its cell, an input box opens over the neighboring cells instead of breaking the text letter by letter. The table itself does not move while you type; it takes its new shape when you leave the cell.
 
