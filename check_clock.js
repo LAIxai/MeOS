@@ -1529,7 +1529,7 @@ console.log('\u246c \u23f0行も包みを消す(飾りの行は予定だけ)');
  const S=fs.readFileSync(path.join(SRC,'extension.js'),'utf8');
  ok(/badgeHide\.push\(new vscode\.Range\(i, 0, i, _p0\)\)/.test(S),
     '\u2605\u2605頭の包み(<!-- Mew!UFC )を消す', true);
- ok(/badgeHide\.push\(new vscode\.Range\(i, _k9, i, txt\.length\)\)/.test(S),
+ ok(/_hide07\(_k9, txt\.length\)/.test(S),
     '\u2605\u2605尾の包み( -->)を消す', true);
  ok(/if \(!(?:meosShowsRawLine\(editor, i\)|_rawHere)\) \{[^\n]*\n\s*const _p0/.test(S),   /* v4.2.494: _rawHere(一瞬の切替は受け取らない物差し)でもよい */
     '\u2605\u2605\u2605カーソルthat入った行では1文字も消さない(そこは直すための窓)', true);
