@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1513 (2026-12-21)
+- Changed (Shed Me): the 🚦 that marks your last place in the removed membrane goes with it. The 🚦 of a child membrane, of the brain bands, of a puzzle membrane or of the diary stays.
+
 ### v5.1.1512 (2026-12-21)
 - Changed (clocks): after a click on ⧉ the green ✓ stays for 10 seconds instead of 2, so you can see which lines were copied.
 - Fixed (clocks): the 🍏 of a 🌅LaunchD clock (this line is in the macOS wake-up schedule) is no longer copied along.

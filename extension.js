@@ -34422,6 +34422,9 @@ function meosMemClockRows(doc, pair) { const r = { last: -1, locked: false }; tr
     for (let i = pair.end + 1; i < doc.lineCount; i++) { const t = doc.lineAt(i).text; if (meosTblMark(t)) break; const c = own.get(i);
       if (c) { r.last = i; if (c.lock && !c.done) r.locked = true; } else if (meosUnderMemRow(t)) { if (r.last >= 0) r.last = i; } else if (!meosShelfIsRule(doc, i)) break; }
   } catch (_) { } return r; }
+// ★v5.1.1513(俊克 12.21「一緒に消す」): その膜の🚦C(= この膜で最後に居た場所)の行も殻の一部。残すと外の膜の🚦と2本並ぶ(1511 のスクショ4枚目)。
+//   子の膜の🚦C と、脳・海馬/パズル/日記の🚦(持ち主が別)は残す
+function meosMemSigRows(doc, pair) { try { return meosSigList(doc).filter(g => g.k === 'C' && g.line > pair.start && g.line < pair.end && meosSigScopes(doc, g.line, null).some(q => q.k === 'C' && q.id === pair.id && q.at === pair.start)).map(g => g.line); } catch (_) { return []; } }
 async function shedCurrentMembrane(editor) {
   if (!editor || !editor.document) return false;
   const pair = currentMembranePairForRename(editor);
@@ -34447,7 +34450,7 @@ async function shedCurrentMembrane(editor) {
   // ★v5.1.1509: 殻= ▼・▲・バッジ(FC)・膜線(meosMemLinesOf)。続く行は1つの範囲にまとめ、下から消す(1回の Undo で戻る)。
   const clk = meosMemClockRows(doc, pair);
   if (clk.locked) { vscode.window.showWarningMessage('Shed Me: a clock of this membrane is locked with 🔐. Opt+click the 🔐 to unlock it first.'); return false; }
-  const drop = new Set([openLine].concat(meosMemLinesOf(doc, pair, shellEnd))), tail = Math.max(shellEnd, clk.last); for (let i = closeLine; i <= tail; i++) drop.add(i);
+  const drop = new Set([openLine].concat(meosMemLinesOf(doc, pair, shellEnd), meosMemSigRows(doc, pair))), tail = Math.max(shellEnd, clk.last); for (let i = closeLine; i <= tail; i++) drop.add(i);
   if (clk.last >= 0) meosClockStopKey(doc, pair.id);   // 走っている⏰は先に手を外す(×と同じ)
   const runs = []; for (const i of Array.from(drop).sort((x, y) => x - y)) { const q = runs[runs.length - 1]; if (q && q[1] === i - 1) q[1] = i; else runs.push([i, i]); }
   const ok = await editor.edit(edit => {
