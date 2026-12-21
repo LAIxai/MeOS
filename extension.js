@@ -18103,6 +18103,7 @@ function meosClockCopyRange(doc, line) {
   return rs.slice(a, b + 1);
 }
 function meosClockCopyLineText(txt, c, db) {
+  if (/\ud83c[\udf4e\udf4f]/.test(txt)) txt = meosLaunchDMarkText(txt, false);   // v5.1.1512: 🍏= macOS の起動の予定に入っている今の1行だけの印→ 写しには付けない(貼った先では外す者が居ない)
   const cal = Array.isArray(c.cycle) && c.cycle.some(t => /^[SMTWtFs]/.test(String(t)));
   if (meosClockHasOwnOrigin(c) && !(db && c.rounds > 0 && !cal)) return txt;
   const ar = txt.search(/[\u21ba\u21bb]/), h = ar >= 0 ? txt.indexOf('//', ar) : -1, cut = h > 0 ? h : txt.lastIndexOf('-->'), z = String(c.whenSrc || '').trim().replace(/^\d{1,3}[.)][ \t]*/, '');
@@ -18111,14 +18112,14 @@ function meosClockCopyLineText(txt, c, db) {
   const m = /^\s*/.exec(t)[0]; return m + t.slice(m.length).replace(/[ \t]{2,}/g, ' ').replace(/[ \t]*$/, ' ') + txt.slice(cut);
 }
 let _meosClkCopied = null;   // {u, lines, until}= 写した行の ⧉ を少しの間 ✓ に
-function meosClockCopiedAt(doc, i) { const q = _meosClkCopied; return !!q && Date.now() < q.until && q.u === doc.uri.toString() && q.lines.has(i); }
+function meosClockCopiedAt(doc, i) { const q = _meosClkCopied; return !!q && Date.now() < q.until && q.u === doc.uri.toString() && q.lines.get(i) === doc.lineAt(i).text; }
 async function meosClockCopyLines(editor, ln) {
   try {
     const doc = editor.document, rs = meosClockCopyRange(doc, ln); if (!rs || !rs.length) return false;
     const tx = rs.map(x => { const t = doc.lineAt(x.line).text; return meosClockCopyLineText(t, meosClockFcParse(t) || x, meosIsTimerDbKey(x.key)); }).join('\n');
-    await vscode.env.clipboard.writeText(tx); _meosClkCopied = { u: doc.uri.toString(), lines: new Set(rs.map(x => x.line)), until: Date.now() + 1800 };
+    await vscode.env.clipboard.writeText(tx); _meosClkCopied = { u: doc.uri.toString(), lines: new Map(rs.map(x => [x.line, doc.lineAt(x.line).text])), until: Date.now() + MEOS_STOP_LIT_MS };   // ★v5.1.1512(俊克 pm06:09「✅が消えるまでが短過ぎて、スクショを撮り損ねて2回押した」): 1.8秒→ 停止線の濃い時間と同じ10秒
     meosStopCaretAway(editor, ln); vscode.window.setStatusBarMessage('MeOS: \u23f0 ' + (rs.length > 1 ? rs.length + ' linked clocks' : 'clock') + ' copied \u2014 paste under the closing line of a membrane', 4000);
-    const p = () => { try { meosApplyTimerLineDecorations(editor); } catch (_) { } }; p(); setTimeout(p, 1850);
+    const p = () => { try { meosApplyTimerLineDecorations(editor); } catch (_) { } }; p(); setTimeout(p, MEOS_STOP_LIT_MS + 50);
     meosDbg('[clkCopy] ⧉ 行=' + (ln + 1) + ' 本数=' + rs.length); return true;
   } catch (e) { meosDbg('[clkCopy] err ' + (e && e.message)); return false; }
 }

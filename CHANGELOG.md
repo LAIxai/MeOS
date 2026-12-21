@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1512 (2026-12-21)
+- Changed (clocks): after a click on ⧉ the green ✓ stays for 10 seconds instead of 2, so you can see which lines were copied.
+- Fixed (clocks): the 🍏 of a 🌅LaunchD clock (this line is in the macOS wake-up schedule) is no longer copied along.
+
 ### v5.1.1511 (2026-12-21)
 - Changed (Shed Me): the clocks of the membrane go with it. A running clock is stopped first, and one Cmd+Z brings the membrane and its clocks back. If a clock is locked with 🔐 and has not rung yet, Shed Me stops and says so; Opt+click the 🔐 to unlock it first.
 

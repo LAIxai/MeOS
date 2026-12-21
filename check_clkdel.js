@@ -54,7 +54,7 @@ eq(CP(D(A), 4), [A], '✓ も起点があればそのまま');
   ok(MC(['x', op('a'), '本文', cl('a'), bg, o, '本文2', B], 'a').last === -1, '本文を挟んだ⏰は取らない'); ok(MC(['x', op('a'), '本文', cl('a'), ub, R.replace('⏰', '⏰🔐'), 'y'], 'a').locked, '🔐が鳴る前= 止める');
   { const p = MC(['x', op('p'), op('a'), '本文', cl('a'), ub, B, cl('p'), ub, R, 'y'], 'a'); ok(p.last === 6, '子の⏰だけ(親の⏰は残る)', p); }
   { const wk = ['<!-- Mew!UFC ⏰ 🔔/🔔 ↺MTWt 07:00 ⛓️⤵️4 // WT -->', '<!-- Mew!FC ⏰ 🔔/🔔 ↺F 06:30 // WT -->', '<!-- Mew!FC ⏰ 🔔/🔔 ↺s 08:30 // WT -->', '<!-- Mew!FC ⏰ 🔔/🔔 ↺S 08:30 ⛓️⤴️4)×∞ // WT -->', '<!-- Mew!FC ⏰ 🔔/🔔 ↺MTWtF 06:30 ⛓️⤵️2 // WT -->', '<!-- Mew!FC ⏰ 🔔/🔔 ↺sS 08:00 ⛓️⤴️2)×∞ // WT -->'], d = D(...wk);
-    for (const i of [4, 5, 6, 7]) eq(CP(d, i), wk.slice(0, 4), '曜日の鎖4本= どの行からも4本 ' + i); eq(CP(d, 8), wk.slice(4), '次の鎖は2本'); }
+    for (const i of [4, 5, 6, 7]) eq(CP(d, i), wk.slice(0, 4), '曜日の鎖4本= どの行からも4本 ' + i); eq(CP(d, 8), wk.slice(4), '次の鎖は2本'); eq(CP(D(wk[0].replace('WT', 'WT 🍏'), ...wk.slice(1)), 5), wk.slice(0, 4), '🍏は写さない'); eq(CP(D(wk[1].replace('WT', '🍏')), 4), [wk[1].replace(' // WT', '')], '🍏だけの題は // ごと落とす'); }
   { const L1 = ['x', o, op('a'), z, '本文', z, cl('a'), ub, B, o, 'y']; ok(X.meosMemOuterAt(DL(L1), 9) === -1, '⏰の下の線も外側'); }
 
 }
