@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1499 (2026-12-21)
+- New: while you are in the last cell of a table, a hint tells you that Tab or Cmd+→ (Ctrl+→ on Windows and Linux) adds a new row. On a Mac with the MeOS menu bar item, it hangs under the menu bar; otherwise it is shown in the status bar at the bottom of the window. It disappears when you leave the cell.
+
 ### v5.1.1498 (2026-12-21)
 - Changed: a calculated cell whose value has changed stays green until you leave the table (it used to fade after 5 seconds).
 - Fixed: selected text is now easy to see on highlights, inline code and colored bold text. The selection color was hidden behind their background; the selected part is now blue with white letters.

@@ -1221,6 +1221,23 @@ function run(argv) {
     if (pieceHit() === '\u0000logo' || dockOutNearLogo()) { if (!dockOut.shown) { dockOutShowLogo(); hlog('[dockOut] 札のロゴに近づいた→ 分身を出す'); } dockOut.leaveAt = 0; return; }
     if (!dockOut.shown) return; if (dockOutOnWin() || dockOut.downAt !== -1) { dockOut.leaveAt = 0; return; }
     const now = Date.now(); if (!dockOut.leaveAt) dockOut.leaveAt = now; else if (now - dockOut.leaveAt > 300) { hlog('[dockOut] 分身から離れて0.3秒→ 隠す'); dockOutHide(); } };   // ★v5.1.1443
+  // ★v5.1.1499(俊克 12.21 am10:56「メニューバーのぶら下がりのもう一つの使い道、そこに Cmd+→、あるいは Tab で次の行が継ぎ足されるというヒントを出そう」): 拡張が置く gate-hint {pid, text} がある間、札のロゴの真下に一言を出す。
+  //   色は tip と同じ・押せない(下へ素通し)・M やピースや⏰が出ていればその下へ。拡張が消えた/メニューが開いた/札の席が無い間は出さない
+  const doHint = { win: null, bg: null, tf: null, t: '', w: 0, h: 0, x: NaN, y: NaN, on: false };
+  const gateHintHide = () => { if (!doHint.on) return; doHint.on = false; try { doHint.win.orderOut($()); } catch (e) {} };
+  const gateHintAt = (s, sf, w, below) => { const L = sf.origin.x + 4, R = sf.origin.x + sf.size.width - 4 - w; return { x: Math.max(L, Math.min(R, s.x + DO_LX + DO_LG / 2 - w / 2)), top: (below == null ? s.y : below) - 4 }; };
+  const gateHintBuild = () => { if (doHint.win) return; const rc = $.NSMakeRect(0, 0, 80, 30), w = $.NSPanel.alloc.initWithContentRectStyleMaskBackingDefer(rc, 128, 2, false);
+    w.level = 101; w.opaque = false; w.backgroundColor = $.NSColor.clearColor; w.hasShadow = true; w.ignoresMouseEvents = true; w.hidesOnDeactivate = false; w.collectionBehavior = 1 | 16 | 256;
+    const bg = $.NSBox.alloc.initWithFrame(rc); bg.boxType = 4; bg.titlePosition = 0; bg.borderWidth = 0; bg.cornerRadius = 7; bg.contentViewMargins = $.NSMakeSize(0, 0); bg.autoresizingMask = 18; w.contentView = bg;
+    const tf = $.NSTextField.labelWithString($('')); tf.font = $.NSFont.systemFontOfSizeWeight(15, 0.3); tf.frame = $.NSMakeRect(12, 6, 56, 18); tf.autoresizingMask = 18; bg.contentView.addSubview(tf); doHint.win = w; doHint.bg = bg; doHint.tf = tf; };
+  const gateHintTick = () => { try { const f = dir + '/gate-hint'; if (!$.NSFileManager.defaultManager.fileExistsAtPath(f)) { gateHintHide(); return; }
+      let o = null; try { o = JSON.parse(ObjC.unwrap($.NSString.stringWithContentsOfFileEncodingError(f, $.NSUTF8StringEncoding, null))); } catch (e) {} let tr = false; try { tr = tracking(); } catch (e) {}
+      const s = o && o.text && !tr && !menuUp && ownerAlive(Number(o.pid)) ? gateSeat() : null; if (!s) { gateHintHide(); return; }
+      gateHintBuild(); const t = String(o.text); if (!doHint.on || doHint.t !== t) { const dk = gateDark(); doHint.t = t; doHint.tf.stringValue = $(t); doHint.tf.textColor = dk ? $.NSColor.blackColor : $.NSColor.whiteColor; doHint.bg.fillColor = dk ? $.NSColor.colorWithWhiteAlpha(0.84, 1) : $.NSColor.colorWithWhiteAlpha(0.27, 1);
+        const z = doHint.tf.cell.cellSize; doHint.w = Math.ceil(z.width) + 24; doHint.h = Math.ceil(z.height) + 12; doHint.x = doHint.y = NaN; }
+      const p = gateHintAt(s, item.button.window.screen.visibleFrame, doHint.w, dockOut.shown ? dockOut.win.frame.origin.y : null);
+      if (!(Math.abs(p.x - doHint.x) <= 4 && Math.abs(p.top - doHint.y) <= 4)) { doHint.x = p.x; doHint.y = p.top; doHint.win.setFrameDisplay($.NSMakeRect(p.x, p.top - doHint.h, doHint.w, doHint.h), true); }
+      if (!doHint.on) { doHint.on = true; doHint.win.orderFrontRegardless; hlog('[hint] ぶら下げた: ' + t); } } catch (e) { gateHintHide(); } };
   const dockOutTick = () => { if (DOCK_OUT_HIDDEN && DOCK_OUT_LOGO) { dockOutTickLogo(); return; } if (!pzl.ch || String(pzl.ord || '').length !== 7) { dockOutHide(); return; } let tr = false; try { tr = tracking(); } catch (e) {} if (tr && !dockOut.pin && Date.now() - pieceClickAt > 600) { if (dockOut.shown) hlog('[dockOut] メニューが開いている→ 消す'); dockOutHide(); return; }   // v5.1.438: ピースを押した直後の一瞬の「メニューが開いた」では閉じない
     const _ph = pieceHit(), onPiece = typeof _ph === 'string' && !!_ph && _ph.charAt(0) !== '\u0000'; let onWin = false;   // v5.1.437: 終了ボタンの上では出さない
     if (dockOut.shown && dockOut.win) { try { const f = dockOut.win.frame, p = $.NSEvent.mouseLocation; onWin = p.x >= f.origin.x && p.x <= f.origin.x + f.size.width && p.y >= f.origin.y && p.y <= f.origin.y + f.size.height + 4; } catch (e) {} }
@@ -1573,7 +1590,7 @@ function run(argv) {
     try { gatePtr(); } catch (e) {}
     try { armTick(); } catch (e) {}
     try { pzlTick(); } catch (e) {}
-    try { dockOutTick(); } catch (e) {}
+    try { dockOutTick(); } catch (e) {} gateHintTick();
     try { dockOutXStep(); } catch (e) {}   // ★v5.1.548: 札のロゴの×
     if (!$.NSFileManager.defaultManager.fileExistsAtPath(dir + '/mods-want')) { modsLast = -1; return; }
     let f = 0; try { f = Number($.CGEventSourceFlagsState(1)) || 0; } catch (e) {} if (!f) f = Number($.NSEvent.modifierFlags) || 0;   // v4.2.742(俊克「エディタから入ると左右どちらも濃紺」): NSEvent は左右を返さない→ CG の機械の状態を先に
