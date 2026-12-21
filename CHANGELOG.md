@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1498 (2026-12-21)
+- Changed: a calculated cell whose value has changed stays green until you leave the table (it used to fade after 5 seconds).
+- Fixed: selected text is now easy to see on highlights, inline code and colored bold text. The selection color was hidden behind their background; the selected part is now blue with white letters.
+
 ### v5.1.1497 (2026-12-21)
 - New: while you edit a table cell in place in WYSIWYW (👁️✏️), Cmd+← / Cmd+→ and Shift+Tab / Tab move to the previous or next cell. Merged-away cells and the separator line are skipped; after the last cell, a new row is added. Before, Cmd+← / Cmd+→ left the cell and Tab typed spaces.
 - New: Shift+Tab also moves to the previous cell in a raw table.
