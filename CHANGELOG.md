@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1496 (2026-12-21)
+- Changed: tables always calculate automatically. Totals update on screen when you leave a cell and are written to the file on save (Cmd+S). The manual mode, its "Auto-calc" checkbox in the table menu and the setting `laiMembrane.tableAutoCalc` are gone.
+- Changed: saving now rewrites only tables whose calculated results have changed. Before, every table in the file was formatted again on each save.
+
 ### v5.1.1495 (2026-12-21)
 - Fixed: with Auto-calc off, a new calculation in a table cell showed nothing until the table button was pressed. The result now appears as soon as the calculation is added or you leave the cell, and it is written to the file. Results that are already there still change only when you press the table button.
 - Fixed: with Auto-calc off, the table button did not recalculate a table whose cells wrap.
