@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1516 (2026-12-21)
+- Changed: a table cell you edit in WYSIWYW now behaves like an ordinary text field. The text is left-aligned while you edit, so the caret moves left when you delete, also in right-aligned columns. Click between any two characters of `✖←2` to put the caret there, drag or double-click to select. The caret starts at the end; the number is no longer selected on its own, and typing `<` `>` `^` `v` inserts the character (in place of the arrow it is still read as a direction when you leave the cell).
+- Fixed: `Σ↑2` was drawn one column too far to the right, so the caret seemed to stand before the last digit and could not be moved behind it.
+
 ### v5.1.1515 (2026-12-21)
 - New: while you edit a table cell in WYSIWYW, a formula or a merge mark is plain text. Delete `✖←2` with Backspace, or turn it into `Σ↑2`. When you leave the cell it is read as a formula again; if nothing is left, the formula and its result are gone. Typing `Σ↑`, `×←2` or `🤝→2 title` into an empty cell makes it a formula or a merge. Arrows can now also be typed through Japanese conversion.
 - Changed (Format Me): the green ⊕ and the arrow next to 🤝 are gone, 🤝 is larger and × is centred. When the table button is enlarged, 🤝 / × / Σ sit right below it, and the wrap button no longer slides off the edge.
