@@ -497,7 +497,11 @@ neither stopped nor deleted until it rings; **Opt+click** the 🔐 to take the l
 
 **⚓ rings without taking you away.** A clock at anchor keeps its bell and its countdown but does not warp you to
 its membrane — for the twenty-minute stretch reminder that should not pull you out of what you are writing.
-The panel shows 🚢💨 (warp) or ⚓ (anchor) beside every clock, so you can see which kind it is at a glance.
+**🚨 stays until you see it.** Press ⚓ once more and the clock becomes 🚨. When its time comes, a red message with the
+clock's own comment hangs under the menu bar until you click it, even while the editor is closed. It is made for eye drops,
+pills and trains. Shift-click takes you to the membrane.
+
+The panel shows 🚢💨 (warp), ⚓ (anchor) or 🚨 (do not forget) beside every clock, so you can see which kind it is at a glance.
 
 **Past or future, the origin decides.** Write a date that has already gone and the clock measures up from it
 as a stopwatch. Write one still to come and it counts down to it, then starts its repeats there — like a title

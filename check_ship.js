@@ -36,6 +36,6 @@ const cut = (s, a, b) => { const i = s.indexOf(a), j = s.indexOf(b, i); if (i < 
   { const calls = [], V = { window: { state: { focused: true }, activeTextEditor: {} }, commands: { executeCommand: async c => { calls.push(c.split('.').pop()); } } }, S = new Function('vscode', cut(xs, 'async function meosImeSettle()', 'async function meosShipPress()') + '\nreturn meosImeSettle;')(V);
     await S(); ok(calls.join() === 'focusStatusBar,focusActiveEditorGroup', '飛ぶ前に焦点を外して戻す= 変換を確定', calls); V.window.state.focused = false; await S(); ok(calls.length === 2, '窓が前に無い時は触らない');
     ok(/const _go1471 = async \(\) => \{\n\s*await meosImeSettle\(\);[^\n]*\n\s*await meosJumpToScope\(scope, true\);/.test(xs), '連行の直前に確定'); }
-  const up = cut(xs, 'async function meosPseudoTimeUp(', '// ★★★v4.1.76'), a = up.indexOf('if (meosClockAnchoredNow(scope))'), b = up.indexOf('const _go1471 ='), c = up.indexOf('await meosShipHold(scope, _go1471)'); ok(a > 0 && a < b && b < c && up.indexOf('meosRevealAgainAfterBell(') > b && up.indexOf('meosRevealAgainAfterBell(') < c, '⚓の後・見せ直しも連れて行った時だけ', [a, b, c]);
+  const up = cut(xs, 'async function meosPseudoTimeUp(', '// ★★★v4.1.76'), a = up.indexOf('if (!_siren && meosClockAnchoredNow(scope))'), b = up.indexOf('const _go1471 ='), c = up.indexOf('await meosShipHold(scope, _go1471)'); ok(a > 0 && a < b && b < c && up.indexOf('meosRevealAgainAfterBell(') > b && up.indexOf('meosRevealAgainAfterBell(') < c, '⚓の後・見せ直しも連れて行った時だけ', [a, b, c]);
   console.log(ng ? 'NG ' + ng + '件' : '全項目 PASS');
 })();

@@ -1225,30 +1225,46 @@ function run(argv) {
   //   色は tip と同じ・押せない(下へ素通し)・M やピースや⏰が出ていればその下へ。拡張が消えた/メニューが開いた/札の席が無い間は出さない
   // ★v5.1.1500(俊克 1499 改良2「位置を MeOS のメニューバーの真下に揃えよう・最初2、3回点滅・ヒントは灰色よりパステル調、警告は赤色・mGATE ロゴを左端に付けると MeOS が出しているとはっきりする」):
   //   左端= 札のロゴの左端・出た時に3回点滅(5秒以内の出直しは点滅しない)・kind: 'warn'= 赤地に白、ほか= 淡い緑に黒
-  const doHint = { win: null, bg: null, tf: null, lg: null, lb: null, t: '', w: 0, h: 0, x: NaN, y: NaN, on: false, at: 0, offAt: 0, a: 1, over: false, pr: false, dn: 0, mute: 0 };
+  const newHint = () => ({ win: null, bg: null, tf: null, lb: null, key: '', t: '', w: 0, h: 0, x: NaN, y: NaN, on: false, at: 0, offAt: 0, a: 1, over: false, pr: false, dn: 0, mute: 0 }), doHint = newHint(), doSiren = newHint();
   const gateHintAlpha = (ms) => ms >= 0 && ms < 2500 /* v5.1.1502(俊克 1501 改良1「点滅が少なくて気づき難いので､5回点滅に」): 3→5回 */ && Math.floor(ms / 250) % 2 === 1 ? 0.12 : 1;
-  const gateHintHide = () => { if (!doHint.on) return; doHint.on = false; doHint.offAt = Date.now(); try { doHint.win.orderOut($()); } catch (e) {} };
   const gateHintAt = (s, sf, w, below) => { const L = sf.origin.x + 4, R = sf.origin.x + sf.size.width - 4 - w; return { x: Math.max(L, Math.min(R, s.x + DO_LX + DO_LG / 2 - logoW / 2)), top: (below == null ? s.y : below) - 4 }; };
+  const gateHintHide = (h) => { if (!h.on) return; h.on = false; h.offAt = Date.now(); try { h.win.orderOut($()); } catch (e) {} };
   // ★v5.1.1501(俊克 1500 改良2「ぶら下がりヒントをクリックすると、VSCm のパネルが出てしまう。クリックしたら、ヒントを消すだけで良い」): 1500 までは押しが下へ素通しだった→ 小窓が受けて消す(次に最後のセルへ来たらまた出る)。
   //   押したかは3つの道のどれか= 窓に届いた mouseDown(汲み出し)・今押されている・Mac の押した回数(0.1秒の見張りの間に終わった押し)。手前に別のアプリの窓がある時は受けない
-  const gateHintOver = () => { try { if (!doHint.on || !ptrIn(doHint.win.frame, 0)) return false; const p = $.NSEvent.mouseLocation, n = Number($.NSWindow.windowNumberAtPointBelowWindowWithWindowNumber($.NSMakePoint(p.x, p.y), 0)); return !(n > 0) || n === Number(doHint.win.windowNumber); } catch (e) { return false; } };
+  const gateHintOn = (h) => { try { if (!h.on || !ptrIn(h.win.frame, 0)) return false; const p = $.NSEvent.mouseLocation, n = Number($.NSWindow.windowNumberAtPointBelowWindowWithWindowNumber($.NSMakePoint(p.x, p.y), 0)); return !(n > 0) || n === Number(h.win.windowNumber); } catch (e) { return false; } };
+  const gateHintOver = () => gateHintOn(doHint) || gateHintOn(doSiren);
   const gateHintPress = (h, over, pr, dn, got) => { const hit = over && (got || (h.over && ((pr && !h.pr) || dn > h.dn))); h.over = over; h.pr = pr; h.dn = dn; return !!hit; };
-  const gateHintDrain = () => { let got = false; try { const app = $.NSApplication.sharedApplication, past = $.NSDate.distantPast; for (let k = 0; k < 64; k++) { const ev = app.nextEventMatchingMaskUntilDateInModeDequeue(0xFFFFFFFF, past, $.NSDefaultRunLoopMode, true); if (!ev || ev.isNil()) break; if (Number(ev.type) === 1 && Number(ev.windowNumber) === Number(doHint.win.windowNumber)) got = true; app.sendEvent(ev); } } catch (e) {} return got; };
-  const gateHintBuild = () => { if (doHint.win) return; const rc = $.NSMakeRect(0, 0, 80, 30), w = $.NSPanel.alloc.initWithContentRectStyleMaskBackingDefer(rc, 128, 2, false);
+  const gateHintDrain = (h) => { let got = false; try { const app = $.NSApplication.sharedApplication, past = $.NSDate.distantPast; for (let k = 0; k < 64; k++) { const ev = app.nextEventMatchingMaskUntilDateInModeDequeue(0xFFFFFFFF, past, $.NSDefaultRunLoopMode, true); if (!ev || ev.isNil()) break; if (Number(ev.type) === 1 && Number(ev.windowNumber) === Number(h.win.windowNumber)) got = true; app.sendEvent(ev); } } catch (e) {} return got; };
+  const gateHintHit = (h) => { if (!h.on) { h.over = false; return false; } const ov = gateHintOn(h), got = ov ? gateHintDrain(h) : false; let pr = false; try { pr = (Number($.NSEvent.pressedMouseButtons) & 1) !== 0; } catch (e) {} return gateHintPress(h, ov, pr, dockOutCnt(1), got); };
+  const gateHintBuild = (h) => { if (h.win) return; const rc = $.NSMakeRect(0, 0, 80, 30), w = $.NSPanel.alloc.initWithContentRectStyleMaskBackingDefer(rc, 128, 2, false);
     w.level = 101; w.opaque = false; w.backgroundColor = $.NSColor.clearColor; w.hasShadow = true; w.ignoresMouseEvents = false; w.becomesKeyOnlyIfNeeded = true; w.hidesOnDeactivate = false; w.collectionBehavior = 1 | 16 | 256;
     const bg = $.NSBox.alloc.initWithFrame(rc); bg.boxType = 4; bg.titlePosition = 0; bg.borderWidth = 0; bg.cornerRadius = 7; bg.contentViewMargins = $.NSMakeSize(0, 0); bg.autoresizingMask = 18; w.contentView = bg;
-    const tf = $.NSTextField.labelWithString($('')); tf.font = $.NSFont.systemFontOfSizeWeight(15, 0.3); tf.frame = $.NSMakeRect(40, 6, 28, 18); tf.autoresizingMask = 18; bg.contentView.addSubview(tf);
-    const lb = $.NSBox.alloc.initWithFrame($.NSMakeRect(6, 3, 25, 25)); lb.boxType = 4; lb.titlePosition = 0; lb.borderWidth = 0; lb.cornerRadius = 5; lb.contentViewMargins = $.NSMakeSize(0, 0); const lg = $.NSImageView.alloc.initWithFrame($.NSMakeRect(1.5, 1.5, 22, 22)); lg.imageScaling = 3; try { const im = $.NSImage.alloc.initWithContentsOfFile($(String(cycRevPath()).replace(/[^\/]*$/, '') + 'mgate-big.png')); if (im && !im.isNil()) lg.image = im; } catch (e) {} lb.contentView.addSubview(lg); bg.contentView.addSubview(lb); doHint.lb = lb; doHint.win = w; doHint.bg = bg; doHint.tf = tf; };
-  const gateHintTick = () => { try { const f = dir + '/gate-hint'; if (!$.NSFileManager.defaultManager.fileExistsAtPath(f)) { gateHintHide(); return; }
-      let o = null; try { o = JSON.parse(ObjC.unwrap($.NSString.stringWithContentsOfFileEncodingError(f, $.NSUTF8StringEncoding, null))); } catch (e) {} let tr = false; try { tr = tracking(); } catch (e) {}
-      if (doHint.on) { const ov = gateHintOver(), got = ov ? gateHintDrain() : false; let pr = false; try { pr = (Number($.NSEvent.pressedMouseButtons) & 1) !== 0; } catch (e) {} if (gateHintPress(doHint, ov, pr, dockOutCnt(1), got)) { doHint.mute = o ? Number(o.t) : 0; if (o && o.kind === 'warn') $.NSFileManager.defaultManager.removeItemAtPathError(f, null);   /* v5.1.1503: 拡張に「押して下ろした」と伝える */ hlog('[hint] 押した→ 消す'); } } else doHint.over = false;
-      const s = o && o.text && !(doHint.mute && Number(o.t) === doHint.mute) && !tr && !menuUp && ownerAlive(Number(o.pid)) ? gateSeat() : null; if (!s) { gateHintHide(); return; }
-      gateHintBuild(); const t = String(o.text), key = (o.kind || '') + '|' + t + (o.kind === 'warn' ? '|' + o.t : '');   /* 同じ警告がまた出たら、もう一度点滅 */ if (!doHint.on || doHint.t !== key) { const wn = o.kind === 'warn', now = Date.now(); if (doHint.t !== key || now - doHint.offAt > 5000) doHint.at = now; doHint.t = key; doHint.tf.stringValue = $(t); doHint.tf.textColor = wn ? $.NSColor.whiteColor : $.NSColor.blackColor; doHint.bg.fillColor = wn ? $.NSColor.colorWithSRGBRedGreenBlueAlpha(0.83, 0.16, 0.16, 1) : $.NSColor.colorWithSRGBRedGreenBlueAlpha(0.77, 0.94, 0.82, 1); doHint.lb.fillColor = wn ? $.NSColor.whiteColor : $.NSColor.clearColor;
-        const z = doHint.tf.cell.cellSize; doHint.w = Math.ceil(z.width) + 52; doHint.h = Math.ceil(z.height) + 12; doHint.x = doHint.y = NaN; }
-      const p = gateHintAt(s, item.button.window.screen.visibleFrame, doHint.w, dockOut.shown ? dockOut.win.frame.origin.y : null);
-      if (!(Math.abs(p.x - doHint.x) <= 4 && Math.abs(p.top - doHint.y) <= 4)) { doHint.x = p.x; doHint.y = p.top; doHint.win.setFrameDisplay($.NSMakeRect(p.x, p.top - doHint.h, doHint.w, doHint.h), true); }
-      const al = gateHintAlpha(Date.now() - doHint.at); if (al !== doHint.a) { doHint.a = al; doHint.win.alphaValue = al; }
-      if (!doHint.on) { doHint.on = true; doHint.win.orderFrontRegardless; hlog('[hint] ぶら下げた: ' + t); } } catch (e) { gateHintHide(); } };
+    const tf = $.NSTextField.labelWithString($('')); tf.font = $.NSFont.systemFontOfSizeWeight(15, 0.3); tf.lineBreakMode = 4; tf.frame = $.NSMakeRect(40, 6, 28, 18); tf.autoresizingMask = 18; bg.contentView.addSubview(tf);
+    const lb = $.NSBox.alloc.initWithFrame($.NSMakeRect(6, 3, 25, 25)); lb.boxType = 4; lb.titlePosition = 0; lb.borderWidth = 0; lb.cornerRadius = 5; lb.contentViewMargins = $.NSMakeSize(0, 0); const lg = $.NSImageView.alloc.initWithFrame($.NSMakeRect(1.5, 1.5, 22, 22)); lg.imageScaling = 3; try { const im = $.NSImage.alloc.initWithContentsOfFile($(String(cycRevPath()).replace(/[^\/]*$/, '') + 'mgate-big.png')); if (im && !im.isNil()) lg.image = im; } catch (e) {} lb.contentView.addSubview(lg); bg.contentView.addSubview(lb); h.lb = lb; h.win = w; h.bg = bg; h.tf = tf; };
+  // key が替わったら点滅し直す・t だけ替わった時(過ぎた分)は字と幅だけ
+  const gateHintDraw = (h, t, key, red, s, below) => { gateHintBuild(h); const now = Date.now(); if (!h.on || h.key !== key || h.t !== t) { if (h.key !== key || (!h.on && now - h.offAt > 5000)) h.at = now; h.key = key; h.t = t; h.tf.stringValue = $(t); h.tf.textColor = red ? $.NSColor.whiteColor : $.NSColor.blackColor; h.bg.fillColor = red ? $.NSColor.colorWithSRGBRedGreenBlueAlpha(0.83, 0.16, 0.16, 1) : $.NSColor.colorWithSRGBRedGreenBlueAlpha(0.77, 0.94, 0.82, 1); h.lb.fillColor = red ? $.NSColor.whiteColor : $.NSColor.clearColor;
+      const z = h.tf.cell.cellSize; h.w = Math.min(640, Math.ceil(z.width) + 52); h.h = Math.ceil(z.height) + 12; h.x = h.y = NaN; }
+    const p = gateHintAt(s, item.button.window.screen.visibleFrame, h.w, below);
+    if (!(Math.abs(p.x - h.x) <= 4 && Math.abs(p.top - h.y) <= 4)) { h.x = p.x; h.y = p.top; h.win.setFrameDisplay($.NSMakeRect(p.x, p.top - h.h, h.w, h.h), true); }
+    const al = gateHintAlpha(now - h.at); if (al !== h.a) { h.a = al; h.win.alphaValue = al; }
+    if (!h.on) { h.on = true; h.win.orderFrontRegardless; hlog('[hint] ぶら下げた: ' + (red ? '(赤) ' : '') + key.length); } };
+  // ★v5.1.1504(俊克 12.21 pm00:16「忘れたら困る⏰」・pm00:20「🚨と、そのタイマーのコメントも表示しよう」): 🚨の⏰が鳴ったら siren.json の1件目を赤く、押すまで。押す= 済んだ / Shift+押す= その膜へ。過ぎた分(+25m)も言う。Mac を起動し直しても残る。
+  //   拡張が居る間は拡張が足す・居ない間は step() の鳴らす所が sirenPut で足す(last= 同じ時刻は2度足さない)
+  const sirenFile = () => dir + '/siren.json', siren = { o: null, at: 0 };
+  const sirenAdd = (o, it) => { const k = it.uri + '|' + it.key; if (Number(o.last[k]) >= it.at) return false; o.items = o.items.filter(x => x.k !== k); o.items.push({ k, uri: it.uri, key: it.key, text: it.text, at: it.at }); o.last[k] = it.at; return true; };
+  const sirenRead = (fresh) => { const now = Date.now(); if (!fresh && siren.o && now - siren.at < 500) return siren.o; let o = null; try { if ($.NSFileManager.defaultManager.fileExistsAtPath(sirenFile())) o = JSON.parse(ObjC.unwrap($.NSString.stringWithContentsOfFileEncodingError(sirenFile(), $.NSUTF8StringEncoding, null))); } catch (e) {} siren.o = { items: o && Array.isArray(o.items) ? o.items : [], last: (o && o.last) || {} }; siren.at = now; return siren.o; };
+  const sirenWrite = (o) => { siren.o = o; siren.at = Date.now(); try { $(JSON.stringify(o)).writeToFileAtomicallyEncodingError(sirenFile(), true, $.NSUTF8StringEncoding, null); } catch (e) {} };
+  const sirenPut = (a) => { const o = sirenRead(true); if (sirenAdd(o, { uri: a.uri || '', key: a.key || '', text: a.name || a.key || 'Time is up', at: a.at })) { sirenWrite(o); hlog('[siren] 閉じている間に鳴った→ 赤くぶら下げる'); } };
+  const sirenText = (it, n, now) => { const d = new Date(it.at), h = d.getHours(), p2 = (x) => (x < 10 ? '0' : '') + x, c = (h < 12 ? 'am' : 'pm') + p2(h % 12) + ':' + p2(d.getMinutes()), day = d.toDateString() === new Date(now).toDateString() ? '' : p2(d.getMonth() + 1) + '.' + p2(d.getDate()) + ' ', m = Math.floor((now - it.at) / 60000), t = String(it.text || ''), H = Math.floor(m / 60);
+    return '\ud83d\udea8 ' + (t.length > 60 ? t.slice(0, 59) + '\u2026' : t) + (!day && t.indexOf(c) >= 0 ? '' : '  ' + day + c) + (m < 1 ? '' : '  +' + (H >= 24 ? Math.floor(H / 24) + 'd' : H ? H + 'h' + p2(m % 60) + 'm' : m + 'm')) + (n > 1 ? '  (' + n + ')' : ''); };
+  const sirenPress = () => { const o = sirenRead(true), it = o.items.shift(); if (!it) return; sirenWrite(o); let sh = false; try { sh = (Number($.NSEvent.modifierFlags) & 0x20000) !== 0; } catch (e) {} hlog('[siren] ' + (sh ? 'Shift+押した→ ワープ' : '押した→ 済んだ')); try { if (ringing) stopBell(); } catch (e) {} if (sh) openWarp(warpUrl(it, false)); };
+  const gateHintTick = () => { let below = null, seat; const seatNow = () => { if (seat !== undefined) return seat; let tr = false; try { tr = tracking(); } catch (e) {} return seat = tr || menuUp ? null : gateSeat(); }; if (dockOut.shown) below = dockOut.win.frame.origin.y;
+    try { if (gateHintHit(doSiren)) sirenPress(); const L = sirenRead().items, s = L.length ? seatNow() : null; if (!s) gateHintHide(doSiren); else { gateHintDraw(doSiren, sirenText(L[0], L.length, Date.now()), L[0].k + '@' + L[0].at, true, s, below); below = doSiren.y - doSiren.h; } } catch (e) { gateHintHide(doSiren); }
+    try { const f = dir + '/gate-hint'; if (!$.NSFileManager.defaultManager.fileExistsAtPath(f)) { gateHintHide(doHint); doHint.over = false; return; }
+      let o = null; try { o = JSON.parse(ObjC.unwrap($.NSString.stringWithContentsOfFileEncodingError(f, $.NSUTF8StringEncoding, null))); } catch (e) {}
+      if (gateHintHit(doHint)) { doHint.mute = o ? Number(o.t) : 0; if (o && o.kind === 'warn') $.NSFileManager.defaultManager.removeItemAtPathError(f, null);   /* v5.1.1503: 拡張に「押して下ろした」と伝える */ hlog('[hint] 押した→ 消す'); }
+      const s = o && o.text && !(doHint.mute && Number(o.t) === doHint.mute) && ownerAlive(Number(o.pid)) ? seatNow() : null; if (!s) { gateHintHide(doHint); return; }
+      const wn = o.kind === 'warn'; gateHintDraw(doHint, String(o.text), (o.kind || '') + '|' + o.text + (wn ? '|' + o.t : ''), wn, s, below); } catch (e) { gateHintHide(doHint); } };
   const dockOutTick = () => { if (DOCK_OUT_HIDDEN && DOCK_OUT_LOGO) { dockOutTickLogo(); return; } if (!pzl.ch || String(pzl.ord || '').length !== 7) { dockOutHide(); return; } let tr = false; try { tr = tracking(); } catch (e) {} if (tr && !dockOut.pin && Date.now() - pieceClickAt > 600) { if (dockOut.shown) hlog('[dockOut] メニューが開いている→ 消す'); dockOutHide(); return; }   // v5.1.438: ピースを押した直後の一瞬の「メニューが開いた」では閉じない
     const _ph = pieceHit(), onPiece = typeof _ph === 'string' && !!_ph && _ph.charAt(0) !== '\u0000'; let onWin = false;   // v5.1.437: 終了ボタンの上では出さない
     if (dockOut.shown && dockOut.win) { try { const f = dockOut.win.frame, p = $.NSEvent.mouseLocation; onWin = p.x >= f.origin.x && p.x <= f.origin.x + f.size.width && p.y >= f.origin.y && p.y <= f.origin.y + f.size.height + 4; } catch (e) {} }
@@ -1351,6 +1367,7 @@ function run(argv) {
   const clockZone = (t, now) => { const _e = clockDayEnds(now); if (t <= _e[0]) return 0; if (t <= _e[1]) return 1;   /* v5.1.629: 今日= 今から24時間以内 / v5.1.630: 明日= 48時間以内(拡張の meosClockZone と同じ) */ if (t - now <= 7 * 864e5) return 2; const m = new Date(now); m.setMonth(m.getMonth() + 1); if (t <= m.getTime()) return 3; const y = new Date(now); y.setFullYear(y.getFullYear() + 1); return t < y.getTime() ? 4 : 5; };
   const clockFar = (t, now) => t > clockDayEnds(now)[1];   // v5.1.629/631: 明日の終わりより先(拡張の meosClockFar と同じ)
   const fillSlot = (text, round) => { let s = String(text || '').replace(/^\s*\d{1,3}[.)]\s*/, ''); if (round > 0) s = s.replace(/\d{1,3}[.)]/, String(round)); return s.trim(); };
+  const anMark = (v) => v === 2 ? '\ud83d\udea8' : v ? '⚓️' : '';   // v5.1.1504
   const chainNext = (a, now) => {
     const ch = a.chain, n = ch.length; const stepOf = (r, k) => ((r.steps && r.steps.length) ? r.steps[k % r.steps.length] : 0);
     const nextB = (r, from) => { const tot = (r.steps || []).reduce((x, y) => x + y, 0); if (!(tot > 0)) return 0; let t = r.origin; if (t > from) return t;
@@ -1362,7 +1379,7 @@ function run(argv) {
       else if (n === 1) { if (!(row.rounds > 0)) nextAt = at + stepOf(row, done); else return null; }   // 1行だけで回数を終えた= おしまい
       else { idx = (idx + 1) % n; done = 0; const r2 = ch[idx]; nextAt = r2.origin > 0 ? nextB(r2, at) : at + stepOf(r2, 0); }
       if (!(nextAt > at)) return null;
-      if (nextAt > now || g++ > 500) return { at: nextAt, idx, done, name: (ch[idx].title ? fillSlot(ch[idx].title, done + 1) : ch[idx].name) || a.name, anchor: !!ch[idx].anchor };
+      if (nextAt > now || g++ > 500) return { at: nextAt, idx, done, name: (ch[idx].title ? fillSlot(ch[idx].title, done + 1) : ch[idx].name) || a.name, anchor: ch[idx].anchor || false };
       at = nextAt; done = done + 1;   // 眠っていた間に過ぎた1歩= 数えて先へ
       if (ch[idx].rounds > 0 && done >= ch[idx].rounds && n > 1) { /* 次の周で行を回す */ }
     }
@@ -1420,7 +1437,7 @@ function run(argv) {
         const marks = cyc > 0 ? BELL_MARKS.filter(m => m[0] < cyc) : BELL_MARKS;
         const key = a.id + '@' + a.at; let i = preDone[key] || 0, hit = -1;
         while (i < marks.length && a.at - now <= marks[i][0]) { hit = i; i++; }
-        if (hit >= 0) { preDone[key] = i; ringing = { name: a.name || '', until: marks[hit][1] > 0 ? now + marks[hit][1] : a.at, anchor: !!a.anchor }; ringNext = 0; }
+        if (hit >= 0) { preDone[key] = i; ringing = { name: a.name || '', until: marks[hit][1] > 0 ? now + marks[hit][1] : a.at, anchor: a.anchor || false }; ringNext = 0; }
       }
       for (const a of alarms) {
         if (fired[a.id + '@' + a.at] || a.at > now) continue;
@@ -1429,13 +1446,14 @@ function run(argv) {
         if (Array.isArray(a.chain) && a.chain.length) { const nx = chainNext(a, now); if (nx) adv[a.id] = nx; }
         // v4.2.332: 周期の時計は、並びに沿って次の時刻へ進める(過ぎた分は飛ばして、今より先の最初の区切りへ)
         else if (Array.isArray(a.steps) && a.steps.length) { let at2 = a.at, si = a.si || 0; do { at2 += a.steps[si % a.steps.length]; si++; } while (at2 <= now); adv[a.id] = { at: at2, si }; }
+        if (a.anchor === 2 && !a.mute && !a.quiet) sirenPut(a);   // ★v5.1.1504: 🚨= 眠っていた間に過ぎた物も(鐘は10分以内だけ)
         if (now - a.at > MISSED_MS) continue;
         if (a.mute || a.quiet) continue;   // v5.0.0-58: 🌅LaunchD= 鳴らさない・飛ばない / v5.1.609: ♥膜の⏰は次に開いた時に片付く
         const cyc0 = (Array.isArray(a.chain) && a.chain.length) || (Array.isArray(a.steps) && a.steps.length);   // v4.2.340: 連動も周期と同じく笛
         // ★v4.2.342(俊克「二本目がタイムアップした直後に「⏰⚓♬目薬2本目」が数秒表示された後、次に切り替わった。VSCmが起動している時は無い」):
         //   拡張は時刻ちょうどに鐘を止めて笛を1回鳴らすだけ(鳴っている扱いにしない)。こちらは笛の3秒を「鳴っている」にしていた→ 同じく鳴らすだけ
         if (cyc0) { stopBell(); try { const f = sound.whistle || sound.file; if (f) $.NSTask.launchedTaskWithLaunchPathArguments('/usr/bin/afplay', $(['-v', String(sound.vol || 2), f])); } catch (e) {} }
-        else ringing = { name: a.name || '', until: now + 5 * 60000, anchor: !!a.anchor };   // v4.2.336: 周期の時刻ちょうどは笛(ピーーー)   // v4.2.332: 周期は3秒の合図だけ(拡張の笛と同じ長さ)   // 上限5分= 拡張と同じ / v4.2.325: ⚓の鐘も青
+        else ringing = { name: a.name || '', until: now + 5 * 60000, anchor: a.anchor || false };   // v4.2.336: 周期の時刻ちょうどは笛(ピーーー)   // v4.2.332: 周期は3秒の合図だけ(拡張の笛と同じ長さ)   // 上限5分= 拡張と同じ / v4.2.325: ⚓の鐘も青
         ringNext = 0;
         if (!a.anchor && !gateClkWait(a)) openWarp(warpUrl(a, true));        // VSCodium を起こして膜へ(鐘は拡張が引き継ぐ)。⚓停泊中は鳴らすだけ(v4.2.312)
       }
@@ -1462,7 +1480,7 @@ function run(argv) {
       const LS = (st && st.listStar) || {}, lsIs = (k, a) => !!(LS[k] && LS[k].key && a && LS[k].uri === String(a.uri || '') && LS[k].key === String(a.key || ''));   // v5.1.479: ⭐️
       if (next.length) menu.push({ clockAll: true });   // v5.1.480: 一番上の親には⭐️なし   // v5.1.356: 閉じている時も ⏰の見出し(畳む・⊟)
       next.forEach((a, i) => { if (i && clockZone(a.at, now) !== clockZone(next[i - 1].at, now)) menu.push(Object.assign({ sep: true, cz: 1, dd: clockZone(next[i - 1].at, now) <= 2 ? 2 : 1 }, clockFar(a.at, now) ? { far: 1 } : {}));   // v5.1.406: 最初の2本(今日|1週間・1週間|1ヶ月)は太い(2)   // v5.1.398: 今日/1週間/1ヶ月/1年の境に一点鎖線
-        menu.push({ clk: 1, far: clockFar(a.at, now) ? 1 : 0, id: 'h:' + alarms.indexOf(a), title: (lsIs('clk', a) ? STAR : '') + (a.mute ? '\ud83c\udf05' : '⏰' + (a.anchor ? '⚓️' : '')) + ' ' + (i ? face(a.at - now).replace(/\.\d{2}$/, '') : face(a.at - now)) + '   ' + (a.name || a.key || '') }); });   // v4.2.556: 秒は次の1本だけ
+        menu.push({ clk: 1, far: clockFar(a.at, now) ? 1 : 0, id: 'h:' + alarms.indexOf(a), title: (lsIs('clk', a) ? STAR : '') + (a.mute ? '\ud83c\udf05' : '⏰' + anMark(a.anchor)) + ' ' + (i ? face(a.at - now).replace(/\.\d{2}$/, '') : face(a.at - now)) + '   ' + (a.name || a.key || '') }); });   // v4.2.556: 秒は次の1本だけ
       if (next.length) menu.push({ sep: true });
       // ★v4.2.342(俊克「VSCmが閉じている時は、その時のリストをメニューバーのメニューのTag&Goの下に表示する」):
       //   最後に見ていた部屋の姿(選んだ札・打った字・札の並び)で、札ごとに並べる(v4.2.309の形)。押せば VSCodium を起こして膜へ
@@ -1499,7 +1517,7 @@ function run(argv) {
       const ra = ringing ? next.find(a => (a.name || '') === ringing.name) : null;
       optTarget = ra || (next.length ? next[0] : null);   // v4.2.337: 札に出ている時計
       const note = (Math.floor(now / 800) % 2) ? '\u266c' : '\u266a';
-      const text = ringing ? ('⏰' + (ringing.anchor ? '⚓️' : '') + ' ' + note + ' ' + (ra ? face(ra.at - now) + ' ' : '') + (ringing.name || 'time is up')) : (next.length ? ((next[0].mute ? '\ud83c\udf05' : '⏰' + (next[0].anchor ? '⚓️' : '')) + ' ' + face(next[0].at - now) + (next[0].name ? ' ' + next[0].name : '') + (next.length > 1 ? ' +' + (next.length - 1) : '')) : null);
+      const text = ringing ? ('⏰' + anMark(ringing.anchor) + ' ' + note + ' ' + (ra ? face(ra.at - now) + ' ' : '') + (ringing.name || 'time is up')) : (next.length ? ((next[0].mute ? '\ud83c\udf05' : '⏰' + anMark(next[0].anchor)) + ' ' + face(next[0].at - now) + (next[0].name ? ' ' + next[0].name : '') + (next.length > 1 ? ' +' + (next.length - 1) : '')) : null);
       show(text, menu, ringing ? !!ringing.anchor : (next.length > 0 && !!next[0].anchor));
     }
   }

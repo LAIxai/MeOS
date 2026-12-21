@@ -13986,7 +13986,7 @@ function meosScheduleClockMetaWrite(doc) {
 //     -> **役that違う物は、住所を分ける**。
 //   *数字を許すのは \u23f8 の直後だけ= 印の欄全体に数字を許すと \u23f0 2026-... の
 //     2026 を印として食う(起点that消える)。
-const MEOS_CLOCK_FC_RE = /<!--[ \t]*[Mm][Ee][Ww]![ \t]*(?:UFC|ufc|FC|fc)?[ \t]*\u23f0\ufe0f?[ \t]*((?:\ud83d[\udd10\udd12\udd13\udc41]|[\u2713\u2714\u2705\u25b6\u23ef\u2693\ufe0f]|\u23f8\ufe0f?[0-9]*)*)[ \t]*([^\n<]*?)[ \t]*-->/;
+const MEOS_CLOCK_FC_RE = /<!--[ \t]*[Mm][Ee][Ww]![ \t]*(?:UFC|ufc|FC|fc)?[ \t]*\u23f0\ufe0f?[ \t]*((?:\ud83d[\udd10\udd12\udd13\udc41\udea8]|[\u2713\u2714\u2705\u25b6\u23ef\u2693\ufe0f]|\u23f8\ufe0f?[0-9]*)*)[ \t]*([^\n<]*?)[ \t]*-->/;
 // \ud83d\udd12=錠(途中で外せない) / \ud83d\udc41=押さえる(Pseudo\ud83d\udc41で掛けた時計。鳴るまで生データへ戻れない)
 // \u23f8=休み(予定は書いたまま、鳴らないでいる)
 // ★★★v4.1.24(俊克「⏰のリストの左端に、選択用のチェックボックスを付けて、どのタイマーを使用できるかを
@@ -14457,7 +14457,7 @@ function meosClockFcParse(text) {
   //     同じ形に2つの意味を持たせない → [[feedback_one_source_for_mark_count_action]]
   //   ★`⏯️`(再生/一時停止の切替)は「**ここで手that要る**」= 渡す所で人に替わる、という意味に合う。
   //   ★`▶️`/`▶` も読み続ける(read-both)= 今日書いた物を置いていかない。書くのは `⏯️` 1つ。
-  return { pausedRound, manual: (face.indexOf('\u23ef') >= 0 || face.indexOf('\u25b6') >= 0), lock: (face.indexOf('\ud83d\udd10') >= 0 || face.indexOf('\ud83d\udd12') >= 0), hold: face.indexOf('\ud83d\udc41') >= 0, anchor: face.indexOf('\u2693') >= 0 /* v4.2.312 ⚓停泊= 鳴っても飛ばない */, off: (face.indexOf('\u23f8') >= 0 || MEOS_CLOCK_DONE_MARK_RE.test(face)), done, when: body, cycle, up, dual, rounds, cycleSrc, cycleSpans, cycleSeps, cycleReps, tags, magic, whenSrc, pAt, listNo, vAt, vElapsed, title, untilSrc, untilAt, shiftSrc, shiftMs, btnSrc, bellSrc, bellMainOn, bellMain, bellSubOn, bellSub, chainSrc, chainDir, chainN, chainReps, chainOff, chainBad, ufc: meosIsUnfoldingSpecLine(t) };
+  return { pausedRound, manual: (face.indexOf('\u23ef') >= 0 || face.indexOf('\u25b6') >= 0), lock: (face.indexOf('\ud83d\udd10') >= 0 || face.indexOf('\ud83d\udd12') >= 0), hold: face.indexOf('\ud83d\udc41') >= 0, anchor: face.indexOf('\ud83d\udea8') >= 0 ? 2 : face.indexOf('\u2693') >= 0 /* v4.2.312 ⚓停泊= 鳴っても飛ばない / ★v5.1.1504: 2= 🚨(飛ばずに、赤いぶら下がりを押すまで残す) */, off: (face.indexOf('\u23f8') >= 0 || MEOS_CLOCK_DONE_MARK_RE.test(face)), done, when: body, cycle, up, dual, rounds, cycleSrc, cycleSpans, cycleSeps, cycleReps, tags, magic, whenSrc, pAt, listNo, vAt, vElapsed, title, untilSrc, untilAt, shiftSrc, shiftMs, btnSrc, bellSrc, bellMainOn, bellMain, bellSubOn, bellSub, chainSrc, chainDir, chainN, chainReps, chainOff, chainBad, ufc: meosIsUnfoldingSpecLine(t) };
 }
 // ★★★v4.1.71(俊克 バグ1「基本は、**開始膜の // の後ろのコメント書き込み部分に #タグを入れれば**
 //   いいんだよね? でも、⏰リストには何も出ないよ」):
@@ -15114,7 +15114,7 @@ async function meosClockSetMore(message, first) {
         if (replace) { const r = rows(); const k = r.findIndex(c => c.line === first.atLine); if (k >= 0 && r[k + 1 + i]) at = r[k + 1 + i].line; }
         const before = rows().length;
         _meosClockLockNext = (it.lock !== undefined) ? !!it.lock : !!message.lock;          // v4.2.424: 🔓/🚢💨 は行ごと
-        _meosClockAnchorNext = (it.anchor !== undefined) ? !!it.anchor : !!message.anchor;
+        _meosClockAnchorNext = meosAnVal((it.anchor !== undefined) ? it.anchor : message.anchor);
         await meosStartPseudoTimer(0, 0, null, Object.assign({ hasCycle: true, up: !!message.up, dual: (message.dual !== undefined) ? !!message.dual : false,
           title: meosBellNumbersToNames(String(it.title || '')), listNo: String(it.listNo || ''), tags: null, noOrigin: true, atKey: key },
           meosPanelCycleOpts(true, it.cycle), (typeof at === 'number') ? { atLine: at } : {}));
@@ -15547,14 +15547,14 @@ async function meosClockFcSet(doc, key, spec, atLine) {
     try {
       if (spec && spec.anchor === undefined) {
         let _ah = null; for (const x of meosClockFcScan(doc)) if (x.key === key && (typeof atLine !== 'number' || x.line === atLine)) { _ah = x; break; }
-        spec = Object.assign({}, spec, { anchor: !!(_ah && _ah.anchor) });
+        spec = Object.assign({}, spec, { anchor: (_ah && _ah.anchor) || false });
       }
     } catch (_) { }
     const line = spec
       // ★v4.1.18: これから鳴る物=UFC(見えている)／鳴り終わった物=FC(畳まれる)。名前が状態を語る。
       // ★★★v4.2.50: `wait` = **待っている**(畳むthat、済みではない)= FC＋✓なし。
       //   done は今までどおり FC＋✓。名前(FC/UFC)と印(✓)を別々に決められるようにした。
-      ? ('<!-- ' + MEOS_MEW_SIG + ((spec.done || spec.wait) ? 'FC' : 'UFC') + ' \u23f0' + (spec.hold ? '\ud83d\udc41' : '') + (spec.lock ? '\ud83d\udd10' : '') + (spec.anchor ? '\u2693\ufe0f' : '') + (spec.manual ? '\u23ef\ufe0f' : '')   /* ★v4.2.65: 押すまで待つ印(書くのは ⏯️ 1つ・▶️ は読むだけ) */ + (spec.off ? ('\u23f8' + (spec.pausedRound > 0 ? Math.floor(spec.pausedRound) : '')) : '')
+      ? ('<!-- ' + MEOS_MEW_SIG + ((spec.done || spec.wait) ? 'FC' : 'UFC') + ' \u23f0' + (spec.hold ? '\ud83d\udc41' : '') + (spec.lock ? '\ud83d\udd10' : '') + meosAnMark(spec.anchor) + (spec.manual ? '\u23ef\ufe0f' : '')   /* ★v4.2.65: 押すまで待つ印(書くのは ⏯️ 1つ・▶️ は読むだけ) */ + (spec.off ? ('\u23f8' + (spec.pausedRound > 0 ? Math.floor(spec.pausedRound) : '')) : '')
         // ★v4.1.165: 仕掛けの言葉(BigBang / MeW!)は**書いてあった字のまま**戻す
         //   (置き換えた本物の起点を書くと、次の書き戻しで仕掛けthat消える)。
         + ' ' + (spec.bellSrc ? String(spec.bellSrc).trim() : '\u{1F514}/\u{1F514}')   /* v4.2.477: 🔔主/🔕副(無ければ 🔔/🔔= 既定の音で鳴る)。印との間に空白1つ= 🔓 の当たり */
@@ -16303,7 +16303,7 @@ function meosArmClockFcFor(doc) {
       }
       // v4.1.60: 向きと間隔を**掛けた時に**控える= 面は毎秒描く物so、その度に14万行をなぞらない
       //   ([[project_meos_freeze_pattern]] 固着の正体= 連続発火の上の同期重処理)。
-      const scope = { doc, uri, key: c.key, name: c.name, hold: !!c.hold, lock: !!c.lock, anchor: !!c.anchor || meosIsLaunchDKey(c.key), fc: true,
+      const scope = { doc, uri, key: c.key, name: c.name, hold: !!c.hold, lock: !!c.lock, anchor: c.anchor || meosIsLaunchDKey(c.key), fc: true,
         sig: String(c.when) + '|' + (Array.isArray(c.cycle) ? c.cycle.join('/') : '') + '|' + (c.up ? '1' : '') + '|' + (c.rounds || 0),   // v4.1.82
         when: String(c.when || ''),                    // v4.1.1110: 掛かっているのは**どの行か**(待機中の行には数字を出さない)
         line: c.line,                                  // ★v4.1.1118: 同じ時刻の2本thatが在り得るso、行でも見分ける
@@ -16524,6 +16524,8 @@ function meosClockHistorySave() {
   try { if (extensionContext) extensionContext.globalState.update(MEOS_CLOCK_HISTORY_KEY, _meosClockHistory.slice(0, MEOS_CLOCK_HISTORY_MAX)); } catch (_) { }
 }
 // ★v4.1.4(俊克 改良1): 一覧の×= **その膜へ連れて行ってから**、覚えを1つ外す(間違えても、もうそこに立っている)。
+function meosAnVal(v) { return v === 2 ? 2 : !!v; }   // ★v5.1.1504: ⏰の印= false 🚢💨 / true ⚓ / 2 🚨
+function meosAnMark(v) { return v === 2 ? '\ud83d\udea8' : v ? '\u2693\ufe0f' : ''; }
 let _meosClockAnchorNext = false;   // v4.2.312: 次に掛ける時計を⚓(停泊)にするか(パネルの⚓)
 let _meosClockLockNext = false;                 // v4.1.5: 次に掛ける時計に錠を掛けるか(パネルの🔒)
 // ★★v4.1.5: ×= **走っている時計なら止めてから**、覚えを外す。錠が掛かっていれば止めない(断る)。
@@ -17114,7 +17116,7 @@ function meosMenuBarClockItems() {
       const nm = meosClockSayName(r.sc) || '(outside every membrane)';
       const _face = meosMmSs(meosClockFaceMs(r.until, r.sc)), _f2 = go.length ? _face.replace(/\.\d{2}$/, '') : _face;
       const _ld = meosIsLaunchDKey(r.sc.key);   // v5.0.0-62(俊克「Wakeタイマーも、通常のタイマーと同じようにメニューバーの中に順番通りに・残り時間も」): 頭は🌅・名前は Wake
-      out.push({ clk: 1, far: meosClockFar(r.until, _now) ? 1 : 0, id: 'go:' + go.length, title: (meosListStarIs('clk', r.sc) ? MEOS_FUSEN_STAR : '') + (_ld ? '\ud83c\udf05' : '\u23f0' + (meosClockAnchoredNow(r.sc) ? '\u2693\ufe0f' : '')) + ' ' + _f2 + '   ' + (_ld ? 'Wake' + (meosLaunchDChaining(r.sc) ? ' (chaining)' : '') + (r.sc.title ? '  ' + meosLaunchDRipeTitle(meosChainFillSlot(r.sc.title, 0, r.sc), r.sc) : '') : nm) });   // v4.2.316: ⚓も一覧に
+      out.push({ clk: 1, far: meosClockFar(r.until, _now) ? 1 : 0, id: 'go:' + go.length, title: (meosListStarIs('clk', r.sc) ? MEOS_FUSEN_STAR : '') + (_ld ? '\ud83c\udf05' : '\u23f0' + meosAnMark(meosClockAnchoredNow(r.sc))) + ' ' + _f2 + '   ' + (_ld ? 'Wake' + (meosLaunchDChaining(r.sc) ? ' (chaining)' : '') + (r.sc.title ? '  ' + meosLaunchDRipeTitle(meosChainFillSlot(r.sc.title, 0, r.sc), r.sc) : '') : nm) });   // v4.2.316: ⚓も一覧に
       go.push(r.sc);
     }
   } catch (_) { }
@@ -17163,11 +17165,11 @@ function meosHelperAlarms() {
         if (rows.length) {
           chain = rows.map(r => { const ws = String(r.whenSrc || r.when || '').trim(); let org = 0;
             if (ws && !/^v/i.test(ws)) { try { const d = meosParseStampLoose(r.when); if (d) org = d.getTime(); } catch (_) { } }   // v…(仮想の起点)は起点として数えない= 従属
-            return { steps: (Array.isArray(r.cycle) ? r.cycle : []).map(t => meosCycleMs(t)).filter(v => v > 0), rounds: (r.rounds > 0 ? r.rounds : 0), origin: org, anchor: !!r.anchor,
+            return { steps: (Array.isArray(r.cycle) ? r.cycle : []).map(t => meosCycleMs(t)).filter(v => v > 0), rounds: (r.rounds > 0 ? r.rounds : 0), origin: org, anchor: meosAnVal(r.anchor),
               name: r.title ? meosChainFillSlot(r.title, 1) : (sc.name || sc.key), title: r.title || '' }; });   // v4.2.341: 器(1.)に回数を入れるための元の字
           idx = Math.max(0, rows.findIndex(r => r.line === sc.line)); done = Math.max(0, (typeof sc.round === 'number' ? sc.round : 1) - 1);
         } } catch (_) { chain = null; }
-      out.push({ id: k + ' ' + until, at: until, name: meosIsLaunchDKey(sc.key) ? 'Wake' : (meosClockSayName(sc) || sc.name || sc.key), uri: sc.uri, key: sc.key, anchor: !!meosClockAnchoredNow(sc), mute: meosIsLaunchDKey(sc.key), quiet: meosIsFofClockKey(sc.key), steps, chain, idx, done });   // v5.0.0-58: mute= V-helper も鳴らさない   // v4.2.312: ⚓= 鳴らすだけ
+      out.push({ id: k + ' ' + until, at: until, name: meosIsLaunchDKey(sc.key) ? 'Wake' : (meosClockSayName(sc) || sc.name || sc.key), uri: sc.uri, key: sc.key, anchor: meosAnVal(meosClockAnchoredNow(sc)), mute: meosIsLaunchDKey(sc.key), quiet: meosIsFofClockKey(sc.key), steps, chain, idx, done });   // v5.0.0-58: mute= V-helper も鳴らさない   // v4.2.312: ⚓= 鳴らすだけ
     }
   } catch (_) { }
   return out.sort((a, b) => a.at - b.at);
@@ -18945,8 +18947,10 @@ function meosApplyTimerLineDecorations(editor, fromHints) {
               // ★v4.2.325(俊克 改良2「⚓の上ではtipが出ないので、どっちでも共通のtipを出そうよ」):
               //   ⚓の絵の下は隠した本文の⚓の桁= 指はそこに落ちてtipの範囲の外だった。→ tipは⏰の後ろ〜駒の右端まで1つ(🚢💨/⚓と🔓を1枚で言う)
               { const _lmA = meosClockLockMarkAt(txt);
-                items.push({ range: new vscode.Range(i, _lmA ? _lmA.a : _spA.e, i, _spA.p), hoverMessage: (c.anchor
-                  ? '\u2693 Moored \u2014 when time is up the bell rings, but you stay where you are. Click \u2693 to sail \ud83d\udea2\ud83d\udca8: you will be warped here again.'
+                items.push({ range: new vscode.Range(i, _lmA ? _lmA.a : _spA.e, i, _spA.p), hoverMessage: (c.anchor === 2
+                  ? '\ud83d\udea8 Do not forget \u2014 when time is up, a red \ud83d\udea8 message with this comment hangs under the menu bar until you click it. Click \ud83d\udea8 for \ud83d\udea2\ud83d\udca8: you will be warped here.'
+                  : c.anchor
+                  ? '\u2693 Moored \u2014 when time is up the bell rings, but you stay where you are. Click \u2693 for \ud83d\udea8: a red message stays until you click it.'
                   : '\ud83d\udea2\ud83d\udca8 When time is up you are warped here. Click \ud83d\udea2\ud83d\udca8 to moor with \u2693 \u2014 the bell still rings, but you stay where you are.')
                   + (_lmH ? '\n\n\ud83d\udd10 Locked \u2014 Opt-click \ud83d\udd10 to unlock.' : (_withLock ? '\n\n\ud83d\udd13 Click \ud83d\udd13 to lock this clock with \ud83d\udd10 \u2014 it then cannot be stopped or dropped until it rings.' : '')) }); }
               // v4.2.487: 🚢💨/⚓ も札＋絵(札は駒の空白の前= p-1)。駒は 3px の隙間
@@ -18957,7 +18961,8 @@ function meosApplyTimerLineDecorations(editor, fromHints) {
               //     駒の隙間(gap3)は端で広がらない(OpenOpen)= 足した字に 3px の字間が付かない
               badgeHide.push(new vscode.Range(i, _spA.e, i, _spA.e));
               { const _lmE = meosClockLockMarkAt(txt); if (_lmE) badgeHide.push(new vscode.Range(i, _lmE.b, i, _lmE.b)); }
-              const _pvA = meosClockPreviewAt(doc, i), _anc = (_pvA && typeof _pvA.anchor === 'boolean') ? _pvA.anchor : c.anchor;   // v4.2.495
+              const _pvA = meosClockPreviewAt(doc, i), _anc = (_pvA && _pvA.anchor !== undefined) ? _pvA.anchor : c.anchor;   // v4.2.495
+              if (_anc === 2) _hintBtn(i, _spA.p - 1, '\u00a0\u00a0\u00a0', { abs: '2.35ch', content: '\ud83d\udea8', css: 'font-size: 1.15em;' }); else   // ★v5.1.1504
               if (_anc) _hintBtn(i, _spA.p - 1, '\u00a0\u00a0\u00a0', { abs: (2.5 / 1.95).toFixed(3) + 'ch', content: '\u2693\ufe0e', css: 'font-size: 1.95em; font-weight: 900; color: #ff3b30; -webkit-text-stroke: 0.35px #000; transform: translateY(0.14em) rotate(10deg); transform-origin: 50% 60%;' });
               else _hintBtn(i, _spA.p - 1, '\u00a0\u00a0\u00a0', { content: '\ud83d\udea2\ud83d\udca8', css: 'font-size: 0.85em;' });
             }
@@ -19601,7 +19606,7 @@ function meosUpdateTimerBar() {
       //   遺産膜の先鐘は⏰の時計(_meosPseudoUntil)に居ないので、残りが空のまま名前だけ出ていた → 鳴らしている遺産膜の期限から引く
       try { if (!_left && _meosLegacyRingDk && _meosLegacyRingName === _meosRingName && _meosLegacyRingDue > 0) _left = ' ' + meosMmSs(Math.max(0, _meosLegacyRingDue - Date.now())); } catch (_) { }
       _meosTimerBar.text = '\u23f0 ' + _note + _left + (_meosRingName ? ('  ' + _meosRingName) : '') + '  \u2014 click to stop';
-      meosMenuBarSet('\u23f0' + (_meosRingAnchor ? '\u2693\ufe0f' : '') + ' ' + _note + _left + (_meosRingName ? (' ' + _meosRingName) : ''), [{ id: 'stop', title: 'Stop the bell' }], { anchor: _meosRingAnchor });   // v4.2.205/207/209/211 / v4.2.325: ⚓の鐘も青
+      meosMenuBarSet('\u23f0' + meosAnMark(_meosRingAnchor) + ' ' + _note + _left + (_meosRingName ? (' ' + _meosRingName) : ''), [{ id: 'stop', title: 'Stop the bell' }], { anchor: _meosRingAnchor });   // v4.2.205/207/209/211 / v4.2.325: ⚓の鐘も青
       _meosTimerBar.tooltip = 'MeOS: the clock is ringing. Click here, or the \u23f0 button, to stop it.';
       _meosTimerBar.command = 'lai-membrane.pseudoTimer';
       try { _meosTimerBar.backgroundColor = new vscode.ThemeColor('statusBarItem.warningBackground'); _meosTimerBar.color = undefined; } catch (_) { }
@@ -19701,9 +19706,9 @@ function meosUpdateTimerBar() {
     const _ttl = (sc && (sc.title || sc.name)) ? (sc.title ? meosChainFillSlot(sc.title, sc.round || 0, sc) : sc.name) : '';
     _meosTimerBar.text = '⏰ ' + (sc && (sc.up || sc.openFrom) ? '\u21bb ' : '') + meosMmSs(meosClockFaceMs(best.until, sc));
     // ★v4.2.316(俊克 改良1「⚓をメニューバーに出そうよ。⚓の有る時は、橙色でなくて、別の背景色にすれば、分かりやすい」): 次に鳴る1本が⚓なら ⏰⚓ と青の地
-    const _anc316 = !!(sc && meosClockAnchoredNow(sc));
+    const _anc316 = meosAnVal(sc && meosClockAnchoredNow(sc));
     const _ld62 = !!(sc && meosIsLaunchDKey(sc.key));   // v5.0.0-62: 次が🌅なら札も🌅 Wake
-    meosMenuBarSet((_ld62 ? _meosTimerBar.text.replace('\u23f0', '\ud83c\udf05') : _anc316 ? _meosTimerBar.text.replace('\u23f0', '\u23f0\u2693\ufe0f') : _meosTimerBar.text) + (_ld62 ? ' Wake' : (_ttl ? ' ' + _ttl : '')) + (n > 1 ? ' +' + (n - 1) : ''), meosMenuBarClockItems(), { anchor: _anc316 });   // v4.2.205: 最下段と同じ中身 / v4.2.207: 全部の⏰をメニューに
+    meosMenuBarSet((_ld62 ? _meosTimerBar.text.replace('\u23f0', '\ud83c\udf05') : _anc316 ? _meosTimerBar.text.replace('\u23f0', '\u23f0' + meosAnMark(_anc316)) : _meosTimerBar.text) + (_ld62 ? ' Wake' : (_ttl ? ' ' + _ttl : '')) + (n > 1 ? ' +' + (n - 1) : ''), meosMenuBarClockItems(), { anchor: !!_anc316 });   // v4.2.205: 最下段と同じ中身 / v4.2.207: 全部の⏰をメニューに
     if (!_ttl && _meosTimerTitle) { try { _meosTimerTitle.hide(); } catch (_) { } }
     if (!(n > 1) && _meosTimerMore) { try { _meosTimerMore.hide(); } catch (_) { } }
     if (_ttl) {
@@ -19910,7 +19915,7 @@ function meosArmPseudoTimer(key, ms) {
       while (j < mk.length && left <= mk[j][0] + 600) {
         if (left >= mk[j][0] - 1500) {                    // その印のために起きた= 鳴らす
           const sc = _meosPseudoScopes.get(key);
-          try { _meosRingAnchor = !!(sc && meosClockAnchoredNow(sc)); } catch (_) { _meosRingAnchor = false; }   // v4.2.327: 先鐘(1分前・30秒前・10秒前)も⚓なら青
+          try { _meosRingAnchor = meosAnVal(sc && meosClockAnchoredNow(sc)); } catch (_) { _meosRingAnchor = false; }   // v4.2.327: 先鐘(1分前・30秒前・10秒前)も⚓なら青
           _meosBellOverride = meosClockSoundFor(sc, false);   // v4.2.436: 先鐘はその時間の 🔔
           if (_meosBellOverride === MEOS_BELL_MUTE) _meosBellOverride = '';   // v4.2.445: 🔕= 鳴動そのものを始めない(音の無い『鳴っています』を出さない)
           else meosRingFor(meosClockSayName(sc), mk[j][1]);
@@ -20840,6 +20845,20 @@ async function meosShipHold(scope, go) {   // 戻り値= ''(直ぐ飛んでよ�
 //   → 飛ぶ前に焦点をステータスバーへ一瞬移す= 変換はそこで終わり、見えていた字が元の場所に残る。窓が前に無い時は、変換はもう終わっているので何もしない
 async function meosImeSettle() { try { if (!vscode.window.state.focused || !vscode.window.activeTextEditor) return; await vscode.commands.executeCommand('workbench.action.focusStatusBar'); await new Promise(r => setTimeout(r, 120)); await vscode.commands.executeCommand('workbench.action.focusActiveEditorGroup'); await new Promise(r => setTimeout(r, 50)); } catch (_) { } }
 async function meosShipPress() { const s = meosShipDrop(); if (!s) return false; meosDbg('[ship] ⏰を押した→ 連れて行く'); try { if (meosIsRinging()) meosStopRinging(); } catch (_) { } await s.go(); return true; }
+// ★v5.1.1504(俊克 12.21 pm00:16「忘れたら困る⏰をどう指定するか?」→ pm00:20「🚨と､そのタイマーのコメントも表示しよう。メニューバーは次の予定を出しているので､何が警告しているか分からない」):
+//   置き場の siren.json = { items:[{k,uri,key,text,at}], last:{k:at} }。拡張が足し、係が赤くぶら下げ、押されたら係が外す。閉じている間は係が自分で足す(同じ時刻は2度足さない= last)。
+//   同じ⏰の新しい回は前の回と置き換わる(溜まらない)。係が居ない人= ボタン付きの知らせ(押すまで残る)
+function meosSirenAdd(o, it) { const k = it.uri + '|' + it.key; if (Number(o.last[k]) >= it.at) return false; o.items = o.items.filter(x => x.k !== k); o.items.push({ k, uri: it.uri, key: it.key, text: it.text, at: it.at }); o.last[k] = it.at; const ks = Object.keys(o.last); if (ks.length > 60) { ks.sort((a, b) => o.last[a] - o.last[b]); for (const q of ks.slice(0, ks.length - 60)) delete o.last[q]; } return true; }
+function meosSirenRead(f) { try { const o = JSON.parse(require('fs').readFileSync(f, 'utf8')); return { items: Array.isArray(o.items) ? o.items : [], last: o.last || {} }; } catch (_) { return { items: [], last: {} }; } }
+let _meosSirenT = null;
+function meosSirenUp(scope, text, at) {
+  meosDbg('[siren] ' + (scope.key || '') + ' 赤くぶら下げる');
+  if (meosHelperOn() && meosRealHost()) { try { const fs = require('fs'), f = require('path').join(meosHelperDir(), 'siren.json'), o = meosSirenRead(f), k = scope.uri + '|' + (scope.key || '');
+      if (meosSirenAdd(o, { uri: scope.uri, key: scope.key || '', text, at })) { fs.writeFileSync(f + '.tmp', JSON.stringify(o)); fs.renameSync(f + '.tmp', f); }
+      if (_meosSirenT) clearInterval(_meosSirenT); _meosSirenT = setInterval(() => { const ring = meosIsRinging(); if (ring && meosSirenRead(f).items.some(x => x.k === k)) return; clearInterval(_meosSirenT); _meosSirenT = null; if (ring) meosStopRinging(); }, 500);   // 赤を押したら、鳴り続ける鐘も止める
+      return; } catch (e) { meosDbg('[siren] err ' + (e && e.message)); } }
+  vscode.window.showErrorMessage('\ud83d\udea8 ' + text, 'Done', 'Go there').then(async v => { if (v) { try { if (meosIsRinging()) meosStopRinging(); } catch (_) { } } if (v === 'Go there') await meosJumpToScope(scope, true); }, () => { });
+}
 async function meosPseudoTimeUp(key) {
   const _sc0 = _meosPseudoScopes.get(key);
   if (_sc0 && meosIsFofClockKey(_sc0.key) && meosFofClockOneShot(_sc0)) {   // v5.1.609: 鳴り続けない・飛ばない= プシューの1音で印だけ消える
@@ -20850,8 +20869,9 @@ async function meosPseudoTimeUp(key) {
   }
   // v4.1.44: 先に鳴らし終えていれば、ここでは鳴らし直さない(鐘は1つ・鳴り続けている)。
   const _pre = (_meosBellDone.get(key) || 0) > 0; _meosBellDone.delete(key); _meosPreBell.delete(key);
+  const _at1504 = Number(_meosPseudoUntil.get(key)) || Date.now();   // v5.1.1504: 🚨の時刻(係の予定表の at と同じ)
   const _cyc = meosCycleStepFor(key);
-  try { _meosRingAnchor = !!(_sc0 && meosClockAnchoredNow(_sc0)); } catch (_) { _meosRingAnchor = false; }   // v4.2.325
+  try { _meosRingAnchor = meosAnVal(_sc0 && meosClockAnchoredNow(_sc0)); } catch (_) { _meosRingAnchor = false; }   // v4.2.325
   const _fin436 = meosClockIsFinalStep(_sc0 || {});                                   // v4.2.436: 最後の1歩= 終了用のメッセージと音
   const _ov436 = meosClockSoundFor(_sc0, _fin436);
   const _ld58 = !!(_sc0 && meosIsLaunchDKey(_sc0.key));   // v5.0.0-58: 🌅LaunchD は時刻が来ても鳴らさない(Mac が起きるだけ)
@@ -20868,7 +20888,9 @@ async function meosPseudoTimeUp(key) {
   if (!scope) return;
   // ★★v4.2.312(俊克 改良3「20分サイクリックタイマーを使っていて、膜に飛ばない指定もできるといいね」→ pm02:33「⚓ でもいいけど」):
   //   ★⚓= **停泊中の船はワープしない**(iWarpShip)。鐘・メニューバー・ステータスバーはそのまま、飛ぶのだけやめる。
-  if (meosClockAnchoredNow(scope)) { meosDbg('[anchor] \u2693 ' + (scope.key || '') + ' 鳴らすだけ(飛ばない)'); return; }
+  // ★v5.1.1504: 🚨= 飛ばずに、コメントを赤くぶら下げる(押すまで残る)。連なりの次の⏰へ渡す所(下)は 🚢💨 と同じに通す
+  const _siren = meosClockAnchoredNow(scope) === 2; if (_siren) meosSirenUp(scope, meosClockSayName(_sc0, _fin436) || scope.name || scope.key || 'Time is up', _at1504);
+  if (!_siren && meosClockAnchoredNow(scope)) { meosDbg('[anchor] \u2693 ' + (scope.key || '') + ' 鳴らすだけ(飛ばない)'); return; }
   const _go1471 = async () => {
   await meosImeSettle();   // v5.1.1475
   await meosJumpToScope(scope, true);
@@ -20885,7 +20907,7 @@ async function meosPseudoTimeUp(key) {
   //     ついでに、その時の**見えている範囲**を記録する= 戻されたかどうかthat数字で残る。
   try { meosRevealAgainAfterBell(scope.uri, scope.key, _meosLastJumpLine); } catch (_) { }   // v4.1.164: 見張るのも降りた行
   };
-  const _ship1471 = await meosShipHold(scope, _go1471); if (!_ship1471) await _go1471();   // v5.1.1471: 触っている間は連れて行かない
+  const _ship1471 = _siren ? 'hang' : await meosShipHold(scope, _go1471); if (!_ship1471) await _go1471();   // v5.1.1471: 触っている間は連れて行かない
   // ★★★v4.1.51(俊克「そのメッセージthat出てこないよ」): ステータスバーは鐘の表示に押し出されていた。
   //   → **必ず読まれる所**(「時間です」の知らせ)に載せる。
   let _dg = '';
@@ -21252,7 +21274,7 @@ async function meosStartPseudoTimer(minutes, untilMs, atDate, opts) {
   //   掛け違いは誰にでも在るので、普通の時計は一覧の×で外せる。降りられない答案にしたい人は、
   //   掛ける前に🔒を選ぶ。★hold(押さえ)とは別物= holdは**見え方**、lockは**外せるかどうか**。
   const lock = !!_meosClockLockNext; _meosClockLockNext = false;   // 読んだ所で降ろす= この1つにだけ効く
-  const anchor = !!_meosClockAnchorNext; _meosClockAnchorNext = false;   // v4.2.312: ⚓も同じ流儀
+  const anchor = meosAnVal(_meosClockAnchorNext); _meosClockAnchorNext = false;   // v4.2.312: ⚓も同じ流儀
   // v4.1.64: 繰返しthat在る時は、本文へ**起点**を書いて、掛けるのは meosArmClockFcFor に任せる(道を1本に)。
   let _cy0 = null, _up0 = false, _tg0 = null, _dl0 = false, _rd0 = 0, _cs0 = '';   // v4.1.146: _rd0 = 回数 / v4.1.157: _cs0 = 短い形
   let _mn0 = false;   // ★v4.2.63: 押すまで待つ印(▶️)= 今その行に書いてある物を引き継ぐ
@@ -27530,13 +27552,14 @@ function meosClockPlayHitAt(document, line, character) {
 function meosClockLockSpot(txt) {
   const at = txt.indexOf('⏰'); if (at < 0) return null;
   const e = at + 1 + ((txt.charCodeAt(at + 1) === 0xfe0f) ? 1 : 0);
-  const MK = ['🔐', '🔒', '🔓', '⚓', '👁', '✓', '✔', '✅', '▶', '⏯', '⏸', '️', ' ', '\t'];   // v4.2.312: ⚓も印の並び
+  const MK = ['🔐', '🔒', '🔓', '⚓', '🚨', '👁', '✓', '✔', '✅', '▶', '⏯', '⏸', '️', ' ', '\t'];   // v4.2.312: ⚓も印の並び
   let p = e;
   for (;;) { let hit = false; for (const k of MK) if (txt.startsWith(k, p)) { p += k.length; hit = true; break; } if (!hit && /[0-9]/.test(txt[p] || '') && /⏸️?[0-9]*$/.test(txt.slice(e, p))) { p++; hit = true; } if (!hit) break; }
   return { at, e, p };
 }
 function meosClockAnchorMarkAt(txt) {   // ★v4.2.314: 本文の⚓(+FE0F)の位置= ⏰の後ろ・時刻の頭より前
   const sp = meosClockLockSpot(txt); if (!sp) return null;
+  const z = txt.indexOf('\ud83d\udea8', sp.e); if (z >= 0 && z < sp.p) return { a: z, b: z + 2, siren: true };   // v5.1.1504
   const a = txt.indexOf('\u2693', sp.e); if (a < 0 || a >= sp.p) return null;
   return { a, b: a + 1 + ((txt.charCodeAt(a + 1) === 0xfe0f) ? 1 : 0) };
 }
@@ -27560,10 +27583,11 @@ async function meosClockAnchorToggle(document, hit) {
     const ln = hit.line, txt = document.lineAt(ln).text || '';
     const am = meosClockAnchorMarkAt(txt);
     const we = new vscode.WorkspaceEdit();
-    if (am) we.delete(document.uri, new vscode.Range(ln, am.a, ln, am.b));
+    if (am && am.siren) we.delete(document.uri, new vscode.Range(ln, am.a, ln, am.b));   // ★v5.1.1504: 🚢💨 → ⚓ → 🚨 → 🚢💨
+    else if (am) we.replace(document.uri, new vscode.Range(ln, am.a, ln, am.b), '\ud83d\udea8');
     else { const lm = meosClockLockMarkAt(txt); we.insert(document.uri, new vscode.Position(ln, lm ? lm.b : hit.sp.e), '\u2693\ufe0f'); }
     const ok = await vscode.workspace.applyEdit(we);
-    meosDbg('[anchor] ' + (am ? '\u2693 \u2192 \ud83d\udea2\ud83d\udca8' : '\ud83d\udea2\ud83d\udca8 \u2192 \u2693') + ' 行=' + (ln + 1) + ' ok=' + ok);
+    meosDbg('[anchor] ' + (am ? (am.siren ? '\ud83d\udea8 \u2192 \ud83d\udea2\ud83d\udca8' : '\u2693 \u2192 \ud83d\udea8') : '\ud83d\udea2\ud83d\udca8 \u2192 \u2693') + ' 行=' + (ln + 1) + ' ok=' + ok);
     return ok;
   } catch (_) { return false; }
 }
@@ -27928,14 +27952,14 @@ async function meosLaunchDReconcile(doc, key, quiet) {
 function meosClockAnchoredNow(scope) {
   try {
     const doc = scope && (scope.doc || vscode.workspace.textDocuments.find(d => d.uri.toString() === scope.uri));
-    if (!doc) return !!(scope && scope.anchor);
+    if (!doc) return (scope && scope.anchor) || false;
     // ★v4.2.339(俊克 質問2「2つ目の5分タイマは、⚓指定なのに、メニューバーに⚓が出ない。だから飛んでしまったのか?」):
     //   1つの膜に⏰行が2本(8h と 5m⚓)。膜名で最初に見つかる行(8h)を読んでいた→ 走っている行を読む(掛けた行 → 無ければ今走っている1本)
     const rows = meosClockFcScan(doc).filter(x => x.key === scope.key);
     const hit = (typeof scope.line === 'number' ? rows.find(x => x.line === scope.line) : null) || meosLiveClockFor(doc, scope.key);
-    if (hit) return !!hit.anchor || meosIsLaunchDKey(hit.key);   // v5.0.0-58: 🌅LaunchD は⚓(飛ばない)
+    if (hit) return hit.anchor || meosIsLaunchDKey(hit.key);   // v5.0.0-58: 🌅LaunchD は⚓(飛ばない)
   } catch (_) { }
-  return !!(scope && (scope.anchor || meosIsLaunchDKey(scope.key)));
+  return (scope && (scope.anchor || meosIsLaunchDKey(scope.key))) || false;
 }
 function meosClockLockMarkAt(txt) {   // ★v4.2.235: 本文の🔐(旧🔒)の位置= ⏰の後ろ・時刻の頭より前
   const sp = meosClockLockSpot(txt); if (!sp) return null;
@@ -28404,7 +28428,7 @@ async function handleMembraneNameSelection(editor, selectionKind) {
       if (_an) {
         setRefNoRaw(editor.document, _ln);
         meosParkCaretAfterPress(editor, _ln);
-        meosClockPreviewSet(editor, _ln, { anchor: !(_an.c && _an.c.anchor) });   // v4.2.495: 先に新しい絵
+        meosClockPreviewSet(editor, _ln, { anchor: _an.c && _an.c.anchor === 2 ? false : _an.c && _an.c.anchor ? 2 : true });   // v4.2.495: 先に新しい絵
         await meosBtnEdit(() => meosClockAnchorToggle(editor.document, _an));   try { meosApplyTimerLineDecorations(editor); } catch (_) { }   // v4.2.493: 絵は書き換えの直後に描く
         setRefNoRaw(editor.document, _ln);
         meosCalmRefresh(editor);   // v4.2.496: 重い描き直しは後で静かに
@@ -38525,9 +38549,9 @@ function clkPick(el){if(!el)return null;var s=el.querySelector('.sel');return s?
 var clkFixD=false;                                     /* 旗= 日付を**自分で指定したか**(時刻は常に橙) */
 var clkDirty=false;   /* v4.1.142: 何か1つでも指定したか(未設定では Set を押せない) */
 var clkTagViewLast=null;var clkTagMRU=[];var clkLastSet=0;var clkTagSel='';var clkTagFilter='';var clkTagMode=false;var vmTagItems=[];var clkDir=false;var clkRep=false;var clkPresets=[{cyc:'(25m 5m)\u00d74 \u26d3\ufe0f\u2935\ufe0f2 // \ud83c\udf45Pomodoro 1.\\n(10m)\u00d71 \u26d3\ufe0f\u2934\ufe0f2 // \u2615Break',anchor:false,noOrigin:true},{cyc:'8h \u26d3\ufe0f\u2935\ufe0f2 // \ud83d\udca7Time for eye drops\\n(5m)\u00d72 \u26d3\ufe0f\u2934\ufe0f2 // \ud83d\udca7Eye drop # 1.',anchor:false,anchors:[false,true]},{cyc:'\ud83d\udd14GONG/\ud83d\udd15MEW ((3m 1m)\u00d75)\u00d73 // \ud83d\udc93HIIT-Box 1. // \ud83d\udc93break 1.',anchor:false}];   /* v4.2.414: 絵文字でひと目 */var clkPresetSlot=0;   /* v4.2.315 */
-function clkPaintPreset(){var b=document.getElementById('clk-pring');var pr=clkPresets[clkPresetSlot]||{};var _w=b?b.parentNode:null;if(_w&&_w.classList){_w.classList.remove('s0','s1','s2');_w.classList.add('s'+(clkPresetSlot%3));}if(b){b.setAttribute('data-tip','Preset '+(clkPresetSlot+1)+'/3 \u2014 '+(pr.cyc||'')+(pr.anchor?' \u2693':'')+' | \u21bb puts a preset into the Repeat box, and the next one each time you press it. Then press Set. Opt-click keeps what the box and \ud83d\udea2\ud83d\udca8/\u2693 say now as this preset.');}}   /* v4.2.409: 面は箱そのもの= ↻だけが残る */
+function clkPaintPreset(){var b=document.getElementById('clk-pring');var pr=clkPresets[clkPresetSlot]||{};var _w=b?b.parentNode:null;if(_w&&_w.classList){_w.classList.remove('s0','s1','s2');_w.classList.add('s'+(clkPresetSlot%3));}if(b){b.setAttribute('data-tip','Preset '+(clkPresetSlot+1)+'/3 \u2014 '+(pr.cyc||'')+(pr.anchor?' '+clkAnGlyph(pr.anchor):'')+' | \u21bb puts a preset into the Repeat box, and the next one each time you press it. Then press Set. Opt-click keeps what the box and \ud83d\udea2\ud83d\udca8/\u2693 say now as this preset.');}}   /* v4.2.409: 面は箱そのもの= ↻だけが残る */
 function clkFlash(t){try{var h=document.getElementById('clk-hint-rep');if(!h)return;var o=h.getAttribute('data-orig');if(o==null){o=h.textContent;h.setAttribute('data-orig',o);}h.textContent=t;clearTimeout(clkFlash._t);clkFlash._t=setTimeout(function(){h.textContent=o;},2600);}catch(e){}}
-var clkLock=false;var clkAnchor=false;   /* v4.2.312: ⚓停泊= 鳴っても膜へ飛ばない */                                     /* v4.1.5: 次に掛ける時計の錠(開く度に外れる) */
+var clkLock=false;var clkAnchor=false;function clkAnVal(v){return v===2?2:!!v;}function clkAnNext(v){return v===2?false:(v?2:true);}function clkAnGlyph(v){return v===2?'\ud83d\udea8':(v?'\u2693\ufe0e':'\ud83d\udea2\ud83d\udca8');}   /* v5.1.1504: 🚢💨 → ⚓ → 🚨 */   /* v4.2.312: ⚓停泊= 鳴っても膜へ飛ばない */                                     /* v4.1.5: 次に掛ける時計の錠(開く度に外れる) */
 /* 時刻から導かれる日= 今日、過ぎていれば明日。node の meosParseWhen と同じ決まりをここに写す
    (webview から node の関数は呼べない= MeTeX の高さの式と同じ事情)。 */
 function clkDerived(){var h=clkPick(document.getElementById('clk-h')),mi=clkPick(document.getElementById('clk-mi'));
@@ -38618,7 +38642,7 @@ function clkTakeIn(d){try{
  clkRep=!!d.rep;clkPaintRep();
  if(cy)cy.value=String(d.cycle||'');
  var tg=document.getElementById('clk-tagin');if(tg)tg.value=(d.tags||[]).join(' ');
- clkLock=!!d.lock;clkAnchor=!!d.anchor;if(typeof clkPaintLock==='function')clkPaintLock();
+ clkLock=!!d.lock;clkAnchor=clkAnVal(d.anchor);if(typeof clkPaintLock==='function')clkPaintLock();
  clkEcho();clkTouch();clkPaintSet();
  /* ★★★v4.1.172: **面that何をしたかを返す**= node側は「送った」までしか知らないso、
     輪thatが動いたかどうかは面に訊くしかない(v4.0.187の網を面にも張る)。 */
@@ -38965,7 +38989,7 @@ if(clkCaret&&clkPop){
      ([[project_direct_manipulation_mark]] 印は押せる大きさ／当たりthat表示と一致する)。 */
   var _hit=(ev.target&&ev.target.closest)?ev.target.closest('#clk-lock,#clk-unlock,#clk-anchor,#clk-pring,#clk-rep,#clk-dir,#clk-cyc,#clk-tagin,#clk-copy,#clk-read,#clk-now,#clk-set,#clk-create'):null;
   var _id=_hit?_hit.id:'';
-  if(_id==='clk-lock'||_id==='clk-unlock'){clkLock=(_id==='clk-lock');clkPaintLock();clkTouch();return;}if(_id==='clk-anchor'){clkAnchor=!clkAnchor;clkPaintLock();clkTouch();return;}   /* v4.2.315: 振り分けの一覧に #clk-anchor が無く、押しても届いていなかった */
+  if(_id==='clk-lock'||_id==='clk-unlock'){clkLock=(_id==='clk-lock');clkPaintLock();clkTouch();return;}if(_id==='clk-anchor'){clkAnchor=clkAnNext(clkAnchor);clkPaintLock();clkTouch();return;}   /* v4.2.315: 振り分けの一覧に #clk-anchor が無く、押しても届いていなかった */
   /* ★★v4.2.315(俊克 pm03:28「⏰▼の設定のプリセット3つを↻ボタンを付けて、設定できるようにしようよ。例えば、24h繰返し。忘れないように、1日一回鳴らす」):
      ★3つの枠を↻で巡る(折り返し幅の↻と同じ作法)。ボタン= その枠をパネルへ流し込む(Repeat・繰返しの式・🚢💨/⚓)。時刻は触らない= 起点は今のダイヤル。
      ★Opt+クリック= 今のパネル(繰返しの式・🚢💨/⚓)をこの枠に覚える。覚えるのは面ではなく拡張(globalState)= 次に開いても同じ3つ。 */
@@ -38975,8 +38999,8 @@ if(clkCaret&&clkPop){
      ★Opt+クリック= 今の箱と🚢💨/⚓をこの枠に覚える(v4.2.315 のまま)。 */
   if(_id==='clk-pring'){var _cy3=document.getElementById('clk-cyc');
    if(ev.altKey){var _v2=_cy3?String(_cy3.value||'').trim():'';if(!_v2){clkFlash('Type a repeat first (e.g. 24h), then Opt-click \u21bb to keep it here.');return;}
-    var _nl2=_v2.split(/\\n/).length,_fx2=window.__clkLineFx?window.__clkLineFx():[],_an2=[!!clkAnchor];for(var _bi=1;_bi<_nl2;_bi++)_an2.push(_fx2[_bi]?!!_fx2[_bi].a:!!clkAnchor);
-    clkPresets[clkPresetSlot]={cyc:_v2,anchor:!!clkAnchor,noOrigin:!!window.__clkNoOrigin,anchors:_an2};clkPaintPreset();vscode.postMessage({type:'clockPresetSave',slot:clkPresetSlot,cyc:_v2,anchor:!!clkAnchor,noOrigin:!!window.__clkNoOrigin,anchors:_an2});clkFlash('Kept in preset '+(clkPresetSlot+1)+': '+_v2+(clkAnchor?' \u2693':''));return;}
+    var _nl2=_v2.split(/\\n/).length,_fx2=window.__clkLineFx?window.__clkLineFx():[],_an2=[clkAnVal(clkAnchor)];for(var _bi=1;_bi<_nl2;_bi++)_an2.push(_fx2[_bi]?clkAnVal(_fx2[_bi].a):clkAnVal(clkAnchor));
+    clkPresets[clkPresetSlot]={cyc:_v2,anchor:clkAnVal(clkAnchor),noOrigin:!!window.__clkNoOrigin,anchors:_an2};clkPaintPreset();vscode.postMessage({type:'clockPresetSave',slot:clkPresetSlot,cyc:_v2,anchor:clkAnVal(clkAnchor),noOrigin:!!window.__clkNoOrigin,anchors:_an2});clkFlash('Kept in preset '+(clkPresetSlot+1)+': '+_v2+(clkAnchor?' '+clkAnGlyph(clkAnchor):''));return;}
    var _cur=clkPresets[clkPresetSlot]||{};
    if(_cy3&&String(_cy3.value||'').trim()===String(_cur.cyc||'')&&clkRep){clkPresetSlot=(clkPresetSlot+(ev.shiftKey?2:1))%3;/* v4.2.702: Shift=逆回り */vscode.postMessage({type:'clockPresetSlot',slot:clkPresetSlot});}
    clkApplyPreset();
@@ -39018,7 +39042,7 @@ if(clkCaret&&clkPop){
   var bc=document.getElementById('clk-create');if(bc)bc.classList.toggle('on',clkDirty&&!need&&window.__clkTargetOk!==false);
   /* ★v4.2.393: 置き場所が違う間は押せず、tip が置き場所を言う(カーソルを動かすたびに拡張が判定し直す) */
   b.setAttribute('data-tip',window.__clkTargetMode==='change'?'Set \u23f0 | Change the \u23f0 line under the caret to what the panel shows.':'Set \u23f0 | Put the caret on a \u23f0 line to change it. To add a new one, press Create \u23f0.');}
- function clkPaintLock(){var u=document.getElementById('clk-lockunit');if(u)u.classList.toggle('on',clkLock);var an=document.getElementById('clk-anchor');if(an){an.classList.toggle('on',clkAnchor);an.textContent=clkAnchor?'\u2693\ufe0e':'\ud83d\udea2\ud83d\udca8';}try{if(window.__clkPaintPrev)window.__clkPaintPrev();}catch(e){}}   /* v4.2.313(俊克 改良1「⚓ボタンを押すと、🚢💨という二文字のボタンに切り替える」): 今の姿を形で出す= 🚢💨 飛んで行く / ⚓ 停泊 */
+ function clkPaintLock(){var u=document.getElementById('clk-lockunit');if(u)u.classList.toggle('on',clkLock);var an=document.getElementById('clk-anchor');if(an){an.classList.toggle('on',!!clkAnchor);an.textContent=clkAnGlyph(clkAnchor);}try{if(window.__clkPaintPrev)window.__clkPaintPrev();}catch(e){}}   /* v4.2.313(俊克 改良1「⚓ボタンを押すと、🚢💨という二文字のボタンに切り替える」): 今の姿を形で出す= 🚢💨 飛んで行く / ⚓ 停泊 */
  /* v4.1.66: \u2610 だけ大きく出せるように、箱と字を別の子にする。 */
  /* ★★v4.1.170(俊克 改良2「\u21ba\u21bb は、緑/水に色を付けて下さい。Repeatチェックボックスの方もね」):
     ★★**面の矢印も、本文の矢印と同じ色**= \u21ba=緑(残り) / \u21bb=水色(経過)。 */
@@ -39039,8 +39063,8 @@ if(clkCaret&&clkPop){
     ★→ 面that**今の姿を見せて**、その姿を変えて Set する= 見えている物を変える、という当たり前の形。 */
  /* ★v4.2.413: プリセットを箱へ入れる口は1つ(↻・開いた直後・☑Repeat)。入れたら最後の ×N の右へカーソルとドラム(v4.2.411〜412) */
  function clkApplyPreset(){var _cy3=document.getElementById('clk-cyc');var _pr=clkPresets[clkPresetSlot];if(!_pr)return;
-   clkRep=true;clkPaintRep();if(_cy3)_cy3.value=_pr.cyc||'';clkAnchor=Array.isArray(_pr.anchors)?!!_pr.anchors[0]:!!_pr.anchor;clkLock=false;clkLineFx=[];if(!_pr.noOrigin){try{clkNow();}catch(e){}}   /* v4.2.435(俊克「プリセットだけを使う場合、Nowボタンを押した状態にすべき」) */
-   if(Array.isArray(_pr.anchors))for(var _ai=1;_ai<_pr.anchors.length;_ai++)clkLineFx[_ai]={a:!!_pr.anchors[_ai],l:false};window.__clkNoOrigin=!!_pr.noOrigin;   /* v4.2.431: 行ごとの🚢💨/⚓ */try{clkEcho();}catch(e){}clkPaintLock();   /* v4.2.427: 受け渡しのプリセットは起点なし(輪で1本目が0から始まるため) */clkPaintPreset();clkTouch();clkPaintSet();try{clkLastSoon();}catch(e){}
+   clkRep=true;clkPaintRep();if(_cy3)_cy3.value=_pr.cyc||'';clkAnchor=Array.isArray(_pr.anchors)?clkAnVal(_pr.anchors[0]):clkAnVal(_pr.anchor);clkLock=false;clkLineFx=[];if(!_pr.noOrigin){try{clkNow();}catch(e){}}   /* v4.2.435(俊克「プリセットだけを使う場合、Nowボタンを押した状態にすべき」) */
+   if(Array.isArray(_pr.anchors))for(var _ai=1;_ai<_pr.anchors.length;_ai++)clkLineFx[_ai]={a:clkAnVal(_pr.anchors[_ai]),l:false};window.__clkNoOrigin=!!_pr.noOrigin;   /* v4.2.431: 行ごとの🚢💨/⚓ */try{clkEcho();}catch(e){}clkPaintLock();   /* v4.2.427: 受け渡しのプリセットは起点なし(輪で1本目が0から始まるため) */clkPaintPreset();clkTouch();clkPaintSet();try{clkLastSoon();}catch(e){}
    try{if(_cy3){var _vv=_cy3.value,_rx=/[\u00d7xX*]\\s*\\d/g,_mx=null,_m1;while((_m1=_rx.exec(_vv)))_mx=_m1;var _at;if(_mx)_at=_mx.index+1;else{var _mn=/[0-9]+/.exec(_vv);_at=_mn?(_mn.index+_mn[0].length):_vv.length;}
     _cy3.focus();_cy3.setSelectionRange(_at,_at);if(window.__clkNdCheck)window.__clkNdCheck();}}catch(e){}
    try{clkPaintPrev();}catch(e){}}
@@ -39054,7 +39078,7 @@ if(clkCaret&&clkPop){
  function clkPaintPrev(){var el=document.getElementById('clk-rawline');if(!el)return;var cy=document.getElementById('clk-cyc');
    var esc=function(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');};
    /* v4.2.417: 🚢💨/⚓️ と 🔓/🔐 は押せる駒(エディタの⏰行と同じ所・同じ形)。押すとパネルの設定が替わり、全部の行に映る */
-   var mk=function(i){var F=clkFx(i),A=F.a,K=F.l;var an='<span class="cp-b'+(A?' an-on':'')+'" data-act="anchor" data-i="'+i+'" data-tip="'+(A?'\u2693\ufe0f Moor | The bell rings, you stay where you are. Click for \ud83d\udea2\ud83d\udca8 warp.':'\ud83d\udea2\ud83d\udca8 Warp | When the time is up you are warped to the membrane. Click for \u2693\ufe0f moor.')+'">'+(A?'<span class="cp-an">\u2693\ufe0e</span>':'\ud83d\udea2\ud83d\udca8')+'</span>';
+   var mk=function(i){var F=clkFx(i),A=F.a,K=F.l;var an='<span class="cp-b'+(A?' an-on':'')+'" data-act="anchor" data-i="'+i+'" data-tip="'+(A===2?'\ud83d\udea8 Do not forget | A red message with the comment stays under the menu bar until you click it. Click for \ud83d\udea2\ud83d\udca8 warp.':A?'\u2693\ufe0f Moor | The bell rings, you stay where you are. Click for \ud83d\udea8 do not forget.':'\ud83d\udea2\ud83d\udca8 Warp | When the time is up you are warped to the membrane. Click for \u2693\ufe0f moor.')+'">'+(A===2?'\ud83d\udea8':A?'<span class="cp-an">\u2693\ufe0e</span>':'\ud83d\udea2\ud83d\udca8')+'</span>';
    var lk='<span class="cp-b'+(K?' lk-on':'')+'" data-act="lock" data-i="'+i+'" data-tip="'+(K?'\ud83d\udd10 Locked | It cannot be stopped or dropped until the time is up. Click to unlock.':'\ud83d\udd13 Unlocked | Click to lock it, like a test paper you cannot walk out of.')+'">'+(K?'\ud83d\udd10':'\ud83d\udd13')+'</span>';
    return '\u25b6\ufe0f\u23f0'+an+lk;};
    var org='';if(!window.__clkNoOrigin){var _fp=document.getElementById('clk-wfp');org=clkDateStr()+' '+clkTimeStr()+(_fp?_fp.textContent:'');}
@@ -39067,8 +39091,8 @@ if(clkCaret&&clkPop){
  (function(){var el=document.getElementById('clk-rawline');if(!el||el.__cpWired)return;el.__cpWired=true;
    el.addEventListener('click',function(ev){var t=ev.target&&ev.target.closest?ev.target.closest('[data-act]'):null;if(!t)return;ev.stopPropagation();
      var i=parseInt(t.getAttribute('data-i')||'0',10)||0;
-     if(i===0){if(t.getAttribute('data-act')==='anchor')clkAnchor=!clkAnchor;else clkLock=!clkLock;clkPaintLock();}
-     else{var f=clkFx(i);if(t.getAttribute('data-act')==='anchor')f.a=!f.a;else f.l=!f.l;clkPaintPrev();}
+     if(i===0){if(t.getAttribute('data-act')==='anchor')clkAnchor=clkAnNext(clkAnchor);else clkLock=!clkLock;clkPaintLock();}
+     else{var f=clkFx(i);if(t.getAttribute('data-act')==='anchor')f.a=clkAnNext(f.a);else f.l=!f.l;clkPaintPrev();}
      clkTouch();clkPaintSet();});})();
  function clkPaintRep(){var _cw=document.querySelector('.clk-cycwrap');if(_cw)_cw.classList.toggle('off',!clkRep);   /* v4.2.413: ✓を外すと ↻ は灰・箱は無地 */
   var b=document.getElementById('clk-rep');if(b){b.classList.toggle('on',clkRep);
@@ -39086,7 +39110,7 @@ if(clkCaret&&clkPop){
   /* v4.2.410: 箱の1行= ⏰の1行。行末の // の後ろはその⏰のタイトル。2行以上なら連番 1. を頭に(Markdown と同じく全部 1.) */
   var _ls=(clkRep&&cy)?String(cy.value||'').split(/\\n/).map(function(x){var k=x.indexOf('//');return {cycle:(k>=0?x.slice(0,k):x).trim(),title:(k>=0?x.slice(k+2):'').trim()};}).filter(function(o){return o.cycle;}):[];
   var _multi=_ls.length>1;var _l0=_ls[0]||{cycle:'',title:''};
-  var _fx=window.__clkLineFx?window.__clkLineFx():[];var _more=_multi?_ls.slice(1).map(function(o,j){var f=_fx[j+1];return {cycle:o.cycle,title:o.title,listNo:'1.',anchor:f?!!f.a:clkAnchor,lock:f?!!f.l:false};}):[];   /* v4.2.424: 行ごとの🚢💨/🔓 */
+  var _fx=window.__clkLineFx?window.__clkLineFx():[];var _more=_multi?_ls.slice(1).map(function(o,j){var f=_fx[j+1];return {cycle:o.cycle,title:o.title,listNo:'1.',anchor:f?clkAnVal(f.a):clkAnchor,lock:f?!!f.l:false};}):[];   /* v4.2.424: 行ごとの🚢💨/🔓 */
   vscode.postMessage({type:'pseudoTimerSet',add:(add===true||add===false)?add:undefined,more:_more,title:_l0.title||window.__clkReadTitle||'',listNo:window.__clkReadListNo||(_multi?'1.':''),when:(window.__clkNoOrigin&&clkRep)?'':v,lock:clkLock,anchor:clkAnchor,rep:clkRep,up:clkDir,dual:true,cycle:_l0.cycle,tags:(tg&&window.__clkTagTouched)?tg.value:null});   /* ★v4.2.394(俊克「別の膜で Set したら開始膜のタグが上書きされた」): 触っていない空欄で膜の札を消さない */   /* v4.2.390: どこへ書くかは Set の時のカーソルが決める(拡張の側) */   /* v4.1.142: \u21ba\u21bb を既定にする */closeClkPop();}
  function clkTagEl0(){return document.getElementById('clk-tagin');}   /* v4.1.142 */
  var clkWhenEl=document.getElementById('clk-when'),clkEditEl=document.getElementById('clk-edit');
@@ -41800,7 +41824,7 @@ function toggleMeDock(editorOverride) {
           try { hit = meosClockAtLine(ed.document, null, ed.selection.active.line); } catch (_) { hit = null; }
           if (!hit) hit = sc && sc.key ? meosLiveClockFor(ed.document, sc.key) : null;
           if (hit) _r = { type: 'clockRead', ok: true, line: (typeof hit.line === 'number' ? hit.line : -1), key: String(hit.key || ''),
-            raw: (function () { try { return ed.document.lineAt(hit.line).text; } catch (_) { return ''; } })(), title: String(hit.title || ''), listNo: String(hit.listNo || ''), anchor: !!hit.anchor,   // v4.2.396: 行そのもの・タイトル・連番・⚓も運ぶ   // v4.2.389: その⏰の膜の名前も運ぶ(Set が外側の膜に書かない)
+            raw: (function () { try { return ed.document.lineAt(hit.line).text; } catch (_) { return ''; } })(), title: String(hit.title || ''), listNo: String(hit.listNo || ''), anchor: meosAnVal(hit.anchor),   // v4.2.396: 行そのもの・タイトル・連番・⚓も運ぶ   // v4.2.389: その⏰の膜の名前も運ぶ(Set が外側の膜に書かない)
             when: (function () {   // v4.2.389: f/p の印はパネルの起点の欄が読めない(ack matched:false)= 未来の f があればその日時、無ければ p の日時を素の形で渡す
               const w0 = String(hit.whenSrc || hit.when || '').trim();
               const mf = /^(?:\d{1,3}[.)]\s*)?(\d{4}-\d{1,2}-\d{1,2}(?:\s+\d{1,2}:\d{2}(?:[:.]\d{2})?)?)f\b/.exec(w0);
@@ -42012,7 +42036,7 @@ function toggleMeDock(editorOverride) {
     if (message && message.type === 'pseudoTimerSet') {
       if (message.fresh && String(message.when || '') === '') message.when = meosClockFcStamp(new Date());   // ★v5.1.723: ①は起点を今で書く(↺↻ と過去の起点= 日時p)。止めても起点は動かない
       _meosClockLockNext = !!message.lock;                                   // v4.1.5: パネルの🔐
-      _meosClockAnchorNext = !!message.anchor;                               // v4.2.312: パネルの⚓
+      _meosClockAnchorNext = meosAnVal(message.anchor);                               // v4.2.312: パネルの⚓
       // v4.1.64: 繰返しの箱に何か書いてあれば、それthat最後の指定。空なら触らない。
       // v4.1.65: 面that今の姿を見せた上で押されるso、**面の言い分that常に最後の指定**(空欄=触らない、は無い)。
       const _rep = (message.rep !== undefined) ? !!message.rep
@@ -42158,7 +42182,7 @@ function toggleMeDock(editorOverride) {
           if (_mig.some((x, i) => x !== list[i])) { list = _mig; await extensionContext.globalState.update('meosClockPresets15', list); meosDbg('[preset] v5.1.94 鎖の印付きの既定へ'); } } catch (_) { }
         let slot = 0;   // v4.2.412(俊克「最初に表示するのは、トマトだよ」): 開くたびに①から
         if (message.type === 'clockPresetSlot') { slot = Math.max(0, Math.min(2, Number(message.slot) || 0)); }
-        if (message.type === 'clockPresetSave') { const k = Math.max(0, Math.min(2, Number(message.slot) || 0)); list = list.slice(); list[k] = { cyc: String(message.cyc || '').trim(), anchor: !!message.anchor, noOrigin: !!message.noOrigin, anchors: Array.isArray(message.anchors) ? message.anchors.map(Boolean) : undefined }; await extensionContext.globalState.update('meosClockPresets15', list); meosDbg('[preset] ' + (k + 1) + ' = ' + list[k].cyc + (list[k].anchor ? ' \u2693' : '')); }
+        if (message.type === 'clockPresetSave') { const k = Math.max(0, Math.min(2, Number(message.slot) || 0)); list = list.slice(); list[k] = { cyc: String(message.cyc || '').trim(), anchor: meosAnVal(message.anchor), noOrigin: !!message.noOrigin, anchors: Array.isArray(message.anchors) ? message.anchors.map(meosAnVal) : undefined }; await extensionContext.globalState.update('meosClockPresets15', list); meosDbg('[preset] ' + (k + 1) + ' = ' + list[k].cyc + (list[k].anchor ? ' ' + meosAnMark(list[k].anchor) : '')); }
         if (message.type === 'clockPresetsAsk' && meDockPanel) meDockPanel.webview.postMessage({ type: 'clockPresets', list, slot });
       } catch (_) { }
       return;
