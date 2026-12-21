@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1511 (2026-12-21)
+- Changed (Shed Me): the clocks of the membrane go with it. A running clock is stopped first, and one Cmd+Z brings the membrane and its clocks back. If a clock is locked with 🔐 and has not rung yet, Shed Me stops and says so; Opt+click the 🔐 to unlock it first.
+
 ### v5.1.1510 (2026-12-21)
 - Fixed (membrane lines): in a membrane with a clock, the stop line below ▲ was not recognised as its outer line, so the weight badge sat on the inner line. It is now on the outer line, as at the top, and stays visible when the membrane is folded. The same mix-up is fixed for 🚦 placement, Cmd+↓ out of the membrane, and MEW, which could add a second line there.
 

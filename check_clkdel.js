@@ -3,7 +3,7 @@ const fs = require('fs'), path = require('path'), Module = require('module'), SR
 const H = fs.readFileSync(path.join(SRC, 'check_fcpair.js'), 'utf8'), stub = eval('(' + H.slice(H.indexOf('const stub = {'), H.indexOf('const origLoad')).replace(/^const stub = /, '').trim().replace(/;$/, '') + ')');
 const o = Module._load; Module._load = function (r) { if (r === 'vscode') return stub; return o.apply(this, arguments); };
 const T = path.join(require('os').tmpdir(), 'clkdel_' + process.pid + '.js');
-fs.writeFileSync(T, fs.readFileSync(path.join(SRC, 'extension.js'), 'utf8') + '\nmodule.exports.__t={meosClockDelSpot,meosClockFcParse,meosClockFcScan,meosClockLineHints,meosClockCopySpot,meosClockCopyRange,meosClockCopyLineText,meosMemLinesOf,meosMemOuterAt,meosMemOuterOf,meosMembraneLayerEdits,meosSigOutsideWall,meosMembraneRuleTarget};\n');
+fs.writeFileSync(T, fs.readFileSync(path.join(SRC, 'extension.js'), 'utf8') + '\nmodule.exports.__t={meosClockDelSpot,meosClockFcParse,meosClockFcScan,meosClockLineHints,meosClockCopySpot,meosClockCopyRange,meosClockCopyLineText,meosMemClockRows,meosMemLinesOf,meosMemOuterAt,meosMemOuterOf,meosMembraneLayerEdits,meosSigOutsideWall,meosMembraneRuleTarget};\n');
 let X; try { X = require(T).__t; } finally { try { fs.unlinkSync(T); } catch (_) { } }
 let ng = 0; const ok = (c, l, g) => { console.log((c ? '  ok  ' : ' NG   ') + l + (c ? '' : '   <- ' + JSON.stringify(g))); if (!c) ng++; };
 let n = 0; const D = (...clk) => { const L = ['# x', '<!-- {▼mCN=aaa_20261221 // a (⊕0+0)} -->', '本文', '<!-- {▲mCN=aaa_20261221} -->', ...clk, 'おわり'], u = 'file:///c' + (++n) + '.md';
@@ -48,6 +48,13 @@ eq(CP(D(A), 4), [A], '✓ も起点があればそのまま');
     ok(X.meosMemOuterAt(d, 9) === -1 && X.meosMemOuterOf(d, 7, -1) === 9 && X.meosMemOuterAt(d, 2) === 1, nm + '= 外側の線', [X.meosMemOuterAt(d, 9), X.meosMemOuterOf(d, 7, -1)]);
     const r = X.meosMembraneLayerEdits(d, 5, null); ok(r && r.ins.length === 0, nm + '= 層の形へ= 足す線は無い', r && r.ins);
     const j = X.meosMembraneRuleTarget(d, 5, true); ok(j === 10 + tail.length, nm + '= 中から Cmd+↓ で膜と⏰の外の行へ', j); }
+  // v5.1.1511: Shed Me で一緒に消す⏰の行 / 俊克の実物の行(曜日の鎖・4本と2本が続く)
+  const MC = (L, x) => { const d = DL(L); return X.meosMemClockRows(d, { start: L.indexOf(op(x)), end: L.indexOf(cl(x)), id: x + '_20261221' }); };
+  { const w = MC(['x', o, op('a'), '本文', cl('a'), ub, o, B, o, R, '', 'y'], 'a'); ok(w.last === 9 && !w.locked, '線の下の⏰・間の線・次の⏰まで', w); }
+  ok(MC(['x', op('a'), '本文', cl('a'), bg, o, '本文2', B], 'a').last === -1, '本文を挟んだ⏰は取らない'); ok(MC(['x', op('a'), '本文', cl('a'), ub, R.replace('⏰', '⏰🔐'), 'y'], 'a').locked, '🔐が鳴る前= 止める');
+  { const p = MC(['x', op('p'), op('a'), '本文', cl('a'), ub, B, cl('p'), ub, R, 'y'], 'a'); ok(p.last === 6, '子の⏰だけ(親の⏰は残る)', p); }
+  { const wk = ['<!-- Mew!UFC ⏰ 🔔/🔔 ↺MTWt 07:00 ⛓️⤵️4 // WT -->', '<!-- Mew!FC ⏰ 🔔/🔔 ↺F 06:30 // WT -->', '<!-- Mew!FC ⏰ 🔔/🔔 ↺s 08:30 // WT -->', '<!-- Mew!FC ⏰ 🔔/🔔 ↺S 08:30 ⛓️⤴️4)×∞ // WT -->', '<!-- Mew!FC ⏰ 🔔/🔔 ↺MTWtF 06:30 ⛓️⤵️2 // WT -->', '<!-- Mew!FC ⏰ 🔔/🔔 ↺sS 08:00 ⛓️⤴️2)×∞ // WT -->'], d = D(...wk);
+    for (const i of [4, 5, 6, 7]) eq(CP(d, i), wk.slice(0, 4), '曜日の鎖4本= どの行からも4本 ' + i); eq(CP(d, 8), wk.slice(4), '次の鎖は2本'); }
   { const L1 = ['x', o, op('a'), z, '本文', z, cl('a'), ub, B, o, 'y']; ok(X.meosMemOuterAt(DL(L1), 9) === -1, '⏰の下の線も外側'); }
 
 }

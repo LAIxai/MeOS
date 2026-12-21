@@ -18131,15 +18131,20 @@ function meosClockCopySpot(doc, i, txt, c) {
     return k + 1;
   } catch (_) { return -1; }
 }
+function meosClockStopKey(doc, key, ln) {   // v5.1.1511: ×と Shed Me の共通= 鳴っていれば止め、その膜(ln= その行だけ)の走っている⏰から手を外す
+  try { if (meosIsRinging()) meosStopRinging(); } catch (_) { }
+  const uri = doc.uri.toString(), one = typeof ln === 'number'; let run = false;
+  for (const [k, sc] of Array.from(_meosPseudoScopes)) if (sc && sc.uri === uri && sc.key === key && (!one || typeof sc.line !== 'number' || sc.line === ln)) { meosClearPseudoTimer(k); _meosPseudoScopes.delete(k); run = true; }
+  { const f = _meosPauseFreeze.get(uri + ' ' + key); if (f && (!one || f.line === ln)) _meosPauseFreeze.delete(uri + ' ' + key); }
+  return run;
+}
 async function meosClockDelLine(editor, ln) {
   try {
     const doc = editor.document, txt = doc.lineAt(ln).text, own = meosClockFcScan(doc).find(x => x.line === ln);
     if (!own || meosClockDelSpot(doc, ln, txt, meosClockFcParse(txt)) < 0) return false;
     const pv = _meosPrevCaretPos ? { line: _meosPrevCaretPos.line, character: _meosPrevCaretPos.character } : null;
-    try { if (meosIsRinging()) meosStopRinging(); } catch (_) { }
     // 走っていれば先に手を外す。meosEndPseudoTimer は ✓ を書いてしまう(Cmd+Z で戻しても済みになる)ので使わない
-    const uri = doc.uri.toString(); let run = false; for (const [k, sc] of Array.from(_meosPseudoScopes)) if (sc && sc.uri === uri && sc.key === own.key && (typeof sc.line !== 'number' || sc.line === ln)) { meosClearPseudoTimer(k); _meosPseudoScopes.delete(k); run = true; }
-    { const f = _meosPauseFreeze.get(uri + ' ' + own.key); if (f && f.line === ln) _meosPauseFreeze.delete(uri + ' ' + own.key); }
+    const run = meosClockStopKey(doc, own.key, ln);
     const ok = await meosBtnEdit(() => meosClockFcSet(doc, own.key, null, ln)); if (run) try { meosPostViewMode(); } catch (_) { }
     if (ok && !meosClockFcScan(doc).some(x => x.key === own.key)) meosClockForget(doc.uri.toString(), own.key);
     const k = (pv && pv.line !== ln) ? pv.line - (pv.line > ln ? 1 : 0) : ln, L = Math.min(Math.max(0, k), doc.lineCount - 1);   // 押す前のカーソルへ(消した1行を詰める)
@@ -34405,10 +34410,17 @@ function meosMemLinesOf(doc, pair, shellEnd) { const out = []; try {
     const kd = (i) => i >= 0 && i < N && meosShelfIsRule(doc, i) && !meosRule3Member(doc, i) && !meosOrganBandMember(doc, i) && !meosFenceLines(doc).has(i) ? meosStopKindOf(T(i)) : -1, outK = (i) => { const k = kd(i); return k >= 0 && k <= 2; };
     const upEnd = (i) => { while (fc(i)) i--; return E(i) === -1; };   // i から上へ(指定行は飛ばす)= 閉じ膜か
     { const o = pair.start - 1; if (outK(o) && !upEnd(o - 1) && !(outK(o - 1) && !upEnd(o - 2))) out.push(o); }
-    { let o = shellEnd + 1; while (fc(o)) o++; if (outK(o) && E(o + 1) !== 1 && !(outK(o + 1) && E(o + 2) !== 1)) out.push(o); }   // ⏰の行は残す
+    { let o = shellEnd + 1; while (fc(o)) o++; if (outK(o) && E(o + 1) !== 1 && !(outK(o + 1) && E(o + 2) !== 1)) out.push(o); }
     { let a = pair.start + 1; while (a < pair.end && fc(a)) a++; const b = pair.end - 1, inn = (i) => i > pair.start && i < pair.end && (kd(i) === 3 || kd(i) === 0);
       if (inn(a) && !(kd(a) === 0 && E(a + 1) === 1)) out.push(a); if (b !== a && inn(b) && !(kd(b) === 0 && upEnd(b - 1))) out.push(b); }
   } catch (_) { } return out; }
+// ★v5.1.1511(俊克 12.21 pm05:52 改良1「Shed Me で膜線も消すのに、⏰の行は残すのはおかしい。タイマーは膜に付属しているのだから、膜が無ければ意味がない」):
+//   ▲の下に続く その膜の⏰の行(間の線・⏰のメッセージの FC も)の最後の行。無ければ -1。鳴る前の 🔐 が在れば locked(外せない約束= ×を出さないのと同じ)
+function meosMemClockRows(doc, pair) { const r = { last: -1, locked: false }; try {
+    const own = new Map(meosClockFcScan(doc).filter(x => x.key === pair.id && x.line > pair.end).map(x => [x.line, x])); if (!own.size) return r;
+    for (let i = pair.end + 1; i < doc.lineCount; i++) { const t = doc.lineAt(i).text; if (meosTblMark(t)) break; const c = own.get(i);
+      if (c) { r.last = i; if (c.lock && !c.done) r.locked = true; } else if (meosUnderMemRow(t)) { if (r.last >= 0) r.last = i; } else if (!meosShelfIsRule(doc, i)) break; }
+  } catch (_) { } return r; }
 async function shedCurrentMembrane(editor) {
   if (!editor || !editor.document) return false;
   const pair = currentMembranePairForRename(editor);
@@ -34432,7 +34444,10 @@ async function shedCurrentMembrane(editor) {
     return false;
   }
   // ★v5.1.1509: 殻= ▼・▲・バッジ(FC)・膜線(meosMemLinesOf)。続く行は1つの範囲にまとめ、下から消す(1回の Undo で戻る)。
-  const drop = new Set([openLine].concat(meosMemLinesOf(doc, pair, shellEnd))); for (let i = closeLine; i <= shellEnd; i++) drop.add(i);
+  const clk = meosMemClockRows(doc, pair);
+  if (clk.locked) { vscode.window.showWarningMessage('Shed Me: a clock of this membrane is locked with 🔐. Opt+click the 🔐 to unlock it first.'); return false; }
+  const drop = new Set([openLine].concat(meosMemLinesOf(doc, pair, shellEnd))), tail = Math.max(shellEnd, clk.last); for (let i = closeLine; i <= tail; i++) drop.add(i);
+  if (clk.last >= 0) meosClockStopKey(doc, pair.id);   // 走っている⏰は先に手を外す(×と同じ)
   const runs = []; for (const i of Array.from(drop).sort((x, y) => x - y)) { const q = runs[runs.length - 1]; if (q && q[1] === i - 1) q[1] = i; else runs.push([i, i]); }
   const ok = await editor.edit(edit => {
     for (const [x, y] of runs.reverse()) {
@@ -34442,6 +34457,7 @@ async function shedCurrentMembrane(editor) {
     }
   }, { undoStopBefore: true, undoStopAfter: true });
   if (ok) {
+    if (clk.last >= 0) { try { meosClockForget(doc.uri.toString(), pair.id); } catch (_) { } try { meosPostViewMode(); } catch (_) { } }
     setTimeout(() => { refresh(editor); ensureMembraneMstatMetadata(editor); }, 80);
   }
   return ok;
