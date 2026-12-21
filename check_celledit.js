@@ -9,7 +9,7 @@ stub.workspace.getConfiguration=()=>({get:(k,d)=>(k in CFG?CFG[k]:d),inspect:(k)
 stub.WorkspaceEdit=class{constructor(){this.edits=[];}replace(u,r,t){this.edits.push({r,t});}insert(u,p,t){this.edits.push({p,t});}delete(u,r){this.edits.push({r,t:''});}};
 const o=Module._load; Module._load=function(r){if(r==='vscode')return stub;return o.apply(this,arguments);};
 const T='/tmp/ce_'+process.pid+'.js';
-fs.writeFileSync(T, fs.readFileSync(path.join(SRC,'extension.js'),'utf8')+'\nmodule.exports.__t={meosCalcStepOf,meosCellTurnDir,meosCalcMarker,meosRowHintWant,meosFormatTableLines,meosPlateRec,meosSelPlateRanges,meosCellInNext,meosTcwCalcHot,meosComputeTableBakeEdits,meosTableAutoCalc,meosCalcBake,meosTcwSepCol,setAuto:(v)=>{_tableAutoCalcCache=v;},meosCalcMarker,meosStrWidth,meosCellInView,meosCellInTidy,meosTcwHeadOf,meosTcwCmdZones,meosCellInSpan,meosTcwSpreadX,meosTcwXAt,meosTcwSegStarts,meosTcwRowsOf,meosTcwCellAt,meosFenceWrapColumn,meosTcwCompactLines,meosCellEditDone,meosTcwLayout,meosTcwWidth,setCE:(v)=>{_meosCellEdit=v;},meosCellInEnter,meosCellInCaretXY,meosCellInOffAt,meosCellInHit,meosCellInSpan,meosCellInOpt,meosCellInOnChange,meosCellInMove,getCI:()=>_meosCellIn,setCI:(v)=>{_meosCellIn=v;},meosCellVMergeHead,meosCellClickAt,meosCellInOnSel,setVirt:(u,s)=>{_meosTcwVirtual.set(u,s);},setWys:(v)=>{_meosWys=v;},getHold:()=>_meosTcwHold,meosTcwPipeSpacers,meosRowPipePositions,meosCellInPad};\n');
+fs.writeFileSync(T, fs.readFileSync(path.join(SRC,'extension.js'),'utf8')+'\nmodule.exports.__t={meosCellInFix,meosCellInFinish,meosCalcStepOf,meosCellTurnDir,meosCalcMarker,meosRowHintWant,meosFormatTableLines,meosPlateRec,meosSelPlateRanges,meosCellInNext,meosTcwCalcHot,meosComputeTableBakeEdits,meosTableAutoCalc,meosCalcBake,meosTcwSepCol,setAuto:(v)=>{_tableAutoCalcCache=v;},meosCalcMarker,meosStrWidth,meosCellInView,meosCellInTidy,meosTcwHeadOf,meosTcwCmdZones,meosCellInSpan,meosTcwSpreadX,meosTcwXAt,meosTcwSegStarts,meosTcwRowsOf,meosTcwCellAt,meosFenceWrapColumn,meosTcwCompactLines,meosCellEditDone,meosTcwLayout,meosTcwWidth,setCE:(v)=>{_meosCellEdit=v;},meosCellInEnter,meosCellInCaretXY,meosCellInOffAt,meosCellInHit,meosCellInSpan,meosCellInOpt,meosCellInOnChange,meosCellInMove,getCI:()=>_meosCellIn,setCI:(v)=>{_meosCellIn=v;},meosCellVMergeHead,meosCellClickAt,meosCellInOnSel,setVirt:(u,s)=>{_meosTcwVirtual.set(u,s);},setWys:(v)=>{_meosWys=v;},getHold:()=>_meosTcwHold,meosTcwPipeSpacers,meosRowPipePositions,meosCellInPad};\n');
 const X=require(T).__t; fs.unlinkSync(T);
 let ng=0;const ok=(b,m,x)=>{console.log((b?'  ok  ':' NG   ')+m);if(!b){ng++;if(x!==undefined)console.log(x);}};
 function mkdoc(lines){const cur=lines.slice();return {cur,uri:{toString:()=>'file:///ce.md',fsPath:'/ce.md',scheme:'file'},languageId:'markdown',get lineCount(){return cur.length;},lineAt:(n)=>({text:cur[n],range:new stub.Range(n,0,n,cur[n].length)}),getText:()=>cur.join('\n')};}
@@ -109,7 +109,7 @@ function mkdoc(lines){const cur=lines.slice();return {cur,uri:{toString:()=>'fil
    ok(v.text==='🤝→2 横に'&&v.cmd==='🤝→','★1493 結合の見せ方= 🤝→2 横に',v.text);
    const rt=[]; for(let d=0;d<=v.text.length;d++){const o=v.toRaw(d); if(v.snap(o,o)!==o) rt.push([d,o]);} ok(!rt.length,'見せた字のどこを押しても直せる所へ着く',rt);
    const dg='<!--🤝→'.length; ok(v.toD(dg+1)==='🤝→2'.length&&v.snap(dg+2,dg+1)==='<!--🤝→2-->'.length&&v.snap('<!--🤝→2-->'.length-1,'<!--🤝→2-->'.length)===dg+1,'数字の右から→で字の頭へ・字の頭から←で数字の右へ',[v.snap(dg+2,dg+1),v.snap(10,11)]);
-   ok(v.snap(dg-1,dg)===dg,'数字の左から←= 動かない(記号に入らない)');
+   ok(v.snap(dg-1,dg)===dg-1&&v.snap(3,4)===4,'★1515 数字の左から←= 矢印の左へ(ふつうの字)・頭からは動かない');
    const c=X.meosCellInView('<!--Σ↑-->600',true); ok(c.text==='Σ↑'&&c.home==='<!--Σ↑'.length,'計算= 結果は見せず、数字を打つ所から始まる',[c.text,c.home]);
    ok(X.meosCellInTidy('<!--🤝→３-->x','<!--🤝→2-->x')==='<!--🤝→3-->x'&&X.meosCellInTidy('<!--🤝→1-->x','<!--🤝→2-->x')==='x'&&X.meosCellInTidy('<!--🤝→-->x','<!--🤝→2-->x')==='<!--🤝→2-->x'&&X.meosCellInTidy('<!--Σ↑3-->6','<!--Σ↑-->6')==='<!--Σ↑3-->6','抜ける時の後始末= 全角→半角・1は解く・空は元の数');
    const l=X.meosTcwCompactLines(['| 項目 | 内容 | 状態 | 備考 |','|-|-|-|-:|','| <!--🤝→2-->横に2列つないだセル。項目と内容の2列にまたがる長い見出しです。 | | ⏳ | 横結合 |','| 上の段 | セルの中で何度も折り返す長い文です。縦の結合の隣にあります。 | <!--🤝↓2-->縦に2行つないだセル | 上 |','| 下の段 | 短い文 | | 下 |'],50), d=mkdoc(l.concat(['','後'])), L=X.meosTcwLayout(l,50,true); let bad=[];
@@ -120,13 +120,21 @@ function mkdoc(lines){const cur=lines.slice();return {cur,uri:{toString:()=>'fil
    ok(E._sel.isEmpty,'結合のセル= 字を選ばずに開く(打っても字が消えない)');
    const chg=(a,del,txt)=>{const was=d.cur[2]; d.cur[2]=was.slice(0,a)+txt+was.slice(a+del); ed=[]; X.meosCellInOnChange({document:d,reason:undefined,contentChanges:[{range:new stub.Range(2,a,2,a+del),text:txt}]}); return ed;};
    ok(!chg(n,1,'3').length&&ci.text===d.cur[2],'2→3 は通る'); ok(!chg(n,1,'').length,'数字を消した途中も通る'); chg(n,0,'2');
-   const good=d.cur[2], e1=chg(n-1,1,''); ok(e1.length===1&&e1[0].t===good,'矢印を消す= 戻す',e1.map(z=>z.t&&z.t.slice(0,20)));
+   const e1=chg(n-1,1,''); ok(!e1.length&&d.cur[2].includes('<!--🤝2-->'),'★1515 矢印を消す= 通る',e1.map(z=>z.t&&z.t.slice(0,20)));
    await new Promise(q=>setTimeout(q,5)); X.setCI(null); }
  { // v5.1.1514: 札の × と Σ・セルの中で向きを替える
    const f=(had,op,dec)=>X.meosCalcStepOf(had?X.meosCalcMarker('<!--'+had+'-->'):null,op,dec), M='\u2716';
    const got=[f('','prod'),f(M+'←2','prod'),f(M+'↑3','prod'),f(M+'←3','prod',true),f(M+'←2','prod',true),f('','prod',true),f('Σ↑','prod'),f('','sum'),f('Σ←','sum'),f('Σ←3','sum'),f('Σ↑','sum',true),f(M+'←2','sum'),f(M+'←2','sum',true),f('Σ←3d','sum')];
    ok(JSON.stringify(got)===JSON.stringify([M+'←2',M+'←3',M+'↑4',M+'←2','',null,M+'←2','Σ↑','Σ←','Σ←4','','Σ↑',null,'Σ←4d']),'★1514 × と Σ= 入れる・増やす・減らす・外す',got);
    ok(X.meosCellTurnDir('Σ','↑','←')==='←'&&X.meosCellTurnDir(M,'←','↓')==='↓'&&X.meosCellTurnDir('\u{1F91D}','→','↓')==='↓'&&X.meosCellTurnDir('\u{1F91D}','→','←')==='→','向き= 打った矢印へ・🤝 は → と ↓ だけ'); }
+ { // v5.1.1515: 式はふつうの字= 消せる・書き替えられる
+   const M='\u2716', F=(was,now,res)=>X.meosCellInFinish(now,{raw0:was,sig:/<!--/.test(was)?'y':'',cmd:/<!--/.test(was)?was:'',ord:0,res:!!res},()=>3), c=M+'←2', W='<!--'+c+'-->500';
+   const T=[[W,W,1,W],[W,'<!---->500',1,''],[W,'<!--Σ↑2-->500',1,'<!--Σ↑2-->500'],[W,'<!--Σ^-->500',1,'<!--Σ↑-->500'],[W,'<!--'+M+'←↑-->500',1,'<!--'+M+'↑2-->500'],[W,'<!--'+M+'2-->500',1,'<!--'+M+'←2-->500'],[W,'<!--Σ-->500',1,'<!--Σ↑-->500'],[W,'<!--x←３-->500',1,'<!--'+M+'←3-->500'],[W,'<!--750-->500',1,'750'],[W,'<!--x2-->500',1,'x2'],[W,'<!--×value-->500',1,'×value'],
+     ['<!--🤝→2-->横','<!---->横',0,'横'],['<!--🤝→2-->横','<!--🤝→1-->横',0,'横'],['<!--🤝→2-->横','<!--🤝→9-->横',0,'<!--🤝→3-->横'],['<!--🤝→2-->横','<!--🤝←2-->横',0,'<!--🤝→2-->横'],
+     ['','Σ↑',0,'<!--Σ↑-->'],['','×←2',0,'<!--'+M+'←2-->'],['','🤝→2 見出し',0,'<!--🤝→2-->見出し'],['','Σ',0,'Σ'],['','3×2',0,'3×2'],['','x←2',0,'x←2'],['','Σ↑を使う',0,'Σ↑を使う'],['Σ↑','Σ↑',0,'Σ↑']];
+   const bad=T.filter(t=>F(t[0],t[1],t[2])!==t[3]).map(t=>[t[1],F(t[0],t[1],t[2]),t[3]]); ok(!bad.length,'★1515 抜ける時に、書いた字を命令として読む(消したら消える・ふつうの字は字のまま)',bad);
+   const L=W.length, G=[[c.length+7-1,c.length+7,'',true,'<!--'+M+'←-->500'],[3,4,'',true,W],[0,c.length+7,'',true,'<!---->500'],[0,L,'','','<!---->500'],[0,L,'Σ',true,'<!--Σ-->500'],[4,5,'',true,null],[7,7,'う',false,null]];
+   const b2=G.map(g=>[X.meosCellInFix(W,true,g[0],g[1],g[2],g[3]),g[4]]).filter(z=>(z[0]&&z[0].raw)!==z[1]); ok(!b2.length,'★1515 隠した <!-- --> や結果に触れた打鍵= 見えている字だけに',b2); }
  { // v5.1.1494: ×→✖️
    const M='\u2716', f=(y)=>(X.meosFormatTableLines(['| 単価 | 個数 | 金額 |','|-:|-:|-:|','| 120 | 3 | <!--'+y+'←2--> |'])||[])[2]||'';
    for (const y of ['×','x','*',M,'\u2716\uFE0F']) ok(f(y).includes('<!--'+M+'←2-->360'),'★1494 '+y+' → ✖️ に変えて 360',f(y));

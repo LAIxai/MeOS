@@ -4,6 +4,13 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1515 (2026-12-21)
+- New: while you edit a table cell in WYSIWYW, a formula or a merge mark is plain text. Delete `✖←2` with Backspace, or turn it into `Σ↑2`. When you leave the cell it is read as a formula again; if nothing is left, the formula and its result are gone. Typing `Σ↑`, `×←2` or `🤝→2 title` into an empty cell makes it a formula or a merge. Arrows can now also be typed through Japanese conversion.
+- Changed (Format Me): the green ⊕ and the arrow next to 🤝 are gone, 🤝 is larger and × is centred. When the table button is enlarged, 🤝 / × / Σ sit right below it, and the wrap button no longer slides off the edge.
+- Fixed: characters typed in quick succession in a table cell could end up in the wrong order when the cell grew.
+- Fixed: a row could stay too tall after its cell had been edited.
+- Fixed: auto save could reformat a table with formulas while one of its cells was being edited, and move the caret.
+
 ### v5.1.1514 (2026-12-21)
 - New: **🤝 / × / Σ** stand side by side next to the table button in Format Me. × puts `✖←2` into the cell at the cursor (the 2 cells to its left multiplied), Σ puts `Σ↑` (the total of the numbers above). Click × again for 3, 4… cells. Cmd+Click takes one away, as on 🤝; at 1, or on a Σ without a number, the calculation goes.
 - New: the direction of a calculation or a merge can be changed inside the cell. Type `<` `>` `^` `v` (or an arrow) while you edit the cell in WYSIWYW: `Σ↑` becomes `Σ←`. The number stays. A merge takes → and ↓ only.
