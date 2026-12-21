@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1508 (2026-12-21)
+- Changed (clocks): the boxed × is now on every clock line, not only on finished ones: waiting, running, paused or part of a chain. It stops the clock and removes its line; Cmd+Z brings it back. A clock locked with 🔐 shows it only after it has rung.
+
 ### v5.1.1507 (2026-12-21)
 - New (clocks): a finished clock line (✓) gets a boxed × at its right end. One click removes the line; Cmd+Z brings it back. The × waits while another clock in the same membrane still depends on it (⛓️ or no origin of its own).
 - Changed (menu bar, macOS): over the hanging messages (red and green) the pointer is now the hand you chose in Me Dock instead of the system arrow.

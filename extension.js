@@ -18075,12 +18075,13 @@ function meosShowsRawLineStable(editor, line) {
   } catch (_) { return raw; }
 }
 // ★v5.1.1507(俊克 12.21 pm04:49 改良1「タイマーが停止した UFC 残骸に、それを削除する×ボタンを付けよう」): 鳴り終えた(✓)⏰の行の右端に、停止線と同じ四角の×。
-//   札は隠した尻の1字内側(+1)= 見える最後の字の右半分を押しても当たらない(⛓️ と同じ手)。同じ膜に、前の⏰を頼りにする待ち(⛓️/起点なし)が残る間は出さない= 消すと続きが狂う
+//   札は隠した尻の1字内側(+1)= 見える最後の字の右半分を押しても当たらない(⛓️ と同じ手)。
+// ★v5.1.1508(俊克 pm04:58「設定したけど、やはり要らないというケースもあるので、いつでも削除できるように×を出しておこうよ」): 待ち・走っている・⏸・鎖の途中にも出す。
+//   出さないのは 🔐(鳴るまで外せない約束)・⏰データベース(選ぶための見本)・窓で直している間だけ
 function meosClockDelSpot(doc, i, txt, c) {
   try {
-    if (!c || !c.done) return -1;   // 鳴り終えた行は UFC → FC に書き換わる= 両方に出す
-    const all = meosClockFcScan(doc), own = all.find(x => x.line === i); if (!own) return -1;
-    if (all.some(x => x.key === own.key && x !== own && !x.done && (x.chainSrc || !meosClockHasOwnOrigin(x)))) return -1;
+    if (!c || (c.lock && !c.done) || _meosDdEdit.has(doc.uri.toString() + ' ' + i)) return -1;
+    const all = meosClockFcScan(doc), own = all.find(x => x.line === i); if (!own || meosIsTimerDbKey(own.key)) return -1;
     const e = txt.lastIndexOf('-->'); if (e <= 0) return -1;
     const ar = txt.search(/[\u21ba\u21bb]/), h = ar >= 0 ? txt.indexOf('//', ar) : -1;
     let k = (h > 0 && h < e) ? h : e; while (k > 0 && txt.charAt(k - 1) === ' ') k--;
@@ -18093,12 +18094,15 @@ async function meosClockDelLine(editor, ln) {
     if (!own || meosClockDelSpot(doc, ln, txt, meosClockFcParse(txt)) < 0) return false;
     const pv = _meosPrevCaretPos ? { line: _meosPrevCaretPos.line, character: _meosPrevCaretPos.character } : null;
     try { if (meosIsRinging()) meosStopRinging(); } catch (_) { }
-    const ok = await meosBtnEdit(() => meosClockFcSet(doc, own.key, null, ln));
+    // 走っていれば先に手を外す。meosEndPseudoTimer は ✓ を書いてしまう(Cmd+Z で戻しても済みになる)ので使わない
+    const uri = doc.uri.toString(); let run = false; for (const [k, sc] of Array.from(_meosPseudoScopes)) if (sc && sc.uri === uri && sc.key === own.key && (typeof sc.line !== 'number' || sc.line === ln)) { meosClearPseudoTimer(k); _meosPseudoScopes.delete(k); run = true; }
+    { const f = _meosPauseFreeze.get(uri + ' ' + own.key); if (f && f.line === ln) _meosPauseFreeze.delete(uri + ' ' + own.key); }
+    const ok = await meosBtnEdit(() => meosClockFcSet(doc, own.key, null, ln)); if (run) try { meosPostViewMode(); } catch (_) { }
     if (ok && !meosClockFcScan(doc).some(x => x.key === own.key)) meosClockForget(doc.uri.toString(), own.key);
     const k = (pv && pv.line !== ln) ? pv.line - (pv.line > ln ? 1 : 0) : ln, L = Math.min(Math.max(0, k), doc.lineCount - 1);   // 押す前のカーソルへ(消した1行を詰める)
     const P = new vscode.Position(L, (pv && pv.line !== ln) ? Math.min(pv.character, doc.lineAt(L).text.length) : 0); editor.selection = new vscode.Selection(P, P);
     try { _meosNudgeHintsEv.fire(); } catch (_) { } try { meosApplyTimerLineDecorations(editor); } catch (_) { } meosCalmRefresh(editor);
-    meosDbg('[clkDel] ×で鳴り終えた⏰の行を消した 行=' + (ln + 1) + ' ok=' + ok + ' カーソル→ 行' + (L + 1)); return ok;
+    meosDbg('[clkDel] ×で⏰の行を消した 行=' + (ln + 1) + (run ? '(走っていた)' : '') + ' ok=' + ok + ' カーソル→ 行' + (L + 1)); return ok;
   } catch (e) { meosDbg('[clkDel] err ' + (e && e.message)); return false; }
 }
 function meosClockLineHints(editor, doc, i) {
@@ -18112,7 +18116,7 @@ function meosClockLineHints(editor, doc, i) {
     let bad = false; try { const s = _meosClockUnreadable.get(doc.uri.toString()); bad = !!(s && s.has(i)); } catch (_) { }
     const bh = meosClockBellHead(txt);
     if (bh && !c.done) { out.push({ col: bh.b0 + 2, label: '\u3000' }); if (bh.b1 >= 0) out.push({ col: bh.b1, label: '\u3000' }); }   // v4.2.493: 札は状態によらず一定
-    { const dx = meosClockDelSpot(doc, i, txt, c); if (dx >= 0) out.push({ col: dx, label: '\u00a0\u00a0\u00a0', tip: 'Remove this finished clock line. Cmd+Z brings it back.' }); }   // v5.1.1507
+    { const dx = meosClockDelSpot(doc, i, txt, c); if (dx >= 0) out.push({ col: dx, label: '\u00a0\u00a0\u00a0', tip: 'Remove this clock. Cmd+Z brings it back.' }); }   // v5.1.1507
     if (!bad) {
       const sp = meosClockLockSpot(txt);
       if (sp && sp.p > sp.at + 1 && /[ \t]/.test(txt[sp.p - 1] || '')) {
@@ -28446,7 +28450,8 @@ async function handleMembraneNameSelection(editor, selectionKind) {
         }
       } catch (_) { }
       { const _tx07 = editor.document.lineAt(_ln).text || '', _d07 = _tx07.indexOf('\u23f0') >= 0 ? meosClockDelSpot(editor.document, _ln, _tx07, meosClockFcParse(_tx07)) : -1;   // ★v5.1.1507: 鳴り終えた⏰の×
-        if (_d07 >= 0 && editor.selection.active.character === _d07) { setRefNoRaw(editor.document, _ln); await meosClockDelLine(editor, _ln); return; } }
+        const _t08 = _meosRawSince.get(editor.document.uri.toString() + ':' + _ln);   // v5.1.1508: 前から生の字だった行では、同じ桁を押しても消さない
+        if (_d07 >= 0 && editor.selection.active.character === _d07 && !(_t08 !== undefined && Date.now() - _t08 >= 250)) { setRefNoRaw(editor.document, _ln); await meosClockDelLine(editor, _ln); return; } }
       const _chH = meosClockChainHitAt(editor.document, _ln, editor.selection.active.character);   // ★v5.1.96: ⛓️ を押した= 切る(⛓️‍💥)/つなぐ
       if (_chH) {
         setRefNoRaw(editor.document, _ln);
