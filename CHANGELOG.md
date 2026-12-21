@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1522 (2026-12-22)
+- Changed (tables, WYSIWYW): each arrow of `ins` takes its own number, so one line grows the table in every direction: `ins←1→2↑3↓1`. An arrow without a number means 1.
+- Removed: `<` `>` `v` `^` are no longer read as arrows after `ins`. Use ← → ↓ ↑.
+
 ### v5.1.1521 (2026-12-22)
 - New (tables, WYSIWYW): arrows can be combined. `ins←→` (or `ins<>`) inserts a column on both sides, `ins↓↑` a row above and below, and `ins←→2` two on each side.
 - Changed: after `ins`, the editor no longer closes `<` as `<>`, so `ins<` (left only) and `ins<>` (both sides) can be told apart.
