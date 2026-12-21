@@ -4,6 +4,12 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1497 (2026-12-21)
+- New: while you edit a table cell in place in WYSIWYW (👁️✏️), Cmd+← / Cmd+→ and Shift+Tab / Tab move to the previous or next cell. Merged-away cells and the separator line are skipped; after the last cell, a new row is added. Before, Cmd+← / Cmd+→ left the cell and Tab typed spaces.
+- New: Shift+Tab also moves to the previous cell in a raw table.
+- Changed: Home and End stay inside the cell you are editing.
+- Fixed: in WYSIWYW, a calculated cell whose value has changed now turns green for 5 seconds. The green was hidden under the drawn table.
+
 ### v5.1.1496 (2026-12-21)
 - Changed: tables always calculate automatically. Totals update on screen when you leave a cell and are written to the file on save (Cmd+S). The manual mode, its "Auto-calc" checkbox in the table menu and the setting `laiMembrane.tableAutoCalc` are gone.
 - Changed: saving now rewrites only tables whose calculated results have changed. Before, every table in the file was formatted again on each save.
