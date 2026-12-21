@@ -18080,8 +18080,46 @@ function meosShowsRawLineStable(editor, line) {
 //   出さないのは 🔐(鳴るまで外せない約束)・⏰データベース(選ぶための見本)・窓で直している間だけ
 function meosClockDelSpot(doc, i, txt, c) {
   try {
-    if (!c || (c.lock && !c.done) || _meosDdEdit.has(doc.uri.toString() + ' ' + i)) return -1;
-    const all = meosClockFcScan(doc), own = all.find(x => x.line === i); if (!own || meosIsTimerDbKey(own.key)) return -1;
+    if (!c || (c.lock && !c.done)) return -1;
+    const own = meosClockFcScan(doc).find(x => x.line === i); if (!own || meosIsTimerDbKey(own.key)) return -1;
+    const k = meosClockCopySpot(doc, i, txt, c); return k < 0 ? -1 : k + 1;   // v5.1.1509: ⧉ の右隣
+  } catch (_) { return -1; }
+}
+// ★★v5.1.1509(俊克 12.21 pm05:18 改良1「タイマー FC をコピーするボタン⧉を付けようよ。⏰データベースでは、⛓️の範囲全体をコピーできるといい」): どの⏰の行にも(🔐・データベースにも)× の左に ⧉。
+//   ⛓️ の輪に入っている行= 輪の行を全部(片方だけでは相手の無い ⚠️ になる)。
+//   起点の無い⏰= 今の走り具合(UFC・✓・⏸・仮の起点 v…・止めた時の dd=)を落とした「待ち」の姿= 貼った先で ▶️ を押すと最初から。起点を書いた⏰= 書いてあるまま。
+//   データベースの行は見本= 回数のある行に今だけ入っている起点も落とす(鳴り終えた時に落とす meosClockFcSet と同じ決まり)
+function meosClockCopyRange(doc, line) {
+  const me = meosClockFcScan(doc).find(x => x.line === line); if (!me) return null;
+  const rs = meosClockFcScan(doc).filter(x => x.key === me.key).sort((a, b) => a.line - b.line), N = meosChainPairs(rs), at = rs.findIndex(x => x.line === line); let a = at, b = at;
+  for (let go = true; go;) { go = false; rs.forEach((q, i) => { if (!q.chainDir || !N[i]) return;
+    const x = q.chainDir === 'down' ? i : Math.max(0, i - N[i] + 1), y = q.chainDir === 'down' ? Math.min(rs.length - 1, i + N[i] - 1) : i;
+    if (x <= b && y >= a && (x < a || y > b)) { a = Math.min(a, x); b = Math.max(b, y); go = true; } }); }
+  return rs.slice(a, b + 1);
+}
+function meosClockCopyLineText(txt, c, db) {
+  const cal = Array.isArray(c.cycle) && c.cycle.some(t => /^[SMTWtFs]/.test(String(t)));
+  if (meosClockHasOwnOrigin(c) && !(db && c.rounds > 0 && !cal)) return txt;
+  const ar = txt.search(/[\u21ba\u21bb]/), h = ar >= 0 ? txt.indexOf('//', ar) : -1, cut = h > 0 ? h : txt.lastIndexOf('-->'), z = String(c.whenSrc || '').trim().replace(/^\d{1,3}[.)][ \t]*/, '');
+  let t = txt.slice(0, cut); if (z && /\d/.test(z)) { const q = t.lastIndexOf(z); if (q > ar) t = t.slice(0, q) + t.slice(q + z.length); }
+  t = t.replace(/Mew!(?:UFC|ufc)/, 'Mew!FC').replace(/\u23f8\ufe0f?\d*/g, '').replace(/[\u2713\u2714\u2705]\ufe0f?/g, '').replace(/(^|\s)dd=\S+/, '$1');
+  const m = /^\s*/.exec(t)[0]; return m + t.slice(m.length).replace(/[ \t]{2,}/g, ' ').replace(/[ \t]*$/, ' ') + txt.slice(cut);
+}
+let _meosClkCopied = null;   // {u, lines, until}= 写した行の ⧉ を少しの間 ✓ に
+function meosClockCopiedAt(doc, i) { const q = _meosClkCopied; return !!q && Date.now() < q.until && q.u === doc.uri.toString() && q.lines.has(i); }
+async function meosClockCopyLines(editor, ln) {
+  try {
+    const doc = editor.document, rs = meosClockCopyRange(doc, ln); if (!rs || !rs.length) return false;
+    const tx = rs.map(x => { const t = doc.lineAt(x.line).text; return meosClockCopyLineText(t, meosClockFcParse(t) || x, meosIsTimerDbKey(x.key)); }).join('\n');
+    await vscode.env.clipboard.writeText(tx); _meosClkCopied = { u: doc.uri.toString(), lines: new Set(rs.map(x => x.line)), until: Date.now() + 1800 };
+    meosStopCaretAway(editor, ln); vscode.window.setStatusBarMessage('MeOS: \u23f0 ' + (rs.length > 1 ? rs.length + ' linked clocks' : 'clock') + ' copied \u2014 paste under the closing line of a membrane', 4000);
+    const p = () => { try { meosApplyTimerLineDecorations(editor); } catch (_) { } }; p(); setTimeout(p, 1850);
+    meosDbg('[clkCopy] ⧉ 行=' + (ln + 1) + ' 本数=' + rs.length); return true;
+  } catch (e) { meosDbg('[clkCopy] err ' + (e && e.message)); return false; }
+}
+function meosClockCopySpot(doc, i, txt, c) {
+  try {
+    if (!c || _meosDdEdit.has(doc.uri.toString() + ' ' + i) || !meosClockFcScan(doc).some(x => x.line === i)) return -1;
     const e = txt.lastIndexOf('-->'); if (e <= 0) return -1;
     const ar = txt.search(/[\u21ba\u21bb]/), h = ar >= 0 ? txt.indexOf('//', ar) : -1;
     let k = (h > 0 && h < e) ? h : e; while (k > 0 && txt.charAt(k - 1) === ' ') k--;
@@ -18116,6 +18154,7 @@ function meosClockLineHints(editor, doc, i) {
     let bad = false; try { const s = _meosClockUnreadable.get(doc.uri.toString()); bad = !!(s && s.has(i)); } catch (_) { }
     const bh = meosClockBellHead(txt);
     if (bh && !c.done) { out.push({ col: bh.b0 + 2, label: '\u3000' }); if (bh.b1 >= 0) out.push({ col: bh.b1, label: '\u3000' }); }   // v4.2.493: 札は状態によらず一定
+    { const cx = meosClockCopySpot(doc, i, txt, c); if (cx >= 0) { const w = meosClockCopyRange(doc, i); out.push({ col: cx, label: '\u00a0\u00a0\u00a0', tip: w && w.length > 1 ? 'Copy these ' + w.length + ' linked clocks (the whole \u26d3\ufe0f range).' : 'Copy this clock.' }); } }   // v5.1.1509
     { const dx = meosClockDelSpot(doc, i, txt, c); if (dx >= 0) out.push({ col: dx, label: '\u00a0\u00a0\u00a0', tip: 'Remove this clock. Cmd+Z brings it back.' }); }   // v5.1.1507
     if (!bad) {
       const sp = meosClockLockSpot(txt);
@@ -18204,6 +18243,8 @@ function meosStopCaretAway(editor, ln) { try { const pv = _meosPrevCaretPos;
 const MEOS_STOP_LIT_MS = 10000;   // v5.1.750(俊克 749 改良1「3秒は短いので、10秒にしよう」)
  let _meosStopLit = null; const MEOS_STOP_DEL_ON = true;
 const MEOS_STOP_DEL_URL = 'data:image/svg+xml;base64,' + Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20"><rect x="1.5" y="1.5" width="17" height="17" rx="3.5" fill="none" stroke="#8a8a8a" stroke-width="2"/><path d="M6.6 6.6L13.4 13.4M13.4 6.6L6.6 13.4" stroke="#a0a0a0" stroke-width="2.4" stroke-linecap="round"/></svg>').toString('base64');   // v5.1.1268: 🚦と同じ四角で囲った×
+const _meosClkBoxUrl = (g) => 'data:image/svg+xml;base64,' + Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20"><rect x="1.5" y="1.5" width="17" height="17" rx="3.5" fill="none" stroke="#8a8a8a" stroke-width="2"/>' + g + '</svg>').toString('base64');
+const MEOS_CLK_COPY_URL = _meosClkBoxUrl('<g fill="none" stroke="#b0b0b0" stroke-width="1.7" stroke-linejoin="round"><path d="M7.6 12.4H5.2V5.2H12.4V7.6"/><rect x="7.6" y="7.6" width="7.2" height="7.2"/></g>'), MEOS_CLK_COPIED_URL = _meosClkBoxUrl('<path d="M5.4 10.4L8.8 13.8L14.8 6.4" fill="none" stroke="#3fb950" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>');   // v5.1.1509: ×と同じ四角の ⧉ と、写した印
 const MEOS_TBL_C_URL = 'data:image/svg+xml;base64,' + Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20"><rect x="1.5" y="1.5" width="17" height="17" rx="3.5" fill="#4a90f5" stroke="#8a8a8a" stroke-width="2"/><path d="M13.1 7.4A4 4 0 1 0 13.1 12.6" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round"/></svg>').toString('base64');   // v5.1.1486: 🚦の C(Current Me)と同じ青
 const _meosEyeUrl = (off) => 'data:image/svg+xml;base64,' + Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20"><rect x="1.5" y="1.5" width="17" height="17" rx="3.5" fill="none" stroke="#8a8a8a" stroke-width="2"/><path d="M3.8 10Q10 3.6 16.2 10Q10 16.4 3.8 10Z" fill="' + (off ? 'none' : '#f2f2f2') + '" stroke="' + (off ? '#9a9a9a' : '#f2f2f2') + '" stroke-width="1.2"/><circle cx="10" cy="10" r="2.3" fill="' + (off ? '#9a9a9a' : '#2b7bd0') + '"/>' + (off ? '<path d="M4.6 15.4L15.4 4.6" stroke="#e05050" stroke-width="2" stroke-linecap="round"/>' : '') + '</svg>').toString('base64'), MEOS_TBL_EYE_URL = _meosEyeUrl(false), MEOS_TBL_EYE_OFF_URL = _meosEyeUrl(true);   // v5.1.1482
 const MEOS_STOP_LINK_URL = 'data:image/svg+xml;base64,' + Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20"><rect x="1.5" y="1.5" width="17" height="17" rx="3.5" fill="none" stroke="#8a8a8a" stroke-width="2"/><g fill="none" stroke="#5aa0e0" stroke-width="2" transform="rotate(-45 10 10)"><rect x="3.2" y="7.6" width="7.4" height="4.8" rx="2.4"/><rect x="9.4" y="7.6" width="7.4" height="4.8" rx="2.4"/></g></svg>').toString('base64');   // v5.1.1340: ×と同じ四角で囲った🔗
@@ -18733,8 +18774,9 @@ function meosApplyTimerLineDecorations(editor, fromHints) {
             if (!_rawHere) {   // v4.2.494: 同じ物差し(一瞬の切替は受け取らない)
               const _p0 = txt.indexOf('\u23f0');
               if (_p0 > 0) badgeHide.push(new vscode.Range(i, 0, i, _p0));         // `<!-- Mew!UFC ` を消す
-              const _c9 = txt.lastIndexOf('-->'), _dx07 = meosClockDelSpot(doc, i, txt, c);   // ★v5.1.1507: ×の桁で隠す範囲を切る(内側に置いた絵は一緒に消える= v4.2.479)
-              const _hide07 = (a, b) => { if (_dx07 > a && _dx07 < b) { badgeHide.push(new vscode.Range(i, a, i, _dx07)); badgeHide.push(new vscode.Range(i, _dx07, i, b)); } else badgeHide.push(new vscode.Range(i, a, i, b)); };
+              const _c9 = txt.lastIndexOf('-->'), _dx07 = meosClockDelSpot(doc, i, txt, c), _cx09 = meosClockCopySpot(doc, i, txt, c);   // ★v5.1.1507: ×の桁で隠す範囲を切る(内側に置いた絵は一緒に消える= v4.2.479)
+              const _hide07 = (a, b) => { for (const x of [_cx09, _dx07]) if (x > a && x < b) { badgeHide.push(new vscode.Range(i, a, i, x)); a = x; } badgeHide.push(new vscode.Range(i, a, i, b)); };
+              const _tail09 = (col, url) => { if (col < 0) return; _hintBtn(i, col, '\u00a0\u00a0\u00a0'); items.push({ range: new vscode.Range(i, col, i, col), renderOptions: { before: { contentText: '\u200b', textDecoration: 'none; position: relative; pointer-events: none; z-index: 1; display: inline-block; width: 1.1em; height: 1.1em; vertical-align: -0.2em; margin-left: -1.45em; margin-right: 0.35em; background: url(' + url + ') center / contain no-repeat' } } }); };
               if (_c9 > 0) {
                 let _k9 = _c9; while (_k9 > 0 && txt.charAt(_k9 - 1) === ' ') _k9--;
                 _hide07(_k9, txt.length);           // ` -->` を消す
@@ -18743,7 +18785,7 @@ function meosApplyTimerLineDecorations(editor, fromHints) {
                 const _ar30 = txt.search(/[↺↻]/), _e30 = (_c9 > 0 ? _c9 : txt.length);
                 const _h30 = _ar30 >= 0 ? txt.indexOf('//', _ar30) : -1;
                 if (_h30 > 0 && _h30 < _e30) { let _s30 = _h30; while (_s30 > 0 && txt.charAt(_s30 - 1) === ' ') _s30--; _hide07(_s30, _e30); }
-                if (_dx07 >= 0) { _hintBtn(i, _dx07, '\u00a0\u00a0\u00a0'); items.push({ range: new vscode.Range(i, _dx07, i, _dx07), renderOptions: { before: { contentText: '\u200b', textDecoration: 'none; position: relative; pointer-events: none; z-index: 1; display: inline-block; width: 1.1em; height: 1.1em; vertical-align: -0.2em; margin-left: -1.45em; margin-right: 0.35em; background: url(' + MEOS_STOP_DEL_URL + ') center / contain no-repeat' } } }); }
+                _tail09(_cx09, meosClockCopiedAt(doc, i) ? MEOS_CLK_COPIED_URL : MEOS_CLK_COPY_URL); _tail09(_dx07, MEOS_STOP_DEL_URL);   // v5.1.1509: [⧉][×]
                 const _bh30 = meosClockBellHead(txt);
                 if (_bh30) {
                   // ★v4.2.479(俊克「Rawには 🔔Gong/🔕Mew があるので、本来なら 🔔🔕 と表示されるはず」): 隠す範囲の**内側**に置いた before は一緒に消える
@@ -28450,8 +28492,10 @@ async function handleMembraneNameSelection(editor, selectionKind) {
         }
       } catch (_) { }
       { const _tx07 = editor.document.lineAt(_ln).text || '', _d07 = _tx07.indexOf('\u23f0') >= 0 ? meosClockDelSpot(editor.document, _ln, _tx07, meosClockFcParse(_tx07)) : -1;   // ★v5.1.1507: 鳴り終えた⏰の×
+        const _c09 = _tx07.indexOf('\u23f0') >= 0 ? meosClockCopySpot(editor.document, _ln, _tx07, meosClockFcParse(_tx07)) : -1;   // v5.1.1509: ⧉
         const _t08 = _meosRawSince.get(editor.document.uri.toString() + ':' + _ln);   // v5.1.1508: 前から生の字だった行では、同じ桁を押しても消さない
-        if (_d07 >= 0 && editor.selection.active.character === _d07 && !(_t08 !== undefined && Date.now() - _t08 >= 250)) { setRefNoRaw(editor.document, _ln); await meosClockDelLine(editor, _ln); return; } }
+        if (_d07 >= 0 && editor.selection.active.character === _d07 && !(_t08 !== undefined && Date.now() - _t08 >= 250)) { setRefNoRaw(editor.document, _ln); await meosClockDelLine(editor, _ln); return; }
+        if (_c09 >= 0 && editor.selection.active.character === _c09 && !(_t08 !== undefined && Date.now() - _t08 >= 250)) { setRefNoRaw(editor.document, _ln); await meosClockCopyLines(editor, _ln); return; } }
       const _chH = meosClockChainHitAt(editor.document, _ln, editor.selection.active.character);   // ★v5.1.96: ⛓️ を押した= 切る(⛓️‍💥)/つなぐ
       if (_chH) {
         setRefNoRaw(editor.document, _ln);
@@ -34349,6 +34393,17 @@ async function renameMeWithName(nameInput, colorCode = undefined) {
 // metaphor counterpart to deletion: 脱皮(molting). Cursor must be on
 // or inside a membrane; currentMembranePairForRename resolves the
 // enclosing pair from cursor context.
+// ★v5.1.1509(俊克 12.21 pm05:18 改良2「Shed Me で膜を消す時は、前後の膜線も消そうよ。従来は、膜線がなかったからね」): その膜の膜線の行= 外側(実線/二重実線/一点鎖線)と内側(二点鎖線・前の版の実線)。
+//   残す= 隣の膜の外側も兼ねる線・子の膜の外側の線・日記の帯や月/年の境の線・2本並びの棚の線
+function meosMemLinesOf(doc, pair, shellEnd) { const out = []; try {
+    const N = doc.lineCount, T = (i) => i >= 0 && i < N ? doc.lineAt(i).text : '', E = (i) => i >= 0 && i < N ? meosMemEdgeAt(T(i), false) : 0, fc = (i) => /^\s*<!--\s*Mew!U?FC\b/.test(T(i)) && !meosShelfIsRule(doc, i) && !meosTblMark(T(i));
+    const kd = (i) => i >= 0 && i < N && meosShelfIsRule(doc, i) && !meosRule3Member(doc, i) && !meosOrganBandMember(doc, i) && !meosFenceLines(doc).has(i) ? meosStopKindOf(T(i)) : -1, outK = (i) => { const k = kd(i); return k >= 0 && k <= 2; };
+    const upEnd = (i) => { while (fc(i)) i--; return E(i) === -1; };   // i から上へ(指定行は飛ばす)= 閉じ膜か
+    { const o = pair.start - 1; if (outK(o) && !upEnd(o - 1) && !(outK(o - 1) && !upEnd(o - 2))) out.push(o); }
+    { let o = shellEnd + 1; while (fc(o)) o++; if (outK(o) && E(o + 1) !== 1 && !(outK(o + 1) && E(o + 2) !== 1)) out.push(o); }   // ⏰の行は残す
+    { let a = pair.start + 1; while (a < pair.end && fc(a)) a++; const b = pair.end - 1, inn = (i) => i > pair.start && i < pair.end && (kd(i) === 3 || kd(i) === 0);
+      if (inn(a) && !(kd(a) === 0 && E(a + 1) === 1)) out.push(a); if (b !== a && inn(b) && !(kd(b) === 0 && upEnd(b - 1))) out.push(b); }
+  } catch (_) { } return out; }
 async function shedCurrentMembrane(editor) {
   if (!editor || !editor.document) return false;
   const pair = currentMembranePairForRename(editor);
@@ -34371,19 +34426,15 @@ async function shedCurrentMembrane(editor) {
     vscode.window.showWarningMessage('Shed Me: membrane pair lines out of range.');
     return false;
   }
-  // Delete close line first (higher line number, so open-line position
-  // is unaffected by the edit ordering). When deleting the LAST line of
-  // the document, there is no trailing newline to consume — instead, eat
-  // the preceding line's terminator by extending the range backward.
+  // ★v5.1.1509: 殻= ▼・▲・バッジ(FC)・膜線(meosMemLinesOf)。続く行は1つの範囲にまとめ、下から消す(1回の Undo で戻る)。
+  const drop = new Set([openLine].concat(meosMemLinesOf(doc, pair, shellEnd))); for (let i = closeLine; i <= shellEnd; i++) drop.add(i);
+  const runs = []; for (const i of Array.from(drop).sort((x, y) => x - y)) { const q = runs[runs.length - 1]; if (q && q[1] === i - 1) q[1] = i; else runs.push([i, i]); }
   const ok = await editor.edit(edit => {
-    if (shellEnd + 1 < doc.lineCount) {
-      edit.delete(new vscode.Range(closeLine, 0, shellEnd + 1, 0));
-    } else {
-      const prevText = doc.lineAt(closeLine - 1).text;
-      edit.delete(new vscode.Range(closeLine - 1, prevText.length, shellEnd, doc.lineAt(shellEnd).text.length));
+    for (const [x, y] of runs.reverse()) {
+      if (y + 1 < doc.lineCount) edit.delete(new vscode.Range(x, 0, y + 1, 0));
+      else if (x > 0) edit.delete(new vscode.Range(x - 1, doc.lineAt(x - 1).text.length, y, doc.lineAt(y).text.length));   // 最終行= 前の行の改行ごと
+      else edit.delete(new vscode.Range(0, 0, y, doc.lineAt(y).text.length));
     }
-    // Open line is never the last (it has a close line after it).
-    edit.delete(new vscode.Range(openLine, 0, openLine + 1, 0));
   }, { undoStopBefore: true, undoStopAfter: true });
   if (ok) {
     setTimeout(() => { refresh(editor); ensureMembraneMstatMetadata(editor); }, 80);

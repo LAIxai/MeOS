@@ -501,6 +501,8 @@ its membrane — for the twenty-minute stretch reminder that should not pull you
 clock's own comment hangs under the menu bar until you click it, even while the editor is closed. It is made for eye drops,
 pills and trains. The click also takes you to its membrane.
 **× removes a clock.** A small boxed × stands at the end of every clock line, for when you change your mind. Cmd+Z brings it back.
+**⧉ copies a clock.** The ⧉ to the left of the × copies the line, ready to paste under the closing line of another membrane. On a line
+in a ⛓️ range it copies the whole range, so one click in the timer database gives you a complete Tabata or Pomodoro.
 
 The panel shows 🚢💨 (warp), ⚓ (anchor) or 🚨 (do not forget) beside every clock, so you can see which kind it is at a glance.
 
