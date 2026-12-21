@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1519 (2026-12-21)
+- Changed (tables, WYSIWYW): when the text you type no longer fits its cell, an input box opens over the neighboring cells instead of breaking the text letter by letter. The table itself does not move while you type; it takes its new shape when you leave the cell.
+
 ### v5.1.1518 (2026-12-21)
 - New (tables): two buttons on the lines above and below a table insert a column to the right of, or a row below, the cell where you were last.
 - New (tables, WYSIWYW): type `ins→`, `ins←`, `ins↓` or `ins↑` at the end of a cell and leave it to insert a column or a row there. `ins→2` inserts two. The arrows can be typed as `>`, `<`, `v`, `^`.

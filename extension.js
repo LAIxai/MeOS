@@ -9399,17 +9399,17 @@ function meosCellInFinish(raw, ci, maxOf) { if (raw === ci.raw0) return raw; con
 function meosCellInTidy(raw, was, max) {   // 抜ける時= 全角の数字を半角に・結合の1は命令ごと外す・空なら入った時の数字へ戻す
   return String(raw).replace(MEOS_CELL_CMD_RE, (all, a, sym, dir, num, d, sp) => { let n = num.replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/^0+/, ''); const mg = sym === '\u{1F91D}';
     if (mg && !num) { const w = MEOS_CELL_CMD_RE.exec(was || ''); n = w ? w[4] : ''; } else if (mg && (n === '1' || n === '')) return ''; if (mg && max && parseInt(n, 10) > max) n = String(max); return '<!--' + (mg ? sym : meosCalcNormalize(sym)) + dir.trim() + n + d.trim() + '-->' + sp; }); }
-function meosCellInOpt(ci, lines, blkStart) { const i = ci.line - blkStart, sp = lines[i] != null ? meosCellInSpan(lines[i], ci.k) : null; return { c: ci.c, raw: sp ? { i, k: ci.k, text: meosCellInView(sp.raw, ci.res).text, cmd: ci.cmd } : null }; }
+function meosCellInOpt(ci, lines, blkStart) { const i = ci.line - blkStart, sp = lines[i] != null ? meosCellInSpan(lines[i], ci.k) : null; return { c: ci.c, raw: sp ? { i, k: ci.k, text: meosCellInView(sp.raw, ci.res).text, cmd: ci.cmd, h0: ci.h0 } : null }; }
 function meosCellInLayout(doc, ci) { const W = meosFenceWrapColumn(doc); if (!(W > 0) || ci.line >= doc.lineCount) return null; const blk = meosTableBlockRange(doc, ci.line); if (!blk) return null;
   const lines = []; for (let i = blk.start; i <= blk.end; i++) lines.push(doc.lineAt(i).text); const L = meosTcwLayout(lines, W, true, meosCellInOpt(ci, lines, blk.start)); return L ? { L, lines, blk, W } : null; }
 function meosCellInSegAt(raw, segs, r) { let p = 0, st = 0; for (let q = 0; q <= r && q < segs.length; q++) { const s = segs[q] || '', at = s ? raw.indexOf(s, p) : p; st = at < 0 ? p : at; p = st + s.length; } return st; }
-function meosCellInSegs(L, i, k) { const out = [], M = Math.max(1, (L.vh && L.vh[i] && L.vh[i][k]) || 1); for (let q = i; q < i + M && q < L.rows.length; q++) { const row = L.rows[q]; if (!row || !row.sg) continue; (row.sg[k] || []).forEach((t, r) => out.push({ t, i: q, r })); } return out.length ? out : [{ t: '', i, r: 0 }]; }   // v5.1.1493: 縦の結合= 下の行の段までつなぐ
+function meosCellInSegs(L, i, k) { if (L.pop && L.pop.i === i && L.pop.k === k) return L.pop.segs.length ? L.pop.segs.map((t, r) => ({ t, i, r })) : [{ t: '', i, r: 0 }]; const out = [], M = Math.max(1, (L.vh && L.vh[i] && L.vh[i][k]) || 1); for (let q = i; q < i + M && q < L.rows.length; q++) { const row = L.rows[q]; if (!row || !row.sg) continue; (row.sg[k] || []).forEach((t, r) => out.push({ t, i: q, r })); } return out.length ? out : [{ t: '', i, r: 0 }]; }   // v5.1.1493: 縦の結合= 下の行の段までつなぐ
 function meosCellInW(s) { let w = 0; for (const ch of Array.from(String(s || ''))) w += meosStrWidth(ch); return w; }   // v5.1.1516: 直しているセルは生の字= 1字ずつ数える(meosStrWidth は M↑2 の ↑ や ** を隠れる字として除く= Σ↑2 が1桁短くなり、字の絵だけ右へずれた)
 function meosCellInCaretXY(L, i, k, raw, off) {   // 見せている字の off 番目→ 見せかけの行 i・段 r と桁 x(q= つないだ段の番号)
   const row = L.rows[i]; if (!row || !row.sg || !row.P) return null; const SS = meosCellInSegs(L, i, k), segs = SS.map(z => z.t);
   let r = 0; for (let q = 0; q < segs.length; q++) { r = q; const st = meosCellInSegAt(raw, segs, q); if (off <= st + (segs[q] || '').length) break; }
   const st = meosCellInSegAt(raw, segs, r), seg = segs[r] || '', free = Math.max(0, (L.cap ? L.cap(i, k) : L.c[k]) - meosCellInW(seg)), al = L.rawL ? 'l' : (L.al || [])[k];   // v5.1.1516: 直している間は左寄せ
-  const x0 = row.P[k] + 2 + (al === 'r' ? free : (al === 'c' ? Math.floor(free / 2 + 0.25) : 0));
+  const x0 = L.pop && L.pop.i === i && L.pop.k === k ? L.pop.x : row.P[k] + 2 + (al === 'r' ? free : (al === 'c' ? Math.floor(free / 2 + 0.25) : 0));
   return { r: SS[r].r, i: SS[r].i, q: r, x: x0 + meosCellInW(raw.slice(st, Math.max(st, Math.min(off, st + seg.length)))), x0, n: segs.length };
 }
 function meosCellInOffAt(L, i, k, raw, r, x) {   // 見せかけの段 r・桁 x → 生の字の何番目
@@ -9420,7 +9420,11 @@ function meosCellInOffAt(L, i, k, raw, r, x) {   // 見せかけの段 r・桁 x
 function meosCellInHit(doc, ci, ln, ch) {   // 押した所(見せかけの絵の上)→ { line, k, off(同じセルの時) }
   const G = meosCellInLayout(doc, ci); if (!G || ln < G.blk.start || ln > G.blk.end) return null; const { L, lines, blk, W } = G, i = ln - blk.start, row = L.rows[i]; if (!row) return null;
   const t = lines[i], i0 = ci.line - blk.start, mine = (h) => h.i === i0 && h.k === ci.k, sp = meosCellInSpan(lines[i0], ci.k), V = sp && meosCellInView(sp.raw, ci.res);
+  if (L.pop && sp && i >= i0 && (i !== i0 || L.pop.moved || meosTcwRowsOf(t, W) > 1)) { const q = L.pop, one = meosTcwRowsOf(t, W) === 1, HR = (u) => Math.max(L.rows[u].h, meosTcwRowsOf(lines[u], W)); let y = 0, r = 0, x = 0; for (let u = i0; u < i; u++) y += HR(u);   // v5.1.1519: 浮いた枠の上を押した
+    const P = row.P || L.rows[i0].P; if (one) { const j = row.sep ? meosTcwSepCol(L, t, W, ch) : meosTcwPipeCell(t, ch), p = meosRowPipePositions(t)[Math.max(0, j)] || 0; x = (P[Math.max(0, j)] || 0) + meosTcwWidthV(t, p, ch, meosTcwCmdZones(t)); } else { const g = meosTcwXAt(t, W, P, ch); r = g.r; x = g.x; }
+    const yy = Math.round(y + r - ((i0 === L.sep - 1 && meosTcwRowsOf(lines[i0], W) >= HR(i0)) ? (HR(i0) + 1 - L.rows[i0].h) / 2 : 0)); if (yy >= 0 && yy < q.segs.length && x >= q.x - 1 && x <= q.x + q.w + 1) return { line: ci.line, k: q.k, off: V.toRaw(meosCellInOffAt(L, i0, q.k, V.text, yy, x)) }; }
   if (row.sep) { const j = meosTcwSepCol(L, t, W, ch); if (j < 0) return null; const h = meosTcwHeadOf(L, i - 1, j); return mine(h) && sp ? { line: ci.line, k: h.k, off: V.home == null ? sp.raw.length : V.home } : { line: blk.start + h.i, k: h.k }; }   // v5.1.1495: 見出しの字の下半分
+  if (L.pop && sp && i === i0 && !L.pop.moved && meosTcwRowsOf(t, W) === 1) { const pq = meosRowPipePositions(t)[ci.k + 1]; if (ch >= pq && ch <= pq + 1) return { line: ci.line, k: ci.k, off: V.toRaw(V.text.length) }; }   // v5.1.1519: 枠の右の余白= 字の終わり
   if (meosTcwRowsOf(t, W) === 1) { const j = meosTcwPipeCell(t, ch); if (j < 0) return null; const h = meosTcwHeadOf(L, i, j); if (!mine(h)) return { line: blk.start + h.i, k: h.k }; if (!sp) return null; if (i !== i0) return { line: ci.line, k: h.k, off: V.home == null ? sp.raw.length : V.home }; { const x = meosTcwWidthV(t, Math.min(ch, sp.s), ch, meosTcwCmdZones(t)); let w = 0, d = 0; if (ch > sp.s) for (const u of Array.from(V.text)) { const cw = meosTcwWidth(u); if (x < w + cw / 2) break; w += cw; d += u.length; } return { line: ln, k: j, off: V.toRaw(d) }; } }   // v5.1.1516: 押した桁 → 見えている字の何番目   // v5.1.1458: 1段の行= 縦線の番号(🤝の無い行は縦線の番号=列)
   const { r, x } = meosTcwXAt(t, W, row.P, ch), Rs = meosTcwRowsOf(t, W), Ri = Math.max(row.h, Rs), headOnSep = (i === L.sep - 1) && Rs < Ri, shift = ((i === L.sep - 1) && !headOnSep) ? (Ri + 1 - row.h) / 2 : 0;
   let X = 1, k = 0; for (; k < L.c.length - 1; k++) { const nx = X + L.c[k] + 3; if (x < nx - 1) break; X = nx; }
@@ -9436,7 +9440,7 @@ function meosCellInEnter(ed, line, k, prev) { try {
   const L = meosTcwLayout(lines, W, true); if (!L || !L.c || k >= L.c.length) return false;
   let res = false; try { const rs = lines.map(x => meosSplitTableRow(x)); res = meosCalcCellRole(rs, L.sep, line - blk.start, k) === 'result'; } catch (_) { }
   const V = meosCellInView(sp.raw, res);
-  _meosCellIn = { uri: doc.uri.toString(), line, k, c: L.c.slice(), prev, text: t, pipes: meosRowPipePositions(t).length, lastSel: null, res, sig: V.cmd, cmd: V.cmd ? sp.raw : '', ord: meosCellInOrd(sp.raw), raw0: sp.raw };
+  _meosCellIn = { uri: doc.uri.toString(), line, k, c: L.c.slice(), prev, text: t, pipes: meosRowPipePositions(t).length, lastSel: null, res, sig: V.cmd, cmd: V.cmd ? sp.raw : '', ord: meosCellInOrd(sp.raw), raw0: sp.raw, h0: Math.max(1, meosCellInSegs(L, line - blk.start, k).filter(z => z.t).length) };
   try { vscode.commands.executeCommand('setContext', 'meos.cellIn', true); } catch (_) { }
   const p = new vscode.Position(line, sp.s + (V.home == null ? sp.raw.length : V.home)); ed.selection = new vscode.Selection(p, p);   // v5.1.1516: どのセルも字の終わりにカーソルを置いて開く(数字だけ選ぶのはやめた)
   try { const q = meosTblCellAt(doc, line, 0, k); if (q) meosTblLastPut(q); } catch (_) { }   // v5.1.1518: 線の⊕は、最後に直したセルの隣に入れる
@@ -43834,6 +43838,7 @@ function meosStripCalcMarker(raw) { return String(raw == null ? '' : raw).replac
 // セルの数値化: 通貨記号・単位・カンマ・マーカーを落として数だけ読む。読めなければ null(=範囲から除外)。
 function meosCalcParseNum(cellText) {
   let t = String(cellText == null ? '' : cellText).replace(/<!--[^]*?-->/g, '').trim();
+  if (/ins/i.test(t)) t = t.replace(MEOS_CELL_INS_RE, '$1').trim();   // v5.1.1519: 書いている途中の ins→2 の 2 を数と読まない
   if (t === '') return null;
   const cleaned = t.replace(/[^0-9.\-]/g, ''); // ¥1,200→1200 / 3件→3 / -5→-5
   if (!/[0-9]/.test(cleaned)) return null;
@@ -44364,6 +44369,7 @@ function meosTcwStyled(x, ctr) {
     return { text: plain, st };
   } catch (_) { return none; }
 }
+const MEOS_CELL_POP_W = 24;   // v5.1.1519: あふれた字の枠の幅(桁)
 function meosTcwLayout(lines, W, draw, opt) {   // v5.1.1456: opt= { c: 止めた列の幅, raw: { i, k, text }= そのセルを生の字で }
   if (!(W > 0) || !lines.length) return null;
   // ★v5.1.430(俊克 11.03 am09:11「結合ができると今まで言っていたのに、折り返しができるようになったけど、結合はできないと言うのは、筋が通らない」→「横の結合から作って」):
@@ -44411,13 +44417,19 @@ function meosTcwLayout(lines, W, draw, opt) {   // v5.1.1456: opt= { c: 止め�
   const capRow = (i, k) => { const sp = span[i]; let w = 3 * (sp[k] - 1); for (let q = k; q < k + sp[k]; q++) w += c[q]; return w; };   // v5.1.430: 結合のセルは N 列分の幅
   const styOf = (i, k, segs) => { const full = Array.from((vis[i][k] || '')), fs = (sty[i][k] && sty[i][k].st) || []; let p = 0;
     return segs.map(seg => { const a = Array.from(seg); if (a.length && full.slice(p, p + a.length).join('') !== seg && full[p] === ' ') p++; const o = fs.slice(p, p + a.length); p += a.length; return o; }); };
+  // ★v5.1.1519(俊克 12.21 pm11:39「最初の文字数より越えたときだけ、別の文字入力枠を出して、そこに入力できるようにすれば」): 直しているセルの字が、入る前の段に収まらない時= 表はそのまま(段も列幅も動かさない)、
+  //   セルの左端から右へ伸びる枠を表の上に浮かべて描く。1段は MEOS_CELL_POP_W 桁まで(セルがそれより広ければセルの幅)・越えたら枠の中で折り返して下へ。右に入らなければ左へずらす
+  let pop = null; if (opt && opt.raw && opt.raw.h0 > 0 && vis[opt.raw.i] && opt.raw.i !== sep) { const { i, k, text, h0 } = opt.raw, cap = capRow(i, k), rowsAt = (w) => meosTcwSegs(text || '', w);
+    if (rowsAt(cap).length > h0) { const w = Math.min(W - 4, Math.max(cap, Math.min(MEOS_CELL_POP_W, Math.ceil(meosCellInW(text))))); let x = 2; for (let q = 0; q < k; q++) x += c[q] + 3; const x1 = Math.max(2, Math.min(x, W - 2 - w)); pop = { i, k, x: x1, w, h0, segs: rowsAt(w), moved: x1 !== x }; } }
+  const segsOf = (i, k) => pop && i === pop.i && k === pop.k ? new Array(pop.h0).fill('') : meosTcwSegs(vis[i][k] || '', capRow(i, k));
   // v5.1.432: 先に各行の段(縦の結合のセルを除く)を出し、縦の結合のセルの段を上の行から順に詰める
-  const SG = vis.map((r, i) => i === sep ? null : c.map((x, k) => (span[i][k] === 0 || vc[i][k] || vh[i][k] > 1) ? [] : meosTcwSegs(r[k] || '', capRow(i, k))));
+  const SG = vis.map((r, i) => i === sep ? null : c.map((x, k) => (span[i][k] === 0 || vc[i][k] || vh[i][k] > 1) ? [] : segsOf(i, k)));
   const ST = SG.map((sg, i) => i === sep ? null : sg.map((segs, k) => styOf(i, k, segs)));
   const HH = SG.map((sg, i) => i === sep ? 1 : Math.max(1, ...sg.map(q => q.length)));
+  if (pop) HH[pop.i] = Math.max(HH[pop.i], meosTcwRowsOf(lines[pop.i], W));   // v5.1.1519: 本物の行が折れて増えた段にも縦線を引く
   // 縦の結合の頭の行= ソースに文が全部入っている→ Monaco はその行を何段にも折る(段の数は変えられない)= 頭の行の高さを少なくともその段にしてから詰める
   vh.forEach((a, i) => { if (a.some(M => M > 1)) HH[i] = Math.max(HH[i], meosTcwRowsOf(lines[i], W)); });
-  vh.forEach((a, i) => a.forEach((M, k) => { if (M < 2) return; const segs = meosTcwSegs(vis[i][k] || '', capRow(i, k)), st = styOf(i, k, segs); let at = 0;
+  vh.forEach((a, i) => a.forEach((M, k) => { if (M < 2) return; const segs = segsOf(i, k), st = styOf(i, k, segs); let at = 0;
     for (let q = i; q < i + M; q++) { const last = q === i + M - 1, take = last ? segs.length - at : Math.min(HH[q], segs.length - at); SG[q][k] = segs.slice(at, at + take); ST[q][k] = st.slice(at, at + take); at += take; if (take > HH[q]) HH[q] = take; } }));
   const rows = vis.map((r, i) => {
     if (i === sep) return { vis: ['|' + c.map(x => '-'.repeat(x + 2)).join('|') + '|'], h: 1, sep: true };
@@ -44439,7 +44451,7 @@ function meosTcwLayout(lines, W, draw, opt) {   // v5.1.1456: opt= { c: 止め�
       pc.push(row); }
     return { vis: v, h, pc, gaps, sg, P };
   });
-  return { c, rows, sep, nc, al, span, vh, vc, cap: capRow, rawL: !!(opt && opt.raw) };
+  return { c, rows, sep, nc, al, span, vh, vc, cap: capRow, rawL: !!(opt && opt.raw), pop };
 }
 // 表ボタン: 入る表= 詰めた形＋足りない段の空白。入らない表は null(今まで通りの整形)
 function meosTcwCompactLines(lines, W) {
@@ -44623,13 +44635,16 @@ function meosApplyTableCellWrapDecorations(editor) {
           for (const z of calcAt) if (i >= z.i && i < z.i + z.M && L.rows[i].P && !(ci && ci.line === blk.start + z.i && ci.k === z.k)) { const top1 = i === z.i, bot1 = i === z.i + z.M - 1;
             pieces.push({ range: new vscode.Range(ln2, 0, ln2, 0), renderOptions: { before: { contentText: '', textDecoration: 'none; position: absolute; left: ' + (L.rows[i].P[z.k] + 1) + 'ch; top: ' + (top1 ? '2px' : '0') + '; width: ' + (L.cap(z.i, z.k) + 2) + 'ch; height: calc(' + em(Ri + (headBand ? 1 : 0)) + 'em - ' + ((top1 ? 2 : 0) + (bot1 ? (headBand ? 6 : 4) : 0)) + 'px); border: 1px ' + (z.hot ? 'solid rgba(120,225,90,0.95)' : 'dashed rgba(235,150,40,0.85)') + '; border-top-width: ' + (top1 ? 1 : 0) + 'px; border-bottom-width: ' + (bot1 ? 1 : 0) + 'px; background: ' + (z.hot ? 'rgba(88,200,64,0.45)' : 'rgba(235,150,40,0.10)') + '; box-sizing: border-box; z-index: 3; pointer-events: none;' } } }); }
           if (ci && ln2 >= ci.line) { try { const i0 = ci.line - blk.start, M = Math.max(1, (L.vh && L.vh[i0] && L.vh[i0][ci.k]) || 1), sp = meosCellInSpan(lines[i0], ci.k), k = ci.k, P = L.rows[i].P; if (sp && P && i < i0 + M) {   // v5.1.1456: 直しているセルの青い枠と偽のカーソル(⏸️の窓と同じ棒) / v5.1.1493: 結合= またがる列と行を1つの枠で
-            const top1 = i === i0, bot1 = i === i0 + M - 1;
-            pieces.push({ range: new vscode.Range(ln2, 0, ln2, 0), renderOptions: { before: { contentText: '', textDecoration: 'none; position: absolute; left: calc(' + (Math.round((P[k] + 1) * 1000) / 1000) + 'ch - 1px); top: ' + (top1 ? '1px' : '0') + '; width: calc(' + (L.cap(i0, k) + 2) + 'ch + 2px); height: calc(' + em(Ri + (headBand ? 1 : 0)) + 'em - ' + ((top1 ? 1 : 0) + (bot1 ? (headBand ? 6 : 3) : 0)) + 'px); border: 1px solid rgb(60,140,255); border-top-width: ' + (top1 ? 1 : 0) + 'px; border-bottom-width: ' + (bot1 ? 1 : 0) + 'px; border-radius: ' + (top1 ? '3px 3px ' : '0 0 ') + (bot1 ? '3px 3px' : '0 0') + '; box-sizing: border-box; z-index: 6; pointer-events: none;' } } });
+            const top1 = i === i0, bot1 = i === i0 + M - 1, pop = L.pop;
+            if (pop) { if (top1) { const at = (css, txt) => pieces.push({ range: new vscode.Range(ln2, 0, ln2, 0), renderOptions: { before: { contentText: txt || '', textDecoration: 'none; position: absolute; ' + css + ' pointer-events: none;' } } });   // v5.1.1519: あふれた字の枠= 地を塗って表の上に浮かべる
+              at('left: calc(' + (Math.round((pop.x - 1) * 1000) / 1000) + 'ch - 1px); top: calc(' + em(shift) + 'em + 1px); width: calc(' + (pop.w + 2) + 'ch + 2px); height: calc(' + em(Math.max(1, pop.segs.length)) + 'em - 3px); border: 1px solid rgb(60,140,255); border-radius: 3px; box-sizing: border-box; background: var(--vscode-editor-background); box-shadow: 0 3px 10px rgba(0,0,0,0.55); z-index: 6;');
+              pop.segs.forEach((u, r) => { if (u) at('left: ' + (Math.round(pop.x * 1000) / 1000) + 'ch; top: ' + em(r + shift) + 'em; white-space: pre; z-index: 7; color: ' + fg + ' !important; -webkit-text-fill-color: ' + fg + ' !important;', u.replace(/ /g, '\u00a0')); }); } }
+            else pieces.push({ range: new vscode.Range(ln2, 0, ln2, 0), renderOptions: { before: { contentText: '', textDecoration: 'none; position: absolute; left: calc(' + (Math.round((P[k] + 1) * 1000) / 1000) + 'ch - 1px); top: ' + (top1 ? '1px' : '0') + '; width: calc(' + (L.cap(i0, k) + 2) + 'ch + 2px); height: calc(' + em(Ri + (headBand ? 1 : 0)) + 'em - ' + ((top1 ? 1 : 0) + (bot1 ? (headBand ? 6 : 3) : 0)) + 'px); border: 1px solid rgb(60,140,255); border-top-width: ' + (top1 ? 1 : 0) + 'px; border-bottom-width: ' + (bot1 ? 1 : 0) + 'px; border-radius: ' + (top1 ? '3px 3px ' : '0 0 ') + (bot1 ? '3px 3px' : '0 0') + '; box-sizing: border-box; z-index: 6; pointer-events: none;' } } });
             { const q0 = editor.selection; if (!q0.isEmpty && q0.start.line === ci.line && q0.end.line === ci.line) { const V = meosCellInView(sp.raw, ci.res), cl = o => V.toD(Math.max(0, Math.min(sp.raw.length, o - sp.s))), d0 = cl(q0.start.character), d1 = cl(q0.end.character);   // v5.1.1493: 選んだ字の地の色(本物の選択は見せかけの下に隠れる)
               meosCellInSegs(L, i0, k).forEach((z, n) => { if (z.i !== i) return; const st = meosCellInSegAt(V.text, meosCellInSegs(L, i0, k).map(y => y.t), n), u = Math.max(d0, st), w = Math.min(d1, st + z.t.length); if (w <= u) return; const x = meosCellInCaretXY(L, i0, k, V.text, st).x0 + meosCellInW(V.text.slice(st, u));
-                pieces.push({ range: new vscode.Range(ln2, 0, ln2, 0), renderOptions: { before: { contentText: '', textDecoration: 'none; position: absolute; left: ' + (Math.round(x * 1000) / 1000) + 'ch; top: ' + em(z.r + shift) + 'em; height: ' + em(1) + 'em; width: ' + (Math.round(meosCellInW(V.text.slice(u, w)) * 1000) / 1000) + 'ch; z-index: 6; pointer-events: none; background: rgba(60,140,255,0.45);' } } }); }); } }
+                pieces.push({ range: new vscode.Range(ln2, 0, ln2, 0), renderOptions: { before: { contentText: '', textDecoration: 'none; position: absolute; left: ' + (Math.round(x * 1000) / 1000) + 'ch; top: ' + em(z.r + shift) + 'em; height: ' + em(1) + 'em; width: ' + (Math.round(meosCellInW(V.text.slice(u, w)) * 1000) / 1000) + 'ch; z-index: 7; pointer-events: none; background: rgba(60,140,255,0.45);' } } }); }); } }
             const a = editor.selection.active, V = meosCellInView(sp.raw, ci.res); if (a.line === ci.line && editor.selections.length === 1) { const xy = meosCellInCaretXY(L, i0, k, V.text, V.toD(Math.max(0, Math.min(sp.raw.length, a.character - sp.s))));
-              if (xy && xy.i === i) pieces.push({ range: new vscode.Range(ln2, 0, ln2, 0), renderOptions: { before: { contentText: '\u200b', textDecoration: 'none; position: absolute; left: ' + (Math.round(xy.x * 1000) / 1000) + 'ch; top: ' + em(xy.r + shift) + 'em; height: ' + em(1) + 'em; width: 2px; z-index: 7; pointer-events: none; background-color: var(--vscode-editorCursor-foreground, #aeafad); animation: monaco-cursor-smooth 0.5s ease-in-out 0s infinite alternate;' } } }); } } } catch (_) { } }
+              if (xy && xy.i === i) pieces.push({ range: new vscode.Range(ln2, 0, ln2, 0), renderOptions: { before: { contentText: '\u200b', textDecoration: 'none; position: absolute; left: ' + (Math.round(xy.x * 1000) / 1000) + 'ch; top: ' + em(xy.r + shift) + 'em; height: ' + em(1) + 'em; width: 2px; z-index: 8; pointer-events: none; background-color: var(--vscode-editorCursor-foreground, #aeafad); animation: monaco-cursor-smooth 0.5s ease-in-out 0s infinite alternate;' } } }); } } } catch (_) { } }
           { const ce = _meosCellEdit; if (ce && ce.uri === uri && ce.k0 != null && ln2 >= ce.line && ln2 < ce.line + (ce.vs || 1) && ln2 >= blk.start && ln2 <= blk.end) { try { const P = L.rows[i].P, k = ce.k0, ks = Math.min(ce.ks || 1, L.c.length - k); if (P && ks > 0) {   // v5.1.1457(俊克 1456 改良1): 吹き出しで直しているセル= 赤い枠(縦の結合は段ごとに継ぐ)
             const top1 = ln2 === ce.line, bot1 = ln2 === ce.line + (ce.vs || 1) - 1 || ln2 === blk.end;
             pieces.push({ range: new vscode.Range(ln2, 0, ln2, 0), renderOptions: { before: { contentText: '', textDecoration: 'none; position: absolute; left: calc(' + (Math.round((P[k] + 1) * 1000) / 1000) + 'ch - 1px); top: ' + (top1 ? '1px' : '0') + '; width: calc(' + (P[k + ks] - P[k] - 1) + 'ch + 2px); height: calc(' + em(Ri + (headBand ? 1 : 0)) + 'em - ' + ((top1 ? 1 : 0) + (bot1 ? (headBand ? 6 : 3) : 0)) + 'px); border: 2px solid rgb(225,40,40); border-top-width: ' + (top1 ? 2 : 0) + 'px; border-bottom-width: ' + (bot1 ? 2 : 0) + 'px; border-radius: ' + (top1 ? '3px 3px ' : '0 0 ') + (bot1 ? '3px 3px' : '0 0') + '; box-sizing: border-box; z-index: 6; pointer-events: none;' } } }); } } catch (_) { } } }
