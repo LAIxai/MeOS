@@ -149,8 +149,8 @@ function mkdoc(lines){const cur=lines.slice();return {cur,uri:{toString:()=>'fil
    const l=['| a | b |','|-|-|','| <!--🤝↓2-->x | 1 |','|  | 2 |','| y | 3 |'], L=X.meosTcwLayout(l,50,true), v=(i,k,d)=>{const h=X.meosCellInVert(L,i,k,d);return h&&h.i;}; ok(JSON.stringify([v(0,0,1),v(2,0,1),v(4,0,-1),v(2,0,-1),v(4,0,1),v(0,0,-1),v(2,1,1)])==='[2,4,2,0,null,null,3]','★1517 上下のセル= 区切りの行を越え、縦の結合は1つ',[v(0,0,1),v(2,0,1),v(4,0,-1),v(2,0,-1),v(4,0,1),v(0,0,-1),v(2,1,1)]); }
  { // v5.1.1518: ins と途中への挿入
    const q=t=>JSON.stringify(X.meosCellInsOf(t));
-   for (const [t,d,r] of [['ins→','→1',''],['りんご ins↓','↓1','りんご'],['りんごins→2','→2','りんご'],['INS↑','↑1',''],['<!--Σ↑ ins←-->360','←1','<!--Σ↑-->360'],['a ins→９９','→20','a'],['ins←1→2','→2←1',''],['ins←→2','→2←1',''],['あ ins ←1 →2 ↑3 ↓1','→2↓1←1↑3','あ'],['ins→→2','→3','']]) { const g=X.meosCellInsOf(t); ok(g&&g.ops.map(o=>o.d+o.n).join('')===d&&g.raw===r,'★1522 '+t+' を読む',q(t)); }
-   for (const t of ['plugins→','ins','insert →','ins→ の説明','instance v2','ins value','ins<','ins<>','ins v','ins^2','ins→1 ←の話']) ok(X.meosCellInsOf(t)===null,t+' は字のまま',q(t));
+   for (const [t,d,r] of [['ins→','→1',''],['りんご ins↓','↓1','りんご'],['りんごins→2','→2','りんご'],['INS↑','↑1',''],['<!--Σ↑ ins←-->360','←1','<!--Σ↑-->360'],['a ins→９９','→20','a'],['ins←1→2','→2←1',''],['ins←→2','→2←1',''],['あ ins ←1 →2 ↑3 ↓1','→2↓1←1↑3','あ'],['ins→→2','→3',''],['ins←-1','←-1',''],['x ins←-1→2↓－３','→2↓-3←-1','x'],['ins→ー2','→-2',''],['<!--Σ↑ ins←-1-->360','←-1','<!--Σ↑-->360'],['<!--Σ↑ ins←-->360','←1','<!--Σ↑-->360']]) { const g=X.meosCellInsOf(t); ok(g&&g.ops.map(o=>o.d+o.n).join('')===d&&g.raw===r,'★1522 '+t+' を読む',q(t)); }
+   for (const t of ['plugins→','ins','insert →','ins→ の説明','instance v2','ins value','ins<','ins<>','ins v','ins^2','ins→1 ←の話','ins→-','ins→0','ins-1']) ok(X.meosCellInsOf(t)===null,t+' は字のまま',q(t));
    const T=['| a | b | c | d |','|-|-|-|-|','| 1 | 2 | 3 | <!--✖←2-->6 |','| <!--🤝→2-->x |  | 4 | <!--Σ↑-->6 |','| <!--🤝↓2-->y | 5 | 6 | <!--Σ↑2-->12 |','|  | 7 | 8 | 9 |'], ins=(a,p,n)=>X.meosTableInsert(T,1,a,p,n);
    ok(ins('col',1,1).join('/')==='| a |  | b | c | d |/|-|-|-|-|-|/| 1 |  | 2 | 3 | <!--✖←2-->6 |/| <!--🤝→3-->x |  |  | 4 | <!--Σ↑-->6 |/| <!--🤝↓2-->y |  | 5 | 6 | <!--Σ↑2-->12 |/|  |  | 7 | 8 | 9 |','★1518 結合の間に列= 結合が広がる・範囲の外の式はそのまま',ins('col',1,1));
    ok(/✖←4/.test(ins('col',2,2)[2])&&/✖←3/.test(ins('col',3,1)[2]),'★1518 式の範囲の間に列= 数を足す',ins('col',2,2)[2]);
@@ -175,6 +175,14 @@ function mkdoc(lines){const cur=lines.slice();return {cur,uri:{toString:()=>'fil
    const c=A(0,0,'↓↑',1); ok(c.l.length===6&&c.l[1]==='|-|-|'&&c.n==='a'&&c.l[c.at.line-10]==='|  |  |','★1521 見出しでも',c);
    const e=A(2,1,'→↓←↑',1); ok(e.n==='2'&&e.l.length===6&&X.meosRowCount(e.l[1])===4,'★1521 四方',e);
    const h=A(2,1,'→↓←↑',[2,1,1,3]); ok(h.n==='2'&&h.l.length===8&&X.meosRowCount(h.l[1])===5&&h.o==='15,2','★1522 ins←1→2↑3↓1',h); }
+ { // v5.1.1524: 負の数= 消す
+   const M='\u2716\uFE0F', T=['| a | b | c | d |','|-|-|-:|-|','| 1 | 2 | 3 | <!--'+M+'←2-->6 |','| <!--🤝→3-->x |  |  | <!--Σ↑-->6 |','| 5 | <!--🤝↓2-->y | 7 | <!--Σ↑2-->12 |','| 8 |  | 9 | <!--Σ↑-->24 |'], O=(t)=>Array.from(t.matchAll(/([→↓←↑])(-?\d+)/g)).map(z=>({d:z[1],n:+z[2]}));
+   const A=(i,k,t)=>{const z=X.meosCellInsApply(T.slice(),1,i,k,O(t),10,15);X.setMap({uri:'u',until:Date.now()+999,steps:z.steps});const g=X.meosInsMapped('u',10+i,k,null);return {l:z.lines,o:g.line+','+g.k,n:(X.meosSplit(z.lines[g.line-10]||'')[g.k])};};
+   const a=A(2,2,'←-1'); ok(a.n==='3'&&a.o==='12,1'&&a.l[0]==='| a | c | d |'&&a.l[1]==='|-|-:|-|'&&/✖\uFE0F?←1-->3 /.test(a.l[2])&&/🤝→2-->x/.test(a.l[3]),'★1524 左の列を消す= 式の数と結合が縮む・計算し直す',a);
+   const b=A(4,0,'↑-1'); ok(b.n==='5'&&b.o==='13,0'&&b.l.length===5&&/Σ↑1-->6 /.test(b.l[3]),'★1524 上の行を消す',b);
+   const c=A(2,3,'←-9'); ok(c.o==='12,0'&&X.meosRowCount(c.l[0])===1&&c.l[2].indexOf(M+'←')<0&&/🤝/.test(c.l.join())===false,'★1524 端まで・元のセルは残る・範囲の消えた式は値だけ',c);
+   const d=A(4,0,'↑-9'), e=A(0,1,'↑-1'); ok(d.l.length===4&&d.l[0]===T[0]&&e.l.join()===T.join(),'★1524 見出しは消さない',[d.l,e.l]);
+   const f=A(3,3,'←-1→1'), g=A(5,0,'↑-1'); ok(X.meosRowCount(f.l[0])===4&&f.o==='13,2'&&/y/.test(g.l[4])&&!/🤝↓/.test(g.l[4]),'★1524 足すと消すを一緒に・結合の頭が消えたら続きが引き継ぐ',[f,g]); }
  { // v5.1.1494: ×→✖️
    const M='\u2716', f=(y)=>(X.meosFormatTableLines(['| 単価 | 個数 | 金額 |','|-:|-:|-:|','| 120 | 3 | <!--'+y+'←2--> |'])||[])[2]||'';
    for (const y of ['×','x','*',M,'\u2716\uFE0F']) ok(f(y).includes('<!--'+M+'←2-->360'),'★1494 '+y+' → ✖️ に変えて 360',f(y));

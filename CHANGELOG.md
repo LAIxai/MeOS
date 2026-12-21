@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1524 (2026-12-22)
+- New (tables, WYSIWYW): a minus deletes. `ins←-1` removes the column on the left of the cell, `ins↓-2` two rows below, and both can be mixed: `ins←-1→2`. The cell you are in and the header row are never deleted.
+- Merged cells shrink, and counted formulas such as `Σ↑3` lose the deleted cells from their count. Results are recalculated.
+
 ### v5.1.1523 (2026-12-22)
 - Removed (tables, WYSIWYW): `<` `>` `^` `v` are no longer read as arrows in calculations and merges either. Use ← → ↑ ↓ everywhere: `Σ↑`, `✖←2`, `🤝→2`.
 
