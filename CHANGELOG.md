@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1506 (2026-12-21)
+- Changed (menu bar, macOS): clicking the red message of a 🚨 clock now clears it and takes you to its membrane in one go. The separate Shift-click is gone.
+
 ### v5.1.1505 (2026-12-21)
 - Changed (menu bar, macOS): the red message of a 🚨 clock now starts with 🚓, because a red 🚨 could hardly be seen on red. The 🚨 mark on the clock's button, in the panel and in the clock menu is unchanged.
 

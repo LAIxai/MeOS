@@ -499,7 +499,7 @@ neither stopped nor deleted until it rings; **Opt+click** the 🔐 to take the l
 its membrane — for the twenty-minute stretch reminder that should not pull you out of what you are writing.
 **🚨 stays until you see it.** Press ⚓ once more and the clock becomes 🚨. When its time comes, a red message with 🚓 and the
 clock's own comment hangs under the menu bar until you click it, even while the editor is closed. It is made for eye drops,
-pills and trains. Shift-click takes you to the membrane.
+pills and trains. The click also takes you to its membrane.
 
 The panel shows 🚢💨 (warp), ⚓ (anchor) or 🚨 (do not forget) beside every clock, so you can see which kind it is at a glance.
 

@@ -1248,7 +1248,7 @@ function run(argv) {
     if (!(Math.abs(p.x - h.x) <= 4 && Math.abs(p.top - h.y) <= 4)) { h.x = p.x; h.y = p.top; h.win.setFrameDisplay($.NSMakeRect(p.x, p.top - h.h, h.w, h.h), true); }
     const al = gateHintAlpha(now - h.at); if (al !== h.a) { h.a = al; h.win.alphaValue = al; }
     if (!h.on) { h.on = true; h.win.orderFrontRegardless; hlog('[hint] ぶら下げた: ' + (red ? '(赤) ' : '') + key.length); } };
-  // ★v5.1.1504(俊克 12.21 pm00:16「忘れたら困る⏰」・pm00:20「🚨と、そのタイマーのコメントも表示しよう」): 🚨の⏰が鳴ったら siren.json の1件目を赤く、押すまで。押す= 済んだ / Shift+押す= その膜へ。過ぎた分(+25m)も言う。Mac を起動し直しても残る。
+  // ★v5.1.1504(俊克 12.21 pm00:16「忘れたら困る⏰」・pm00:20「🚨と、そのタイマーのコメントも表示しよう」): 🚨の⏰が鳴ったら siren.json の1件目を赤く、押すまで。押す= 消えて、その膜へ(v5.1.1506)。過ぎた分(+25m)も言う。Mac を起動し直しても残る。
   //   拡張が居る間は拡張が足す・居ない間は step() の鳴らす所が sirenPut で足す(last= 同じ時刻は2度足さない)
   const sirenFile = () => dir + '/siren.json', siren = { o: null, at: 0 };
   const sirenAdd = (o, it) => { const k = it.uri + '|' + it.key; if (Number(o.last[k]) >= it.at) return false; o.items = o.items.filter(x => x.k !== k); o.items.push({ k, uri: it.uri, key: it.key, text: it.text, at: it.at }); o.last[k] = it.at; return true; };
@@ -1258,7 +1258,7 @@ function run(argv) {
   // ★v5.1.1505(俊克 12.21 pm04:14「赤いラベルに赤い🚨は意味がないので🚓」): 赤い地の上だけ 🚓。ボタン・パネル・⏰メニューの印は 🚨 のまま
   const sirenText = (it, n, now) => { const d = new Date(it.at), h = d.getHours(), p2 = (x) => (x < 10 ? '0' : '') + x, c = (h < 12 ? 'am' : 'pm') + p2(h % 12) + ':' + p2(d.getMinutes()), day = d.toDateString() === new Date(now).toDateString() ? '' : p2(d.getMonth() + 1) + '.' + p2(d.getDate()) + ' ', m = Math.floor((now - it.at) / 60000), t = String(it.text || ''), H = Math.floor(m / 60);
     return '\ud83d\ude93 ' + (t.length > 60 ? t.slice(0, 59) + '\u2026' : t) + (!day && t.indexOf(c) >= 0 ? '' : '  ' + day + c) + (m < 1 ? '' : '  +' + (H >= 24 ? Math.floor(H / 24) + 'd' : H ? H + 'h' + p2(m % 60) + 'm' : m + 'm')) + (n > 1 ? '  (' + n + ')' : ''); };
-  const sirenPress = () => { const o = sirenRead(true), it = o.items.shift(); if (!it) return; sirenWrite(o); let sh = false; try { sh = (Number($.NSEvent.modifierFlags) & 0x20000) !== 0; } catch (e) {} hlog('[siren] ' + (sh ? 'Shift+押した→ ワープ' : '押した→ 済んだ')); try { if (ringing) stopBell(); } catch (e) {} if (sh) openWarp(warpUrl(it, false)); };
+  const sirenPress = () => { const o = sirenRead(true), it = o.items.shift(); if (!it) return; sirenWrite(o); hlog('[siren] 押した→ 消して、その膜へ'); try { if (ringing) stopBell(); } catch (e) {} openWarp(warpUrl(it, false)); };   // ★v5.1.1506(俊克 12.21 pm04:19「clickで飛ぶと同時に消した方が良い」): Shift+クリックは無くした= 押し方は1つ
   const gateHintTick = () => { let below = null, seat; const seatNow = () => { if (seat !== undefined) return seat; let tr = false; try { tr = tracking(); } catch (e) {} return seat = tr || menuUp ? null : gateSeat(); }; if (dockOut.shown) below = dockOut.win.frame.origin.y;
     try { if (gateHintHit(doSiren)) sirenPress(); const L = sirenRead().items, s = L.length ? seatNow() : null; if (!s) gateHintHide(doSiren); else { gateHintDraw(doSiren, sirenText(L[0], L.length, Date.now()), L[0].k + '@' + L[0].at, true, s, below); below = doSiren.y - doSiren.h; } } catch (e) { gateHintHide(doSiren); }
     try { const f = dir + '/gate-hint'; if (!$.NSFileManager.defaultManager.fileExistsAtPath(f)) { gateHintHide(doHint); doHint.over = false; return; }

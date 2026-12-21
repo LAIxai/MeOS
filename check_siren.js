@@ -16,6 +16,9 @@ const cut = (s, a, b) => { const i = s.indexOf(a), j = s.indexOf(b, i); if (i < 
   // ---- 字
   { const T = new Function(cut(hs, '  const sirenText = ', '  const sirenPress = ') + 'return sirenText;')(), at = new Date(2026, 11, 21, 13, 0).getTime(), t = (x, m, n) => T({ text: x, at }, n || 1, at + m * 60000);
     ok(t('💧目薬の時間です', 0) === '🚓 💧目薬の時間です  pm01:00', 'コメントと時刻', t('💧目薬の時間です', 0)); ok(t('💧目薬', 25) === '🚓 💧目薬  pm01:00  +25m' && t('💧', 125) === '🚓 💧  pm01:00  +2h05m', '過ぎた分'); ok(t('💧 at pm01:00', 3) === '🚓 💧 at pm01:00  +3m', 'コメントに時刻が在れば重ねない'); ok(t('💧', 1500, 2) === '🚓 💧  12.21 pm01:00  +1d  (2)', '日をまたいだ・2件ある', t('💧', 1500, 2)); ok(t('あ'.repeat(90), 0).length < 80, '長いコメントは切る'); }
+  // ---- 係: 押す= 1件だけ消して、その膜へ(v5.1.1506)
+  { let o = { items: [{ uri: 'u', key: 'a' }, { uri: 'u', key: 'b' }], last: {} }, went = [], bell = 0; const P = new Function('sirenRead', 'sirenWrite', 'hlog', 'ringing', 'stopBell', 'openWarp', 'warpUrl', line(hs, '  const sirenPress = ') + '\nreturn sirenPress;')(() => o, q => { o = q; }, () => { }, true, () => { bell++; }, u => went.push(u), (it, b) => it.key + '|' + b);
+    P(); ok(went.join() === 'a|false' && o.items.length === 1 && o.items[0].key === 'b' && bell === 1, '押すと1件消えて、その膜へ飛び、鐘も止まる', went); P(); P(); ok(went.length === 2 && !o.items.length, '残りが無ければ何もしない'); }
   // ---- 拡張: 鳴った時
   { const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'siren-')), f = path.join(dir, 'siren.json'); let on = true, ringing = true, stops = 0, iv = null, msgs = [];
     const X = new Function('require', 'vscode', 'meosHelperOn', 'meosRealHost', 'meosHelperDir', 'meosDbg', 'meosIsRinging', 'meosStopRinging', 'meosJumpToScope', 'setInterval', 'clearInterval', cut(xs, 'function meosSirenAdd(', 'async function meosPseudoTimeUp(') + 'return meosSirenUp;')
