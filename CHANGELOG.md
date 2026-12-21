@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1507 (2026-12-21)
+- New (clocks): a finished clock line (✓) gets a boxed × at its right end. One click removes the line; Cmd+Z brings it back. The × waits while another clock in the same membrane still depends on it (⛓️ or no origin of its own).
+- Changed (menu bar, macOS): over the hanging messages (red and green) the pointer is now the hand you chose in Me Dock instead of the system arrow.
+
 ### v5.1.1506 (2026-12-21)
 - Changed (menu bar, macOS): clicking the red message of a 🚨 clock now clears it and takes you to its membrane in one go. The separate Shift-click is gone.
 

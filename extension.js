@@ -18074,6 +18074,33 @@ function meosShowsRawLineStable(editor, line) {
     return false;
   } catch (_) { return raw; }
 }
+// ★v5.1.1507(俊克 12.21 pm04:49 改良1「タイマーが停止した UFC 残骸に、それを削除する×ボタンを付けよう」): 鳴り終えた(✓)⏰の行の右端に、停止線と同じ四角の×。
+//   札は隠した尻の1字内側(+1)= 見える最後の字の右半分を押しても当たらない(⛓️ と同じ手)。同じ膜に、前の⏰を頼りにする待ち(⛓️/起点なし)が残る間は出さない= 消すと続きが狂う
+function meosClockDelSpot(doc, i, txt, c) {
+  try {
+    if (!c || !c.done) return -1;   // 鳴り終えた行は UFC → FC に書き換わる= 両方に出す
+    const all = meosClockFcScan(doc), own = all.find(x => x.line === i); if (!own) return -1;
+    if (all.some(x => x.key === own.key && x !== own && !x.done && (x.chainSrc || !meosClockHasOwnOrigin(x)))) return -1;
+    const e = txt.lastIndexOf('-->'); if (e <= 0) return -1;
+    const ar = txt.search(/[\u21ba\u21bb]/), h = ar >= 0 ? txt.indexOf('//', ar) : -1;
+    let k = (h > 0 && h < e) ? h : e; while (k > 0 && txt.charAt(k - 1) === ' ') k--;
+    return k + 1;
+  } catch (_) { return -1; }
+}
+async function meosClockDelLine(editor, ln) {
+  try {
+    const doc = editor.document, txt = doc.lineAt(ln).text, own = meosClockFcScan(doc).find(x => x.line === ln);
+    if (!own || meosClockDelSpot(doc, ln, txt, meosClockFcParse(txt)) < 0) return false;
+    const pv = _meosPrevCaretPos ? { line: _meosPrevCaretPos.line, character: _meosPrevCaretPos.character } : null;
+    try { if (meosIsRinging()) meosStopRinging(); } catch (_) { }
+    const ok = await meosBtnEdit(() => meosClockFcSet(doc, own.key, null, ln));
+    if (ok && !meosClockFcScan(doc).some(x => x.key === own.key)) meosClockForget(doc.uri.toString(), own.key);
+    const k = (pv && pv.line !== ln) ? pv.line - (pv.line > ln ? 1 : 0) : ln, L = Math.min(Math.max(0, k), doc.lineCount - 1);   // 押す前のカーソルへ(消した1行を詰める)
+    const P = new vscode.Position(L, (pv && pv.line !== ln) ? Math.min(pv.character, doc.lineAt(L).text.length) : 0); editor.selection = new vscode.Selection(P, P);
+    try { _meosNudgeHintsEv.fire(); } catch (_) { } try { meosApplyTimerLineDecorations(editor); } catch (_) { } meosCalmRefresh(editor);
+    meosDbg('[clkDel] ×で鳴り終えた⏰の行を消した 行=' + (ln + 1) + ' ok=' + ok + ' カーソル→ 行' + (L + 1)); return ok;
+  } catch (e) { meosDbg('[clkDel] err ' + (e && e.message)); return false; }
+}
 function meosClockLineHints(editor, doc, i) {
   const out = [];
   try {
@@ -18085,6 +18112,7 @@ function meosClockLineHints(editor, doc, i) {
     let bad = false; try { const s = _meosClockUnreadable.get(doc.uri.toString()); bad = !!(s && s.has(i)); } catch (_) { }
     const bh = meosClockBellHead(txt);
     if (bh && !c.done) { out.push({ col: bh.b0 + 2, label: '\u3000' }); if (bh.b1 >= 0) out.push({ col: bh.b1, label: '\u3000' }); }   // v4.2.493: 札は状態によらず一定
+    { const dx = meosClockDelSpot(doc, i, txt, c); if (dx >= 0) out.push({ col: dx, label: '\u00a0\u00a0\u00a0', tip: 'Remove this finished clock line. Cmd+Z brings it back.' }); }   // v5.1.1507
     if (!bad) {
       const sp = meosClockLockSpot(txt);
       if (sp && sp.p > sp.at + 1 && /[ \t]/.test(txt[sp.p - 1] || '')) {
@@ -18701,15 +18729,17 @@ function meosApplyTimerLineDecorations(editor, fromHints) {
             if (!_rawHere) {   // v4.2.494: 同じ物差し(一瞬の切替は受け取らない)
               const _p0 = txt.indexOf('\u23f0');
               if (_p0 > 0) badgeHide.push(new vscode.Range(i, 0, i, _p0));         // `<!-- Mew!UFC ` を消す
-              const _c9 = txt.lastIndexOf('-->');
+              const _c9 = txt.lastIndexOf('-->'), _dx07 = meosClockDelSpot(doc, i, txt, c);   // ★v5.1.1507: ×の桁で隠す範囲を切る(内側に置いた絵は一緒に消える= v4.2.479)
+              const _hide07 = (a, b) => { if (_dx07 > a && _dx07 < b) { badgeHide.push(new vscode.Range(i, a, i, _dx07)); badgeHide.push(new vscode.Range(i, _dx07, i, b)); } else badgeHide.push(new vscode.Range(i, a, i, b)); };
               if (_c9 > 0) {
                 let _k9 = _c9; while (_k9 > 0 && txt.charAt(_k9 - 1) === ' ') _k9--;
-                badgeHide.push(new vscode.Range(i, _k9, i, txt.length));           // ` -->` を消す
+                _hide07(_k9, txt.length);           // ` -->` を消す
               }
               try {   // ★v4.2.477: メッセージ(矢印の後ろの最初の // から)は行から全部隠す= 回数の札はバッジ行へ。頭の 🔔主/🔕副 は字を隠してボタンを描く
                 const _ar30 = txt.search(/[↺↻]/), _e30 = (_c9 > 0 ? _c9 : txt.length);
                 const _h30 = _ar30 >= 0 ? txt.indexOf('//', _ar30) : -1;
-                if (_h30 > 0 && _h30 < _e30) { let _s30 = _h30; while (_s30 > 0 && txt.charAt(_s30 - 1) === ' ') _s30--; badgeHide.push(new vscode.Range(i, _s30, i, _e30)); }
+                if (_h30 > 0 && _h30 < _e30) { let _s30 = _h30; while (_s30 > 0 && txt.charAt(_s30 - 1) === ' ') _s30--; _hide07(_s30, _e30); }
+                if (_dx07 >= 0) { _hintBtn(i, _dx07, '\u00a0\u00a0\u00a0'); items.push({ range: new vscode.Range(i, _dx07, i, _dx07), renderOptions: { before: { contentText: '\u200b', textDecoration: 'none; position: relative; pointer-events: none; z-index: 1; display: inline-block; width: 1.1em; height: 1.1em; vertical-align: -0.2em; margin-left: -1.45em; margin-right: 0.35em; background: url(' + MEOS_STOP_DEL_URL + ') center / contain no-repeat' } } }); }
                 const _bh30 = meosClockBellHead(txt);
                 if (_bh30) {
                   // ★v4.2.479(俊克「Rawには 🔔Gong/🔕Mew があるので、本来なら 🔔🔕 と表示されるはず」): 隠す範囲の**内側**に置いた before は一緒に消える
@@ -28415,6 +28445,8 @@ async function handleMembraneNameSelection(editor, selectionKind) {
             + ' at=' + JSON.stringify(_t80.substr(editor.selection.active.character, 6)));
         }
       } catch (_) { }
+      { const _tx07 = editor.document.lineAt(_ln).text || '', _d07 = _tx07.indexOf('\u23f0') >= 0 ? meosClockDelSpot(editor.document, _ln, _tx07, meosClockFcParse(_tx07)) : -1;   // ★v5.1.1507: 鳴り終えた⏰の×
+        if (_d07 >= 0 && editor.selection.active.character === _d07) { setRefNoRaw(editor.document, _ln); await meosClockDelLine(editor, _ln); return; } }
       const _chH = meosClockChainHitAt(editor.document, _ln, editor.selection.active.character);   // ★v5.1.96: ⛓️ を押した= 切る(⛓️‍💥)/つなぐ
       if (_chH) {
         setRefNoRaw(editor.document, _ln);

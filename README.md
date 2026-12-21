@@ -500,6 +500,7 @@ its membrane — for the twenty-minute stretch reminder that should not pull you
 **🚨 stays until you see it.** Press ⚓ once more and the clock becomes 🚨. When its time comes, a red message with 🚓 and the
 clock's own comment hangs under the menu bar until you click it, even while the editor is closed. It is made for eye drops,
 pills and trains. The click also takes you to its membrane.
+**× clears a finished clock.** When a clock has rung for the last time, a small boxed × appears at the end of its line.
 
 The panel shows 🚢💨 (warp), ⚓ (anchor) or 🚨 (do not forget) beside every clock, so you can see which kind it is at a glance.
 
