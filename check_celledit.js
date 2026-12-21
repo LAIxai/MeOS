@@ -183,6 +183,11 @@ function mkdoc(lines){const cur=lines.slice();return {cur,uri:{toString:()=>'fil
    const c=A(2,3,'←-9'); ok(c.o==='12,0'&&X.meosRowCount(c.l[0])===1&&c.l[2].indexOf(M+'←')<0&&/🤝/.test(c.l.join())===false,'★1524 端まで・元のセルは残る・範囲の消えた式は値だけ',c);
    const d=A(4,0,'↑-9'), e=A(0,1,'↑-1'); ok(d.l.length===4&&d.l[0]===T[0]&&e.l.join()===T.join(),'★1524 見出しは消さない',[d.l,e.l]);
    const f=A(3,3,'←-1→1'), g=A(5,0,'↑-1'); ok(X.meosRowCount(f.l[0])===4&&f.o==='13,2'&&/y/.test(g.l[4])&&!/🤝↓/.test(g.l[4]),'★1524 足すと消すを一緒に・結合の頭が消えたら続きが引き継ぐ',[f,g]); }
+ { // v5.1.1525: 列が多い表= 余白を詰めて組む
+   const e6='  |  |  |  |  |', T=['| 品名 |  | 単価 |'+e6+'  | 個数 | 金額 |','|'+'-|'.repeat(11),'| りんご |  | 120 |'+e6+'  | 3 | 360 |','| |'+'  |'.repeat(10),'| みかん |  | 50 |'+e6+' う | 10 | 500 |'];
+   const L=X.meosTcwLayout(T,50,true), A=X.meosTcwLayout(T.slice(0,1).concat(['|'+'-|'.repeat(11)],T.slice(2)),90,true); ok(L&&L.pe===0&&L.pt===1&&L.rows[2].h===1&&L.rows[2].P[11]<=49&&L.c[0]>=5,'★1525 11列・幅50= 余白を詰めて1段で',L&&L.c); ok(A&&A.pe===1,'★1525 幅90= いつもの余白',A&&A.c);
+   ok(L.rows[2].vis[0].length>0&&L.rows[2].vis.every(v=>v[0]==='|'&&v.slice(-1)==='|'),'★1525 縦線で始まり縦線で終わる',L.rows[2].vis);
+   const B=['|'+' あ |'.repeat(30),'|'+'-|'.repeat(30),'|'+' い |'.repeat(30)]; ok(X.meosTcwLayout(B,50,true)===null,'★1525 詰めても入らない30列= 組まない'); }
  { // v5.1.1494: ×→✖️
    const M='\u2716', f=(y)=>(X.meosFormatTableLines(['| 単価 | 個数 | 金額 |','|-:|-:|-:|','| 120 | 3 | <!--'+y+'←2--> |'])||[])[2]||'';
    for (const y of ['×','x','*',M,'\u2716\uFE0F']) ok(f(y).includes('<!--'+M+'←2-->360'),'★1494 '+y+' → ✖️ に変えて 360',f(y));

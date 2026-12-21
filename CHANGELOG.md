@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1525 (2026-12-22)
+- Fixed (tables, WYSIWYW): a table with many columns fell back to its raw text, so cells got no blue frame and `ins` did not work. When the usual spacing does not fit the wrap width, the table is now drawn without the spaces beside the vertical lines.
+- Fixed: Return after `ins…` in a table shown as raw text split the row in two. It now runs the command there as well.
+
 ### v5.1.1524 (2026-12-22)
 - New (tables, WYSIWYW): a minus deletes. `ins←-1` removes the column on the left of the cell, `ins↓-2` two rows below, and both can be mixed: `ins←-1→2`. The cell you are in and the header row are never deleted.
 - Merged cells shrink, and counted formulas such as `Σ↑3` lose the deleted cells from their count. Results are recalculated.
