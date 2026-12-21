@@ -2,7 +2,7 @@
   "name": "lai-membrane",
   "displayName": "MeOS — Membrane OS",
   "description": "MeW — Me Writer: a fountain pen for one-file writers. A membrane is just a comment — so it structures, folds, warps, and encrypts your notes and code without touching your data, not by a millimeter. One file, one brain: warp from mGATE by ⏰ timer, sticky note or tag — when a ⏰ rings, it takes you to the spot, even with VSCodium closed; ✅ searchable checklists, 🐙 one-tap GitHub backup (Octopush), 🔐 AES-256 Encrypt Me. M↓Ⓦ↗ — Markdown Warpup: down to lighten, up to warp. MeOS for VSCm — the VSCodium implementation of MeOS (part of MeOS for anywhere, the universal membrane notation; abbreviated μOS). ／ それは、コメント文が命令文になる新世界。あなたのコードや原稿を1mmも汚さない。最軽量のOS。mGATEから、タイマー・付箋・タグでワープ。タイマーが鳴ったら、あなたをその現場に連れて行く。たとえ、VSCodiumを閉じていても。あなたのコードは卵割 (Cleavage) し、1つの生命体になる。最高の創作環境を提供します!!! 1ファイル生涯日記は現実世界に降臨する。全世界の膜を双方向リンクする未来も見えている。 I, My, MeOS 🐣",
-  "version": "5.1.1516",
+  "version": "5.1.1517",
   "publisher": "lai",
   "engines": {
     "vscode": "^1.85.0"
@@ -5551,7 +5551,9 @@
       { "key": "down", "command": "laiMembrane.cellInDown", "when": "editorTextFocus && meos.cellIn && !suggestWidgetVisible" },
       { "key": "tab", "command": "laiMembrane.cellInNext", "when": "editorTextFocus && meos.cellIn && !suggestWidgetVisible" },
       { "key": "shift+tab", "command": "laiMembrane.cellInPrev", "when": "editorTextFocus && meos.cellIn && !suggestWidgetVisible" },
-      { "key": "ctrl+right", "mac": "cmd+right", "command": "laiMembrane.cellInNext", "when": "editorTextFocus && meos.cellIn && !suggestWidgetVisible" },
+      { "key": "ctrl+right", "mac": "cmd+right", "command": "laiMembrane.cellInRight", "when": "editorTextFocus && meos.cellIn && !suggestWidgetVisible" },
+      { "key": "ctrl+down", "mac": "cmd+down", "command": "laiMembrane.cellInBelow", "when": "editorTextFocus && meos.cellIn && !suggestWidgetVisible" },
+      { "key": "ctrl+up", "mac": "cmd+up", "command": "laiMembrane.cellInAbove", "when": "editorTextFocus && meos.cellIn && !suggestWidgetVisible" },
       { "key": "ctrl+left", "mac": "cmd+left", "command": "laiMembrane.cellInPrev", "when": "editorTextFocus && meos.cellIn && !suggestWidgetVisible" },
       { "key": "home", "command": "laiMembrane.cellInHome", "when": "editorTextFocus && meos.cellIn && !suggestWidgetVisible" },
       { "key": "end", "command": "laiMembrane.cellInEnd", "when": "editorTextFocus && meos.cellIn && !suggestWidgetVisible" },
@@ -5776,7 +5778,7 @@
       {
         "key": "ctrl+right",
         "mac": "cmd+right",
-        "command": "laiMembrane.tableCellNext",
+        "command": "laiMembrane.tableCellRight",
         "when": "editorTextFocus && !editorReadonly && meos.inTable && !meos.cellIn && !suggestWidgetVisible"
       },
       {
@@ -5789,7 +5791,7 @@
         "key": "ctrl+end",
         "mac": "cmd+down",
         "command": "laiMembrane.membraneEdgeDown",
-        "when": "editorTextFocus && !editorHasMultipleSelections && !suggestWidgetVisible && editorLangId =~ /^(markdown|plaintext|mdx|quarto|rmd)$/"
+        "when": "editorTextFocus && !meos.cellIn && !editorHasMultipleSelections && !suggestWidgetVisible && editorLangId =~ /^(markdown|plaintext|mdx|quarto|rmd)$/"
       },
       {
         "key": "ctrl+shift+end",
@@ -5807,7 +5809,7 @@
         "key": "ctrl+home",
         "mac": "cmd+up",
         "command": "laiMembrane.membraneEdgeUp",
-        "when": "editorTextFocus && !editorHasMultipleSelections && !suggestWidgetVisible && editorLangId =~ /^(markdown|plaintext|mdx|quarto|rmd)$/"
+        "when": "editorTextFocus && !meos.cellIn && !editorHasMultipleSelections && !suggestWidgetVisible && editorLangId =~ /^(markdown|plaintext|mdx|quarto|rmd)$/"
       },
       {
         "key": "alt+down",

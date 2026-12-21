@@ -9506,13 +9506,24 @@ function meosCellInOnSel(e, ed, sel) { const ci = _meosCellIn; if (_meosCellInBu
 // ★v5.1.1497(俊克 12.21 am10:05「セルの中で、Cmd+←/→を打つと、前後のセルに移動するよ…Shift+Tabでは左に移動しないね」): 表の中の本物のカーソルではそうだが、青い枠で直している時は Cmd+→= 行末へ飛んで抜ける・Tab= 空白が入る、だった
 //   → 青い枠でも Cmd+←/→・Tab/Shift+Tab= 前後のセルへ(詰め直してから隣を開く・結合に覆われた所と区切りの行は飛ばす・最後のセルの次= 行を足す= meosTableNav と同じ)。Home/End= セルの字の頭/終わり
 function meosCellInNext(L, i, k, dir) { for (let g = 0; g < 5000; g++) { k += dir; if (k >= L.c.length) { i++; k = 0; } else if (k < 0) { i--; k = L.c.length - 1; } if (i === L.sep) i += dir; if (i < 0 || i >= L.rows.length) return null; const h = meosTcwHeadOf(L, i, k); if (h.i === i && h.k === k) return { i, k }; } return null; }
-async function meosCellInStep(dir) { const ed = vscode.window.activeTextEditor, ci = _meosCellIn; if (!ed || !ci || _meosCellInBusy || ed.document.uri.toString() !== ci.uri) return; try {
-  const G = meosCellInLayout(ed.document, ci); if (!G) return; const to = meosCellInNext(G.L, ci.line - G.blk.start, ci.k, dir), prev = ci.prev, doc = ed.document; if (!to && dir < 0) return;
-  let line = to ? G.blk.start + to.i : G.blk.end + 1; const k = to ? to.k : 0, n = G.L.c.length; _meosTcwHold = { uri: ci.uri, line: ci.line, until: Date.now() + 1500 };
-  await meosCellInExit(ed, 'restore'); let back = prev;
-  if (!to) { const last = line - 1, we = new vscode.WorkspaceEdit(); we.insert(doc.uri, new vscode.Position(last, doc.lineAt(last).text.length), '\n|' + '  |'.repeat(n)); await vscode.workspace.applyEdit(we); if (prev && prev.active.line > last) { const l = Math.min(doc.lineCount - 1, prev.active.line + 1); back = new vscode.Selection(l, prev.active.character, l, prev.active.character); } }
-  if (!meosCellInEnter(ed, line, k, back)) return; const vr = ed.visibleRanges || []; if (!vr.some(v => line >= v.start.line && line < v.end.line)) ed.revealRange(new vscode.Range(line, 0, line, 0));
+// ★v5.1.1517(俊克 12.21 pm10:27 改良1「cmd+→で、次の行が追加されるが、これを右の縦列を追加に変更して、cmd+↓で次の行を追加にしようよ」): 最後のセルで Cmd+→= 右に列を足す・一番下の行で Cmd+↓= 行を足す(途中のセルでは右隣/下のセルへ)。Tab は今まで通り= 最後のセルで行を足す。
+//   ctrl にしなかった訳= macOS が Ctrl+矢印を Mission Control と操作スペースの切り替えに使い、VS Code まで届かない
+function meosTableAddCol(lines, sep, W) { const nc = Math.max(...lines.map(l => meosRowCellCount(l))), ind = (lines[0].match(/^\s*/) || [''])[0], cp = meosTcwIsCompactSep(lines[sep]);
+  const out = lines.map((l, i) => { const c = meosSplitTableRow(l).slice(0, nc); while (c.length < nc) c.push(i === sep ? '-' : ''); if (i === sep) return '|' + c.concat(cp ? '-' : '---').map(x => cp ? x.trim() : ' ' + x.trim() + ' ').join('|') + '|'; return '| ' + c.map(x => x.trim()).join(' | ') + ' |  |'; });
+  let cl = null; try { cl = W > 0 ? meosTcwCompactLines(out, W) : null; if (!cl && !cp) cl = meosFormatTableLines(out); } catch (_) { } return (cl || out).map(l => ind + l); }
+async function meosCellInGo(ed, line, k, add) { const ci = _meosCellIn, prev = ci.prev, doc = ed.document, blk = meosTableBlockRange(doc, ci.line); if (!blk) return; const n = ci.c.length; let back = prev; _meosTcwHold = { uri: ci.uri, line: ci.line, until: Date.now() + 1500 };
+  await meosCellInExit(ed, 'restore'); const we = new vscode.WorkspaceEdit();
+  if (add === 'row') { const last = blk.end; we.insert(doc.uri, new vscode.Position(last, doc.lineAt(last).text.length), '\n|' + '  |'.repeat(n)); await vscode.workspace.applyEdit(we); if (prev && prev.active.line > last) { const l = Math.min(doc.lineCount - 1, prev.active.line + 1); back = new vscode.Selection(l, prev.active.character, l, prev.active.character); } }
+  else if (add === 'col') { const ls = []; for (let q = blk.start; q <= blk.end; q++) ls.push(doc.lineAt(q).text); we.replace(doc.uri, new vscode.Range(blk.start, 0, blk.end, ls[ls.length - 1].length), meosTableAddCol(ls, ls.findIndex(l => meosIsTableSeparator(meosSplitTableRow(l))), meosFenceWrapColumn(doc)).join('\n')); await vscode.workspace.applyEdit(we); }
+  if (!meosCellInEnter(ed, line, k, back)) return; const vr = ed.visibleRanges || []; if (!vr.some(v => line >= v.start.line && line < v.end.line)) ed.revealRange(new vscode.Range(line, 0, line, 0)); }
+function meosCellInG() { const ed = vscode.window.activeTextEditor, ci = _meosCellIn; if (!ed || !ci || _meosCellInBusy || ed.document.uri.toString() !== ci.uri) return null; const G = meosCellInLayout(ed.document, ci); return G ? { ed, ci, G } : null; }
+async function meosCellInStep(dir, col) { try { const z = meosCellInG(); if (!z) return; const { ed, ci, G } = z, to = meosCellInNext(G.L, ci.line - G.blk.start, ci.k, dir); if (!to && dir < 0) return;
+  if (to) await meosCellInGo(ed, G.blk.start + to.i, to.k); else if (col) await meosCellInGo(ed, ci.line, G.L.c.length, 'col'); else await meosCellInGo(ed, G.blk.end + 1, 0, 'row');
 } catch (e) { meosDbg('[cellIn] err step ' + (e && e.message)); } }
+function meosCellInVert(L, i, k, dir) { const i0 = i; for (i += dir; i >= 0 && i < L.rows.length; i += dir) { if (i === L.sep) continue; const h = meosTcwHeadOf(L, i, k); if (dir > 0 ? h.i > i0 : h.i < i0) return h; } return null; }   // 同じ列の上下のセル(縦の結合は1つのセルと数える)
+async function meosCellInUpDown(dir) { try { const z = meosCellInG(); if (!z) return; const { ed, ci, G } = z, to = meosCellInVert(G.L, ci.line - G.blk.start, ci.k, dir);
+  if (to) await meosCellInGo(ed, G.blk.start + to.i, to.k); else if (dir > 0) await meosCellInGo(ed, G.blk.end + 1, ci.k, 'row');
+} catch (e) { meosDbg('[cellIn] err updown ' + (e && e.message)); } }
 // ★v5.1.1499(俊克 12.21 am10:56「メニューバーのぶら下がりに、Cmd+→ あるいは Tab で次の行が継ぎ足されるというヒントを出そう…それ以外の人には、ウィンドウ最下端にメッセージ」): 表の最後のセルに居る間だけ。
 //   Mac でメニューバーの係が居る= 置き場の gate-hint を係が読んで出す・居ない/ほかの OS= ステータスバー。隣のセルへ移る途中の出入りで瞬かないよう 0.15秒まとめる
 let _meosRowHint = null, _meosRowHintT = null;
@@ -9528,7 +9539,7 @@ function meosWarnDrop() { if (meosWarnUp()) { try { require('fs').unlinkSync(_me
 function meosHangWarn(text) { meosRowHintDrop(); _meosWarnF = meosHangText(text, 'warn'); if (!_meosWarnF) vscode.window.setStatusBarMessage('MeOS: ' + text, 4000); }
 function meosRowHintDrop() { const h = _meosRowHint; _meosRowHint = null; if (!h) return; if (h.bar) { try { h.bar.dispose(); } catch (_) { } } if (h.file) { try { require('fs').unlinkSync(h.file); } catch (_) { } } }
 function meosRowHintSync() { if (_meosRowHintT) clearTimeout(_meosRowHintT); _meosRowHintT = setTimeout(() => { _meosRowHintT = null; const want = meosRowHintWant(vscode.window.activeTextEditor); if (!want) { meosRowHintDrop(); return; } if (_meosRowHint || meosWarnUp()) return;
-  const h = _meosRowHint = { bar: null, file: '' }; const text = 'Tab or ' + (process.platform === 'darwin' ? 'Cmd' : 'Ctrl') + '+\u2192 adds a new row';
+  const h = _meosRowHint = { bar: null, file: '' }; const K = process.platform === 'darwin' ? 'Cmd' : 'Ctrl', text = _meosCellIn ? K + '+\u2192 adds a column, ' + K + '+\u2193 adds a row' : K + '+\u2192 adds a column, Tab adds a row';   // v5.1.1517
   h.file = meosHangText(text, 'hint'); if (!h.file) h.bar = vscode.window.setStatusBarMessage('MeOS: ' + text); }, 150); }
 function meosCellInHomeEnd(end) { const ed = vscode.window.activeTextEditor, ci = _meosCellIn; if (!ed || !ci || ed.document.uri.toString() !== ci.uri) return; try { const sp = meosCellInSpan(ed.document.lineAt(ci.line).text, ci.k); if (!sp) return;
   const V = meosCellInView(sp.raw, ci.res), p = new vscode.Position(ci.line, sp.s + V.toRaw(end ? V.text.length : 0)); ed.selection = new vscode.Selection(p, p); } catch (_) { } }
@@ -44983,10 +44994,15 @@ async function meosTableNav(editor, dir) {
   let rowPos = rows.indexOf(cur.line);
   if (rowPos < 0) rowPos = rows.filter(l => l < cur.line).length - 1; // 区切り行の上=直前rowを基準
   let targetLine = cur.line, targetCell = cellIdx;
-  if (dir === 'next') {
+  if (dir === 'next' || dir === 'right') {
     const cells = meosRowCellCount(curText);
     if (!onSep && cellIdx < cells - 1) { targetCell = cellIdx + 1; }
     else if (rowPos < rows.length - 1) { targetLine = rows[rowPos + 1]; targetCell = 0; }
+    else if (dir === 'right') { // v5.1.1517: 最後のセルで Cmd+→= 右に列を足す
+      const ls = []; for (let q = info.blk.start; q <= info.blk.end; q++) ls.push(doc.lineAt(q).text); const we = new vscode.WorkspaceEdit();
+      we.replace(doc.uri, new vscode.Range(info.blk.start, 0, info.blk.end, ls[ls.length - 1].length), meosTableAddCol(ls, sep - info.blk.start, meosFenceWrapColumn(doc)).join('\n')); await vscode.workspace.applyEdit(we);
+      const t2 = doc.lineAt(cur.line).text, p = meosCellContentPos(t2, meosRowCellCount(t2) - 1); editor.selection = new vscode.Selection(cur.line, p, cur.line, p); editor.revealRange(new vscode.Range(cur.line, p, cur.line, p)); return;
+    }
     else { // 表の最後のセル→新規空行を追加してそこへ
       const last = rows[rows.length - 1];
       const cols = meosRowCellCount(doc.lineAt(last).text) || 3;
@@ -51604,7 +51620,7 @@ function activate(context) {
   context.subscriptions.push(vscode.commands.registerCommand('laiMembrane.cellInDone', () => { const ed = vscode.window.activeTextEditor; if (ed && _meosCellIn) meosCellInExit(ed, 'restore'); }));
   context.subscriptions.push(vscode.commands.registerCommand('laiMembrane.cellInUp', () => meosCellInMove(-1)));
   context.subscriptions.push(vscode.commands.registerCommand('laiMembrane.cellInDown', () => meosCellInMove(1)));
-  context.subscriptions.push(vscode.commands.registerCommand('laiMembrane.cellInNext', () => meosCellInStep(1)), vscode.commands.registerCommand('laiMembrane.cellInPrev', () => meosCellInStep(-1)));   // v5.1.1497
+  context.subscriptions.push(vscode.commands.registerCommand('laiMembrane.cellInNext', () => meosCellInStep(1)), vscode.commands.registerCommand('laiMembrane.cellInPrev', () => meosCellInStep(-1)), vscode.commands.registerCommand('laiMembrane.cellInRight', () => meosCellInStep(1, true)), vscode.commands.registerCommand('laiMembrane.cellInBelow', () => meosCellInUpDown(1)), vscode.commands.registerCommand('laiMembrane.cellInAbove', () => meosCellInUpDown(-1)));   // v5.1.1497
   context.subscriptions.push(vscode.commands.registerCommand('laiMembrane.cellInHome', () => meosCellInHomeEnd(false)), vscode.commands.registerCommand('laiMembrane.cellInEnd', () => meosCellInHomeEnd(true)));
   context.subscriptions.push(vscode.commands.registerCommand('laiMembrane.cellEditStyle', async () => { const v = meosCellEditStyle() === 'inline' ? 'balloon' : 'inline'; try { await extensionContext.globalState.update('meosCellEditStyle', v); } catch (_) { } vscode.window.showInformationMessage('MeOS: table cell editing = ' + (v === 'inline' ? 'in place (in the table)' : 'balloon (Me Dock)')); }));   // v5.1.1454: 👁️✏️の折り返した表のセルを押す→ Me Dock の吹き出し
   context.subscriptions.push(vscode.window.onDidChangeTextEditorSelection(e => { meosShelfOnRuleClick(e); try { const te = e && e.textEditor; const kd = e && e.kind, ac = e && e.selections && e.selections[0] && e.selections[0].active; setTimeout(() => { meosTblBtnSync(te, kd, ac).catch(() => { }); }, 0); } catch (_) { } }));   // v5.1.1097: 表の札の線   // v5.1.1089: 1本の停止線を押す→ 棚
@@ -52242,6 +52258,7 @@ function activate(context) {
     } }));
   // v0.9.999156: 表内のセル間キーボード移動(meos.inTableコンテキスト付きキーで発火)
   context.subscriptions.push(vscode.commands.registerCommand('laiMembrane.tableCellNext', () => meosTableNav(vscode.window.activeTextEditor, 'next')));
+  context.subscriptions.push(vscode.commands.registerCommand('laiMembrane.tableCellRight', () => meosTableNav(vscode.window.activeTextEditor, 'right')));   // v5.1.1517: Cmd+→
   context.subscriptions.push(vscode.commands.registerCommand('laiMembrane.tableCellPrev', () => meosTableNav(vscode.window.activeTextEditor, 'prev')));
   context.subscriptions.push(vscode.commands.registerCommand('laiMembrane.membraneEdgeDown', () => meosMembraneEdge(true)), vscode.commands.registerCommand('laiMembrane.membraneEdgeUp', () => meosMembraneEdge(false)), vscode.commands.registerCommand('laiMembrane.membraneEdgeDownSelect', () => meosMembraneEdge(true, true)), vscode.commands.registerCommand('laiMembrane.membraneEdgeUpSelect', () => meosMembraneEdge(false, true)), vscode.commands.registerCommand('laiMembrane.ruleStepDown', () => meosRuleStep(true)), vscode.commands.registerCommand('laiMembrane.ruleStepUp', () => meosRuleStep(false)), vscode.commands.registerCommand('laiMembrane.ruleStepDownSelect', () => meosRuleStep(true, true)), vscode.commands.registerCommand('laiMembrane.ruleStepUpSelect', () => meosRuleStep(false, true)));   // v5.1.579
   context.subscriptions.push(vscode.commands.registerCommand('laiMembrane.optJumpDown', () => meosOptJump(true)), vscode.commands.registerCommand('laiMembrane.optJumpUp', () => meosOptJump(false)), vscode.commands.registerCommand('laiMembrane.optJumpSelDown', () => meosOptJump(true, true)), vscode.commands.registerCommand('laiMembrane.optJumpSelUp', () => meosOptJump(false, true)), vscode.commands.registerCommand('laiMembrane.optLineEnd', () => meosOptLineEdge(true)), vscode.commands.registerCommand('laiMembrane.optLineStart', () => meosOptLineEdge(false)), vscode.window.onDidChangeTextEditorSelection(e => meosOptTrailOnSel(e))); try { vscode.commands.executeCommand('setContext', 'meos.optJump', context.globalState.get('fmtOptJump', true) !== false); } catch (_) { }   // v5.1.603

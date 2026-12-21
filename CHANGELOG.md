@@ -4,6 +4,11 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1517 (2026-12-21)
+- Changed (tables): in the last cell, Cmd+→ (Ctrl+→ on Windows/Linux) now adds a column on the right instead of a row. Tab still adds a row.
+- New (tables, WYSIWYW): while you edit a cell, Cmd+↓ / Cmd+↑ goes to the cell below / above, and Cmd+↓ in the bottom row adds a row. Outside a cell these keys keep their membrane jump.
+- Changed: the hint shown in the last cell names both keys.
+
 ### v5.1.1516 (2026-12-21)
 - Changed: a table cell you edit in WYSIWYW now behaves like an ordinary text field. The text is left-aligned while you edit, so the caret moves left when you delete, also in right-aligned columns. Click between any two characters of `✖←2` to put the caret there, drag or double-click to select. The caret starts at the end; the number is no longer selected on its own, and typing `<` `>` `^` `v` inserts the character (in place of the arrow it is still read as a direction when you leave the cell).
 - Fixed: `Σ↑2` was drawn one column too far to the right, so the caret seemed to stand before the last digit and could not be moved behind it.
