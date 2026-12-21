@@ -1226,7 +1226,7 @@ function run(argv) {
   // ★v5.1.1500(俊克 1499 改良2「位置を MeOS のメニューバーの真下に揃えよう・最初2、3回点滅・ヒントは灰色よりパステル調、警告は赤色・mGATE ロゴを左端に付けると MeOS が出しているとはっきりする」):
   //   左端= 札のロゴの左端・出た時に3回点滅(5秒以内の出直しは点滅しない)・kind: 'warn'= 赤地に白、ほか= 淡い緑に黒
   const doHint = { win: null, bg: null, tf: null, lg: null, lb: null, t: '', w: 0, h: 0, x: NaN, y: NaN, on: false, at: 0, offAt: 0, a: 1, over: false, pr: false, dn: 0, mute: 0 };
-  const gateHintAlpha = (ms) => ms >= 0 && ms < 1500 && Math.floor(ms / 250) % 2 === 1 ? 0.12 : 1;
+  const gateHintAlpha = (ms) => ms >= 0 && ms < 2500 /* v5.1.1502(俊克 1501 改良1「点滅が少なくて気づき難いので､5回点滅に」): 3→5回 */ && Math.floor(ms / 250) % 2 === 1 ? 0.12 : 1;
   const gateHintHide = () => { if (!doHint.on) return; doHint.on = false; doHint.offAt = Date.now(); try { doHint.win.orderOut($()); } catch (e) {} };
   const gateHintAt = (s, sf, w, below) => { const L = sf.origin.x + 4, R = sf.origin.x + sf.size.width - 4 - w; return { x: Math.max(L, Math.min(R, s.x + DO_LX + DO_LG / 2 - logoW / 2)), top: (below == null ? s.y : below) - 4 }; };
   // ★v5.1.1501(俊克 1500 改良2「ぶら下がりヒントをクリックすると、VSCm のパネルが出てしまう。クリックしたら、ヒントを消すだけで良い」): 1500 までは押しが下へ素通しだった→ 小窓が受けて消す(次に最後のセルへ来たらまた出る)。

@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1502 (2026-12-21)
+- Changed (menu bar, macOS): the hint under the menu bar blinks five times when it appears (it was three), so it is easier to notice.
+
 ### v5.1.1501 (2026-12-21)
 - Changed: the selection color on highlights, inline code and colored headings is now translucent, so a fully selected highlight no longer looks as if it had been given another color.
 - Fixed (menu bar, macOS): clicking the hint under the menu bar went through to the editor window behind it. A click now just hides the hint.
