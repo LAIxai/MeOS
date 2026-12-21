@@ -9481,12 +9481,13 @@ function meosRowHintWant(ed) { try { if (!ed || !vscode.window.state.focused || 
   const p = ed.selection.active, t = doc.lineAt(p.line).text; if (!/^\s*\|/.test(t) || (p.line + 1 < doc.lineCount && /^\s*\|/.test(doc.lineAt(p.line + 1).text))) return false;
   const info = meosTableInfoAny(doc, p.line); return !!info && info.sep >= 0 && p.line !== info.sep && info.rows[info.rows.length - 1] === p.line && meosCellIndexAtChar(t, p.character) >= meosRowCellCount(t) - 1; } catch (_) { return false; } }
 function meosHangText(text, kind) { if (!meosHelperOn() || !meosRealHost()) return ''; try { const f = require('path').join(meosHelperDir(), 'gate-hint'); require('fs').writeFileSync(f, JSON.stringify({ pid: process.pid, t: Date.now(), kind, text })); return f; } catch (_) { return ''; } }   // メニューバーの下に一言(戻り値= 消す時のファイル・''= 係が居ない)
-// ★v5.1.1500: 警告= 赤で4秒(係が居なければ最下端)。終わったら、要る時は最後のセルの案内へ戻す
-let _meosWarnT = null;
-function meosHangWarn(text) { if (_meosWarnT) clearTimeout(_meosWarnT); meosRowHintDrop(); const f = meosHangText(text, 'warn'); if (!f) vscode.window.setStatusBarMessage('MeOS: ' + text, 4000);
-  _meosWarnT = setTimeout(() => { _meosWarnT = null; if (f) { try { require('fs').unlinkSync(f); } catch (_) { } } meosRowHintSync(); }, 4000); }
+// ★v5.1.1503(俊克 1502 改良1「赤い警告は点滅した後､直ぐに消えてしまった。これもクリックして消すように」): 警告= 赤で、押すまで残る(押したら係が gate-hint を消す= それを見て下りたと知る)。出ている間は最後のセルの案内を出さない。係が居なければ最下端に4秒
+let _meosWarnF = '';
+function meosWarnUp() { if (!_meosWarnF) return false; try { if (require('fs').existsSync(_meosWarnF)) return true; } catch (_) { } _meosWarnF = ''; return false; }
+function meosWarnDrop() { if (meosWarnUp()) { try { require('fs').unlinkSync(_meosWarnF); } catch (_) { } } _meosWarnF = ''; }
+function meosHangWarn(text) { meosRowHintDrop(); _meosWarnF = meosHangText(text, 'warn'); if (!_meosWarnF) vscode.window.setStatusBarMessage('MeOS: ' + text, 4000); }
 function meosRowHintDrop() { const h = _meosRowHint; _meosRowHint = null; if (!h) return; if (h.bar) { try { h.bar.dispose(); } catch (_) { } } if (h.file) { try { require('fs').unlinkSync(h.file); } catch (_) { } } }
-function meosRowHintSync() { if (_meosRowHintT) clearTimeout(_meosRowHintT); _meosRowHintT = setTimeout(() => { _meosRowHintT = null; const want = meosRowHintWant(vscode.window.activeTextEditor); if (!want) { meosRowHintDrop(); return; } if (_meosRowHint || _meosWarnT) return;
+function meosRowHintSync() { if (_meosRowHintT) clearTimeout(_meosRowHintT); _meosRowHintT = setTimeout(() => { _meosRowHintT = null; const want = meosRowHintWant(vscode.window.activeTextEditor); if (!want) { meosRowHintDrop(); return; } if (_meosRowHint || meosWarnUp()) return;
   const h = _meosRowHint = { bar: null, file: '' }; const text = 'Tab or ' + (process.platform === 'darwin' ? 'Cmd' : 'Ctrl') + '+\u2192 adds a new row';
   h.file = meosHangText(text, 'hint'); if (!h.file) h.bar = vscode.window.setStatusBarMessage('MeOS: ' + text); }, 150); }
 function meosCellInHomeEnd(end) { const ed = vscode.window.activeTextEditor, ci = _meosCellIn; if (!ed || !ci || ed.document.uri.toString() !== ci.uri) return; try { const sp = meosCellInSpan(ed.document.lineAt(ci.line).text, ci.k); if (!sp) return;
@@ -51413,7 +51414,7 @@ function activate(context) {
   context.subscriptions.push(vscode.window.onDidChangeActiveTextEditor(ed => { _meosWysHover = null; meosWysPaintSoon(ed, 60); if (ed) setTimeout(() => meosOrganAutoInsert(ed), 1500); }));   // v5.1.1061: 器官の帯を自動で組み込む
   try { const _ae61 = vscode.window.activeTextEditor; if (_ae61) setTimeout(() => meosOrganAutoInsert(_ae61), 2500); } catch (_) { }
   context.subscriptions.push(vscode.window.onDidChangeTextEditorSelection(e => meosCellEditOnSel(e)));
-  context.subscriptions.push(vscode.window.onDidChangeTextEditorSelection(meosRowHintSync), vscode.window.onDidChangeActiveTextEditor(meosRowHintSync), vscode.window.onDidChangeWindowState(meosRowHintSync), { dispose: () => { meosRowHintDrop(); if (_meosWarnT) { clearTimeout(_meosWarnT); _meosWarnT = null; if (meosHelperOn() && meosRealHost()) { try { require('fs').unlinkSync(require('path').join(meosHelperDir(), 'gate-hint')); } catch (_) { } } } } });   // v5.1.1499: 最後のセルの案内
+  context.subscriptions.push(vscode.window.onDidChangeTextEditorSelection(meosRowHintSync), vscode.window.onDidChangeActiveTextEditor(meosRowHintSync), vscode.window.onDidChangeWindowState(meosRowHintSync), { dispose: () => { meosRowHintDrop(); meosWarnDrop(); } });   // v5.1.1499: 最後のセルの案内
   context.subscriptions.push(vscode.window.onDidChangeTextEditorSelection(e => meosSelPlatePaint(e.textEditor)), vscode.window.onDidChangeTextEditorVisibleRanges(e => { if ((e.textEditor.selections || []).some(x => !x.isEmpty)) meosSelPlatePaint(e.textEditor); }));   // v5.1.1498
   context.subscriptions.push(vscode.workspace.onDidChangeTextDocument(e => meosCellInOnChange(e)));   // v5.1.1456: その場で直すセルの見張り(| と縦線と改行)
   context.subscriptions.push(vscode.commands.registerCommand('laiMembrane.cellInDone', () => { const ed = vscode.window.activeTextEditor; if (ed && _meosCellIn) meosCellInExit(ed, 'restore'); }));

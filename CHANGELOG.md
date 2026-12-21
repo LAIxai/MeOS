@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1503 (2026-12-21)
+- Changed (menu bar, macOS): a red warning under the menu bar now stays until you click it (it used to disappear after 4 seconds).
+
 ### v5.1.1502 (2026-12-21)
 - Changed (menu bar, macOS): the hint under the menu bar blinks five times when it appears (it was three), so it is easier to notice.
 
