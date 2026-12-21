@@ -1223,20 +1223,25 @@ function run(argv) {
     const now = Date.now(); if (!dockOut.leaveAt) dockOut.leaveAt = now; else if (now - dockOut.leaveAt > 300) { hlog('[dockOut] 分身から離れて0.3秒→ 隠す'); dockOutHide(); } };   // ★v5.1.1443
   // ★v5.1.1499(俊克 12.21 am10:56「メニューバーのぶら下がりのもう一つの使い道、そこに Cmd+→、あるいは Tab で次の行が継ぎ足されるというヒントを出そう」): 拡張が置く gate-hint {pid, text} がある間、札のロゴの真下に一言を出す。
   //   色は tip と同じ・押せない(下へ素通し)・M やピースや⏰が出ていればその下へ。拡張が消えた/メニューが開いた/札の席が無い間は出さない
-  const doHint = { win: null, bg: null, tf: null, t: '', w: 0, h: 0, x: NaN, y: NaN, on: false };
-  const gateHintHide = () => { if (!doHint.on) return; doHint.on = false; try { doHint.win.orderOut($()); } catch (e) {} };
-  const gateHintAt = (s, sf, w, below) => { const L = sf.origin.x + 4, R = sf.origin.x + sf.size.width - 4 - w; return { x: Math.max(L, Math.min(R, s.x + DO_LX + DO_LG / 2 - w / 2)), top: (below == null ? s.y : below) - 4 }; };
+  // ★v5.1.1500(俊克 1499 改良2「位置を MeOS のメニューバーの真下に揃えよう・最初2、3回点滅・ヒントは灰色よりパステル調、警告は赤色・mGATE ロゴを左端に付けると MeOS が出しているとはっきりする」):
+  //   左端= 札のロゴの左端・出た時に3回点滅(5秒以内の出直しは点滅しない)・kind: 'warn'= 赤地に白、ほか= 淡い緑に黒
+  const doHint = { win: null, bg: null, tf: null, lg: null, lb: null, t: '', w: 0, h: 0, x: NaN, y: NaN, on: false, at: 0, offAt: 0, a: 1 };
+  const gateHintAlpha = (ms) => ms >= 0 && ms < 1500 && Math.floor(ms / 250) % 2 === 1 ? 0.12 : 1;
+  const gateHintHide = () => { if (!doHint.on) return; doHint.on = false; doHint.offAt = Date.now(); try { doHint.win.orderOut($()); } catch (e) {} };
+  const gateHintAt = (s, sf, w, below) => { const L = sf.origin.x + 4, R = sf.origin.x + sf.size.width - 4 - w; return { x: Math.max(L, Math.min(R, s.x + DO_LX + DO_LG / 2 - logoW / 2)), top: (below == null ? s.y : below) - 4 }; };
   const gateHintBuild = () => { if (doHint.win) return; const rc = $.NSMakeRect(0, 0, 80, 30), w = $.NSPanel.alloc.initWithContentRectStyleMaskBackingDefer(rc, 128, 2, false);
     w.level = 101; w.opaque = false; w.backgroundColor = $.NSColor.clearColor; w.hasShadow = true; w.ignoresMouseEvents = true; w.hidesOnDeactivate = false; w.collectionBehavior = 1 | 16 | 256;
     const bg = $.NSBox.alloc.initWithFrame(rc); bg.boxType = 4; bg.titlePosition = 0; bg.borderWidth = 0; bg.cornerRadius = 7; bg.contentViewMargins = $.NSMakeSize(0, 0); bg.autoresizingMask = 18; w.contentView = bg;
-    const tf = $.NSTextField.labelWithString($('')); tf.font = $.NSFont.systemFontOfSizeWeight(15, 0.3); tf.frame = $.NSMakeRect(12, 6, 56, 18); tf.autoresizingMask = 18; bg.contentView.addSubview(tf); doHint.win = w; doHint.bg = bg; doHint.tf = tf; };
+    const tf = $.NSTextField.labelWithString($('')); tf.font = $.NSFont.systemFontOfSizeWeight(15, 0.3); tf.frame = $.NSMakeRect(40, 6, 28, 18); tf.autoresizingMask = 18; bg.contentView.addSubview(tf);
+    const lb = $.NSBox.alloc.initWithFrame($.NSMakeRect(6, 3, 25, 25)); lb.boxType = 4; lb.titlePosition = 0; lb.borderWidth = 0; lb.cornerRadius = 5; lb.contentViewMargins = $.NSMakeSize(0, 0); const lg = $.NSImageView.alloc.initWithFrame($.NSMakeRect(1.5, 1.5, 22, 22)); lg.imageScaling = 3; try { const im = $.NSImage.alloc.initWithContentsOfFile($(String(cycRevPath()).replace(/[^\/]*$/, '') + 'mgate-big.png')); if (im && !im.isNil()) lg.image = im; } catch (e) {} lb.contentView.addSubview(lg); bg.contentView.addSubview(lb); doHint.lb = lb; doHint.win = w; doHint.bg = bg; doHint.tf = tf; };
   const gateHintTick = () => { try { const f = dir + '/gate-hint'; if (!$.NSFileManager.defaultManager.fileExistsAtPath(f)) { gateHintHide(); return; }
       let o = null; try { o = JSON.parse(ObjC.unwrap($.NSString.stringWithContentsOfFileEncodingError(f, $.NSUTF8StringEncoding, null))); } catch (e) {} let tr = false; try { tr = tracking(); } catch (e) {}
       const s = o && o.text && !tr && !menuUp && ownerAlive(Number(o.pid)) ? gateSeat() : null; if (!s) { gateHintHide(); return; }
-      gateHintBuild(); const t = String(o.text); if (!doHint.on || doHint.t !== t) { const dk = gateDark(); doHint.t = t; doHint.tf.stringValue = $(t); doHint.tf.textColor = dk ? $.NSColor.blackColor : $.NSColor.whiteColor; doHint.bg.fillColor = dk ? $.NSColor.colorWithWhiteAlpha(0.84, 1) : $.NSColor.colorWithWhiteAlpha(0.27, 1);
-        const z = doHint.tf.cell.cellSize; doHint.w = Math.ceil(z.width) + 24; doHint.h = Math.ceil(z.height) + 12; doHint.x = doHint.y = NaN; }
+      gateHintBuild(); const t = String(o.text), key = (o.kind || '') + '|' + t; if (!doHint.on || doHint.t !== key) { const wn = o.kind === 'warn', now = Date.now(); if (doHint.t !== key || now - doHint.offAt > 5000) doHint.at = now; doHint.t = key; doHint.tf.stringValue = $(t); doHint.tf.textColor = wn ? $.NSColor.whiteColor : $.NSColor.blackColor; doHint.bg.fillColor = wn ? $.NSColor.colorWithSRGBRedGreenBlueAlpha(0.83, 0.16, 0.16, 1) : $.NSColor.colorWithSRGBRedGreenBlueAlpha(0.77, 0.94, 0.82, 1); doHint.lb.fillColor = wn ? $.NSColor.whiteColor : $.NSColor.clearColor;
+        const z = doHint.tf.cell.cellSize; doHint.w = Math.ceil(z.width) + 52; doHint.h = Math.ceil(z.height) + 12; doHint.x = doHint.y = NaN; }
       const p = gateHintAt(s, item.button.window.screen.visibleFrame, doHint.w, dockOut.shown ? dockOut.win.frame.origin.y : null);
       if (!(Math.abs(p.x - doHint.x) <= 4 && Math.abs(p.top - doHint.y) <= 4)) { doHint.x = p.x; doHint.y = p.top; doHint.win.setFrameDisplay($.NSMakeRect(p.x, p.top - doHint.h, doHint.w, doHint.h), true); }
+      const al = gateHintAlpha(Date.now() - doHint.at); if (al !== doHint.a) { doHint.a = al; doHint.win.alphaValue = al; }
       if (!doHint.on) { doHint.on = true; doHint.win.orderFrontRegardless; hlog('[hint] ぶら下げた: ' + t); } } catch (e) { gateHintHide(); } };
   const dockOutTick = () => { if (DOCK_OUT_HIDDEN && DOCK_OUT_LOGO) { dockOutTickLogo(); return; } if (!pzl.ch || String(pzl.ord || '').length !== 7) { dockOutHide(); return; } let tr = false; try { tr = tracking(); } catch (e) {} if (tr && !dockOut.pin && Date.now() - pieceClickAt > 600) { if (dockOut.shown) hlog('[dockOut] メニューが開いている→ 消す'); dockOutHide(); return; }   // v5.1.438: ピースを押した直後の一瞬の「メニューが開いた」では閉じない
     const _ph = pieceHit(), onPiece = typeof _ph === 'string' && !!_ph && _ph.charAt(0) !== '\u0000'; let onWin = false;   // v5.1.437: 終了ボタンの上では出さない

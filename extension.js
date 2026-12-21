@@ -9434,7 +9434,7 @@ function meosCellInOnChange(e) { const ci = _meosCellIn; if (!ci || _meosCellInB
     if (ch.range.end.line < ci.line) delta += nl - span; else if (ch.range.start.line <= ci.line && ch.range.end.line >= ci.line) { if (nl || span) multi = true; else mine = ch; } }
   ci.line += delta; if (!ed) return;
   if (e.reason) { const t = ci.line < doc.lineCount ? doc.lineAt(ci.line).text : ''; if (multi || meosRowPipePositions(t).length !== ci.pipes) { meosCellInExit(ed, 'keep'); return; } ci.text = t; return; }   // 取り消し/やり直し= 縦線が変われば抜ける
-  if (multi) { _meosCellInBusy = true; vscode.commands.executeCommand('undo').then(() => { _meosCellInBusy = false; }, () => { _meosCellInBusy = false; }); vscode.window.setStatusBarMessage('MeOS: a cell holds one line — undone', 2500); return; }
+  if (multi) { _meosCellInBusy = true; vscode.commands.executeCommand('undo').then(() => { _meosCellInBusy = false; }, () => { _meosCellInBusy = false; }); meosHangWarn('A cell holds one line \u2014 undone'); return; }
   if (!mine) return; const t = doc.lineAt(ci.line).text, n = meosRowPipePositions(t).length;
   const spN = ci.sig ? meosCellInSpan(t, ci.k) : null, broke = !!(ci.sig && n === ci.pipes && (!spN || meosCellInView(spN.raw, ci.res).cmd !== ci.sig));   // v5.1.1493: 命令の記号・矢印・<!-- --> を壊した= 戻す
   if (n < ci.pipes || broke) { const back = ci.text, sel = ci.lastSel; _meosCellInBusy = true;   // 縦線を消した= 戻す
@@ -9480,11 +9480,15 @@ function meosRowHintWant(ed) { try { if (!ed || !vscode.window.state.focused || 
   if (ci) { if (ci.uri !== doc.uri.toString()) return false; const G = meosCellInLayout(doc, ci); return !!G && G.L.sep >= 0 && !meosCellInNext(G.L, ci.line - G.blk.start, ci.k, 1); }
   const p = ed.selection.active, t = doc.lineAt(p.line).text; if (!/^\s*\|/.test(t) || (p.line + 1 < doc.lineCount && /^\s*\|/.test(doc.lineAt(p.line + 1).text))) return false;
   const info = meosTableInfoAny(doc, p.line); return !!info && info.sep >= 0 && p.line !== info.sep && info.rows[info.rows.length - 1] === p.line && meosCellIndexAtChar(t, p.character) >= meosRowCellCount(t) - 1; } catch (_) { return false; } }
+function meosHangText(text, kind) { if (!meosHelperOn() || !meosRealHost()) return ''; try { const f = require('path').join(meosHelperDir(), 'gate-hint'); require('fs').writeFileSync(f, JSON.stringify({ pid: process.pid, kind, text })); return f; } catch (_) { return ''; } }   // メニューバーの下に一言(戻り値= 消す時のファイル・''= 係が居ない)
+// ★v5.1.1500: 警告= 赤で4秒(係が居なければ最下端)。終わったら、要る時は最後のセルの案内へ戻す
+let _meosWarnT = null;
+function meosHangWarn(text) { if (_meosWarnT) clearTimeout(_meosWarnT); meosRowHintDrop(); const f = meosHangText(text, 'warn'); if (!f) vscode.window.setStatusBarMessage('MeOS: ' + text, 4000);
+  _meosWarnT = setTimeout(() => { _meosWarnT = null; if (f) { try { require('fs').unlinkSync(f); } catch (_) { } } meosRowHintSync(); }, 4000); }
 function meosRowHintDrop() { const h = _meosRowHint; _meosRowHint = null; if (!h) return; if (h.bar) { try { h.bar.dispose(); } catch (_) { } } if (h.file) { try { require('fs').unlinkSync(h.file); } catch (_) { } } }
-function meosRowHintSync() { if (_meosRowHintT) clearTimeout(_meosRowHintT); _meosRowHintT = setTimeout(() => { _meosRowHintT = null; const want = meosRowHintWant(vscode.window.activeTextEditor); if (!want) { meosRowHintDrop(); return; } if (_meosRowHint) return;
-  const h = _meosRowHint = { bar: null, file: '' }, text = 'Tab or ' + (process.platform === 'darwin' ? 'Cmd' : 'Ctrl') + '+\u2192 adds a new row';
-  if (meosHelperOn() && meosRealHost()) { try { const f = require('path').join(meosHelperDir(), 'gate-hint'); require('fs').writeFileSync(f, JSON.stringify({ pid: process.pid, text })); h.file = f; } catch (_) { } }
-  if (!h.file) h.bar = vscode.window.setStatusBarMessage('MeOS: ' + text); }, 150); }
+function meosRowHintSync() { if (_meosRowHintT) clearTimeout(_meosRowHintT); _meosRowHintT = setTimeout(() => { _meosRowHintT = null; const want = meosRowHintWant(vscode.window.activeTextEditor); if (!want) { meosRowHintDrop(); return; } if (_meosRowHint || _meosWarnT) return;
+  const h = _meosRowHint = { bar: null, file: '' }; const text = 'Tab or ' + (process.platform === 'darwin' ? 'Cmd' : 'Ctrl') + '+\u2192 adds a new row';
+  h.file = meosHangText(text, 'hint'); if (!h.file) h.bar = vscode.window.setStatusBarMessage('MeOS: ' + text); }, 150); }
 function meosCellInHomeEnd(end) { const ed = vscode.window.activeTextEditor, ci = _meosCellIn; if (!ed || !ci || ed.document.uri.toString() !== ci.uri) return; try { const sp = meosCellInSpan(ed.document.lineAt(ci.line).text, ci.k); if (!sp) return;
   const V = meosCellInView(sp.raw, ci.res), p = new vscode.Position(ci.line, sp.s + V.toRaw(end ? V.text.length : 0)); ed.selection = new vscode.Selection(p, p); } catch (_) { } }
 function meosCellInMove(dir) { const ed = vscode.window.activeTextEditor, ci = _meosCellIn; if (!ed || !ci || ed.document.uri.toString() !== ci.uri) return; try {
@@ -11763,7 +11767,7 @@ function applyPrettyLabels(editor) {
       const deco = highlightBodyByColor.get(key);
       if (deco) setDecoCached(editor, deco, 'hiBody_' + key, highlightBodyRangesByColor[key] || []);
     }
-    meosPlateRec(editor, 'hi', [].concat(...Object.keys(HIGHLIGHT_COLORS).map(k => highlightBodyRangesByColor[k] || [])));   // v5.1.1498
+    for (const b of [false, true]) meosPlateRec(editor, b ? 'hiB' : 'hi', [].concat(...Object.keys(HIGHLIGHT_COLORS).filter(k => MEOS_BLUE_BG.has(k) === b).map(k => highlightBodyRangesByColor[k] || [])));   // v5.1.1498
   }
   // v0.9.661: 文字色レイヤー適用（==語(文字色+背景色)== の文字色側）。
   if (highlightFgByColor) {
@@ -44273,17 +44277,18 @@ function meosTcwReformatOnWidth() { _meosTcwBtnQuiet = false;   // v5.1.1080: �
 //   どちらも !important= 先に作った方が勝つ(VS Code は新しい飾りの CSS を先頭へ差す)。太字の飾りが先に作られた窓では ** が幅0のまま= 右の字が左へ詰まり、隣のセルが開いた。→ 起動の最初に作って必ず勝たせる
 // ★v5.1.1498(俊克 1497 別件の改良1「WYSIWYWモードで、ハイライト表示の文字を範囲指定で選択するとき、選択されたことが見え難い」): 選択の色は字の板(ハイライト・コードのクリーム・色つきの太字)の下に敷かれる= 濃い板に隠れる
 //   → 板の範囲を塗る口から控え、選択と重なる所だけ、字の側に選択の青を塗って白い字にする
-const _meosPlateRec = new Map(); let _meosSelPlateDeco = null, _meosSelPlateT = null; const _meosSelPlateOn = new WeakSet();
+const _meosPlateRec = new Map(); let _meosSelPlateDeco = null, _meosSelPlateDecoB = null, _meosSelPlateT = null; const _meosSelPlateOn = new WeakSet();
 function meosPlateRec(ed, tag, items) { try { const u = ed.document.uri.toString(); let m = _meosPlateRec.get(u); if (!m) { if (_meosPlateRec.size > 40) _meosPlateRec.clear(); _meosPlateRec.set(u, m = new Map()); } const by = new Map();
     for (const it of (items || [])) { const r = it && it.range ? it.range : it; if (!r || !r.start || r.start.line !== r.end.line || r.end.character <= r.start.character) continue; const a = by.get(r.start.line); if (a) a.push([r.start.character, r.end.character]); else by.set(r.start.line, [[r.start.character, r.end.character]]); }
     m.set(tag, by); if ((ed.selections || []).some(x => !x.isEmpty)) { if (_meosSelPlateT) clearTimeout(_meosSelPlateT); _meosSelPlateT = setTimeout(() => { _meosSelPlateT = null; meosSelPlatePaint(ed); }, 0); } } catch (_) { } }
-function meosSelPlateRanges(ed) { const out = [], u = ed.document.uri.toString(), m = _meosPlateRec.get(u), tw = _meosTcwVirtual.get(u); if (!m) return out;
+const MEOS_BLUE_BG = new Set(['blue', 'navy', 'aqua']);   // ★v5.1.1500(俊克 1499 改良1「青指定のハイライトの時は、別の色にしようよ」): 青の仲間の板(控えの名前の末尾 B)の上は、青でなく橙に黒
+function meosSelPlateRanges(ed, blue) { const out = [], u = ed.document.uri.toString(), m = _meosPlateRec.get(u), tw = _meosTcwVirtual.get(u); if (!m) return out;
   for (const sel of (ed.selections || [])) { if (sel.isEmpty) continue; for (const vr of (ed.visibleRanges || [])) for (let ln = Math.max(sel.start.line, vr.start.line); ln <= Math.min(sel.end.line, vr.end.line); ln++) { if (tw && tw.has(ln)) continue;   // 見せかけの表の下の字は透明のまま
-      const a = ln === sel.start.line ? sel.start.character : 0, b = ln === sel.end.line ? sel.end.character : Infinity, ps = []; for (const by of m.values()) for (const p of (by.get(ln) || [])) { const x = Math.max(a, p[0]), y = Math.min(b, p[1]); if (y > x) ps.push([x, y]); }
+      const a = ln === sel.start.line ? sel.start.character : 0, b = ln === sel.end.line ? sel.end.character : Infinity, ps = []; for (const [tag, by] of m) if (tag.endsWith('B') === !!blue) for (const p of (by.get(ln) || [])) { const x = Math.max(a, p[0]), y = Math.min(b, p[1]); if (y > x) ps.push([x, y]); }
       ps.sort((p, q) => p[0] - q[0]); let c = null; for (const p of ps) { if (c && p[0] <= c[1]) c[1] = Math.max(c[1], p[1]); else { if (c) out.push(new vscode.Range(ln, c[0], ln, c[1])); c = p.slice(); } } if (c) out.push(new vscode.Range(ln, c[0], ln, c[1])); } }
   return out; }
-function meosSelPlatePaint(ed) { try { if (!ed || !ed.document || !_meosSelPlateDeco) return; const R = meosSelPlateRanges(ed); if (!R.length && !_meosSelPlateOn.has(ed)) return; ed.setDecorations(_meosSelPlateDeco, R); if (R.length) _meosSelPlateOn.add(ed); else _meosSelPlateOn.delete(ed); } catch (_) { } }
-function meosTcwHideInit() { if (!_meosSelPlateDeco) { const _sp = { textDecoration: 'none; background-color: rgb(30,100,220) !important; padding: 0.2em 0 !important; color: #fff !important; -webkit-text-fill-color: #fff !important;' }; _meosSelPlateDeco = vscode.window.createTextEditorDecorationType({ light: _sp, dark: _sp, rangeBehavior: vscode.DecorationRangeBehavior.ClosedClosed }); }   // light/dark で書く= .vs-dark が付いて、同じ形で書いたコードの字の色(!important)と並び、先に作った方が勝つ
+function meosSelPlatePaint(ed) { try { if (!ed || !ed.document || !_meosSelPlateDeco) return; const R = meosSelPlateRanges(ed), B = meosSelPlateRanges(ed, true); if (!R.length && !B.length && !_meosSelPlateOn.has(ed)) return; ed.setDecorations(_meosSelPlateDeco, R); ed.setDecorations(_meosSelPlateDecoB, B); if (R.length || B.length) _meosSelPlateOn.add(ed); else _meosSelPlateOn.delete(ed); } catch (_) { } }
+function meosTcwHideInit() { if (!_meosSelPlateDeco) { const mk = (bg, fg) => { const _sp = { textDecoration: 'none; background-color: ' + bg + ' !important; padding: 0.2em 0 !important; color: ' + fg + ' !important; -webkit-text-fill-color: ' + fg + ' !important;' }; return vscode.window.createTextEditorDecorationType({ light: _sp, dark: _sp, rangeBehavior: vscode.DecorationRangeBehavior.ClosedClosed }); }; _meosSelPlateDecoB = mk('rgb(255,165,30)', '#000'); _meosSelPlateDeco = mk('rgb(30,100,220)', '#fff'); }   // light/dark で書く= .vs-dark が付いて、同じ形で書いたコードの字の色(!important)と並び、先に作った方が勝つ
    if (!_meosTcwHide) _meosTcwHide = vscode.window.createTextEditorDecorationType({ textDecoration: 'none; color: transparent !important; -webkit-text-fill-color: transparent !important; font-size: 1em !important; letter-spacing: normal !important; padding: 0 !important; margin: 0 !important; display: inline !important;'   /* v5.1.1492: 下の本物の字は生の幅のまま(** などを隠すと縮んで、押した所の字がずれる) */, rangeBehavior: vscode.DecorationRangeBehavior.ClosedClosed });
   if (!_meosTcwHide0) _meosTcwHide0 = vscode.window.createTextEditorDecorationType({ textDecoration: 'none; color: transparent !important; -webkit-text-fill-color: transparent !important; font-size: 0 !important; letter-spacing: 0 !important;', rangeBehavior: vscode.DecorationRangeBehavior.ClosedClosed }); }   // v5.1.1493: 命令= 幅0
 let _meosTcwHide = null, _meosTcwHide0 = null, _meosTcwPiece = null, _meosTcwLine = null, _meosTcwCover = null; const _meosTcwVirtual = new Map(); const _meosTcwSig = new Map();
@@ -51017,7 +51022,7 @@ function meosApplyBoldDecorations(editor) {
     //   上の走査が生表示の行も回すようになったので、間を素に戻すのも同じ1つの道で足りる。
     editor.setDecorations(boldHideDeco, meosTblShutCut(editor, hideRAll)); meosHidRecord(editor, 'bold', hideRAll);   // v5.1.1051
     for (const [t, items] of boldFmtTypeCache.size ? [...boldFmtTypeCache].map(([k, t]) => [t, itemsByType.get(t) || []]) : []) editor.setDecorations(t, meosTblShutCut(editor, items));
-    meosPlateRec(editor, 'bold', [].concat(...[...boldFmtTypeCache].filter(([k]) => k.split('|')[2]).map(([, t]) => itemsByType.get(t) || [])));   // v5.1.1498
+    for (const b of [false, true]) meosPlateRec(editor, b ? 'boldB' : 'bold', [].concat(...[...boldFmtTypeCache].filter(([k]) => { const g = k.split('|')[2]; return g && MEOS_BLUE_BG.has(g) === b; }).map(([, t]) => itemsByType.get(t) || [])));   // v5.1.1498
   } catch (_) {}
   } finally { try { const _ms = Date.now() - _t0meosApplyBoldDecorations; if (_ms > 300) meosDbg('[Bold] ' + _ms + 'ms lines=' + (editor && editor.document ? editor.document.lineCount : 0)); } catch (_) { } }
 }
@@ -51408,7 +51413,7 @@ function activate(context) {
   context.subscriptions.push(vscode.window.onDidChangeActiveTextEditor(ed => { _meosWysHover = null; meosWysPaintSoon(ed, 60); if (ed) setTimeout(() => meosOrganAutoInsert(ed), 1500); }));   // v5.1.1061: 器官の帯を自動で組み込む
   try { const _ae61 = vscode.window.activeTextEditor; if (_ae61) setTimeout(() => meosOrganAutoInsert(_ae61), 2500); } catch (_) { }
   context.subscriptions.push(vscode.window.onDidChangeTextEditorSelection(e => meosCellEditOnSel(e)));
-  context.subscriptions.push(vscode.window.onDidChangeTextEditorSelection(meosRowHintSync), vscode.window.onDidChangeActiveTextEditor(meosRowHintSync), vscode.window.onDidChangeWindowState(meosRowHintSync), { dispose: meosRowHintDrop });   // v5.1.1499: 最後のセルの案内
+  context.subscriptions.push(vscode.window.onDidChangeTextEditorSelection(meosRowHintSync), vscode.window.onDidChangeActiveTextEditor(meosRowHintSync), vscode.window.onDidChangeWindowState(meosRowHintSync), { dispose: () => { meosRowHintDrop(); if (_meosWarnT) { clearTimeout(_meosWarnT); _meosWarnT = null; if (meosHelperOn() && meosRealHost()) { try { require('fs').unlinkSync(require('path').join(meosHelperDir(), 'gate-hint')); } catch (_) { } } } } });   // v5.1.1499: 最後のセルの案内
   context.subscriptions.push(vscode.window.onDidChangeTextEditorSelection(e => meosSelPlatePaint(e.textEditor)), vscode.window.onDidChangeTextEditorVisibleRanges(e => { if ((e.textEditor.selections || []).some(x => !x.isEmpty)) meosSelPlatePaint(e.textEditor); }));   // v5.1.1498
   context.subscriptions.push(vscode.workspace.onDidChangeTextDocument(e => meosCellInOnChange(e)));   // v5.1.1456: その場で直すセルの見張り(| と縦線と改行)
   context.subscriptions.push(vscode.commands.registerCommand('laiMembrane.cellInDone', () => { const ed = vscode.window.activeTextEditor; if (ed && _meosCellIn) meosCellInExit(ed, 'restore'); }));

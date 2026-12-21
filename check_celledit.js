@@ -154,14 +154,15 @@ function mkdoc(lines){const cur=lines.slice();return {cur,uri:{toString:()=>'fil
  { // v5.1.1498: 選択と板の重なり
    const d=mkdoc(['あいうえお','かきくけこ','さしすせそ']), R=(l,a,b)=>new stub.Range(l,a,l,b), S=(a,b,c,e)=>{const x=new stub.Selection(new stub.Position(a,b),new stub.Position(c,e));x.start=x.start||new stub.Position(a,b);x.end=x.end||new stub.Position(c,e);x.isEmpty=a===c&&b===e;return x;};
    const E={document:d,selections:[S(0,2,1,3)],visibleRanges:[{start:{line:0},end:{line:2}}]}; X.setVirt(d.uri.toString(),new Set()); X.meosPlateRec(E,'hi',[R(0,1,4),R(1,2,5),R(2,0,3)]); X.meosPlateRec(E,'bold',[R(0,3,5)]);
-   const g=()=>X.meosSelPlateRanges(E).map(z=>z.start.line+':'+z.start.character+'-'+z.end.character).join(); ok(g()==='0:2-5,1:2-3','★1498 板と選択の重なりだけを塗る(重なった板は1つに)',g()); X.setVirt(d.uri.toString(),new Set([1])); ok(g()==='0:2-5','見せかけの表の行は塗らない',g()); E.selections=[S(0,2,0,2)]; ok(g()==='','選択が無ければ塗らない'); }
+   const g=()=>X.meosSelPlateRanges(E).map(z=>z.start.line+':'+z.start.character+'-'+z.end.character).join(); ok(g()==='0:2-5,1:2-3','★1498 板と選択の重なりだけを塗る(重なった板は1つに)',g()); X.meosPlateRec(E,'hiB',[R(1,0,2)]); ok(X.meosSelPlateRanges(E,true).map(z=>z.start.line+':'+z.start.character+'-'+z.end.character).join()==='1:0-2'&&g()==='0:2-5,1:2-3','★1500 青い板は別の色の組へ'); X.setVirt(d.uri.toString(),new Set([1])); ok(g()==='0:2-5','見せかけの表の行は塗らない',g()); E.selections=[S(0,2,0,2)]; ok(g()==='','選択が無ければ塗らない'); }
  { // v5.1.1499: 最後のセルの案内
    const d=mkdoc(['前','| 名 | 数 |','| --- | ---: |','| あ | 1 |','| い | 2 |','','後']), st0=stub.window.state; stub.window.state={focused:true};
    const at=(l,c)=>{const p=new stub.Position(l,c);return X.meosRowHintWant({document:d,selections:[1],selection:{active:p}});}; X.setCI(null);
    ok(at(4,8)===true,'★1499 Raw の表= 最後のセルで案内'); ok(!at(4,2)&&!at(3,8)&&!at(1,8)&&!at(0,0)&&!at(6,0),'ほかのセル・表の外では出さない');
    const E={document:d,selections:[1],selection:{active:new stub.Position(4,8)}}, ci=(line,k)=>{X.setCI({uri:d.uri.toString(),line,k,c:[4,4],res:false,cmd:''});const r=X.meosRowHintWant(E);X.setCI(null);return r;};
    ok(ci(4,1)===true&&!ci(4,0)&&!ci(3,1),'青い枠= 最後のセルだけ'); stub.window.state={focused:false}; ok(!at(4,8),'ほかのアプリへ移ったら出さない'); stub.window.state=st0;
-   const hs=fs.readFileSync(path.join(SRC,'helper','meos-helper.js'),'utf8'), src=hs.match(/const gateHintAt = [^\n]*/)[0], f=new Function('DO_LX','DO_LG',src+'\nreturn gateHintAt;')(6,44), sf={origin:{x:0,y:0},size:{width:1000,height:700}};
-   const c1=f({x:500,y:698},sf,200,null), c2=f({x:5,y:698},sf,200,null), c3=f({x:960,y:698},sf,200,640); ok(c1.x===428&&c1.top===694&&c2.x===4&&c3.x===796&&c3.top===636,'係= 札のロゴの真下・画面からはみ出さない・M が出ていればその下',[c1,c2,c3]); }
+   const hs=fs.readFileSync(path.join(SRC,'helper','meos-helper.js'),'utf8'), src=hs.match(/const gateHintAt = [^\n]*/)[0], f=new Function('DO_LX','DO_LG','logoW',src+'\nreturn gateHintAt;')(6,44,20), sf={origin:{x:0,y:0},size:{width:1000,height:700}};
+   const c1=f({x:500,y:698},sf,200,null), c2=f({x:5,y:698},sf,200,null), c3=f({x:960,y:698},sf,200,640); const al=new Function(hs.match(/const gateHintAlpha = [^\n]*/)[0]+'\nreturn gateHintAlpha;')(); let bl=0; for(let m=0,o=1;m<4000;m+=100){const v=al(m); if(v<1&&o===1)bl++; o=v;} ok(bl===3&&al(1600)===1,'★1500 3回点滅して止まる',bl);
+   ok(c1.x===518&&c1.top===694&&c2.x===23&&c3.x===796&&c3.top===636,'係= 左端を札のロゴの左端に・画面からはみ出さない・M が出ていればその下',[c1,c2,c3]); }
  console.log(ng?('NG '+ng+' 件'):'全項目 PASS'); process.exit(ng?1:0);
 })();

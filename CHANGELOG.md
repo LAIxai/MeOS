@@ -4,6 +4,11 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1500 (2026-12-21)
+- Changed: selected text on a blue, navy or light blue background is now orange with black letters, because the blue selection was hard to tell from the background.
+- Changed (menu bar, macOS): the hint under the menu bar now starts at the left edge of the MeOS item, has the mGATE logo at its left end, is pastel green, and blinks three times when it appears.
+- New (menu bar, macOS): warnings use the same place in red. The first one is "A cell holds one line — undone".
+
 ### v5.1.1499 (2026-12-21)
 - New: while you are in the last cell of a table, a hint tells you that Tab or Cmd+→ (Ctrl+→ on Windows and Linux) adds a new row. On a Mac with the MeOS menu bar item, it hangs under the menu bar; otherwise it is shown in the status bar at the bottom of the window. It disappears when you leave the cell.
 
