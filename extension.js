@@ -9385,10 +9385,9 @@ function meosCellInFix(raw, res, a, b, text, back) { const V = meosCellInView(ra
   const cut = (lo, hi) => { const x = Math.max(lo, Math.min(hi, a)), y = Math.max(x, Math.min(hi, b)); return [raw.slice(lo, x), raw.slice(y, hi)]; };
   const P = cut(0, bl), Q = cut(c0, c1), S = cut(aRaw, raw.length), at = bl && a <= bl ? 0 : (a > c1 && !noA ? 2 : 1), B = P[0] + (at === 0 ? t : '') + P[1], C = Q[0] + (at === 1 ? t : '') + Q[1], gap = raw.slice(c1 + 3, aRaw), head = B + '<!--' + C + '-->' + gap;
   return { raw: head + S[0] + (at === 2 ? t : '') + S[1], off: at === 0 ? P[0].length + t.length : (at === 1 ? B.length + 4 + Q[0].length + t.length : head.length + S[0].length + t.length) }; }
-// 抜ける時= 書いてある字を命令として読む。向きは → ← ↓ ↑ のほか < > ^ v も・2つ在れば後の方・無ければよく使う向き。読めなければ、ただの字に
-const MEOS_CELL_ARW = { '<': '←', '＜': '←', '>': '→', '＞': '→', '^': '↑', '＾': '↑', v: '↓', V: '↓', 'ｖ': '↓', 'Ｖ': '↓' };
-function meosCellInParse(C, was) { const m = /^\s*(\u{1F91D}|Σ|∑|Π|∏|\u2716\uFE0F?|×|[xX*])\s*((?:(?:[→←↓↑<>^＜＞＾]|[vVｖＶ](?![A-Za-z]))\s*)*)([\d０-９]*)\s*([dD](?![A-Za-z]))?\s*([\s\S]*)$/u.exec(String(C || '').replace(/<>/g, '<')); if (!m) return null;
-  const ar = Array.from(m[2].replace(/\s/g, '')).map(c => MEOS_CELL_ARW[c] || c), mg = m[1] === '\u{1F91D}', w = MEOS_CELL_CMD_RE.exec(was || ''); if (!ar.length && (/[xX*]/.test(m[1]) || (m[5] && !m[3]))) return null;
+// 抜ける時= 書いてある字を命令として読む。向きは → ← ↓ ↑ だけ(★v5.1.1523 俊克 12.22: < > ^ v は廃止)・2つ在れば後の方・無ければよく使う向き。読めなければ、ただの字に
+function meosCellInParse(C, was) { const m = /^\s*(\u{1F91D}|Σ|∑|Π|∏|\u2716\uFE0F?|×|[xX*])\s*((?:[→←↓↑]\s*)*)([\d０-９]*)\s*([dD](?![A-Za-z]))?\s*([\s\S]*)$/u.exec(String(C || '')); if (!m) return null;
+  const ar = Array.from(m[2].replace(/\s/g, '')), mg = m[1] === '\u{1F91D}', w = MEOS_CELL_CMD_RE.exec(was || ''); if (!ar.length && (/[xX*]/.test(m[1]) || (m[5] && !m[3]))) return null;
   let n = m[3].replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/^0+/, ''), d = ar.length ? ar[ar.length - 1] : (mg ? '→' : (/[Σ∑]/.test(m[1]) ? '↑' : '←')); if (!n && ar.length > 1 && w) n = w[4]; if (mg) { const wd = w && w[2] === m[1] ? w[3].trim() : ''; if (!/[→↓]/.test(d)) d = /[→↓]/.test(wd) ? wd : '→'; if (!n) n = w && w[2] === m[1] && w[4] ? w[4] : '2'; }
   return { mg, n, cmd: mg && n === '1' ? '' : '<!--' + (mg ? m[1] : meosCalcNormalize(/[xX*]/.test(m[1]) ? '×' : m[1])) + d + n + (m[4] && !mg ? 'd' : '') + '-->', rest: m[5].trim() }; }
 function meosCellInFinish(raw, ci, maxOf) { if (raw === ci.raw0) return raw; const lim = (t) => { const m = MEOS_CELL_CMD_RE.exec(t); return m && m[2] === '\u{1F91D}' ? maxOf(m[3].trim()) : 0; };

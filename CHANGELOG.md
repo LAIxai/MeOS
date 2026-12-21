@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1523 (2026-12-22)
+- Removed (tables, WYSIWYW): `<` `>` `^` `v` are no longer read as arrows in calculations and merges either. Use ← → ↑ ↓ everywhere: `Σ↑`, `✖←2`, `🤝→2`.
+
 ### v5.1.1522 (2026-12-22)
 - Changed (tables, WYSIWYW): each arrow of `ins` takes its own number, so one line grows the table in every direction: `ins←1→2↑3↓1`. An arrow without a number means 1.
 - Removed: `<` `>` `v` `^` are no longer read as arrows after `ins`. Use ← → ↓ ↑.
