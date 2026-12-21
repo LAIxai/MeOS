@@ -4,6 +4,11 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1514 (2026-12-21)
+- New: **🤝 / × / Σ** stand side by side next to the table button in Format Me. × puts `✖←2` into the cell at the cursor (the 2 cells to its left multiplied), Σ puts `Σ↑` (the total of the numbers above). Click × again for 3, 4… cells. Cmd+Click takes one away, as on 🤝; at 1, or on a Σ without a number, the calculation goes.
+- New: the direction of a calculation or a merge can be changed inside the cell. Type `<` `>` `^` `v` (or an arrow) while you edit the cell in WYSIWYW: `Σ↑` becomes `Σ←`. The number stays. A merge takes → and ↓ only.
+- Fixed: using a table button of Me Dock while editing a cell could slip the ▦ toolbar line in above the table, so that the wrong row was opened for editing afterwards.
+
 ### v5.1.1513 (2026-12-21)
 - Changed (Shed Me): the 🚦 that marks your last place in the removed membrane goes with it. The 🚦 of a child membrane, of the brain bands, of a puzzle membrane or of the diary stays.
 
