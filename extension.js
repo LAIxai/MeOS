@@ -8072,7 +8072,7 @@ function meosSigInLocked(doc, L) { try { for (const p of collectPairs(doc, { exc
 // ★v5.1.1361(俊克 12.15 am09:16「🚦も二点鎖線や膜の内側には立てない…開始膜と閉じ膜に立てる時は、外側に立てる」):
 //   層の膜(▼の上/▲の下に停止線がある膜)だけ。🚦は L のすぐ下に書くので、書く所が ▼〜内側の線 / 内側の線〜▲ の壁になる時は、膜の外へ移す。
 //   ▼の側= 外側の線の束(-.- と棚の点線)の上 / ▲の側= ▲の FC と外側の線の束の下。返すのは「この行のすぐ下に書く」行
-function meosSigOutsideWall(doc, L) { try { const N = doc.lineCount, ed = (i) => i >= 0 && i < N ? meosMemEdgeAt(doc.lineAt(i).text, false) : 0, rule = (i) => i >= 0 && i < N && meosShelfIsRule(doc, i), fc = (i) => i >= 0 && i < N && /^\s*<!--\s*Mew!FC\b/.test(doc.lineAt(i).text);
+function meosSigOutsideWall(doc, L) { try { const N = doc.lineCount, ed = (i) => i >= 0 && i < N ? meosMemEdgeAt(doc.lineAt(i).text, false) : 0, rule = (i) => i >= 0 && i < N && meosShelfIsRule(doc, i), fc = (i) => i >= 0 && i < N && meosUnderMemRow(doc.lineAt(i).text);
     let o = -1, c = -1;
     { let j = L; while (fc(j)) j--; if (ed(j) === 1) o = j; }   /* ▼(とその FC)のすぐ下= 壁。内側の線 -..- のすぐ下は中身の頭= 立ててよい */
     if (o < 0) { if (ed(L) === -1) c = L; else if (ed(L + 1) === -1) c = L + 1; }
@@ -8086,7 +8086,7 @@ function meosSigOutsideWall(doc, L) { try { const N = doc.lineCount, ed = (i) =>
 //   日記線膜= 外側 二重実線 === / 内側 -.-・通常膜= 外側 --- / 内側 -..- → 外側はどちらも実線の仲間。前の形(外側 -.-)は、その膜を層の形にする時に --- へ替える
 const MEOS_LAYER_OUT = '<!-- Mew!UFC --- -->', MEOS_LAYER_IN = '<!-- Mew!UFC -..- -->', MEOS_LAYER_SEAL = '<!-- Mew!UFC === -->';
 function meosMembraneLayerEdits(doc, line, keys) { const prs = collectPairs(doc, { excludeIndex: false }).filter(p => p.end > p.start && p.start <= line && line <= p.end).sort((a, b) => (a.end - a.start) - (b.end - b.start)), p = prs[0]; if (!p) return null;
-  const N = doc.lineCount, T = (i) => i >= 0 && i < N ? doc.lineAt(i).text : '', fc = (i) => /^\s*<!--\s*Mew!FC\b/.test(T(i)), kd = (i) => meosShelfIsRule(doc, i) ? meosStopKindOf(T(i)) : -1, ind = (T(p.start).match(/^\s*/) || [''])[0];
+  const N = doc.lineCount, T = (i) => i >= 0 && i < N ? doc.lineAt(i).text : '', fc = (i) => meosUnderMemRow(T(i)), kd = (i) => meosShelfIsRule(doc, i) ? meosStopKindOf(T(i)) : -1, ind = (T(p.start).match(/^\s*/) || [''])[0];
   const sealed = (p.end - p.start === 2 && T(p.start + 1).indexOf(_MEOS_ENC_PREFIX) >= 0) || !!(keys && keys.has(p.id));
   let oa = p.start + 1; while (oa < p.end && fc(oa)) oa++; let ca = p.end + 1; while (ca < N && fc(ca)) ca++;
   const out = sealed ? MEOS_LAYER_SEAL : MEOS_LAYER_OUT, outK = sealed ? 1 : 0, ins = [];
@@ -8942,14 +8942,19 @@ function meosHippoTarget(doc) { try { const r = meosHippoRange(doc); if (!r) ret
 //   月の境(二点鎖線2本)は今まで通り棚になる= 隣も二点鎖線なら除かない
 function meosIsTwoDotRule(doc, i) { try { return i >= 0 && i < doc.lineCount && meosShelfIsRule(doc, i) && meosStopKindOf(doc.lineAt(i).text) === 3; } catch (_) { return false; } }
 function meosNoShelfLine(doc, i) { return meosIsTwoDotRule(doc, i) && !meosIsTwoDotRule(doc, i - 1) && !meosIsTwoDotRule(doc, i + 1); }
+// ★★v5.1.1510(俊克 12.21 pm05:43「なぜ、閉じ膜の方は分銅を中に入れていたのかな。デバッグ漏れかな?」= 漏れ): ▲と外側の線の間に在ってよい行= 指定の FC・バッジ・⏰。
+//   1488 は FC だけを飛ばしていた→ ⏰を付けるとバッジが UFC になり、下の線を膜の線と見分けられず、分銅が内側の線へ下りた。同じ見分けの6か所をここへまとめる。
+//   ⏰は線の下にも在る(書く口が線まで越えて足す)= meosPastClocks は飛んで着く時にそれを越える(⏰の行に着くと Raw になる)
+function meosUnderMemRow(t) { return /^\s*<!--\s*Mew!(?:FC\b|UFC\s+(?:mCN\b|\u23f0))/.test(t || ''); }
+function meosPastClocks(L, k) { let q = k; while (q >= 0 && q < L.length && /^\s*<!--\s*Mew!U?FC\s+\u23f0/.test(L[q])) q++; return q < L.length ? q : k; }
 // ★v5.1.1488(俊克 12.20 pm05:03 1487 改良2「分銅とコピーボタンは内側の線に出していた→ 折り畳んだ時のためにも外側の膜線に・どこでもツールバーはさらに外側に」):
 //   外側の線= ▼のすぐ上(1)/▲のすぐ下(FC は飛ばす)(-1)の、1本だけの実線・二重実線・一点鎖線。棚の線には数えない= 棚は外側に点線2本。隣も点線でない線なら常設の棚(月/年の境も)なので今まで通り
 function meosMemOuterAt(doc, i) { try { if (i < 0 || i >= doc.lineCount || !meosShelfIsRule(doc, i)) return 0; const k = meosStopKindOf(doc.lineAt(i).text); if (k > 2) return 0;
     const E = (j) => j >= 0 && j < doc.lineCount ? meosMemEdgeAt(doc.lineAt(j).text, false) : 0, solid = (j) => meosShelfIsRule(doc, j) && !meosShelfIsFaintDot(doc, j); let r = 0;
-    if (E(i + 1) === 1) r = solid(i - 1) ? 0 : 1; else { let j = i - 1; while (j >= 0 && /^\s*<!--\s*Mew!FC\b/.test(doc.lineAt(j).text) && !meosTblMark(doc.lineAt(j).text)) j--; if (E(j) === -1) r = solid(i + 1) ? 0 : -1; }
+    if (E(i + 1) === 1) r = solid(i - 1) ? 0 : 1; else { let j = i - 1; while (j >= 0 && meosUnderMemRow(doc.lineAt(j).text) && !meosTblMark(doc.lineAt(j).text)) j--; if (E(j) === -1) r = solid(i + 1) ? 0 : -1; }
     if (!r || meosRule3Member(doc, i) || meosOrganBandMember(doc, i) || meosFenceLines(doc).has(i)) return 0; return r; } catch (_) { return 0; } }
 // 膜の端の行 e(▼/▲)の外側の線(無ければ -1)。▲の外側の線が次の膜の▼の外側も兼ねる時は、次の膜の物= -1
-function meosMemOuterOf(doc, e, kind) { try { if (kind === 1) return meosMemOuterAt(doc, e - 1) === 1 ? e - 1 : -1; let j = e + 1; while (j < doc.lineCount && /^\s*<!--\s*Mew!FC\b/.test(doc.lineAt(j).text)) j++; return meosMemOuterAt(doc, j) === -1 ? j : -1; } catch (_) { return -1; } }
+function meosMemOuterOf(doc, e, kind) { try { if (kind === 1) return meosMemOuterAt(doc, e - 1) === 1 ? e - 1 : -1; let j = e + 1; while (j < doc.lineCount && meosUnderMemRow(doc.lineAt(j).text)) j++; return meosMemOuterAt(doc, j) === -1 ? j : -1; } catch (_) { return -1; } }
 function meosShelfMate(doc, i, j) { return meosShelfIsRule(doc, j) && !meosMemOuterAt(doc, i) && !meosMemOuterAt(doc, j); }   // 棚の相方になる隣の線か
 // 外側の線 i に付ける棚= { at: 差す行, n: 足す本数 }。既に外側に棚が在れば n=0
 function meosOuterShelfAt(doc, i, k) { const u = k === 1, a = u ? i - 1 : i + 1, b = u ? i - 2 : i + 2, d1 = meosShelfIsRule(doc, a), d2 = d1 && meosShelfIsRule(doc, b); return { at: u ? i : i + 1, n: d2 ? 0 : d1 ? 1 : 2 }; }
@@ -26490,7 +26495,7 @@ function meosAccessBadgeEdits(doc) { const out = []; try {
 const MEOS_WEIGHT_W_EM = 2.5, MEOS_WEIGHT_H_EM = 1.6;
 function meosWeightLabel(a) { const np = meosAccessToBadgeNP(a); return np.exp == null ? { base: String(np.n), sup: '' } : { base: '10', sup: String(np.exp) }; }
 function meosWeightAtStop(doc, i, txt) { const k = meosMemOuterAt(doc, i); let e = 0, o = null;   /* ★v5.1.1488(俊克 1487 改良2): 外側の線が在れば外側に・無い膜は今まで通り内側の線に */
-  if (k === 1) o = parseOpenLine(doc.lineAt(i + 1).text); else if (k === -1) { let j = i - 1; while (j > 0 && /^\s*<!--\s*Mew!FC\b/.test(doc.lineAt(j).text)) j--; o = parseCloseLine(doc.lineAt(j).text); }
+  if (k === 1) o = parseOpenLine(doc.lineAt(i + 1).text); else if (k === -1) { let j = i - 1; while (j > 0 && meosUnderMemRow(doc.lineAt(j).text)) j--; o = parseCloseLine(doc.lineAt(j).text); }
   else { e = meosStopEdgeOf(doc, i); if (!e || meosMemOuterOf(doc, i - e, e) >= 0) return null; o = e === 1 ? parseOpenLine(doc.lineAt(i - 1).text) : parseCloseLine(doc.lineAt(i + 1).text); } if (!o || !o.id || isMetaMembraneId(o.id)) return null;
   const a = Number(getMeAccessMap(doc)[String(o.id).trim()]) || 0; return a > 0 ? meosWeightLabel(a) : null; }
 const _meosWeightSvg = new Map();
@@ -34396,7 +34401,7 @@ async function renameMeWithName(nameInput, colorCode = undefined) {
 // ★v5.1.1509(俊克 12.21 pm05:18 改良2「Shed Me で膜を消す時は、前後の膜線も消そうよ。従来は、膜線がなかったからね」): その膜の膜線の行= 外側(実線/二重実線/一点鎖線)と内側(二点鎖線・前の版の実線)。
 //   残す= 隣の膜の外側も兼ねる線・子の膜の外側の線・日記の帯や月/年の境の線・2本並びの棚の線
 function meosMemLinesOf(doc, pair, shellEnd) { const out = []; try {
-    const N = doc.lineCount, T = (i) => i >= 0 && i < N ? doc.lineAt(i).text : '', E = (i) => i >= 0 && i < N ? meosMemEdgeAt(T(i), false) : 0, fc = (i) => /^\s*<!--\s*Mew!U?FC\b/.test(T(i)) && !meosShelfIsRule(doc, i) && !meosTblMark(T(i));
+    const N = doc.lineCount, T = (i) => i >= 0 && i < N ? doc.lineAt(i).text : '', E = (i) => i >= 0 && i < N ? meosMemEdgeAt(T(i), false) : 0, fc = (i) => meosUnderMemRow(T(i)) && !meosTblMark(T(i));
     const kd = (i) => i >= 0 && i < N && meosShelfIsRule(doc, i) && !meosRule3Member(doc, i) && !meosOrganBandMember(doc, i) && !meosFenceLines(doc).has(i) ? meosStopKindOf(T(i)) : -1, outK = (i) => { const k = kd(i); return k >= 0 && k <= 2; };
     const upEnd = (i) => { while (fc(i)) i--; return E(i) === -1; };   // i から上へ(指定行は飛ばす)= 閉じ膜か
     { const o = pair.start - 1; if (outK(o) && !upEnd(o - 1) && !(outK(o - 1) && !upEnd(o - 2))) out.push(o); }
@@ -45056,8 +45061,8 @@ function meosMembraneRuleTarget(doc, cur, down, ed) {
     { const e = fence.has(i) ? 0 : meosMemEdgeAt(L[i], false), nx = i + dir;
       if (e === dir && nx >= 0 && nx < L.length && !fence.has(nx) && MEOS_RULE_LINE_RE.test(L[nx]) && !(ed && meosRuleHidden(ed, nx))) {
         // ★v5.1.1365: 層の膜(外側に一点鎖線)は、手前も向こうも「外側の線の束(と▲のバッジ FC)の外」で止まる(バッジの行や線の上に着かない)
-        const _isFc = (x) => /^\s*<!--\s*Mew!FC\b/.test(L[x] || ''), _isR = (x) => x >= 0 && x < L.length && !fence.has(x) && MEOS_RULE_LINE_RE.test(L[x]);
-        const _out = (from, d) => { let x = from; if (d > 0) while (x < L.length && _isFc(x)) x++; if (!(_isR(x) && (meosStopKindOf(L[x]) === 2 || meosStopKindOf(L[x]) === 0))) return -2;   /* v5.1.1432: 外側= --- (前の形の -.- も) */ while (_isR(x)) x += d; return x; };
+        const _isFc = (x) => meosUnderMemRow(L[x]), _isR = (x) => x >= 0 && x < L.length && !fence.has(x) && MEOS_RULE_LINE_RE.test(L[x]);
+        const _out = (from, d) => { let x = from; if (d > 0) while (x < L.length && _isFc(x)) x++; if (!(_isR(x) && (meosStopKindOf(L[x]) === 2 || meosStopKindOf(L[x]) === 0))) return -2;   /* v5.1.1432: 外側= --- (前の形の -.- も) */ while (_isR(x)) x += d; return d > 0 ? meosPastClocks(L, x) : x; };
         let to = i - dir, _lay = false; { const o = _out(i - dir, -dir); if (o !== -2) { to = o; _lay = meosStopKindOf(L[nx]) === 3; } }   /* ↑で▲に来た時の手前= ▲の下の FC と線の束の下 */
         if (to >= 0 && to < L.length && beyond(to) && !meosMemEdgeAt(L[to], fence.has(to))) return to;
         // ★v5.1.1366(俊克 1365 改良1「膜の外から Cmd ジャンプで膜の中に入ろうよ。膜に入らないのは Opt ジャンプだよ」): 層の膜は、外の線の束の外で1度止まった後、中へ入る= 内側の線(-..-)の向こうの行
@@ -45069,8 +45074,8 @@ function meosMembraneRuleTarget(doc, cur, down, ed) {
     //   層の膜の内側の線(-..-)の手前に居て、その先が膜の行(↓は▲・↑は▼)= 中から出る時は、膜の行・▲のバッジ FC・外側の線の束(-.- と棚の点線)を飛び越え、その外の行へ
     if (!fence.has(i) && MEOS_RULE_LINE_RE.test(L[i]) && meosStopKindOf(L[i]) === 3 && !beyond(i - dir)) { const nx = i + dir;
       if (nx >= 0 && nx < L.length && !fence.has(nx) && meosMemEdgeAt(L[nx], false) === -dir) { let k = nx + dir;
-        if (down) while (k < L.length && /^\s*<!--\s*Mew!FC\b/.test(L[k])) k++;
-        if (k >= 0 && k < L.length && MEOS_RULE_LINE_RE.test(L[k])) { while (k >= 0 && k < L.length && MEOS_RULE_LINE_RE.test(L[k]) && !fence.has(k)) k += dir;
+        if (down) while (k < L.length && meosUnderMemRow(L[k])) k++;
+        if (k >= 0 && k < L.length && MEOS_RULE_LINE_RE.test(L[k])) { while (k >= 0 && k < L.length && MEOS_RULE_LINE_RE.test(L[k]) && !fence.has(k)) k += dir; if (down) k = meosPastClocks(L, k);
           if (k >= 0 && k < L.length && !meosMemEdgeAt(L[k], fence.has(k))) return k; } } }
     // ★v5.1.1482(俊克 12.20 改良5「cmdジャンプで一時停止しようよ。一応は、線なんだからね」): 表膜の線も止まる= 線の手前(↓は上の行の末尾・↑は下の行の頭)。表の下の FC の行は飛ばして表の行へ
     const _tblM = !fence.has(i) && meosTblMark(L[i]) && meosTblJumpStop(doc, i, ed);   // ★v5.1.1483: 非表示(畳んだ線)でも止まる

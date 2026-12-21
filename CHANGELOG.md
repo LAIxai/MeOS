@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1510 (2026-12-21)
+- Fixed (membrane lines): in a membrane with a clock, the stop line below ▲ was not recognised as its outer line, so the weight badge sat on the inner line. It is now on the outer line, as at the top, and stays visible when the membrane is folded. The same mix-up is fixed for 🚦 placement, Cmd+↓ out of the membrane, and MEW, which could add a second line there.
+
 ### v5.1.1509 (2026-12-21)
 - New (clocks): a boxed ⧉ on every clock line, just left of the ×, also in the ⏰ timer database and on 🔐 lines. One click copies the line; on a line that belongs to a ⛓️ range it copies the whole range. The copied lines show a green ✓ for a moment. A clock without a start time of its own is copied as a waiting clock, so it starts from the beginning when you press ▶️; a clock with a start time is copied as written.
 - Changed (Shed Me): removing a membrane also removes its stop lines, outside and inside. Lines shared with a neighbouring membrane, lines of a child membrane, and diary, month or year borders stay. One Cmd+Z brings everything back.

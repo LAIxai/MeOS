@@ -3,7 +3,7 @@ const fs = require('fs'), path = require('path'), Module = require('module'), SR
 const H = fs.readFileSync(path.join(SRC, 'check_fcpair.js'), 'utf8'), stub = eval('(' + H.slice(H.indexOf('const stub = {'), H.indexOf('const origLoad')).replace(/^const stub = /, '').trim().replace(/;$/, '') + ')');
 const o = Module._load; Module._load = function (r) { if (r === 'vscode') return stub; return o.apply(this, arguments); };
 const T = path.join(require('os').tmpdir(), 'clkdel_' + process.pid + '.js');
-fs.writeFileSync(T, fs.readFileSync(path.join(SRC, 'extension.js'), 'utf8') + '\nmodule.exports.__t={meosClockDelSpot,meosClockFcParse,meosClockFcScan,meosClockLineHints,meosClockCopySpot,meosClockCopyRange,meosClockCopyLineText,meosMemLinesOf};\n');
+fs.writeFileSync(T, fs.readFileSync(path.join(SRC, 'extension.js'), 'utf8') + '\nmodule.exports.__t={meosClockDelSpot,meosClockFcParse,meosClockFcScan,meosClockLineHints,meosClockCopySpot,meosClockCopyRange,meosClockCopyLineText,meosMemLinesOf,meosMemOuterAt,meosMemOuterOf,meosMembraneLayerEdits,meosSigOutsideWall,meosMembraneRuleTarget};\n');
 let X; try { X = require(T).__t; } finally { try { fs.unlinkSync(T); } catch (_) { } }
 let ng = 0; const ok = (c, l, g) => { console.log((c ? '  ok  ' : ' NG   ') + l + (c ? '' : '   <- ' + JSON.stringify(g))); if (!c) ng++; };
 let n = 0; const D = (...clk) => { const L = ['# x', '<!-- {▼mCN=aaa_20261221 // a (⊕0+0)} -->', '本文', '<!-- {▲mCN=aaa_20261221} -->', ...clk, 'おわり'], u = 'file:///c' + (++n) + '.md';
@@ -43,5 +43,12 @@ eq(CP(D(A), 4), [A], '✓ も起点があればそのまま');
   M([o, op('p'), z, o, op('a'), z, '本文', z, cl('a'), bg, o, z, cl('p'), bg, o, 'y'], 'a', [3, 5, 7, 10], '子の膜を脱がす= 親の線は残る');
   M([o, op('p'), z, o, op('a'), z, '本文', z, cl('a'), bg, o, z, cl('p'), bg, o, 'y'], 'p', [0, 2, 11, 14], '親の膜を脱がす= 子の線は残る');
   M([o, op('p'), o, op('a'), z, '本文', z, cl('a'), bg, o, cl('p'), bg, o, 'y'], 'p', [0, 12], '親に内側の線が無い= 子の外側の線は残る');
+  // v5.1.1510: ⏰を付けた膜(バッジが UFC)でも下の外側の線を見分ける
+  for (const [nm, b, tail] of [['FC', bg, []], ['UFC+⏰は線の下', ub, [B]]]) { const L0 = ['x', '', o, op('a'), z, '本文', z, cl('a'), b, o, ...tail, '', 'y'], d = DL(L0);
+    ok(X.meosMemOuterAt(d, 9) === -1 && X.meosMemOuterOf(d, 7, -1) === 9 && X.meosMemOuterAt(d, 2) === 1, nm + '= 外側の線', [X.meosMemOuterAt(d, 9), X.meosMemOuterOf(d, 7, -1)]);
+    const r = X.meosMembraneLayerEdits(d, 5, null); ok(r && r.ins.length === 0, nm + '= 層の形へ= 足す線は無い', r && r.ins);
+    const j = X.meosMembraneRuleTarget(d, 5, true); ok(j === 10 + tail.length, nm + '= 中から Cmd+↓ で膜と⏰の外の行へ', j); }
+  { const L1 = ['x', o, op('a'), z, '本文', z, cl('a'), ub, B, o, 'y']; ok(X.meosMemOuterAt(DL(L1), 9) === -1, '⏰の下の線も外側'); }
+
 }
 console.log(ng ? 'NG ' + ng : '全項目 PASS'); process.exit(ng ? 1 : 0);
