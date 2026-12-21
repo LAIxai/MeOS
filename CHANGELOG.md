@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1505 (2026-12-21)
+- Changed (menu bar, macOS): the red message of a 🚨 clock now starts with 🚓, because a red 🚨 could hardly be seen on red. The 🚨 mark on the clock's button, in the panel and in the clock menu is unchanged.
+
 ### v5.1.1504 (2026-12-21)
 - New (clocks): 🚨 marks a clock you must not forget. The 🚢💨 / ⚓ button now cycles 🚢💨 → ⚓ → 🚨. When a 🚨 clock is up you stay where you are, and a red message with 🚨, the clock's own comment, its time and how long ago it was (+25m) hangs under the menu bar until you click it. Click = done; Shift-click = go to the membrane.
 - The message also appears while the editor is closed, and comes back after a restart of the Mac if you have not clicked it. A newer round of the same clock replaces the older one. Without the menu bar helper, an editor notification with "Done" and "Go there" is shown instead.
