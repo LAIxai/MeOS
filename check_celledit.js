@@ -9,7 +9,7 @@ stub.workspace.getConfiguration=()=>({get:(k,d)=>(k in CFG?CFG[k]:d),inspect:(k)
 stub.WorkspaceEdit=class{constructor(){this.edits=[];}replace(u,r,t){this.edits.push({r,t});}insert(u,p,t){this.edits.push({p,t});}delete(u,r){this.edits.push({r,t:''});}};
 const o=Module._load; Module._load=function(r){if(r==='vscode')return stub;return o.apply(this,arguments);};
 const T='/tmp/ce_'+process.pid+'.js';
-fs.writeFileSync(T, fs.readFileSync(path.join(SRC,'extension.js'),'utf8')+'\nmodule.exports.__t={meosFormatTableLines,meosCalcMarker,meosStrWidth,meosCellInView,meosCellInTidy,meosTcwHeadOf,meosTcwCmdZones,meosCellInSpan,meosTcwSpreadX,meosTcwXAt,meosTcwSegStarts,meosTcwRowsOf,meosTcwCellAt,meosFenceWrapColumn,meosTcwCompactLines,meosCellEditDone,meosTcwLayout,meosTcwWidth,setCE:(v)=>{_meosCellEdit=v;},meosCellInEnter,meosCellInCaretXY,meosCellInOffAt,meosCellInHit,meosCellInSpan,meosCellInOpt,meosCellInOnChange,meosCellInMove,getCI:()=>_meosCellIn,setCI:(v)=>{_meosCellIn=v;},meosCellVMergeHead,meosCellClickAt,meosCellInOnSel,setVirt:(u,s)=>{_meosTcwVirtual.set(u,s);},setWys:(v)=>{_meosWys=v;},getHold:()=>_meosTcwHold,meosTcwPipeSpacers,meosRowPipePositions,meosCellInPad};\n');
+fs.writeFileSync(T, fs.readFileSync(path.join(SRC,'extension.js'),'utf8')+'\nmodule.exports.__t={meosFormatTableLines,meosCalcBake,meosTcwSepCol,setAuto:(v)=>{_tableAutoCalcCache=v;},meosCalcMarker,meosStrWidth,meosCellInView,meosCellInTidy,meosTcwHeadOf,meosTcwCmdZones,meosCellInSpan,meosTcwSpreadX,meosTcwXAt,meosTcwSegStarts,meosTcwRowsOf,meosTcwCellAt,meosFenceWrapColumn,meosTcwCompactLines,meosCellEditDone,meosTcwLayout,meosTcwWidth,setCE:(v)=>{_meosCellEdit=v;},meosCellInEnter,meosCellInCaretXY,meosCellInOffAt,meosCellInHit,meosCellInSpan,meosCellInOpt,meosCellInOnChange,meosCellInMove,getCI:()=>_meosCellIn,setCI:(v)=>{_meosCellIn=v;},meosCellVMergeHead,meosCellClickAt,meosCellInOnSel,setVirt:(u,s)=>{_meosTcwVirtual.set(u,s);},setWys:(v)=>{_meosWys=v;},getHold:()=>_meosTcwHold,meosTcwPipeSpacers,meosRowPipePositions,meosCellInPad};\n');
 const X=require(T).__t; fs.unlinkSync(T);
 let ng=0;const ok=(b,m,x)=>{console.log((b?'  ok  ':' NG   ')+m);if(!b){ng++;if(x!==undefined)console.log(x);}};
 function mkdoc(lines){const cur=lines.slice();return {cur,uri:{toString:()=>'file:///ce.md',fsPath:'/ce.md',scheme:'file'},languageId:'markdown',get lineCount(){return cur.length;},lineAt:(n)=>({text:cur[n],range:new stub.Range(n,0,n,cur[n].length)}),getText:()=>cur.join('\n')};}
@@ -27,7 +27,7 @@ function mkdoc(lines){const cur=lines.slice();return {cur,uri:{toString:()=>'fil
  for (let i=0;i<cl.length;i++){ if(i===1)continue; let XX=1;
    for (let k=0;k<L.c.length;k++){ const xm=XX+Math.floor(L.c[k]/2), at=atX(cl[i],xm), c=X.meosTcwCellAt(doc,i,at); ok(c&&c.j===k,'行'+(i+1)+' 見せかけの列'+(k+1)+'(x='+xm+')を押す→ セル'+(c?c.j+1:'?')+' 「'+(c?c.shown.slice(0,8):'')+'」'); XX+=L.c[k]+3; } }
  const ch=X.meosTcwCellAt(doc,0,3); ok(ch&&ch.head&&ch.shown==='名前','見出しのセル= 見出しと分かる・字は「名前」',ch&&ch.shown);
- ok(X.meosTcwCellAt(doc,1,2)===null,'区切りの行は吹き出しを出さない');
+ { const c=X.meosTcwCellAt(doc,1,2); ok(c&&c.line===0&&c.j===0,'★1495 区切りの行(見出しの字の下半分)→ 見出しのセル',c); }
  // ③ 書き戻し
  const c2=X.meosTcwCellAt(doc,2,atX(cl[2],L.c[0]+L.c[1]+7+1)); ok(c2&&c2.shown==='100','値のセル= 100',c2&&c2.shown);
  let applied=null; stub.workspace.applyEdit=async(we)=>{applied=we;const es=we.__edits||we.edits||[];return true;};
@@ -74,7 +74,7 @@ function mkdoc(lines){const cur=lines.slice();return {cur,uri:{toString:()=>'fil
    let edits=[]; const E4={document:md,viewColumn:1,_sel:new stub.Selection(6,0,6,0),get selection(){return this._sel;},set selection(v){this._sel=v;},get selections(){return [this._sel];},visibleRanges:[{start:{line:0}}],revealRange(){},edit(f){f({replace:(r,t)=>edits.push({r,t}),insert:(p,t)=>edits.push({p,t})});return Promise.resolve(true);}};
    stub.window.visibleTextEditors=[E4]; stub.TextEditorSelectionChangeKind=stub.TextEditorSelectionChangeKind||{Keyboard:1,Mouse:2,Command:3}; X.setWys(true); X.setVirt('file:///ce.md',new Set([0,1,2,3,4]));
    const PS=(l,c)=>{const p=new stub.Position(l,c);return new stub.Selection(p,p);}; const back=PS(6,0); E4._sel=PS(1,2); X.meosCellClickAt(E4,1,2,back,false);
-   ok(E4.selection.active.line===6,'区切りの行を押す→ カーソルを表の外へ(Rawにしない)',E4.selection.active);
+   ok(X.getCI()&&X.getCI().line===0,'★1495 区切りの行を押す→ 見出しのセルを開く(Rawにしない)',E4.selection.active); X.setCI(null);
    ok(X.meosCellInEnter(E4,4,0,back),'行5の1列目でその場で直す姿に入る');
    const s2=PS(2,3); E4._sel=s2; X.meosCellInOnSel({kind:stub.TextEditorSelectionChangeKind.Mouse},E4,s2);
    await new Promise(r=>setTimeout(r,30));
@@ -131,5 +131,14 @@ function mkdoc(lines){const cur=lines.slice();return {cur,uri:{toString:()=>'fil
    for (const y of ['×','Π',M]) { const v=X.meosCellInView('<!--'+y+'←2-->360',true); ok(v.text===M+'←2'&&v.toRaw(v.text.length)===('<!--'+y+'←2').length,y+' のセルは ✖️←2 と見せ、末尾は数字の後ろ',[v.text,v.toRaw(v.text.length)]); }
    ok(X.meosCellInTidy('<!--×←3-->360','<!--×←2-->360')==='<!--'+M+'←3-->360','セルを抜ける時も ✖️ に');
    ok(X.meosCalcMarker('3 × 4')===null&&X.meosCalcMarker('<!--×-->')===null,'ふつうの × は計算にしない'); }
+ { // v5.1.1495: 手動計算でも、入れた式の結果を出す
+   const b=['| 品 | 単価 | 個数 | 金額 |','|-|-|-|-|','| りんご | 120 | 3 | <!--✖←2--> |','| みかん | 60 | 5 | <!--✖←2-->999 |','| 合計 | | | <!--Σ↑--> |'];
+   const g=X.meosCalcBake(b,(i,k,has)=>!has); ok(g[2].includes('<!--✖←2-->360 |')&&g[3].includes('-->999 |')&&g[4].includes('<!--Σ↑-->660 |'),'★1495 空の式だけ書く(古い値は手動のまま)・合計は中身を計算し直した 660',g);
+   const h=X.meosCalcBake(b,()=>true); ok(h[3].includes('-->300 |'),'▦= 全部を書き直す',h); ok(X.meosCalcBake(h,()=>true).join()===h.join(),'もう一度でも変わらない');
+   const w=X.meosCalcBake(['| a | b |','|-|-|','| 2 | <!--✖←1-->      |'],()=>true)[2]; ok(w.length==='| 2 | <!--✖←1-->      |'.length,'空白の余りを使う= 行の長さは同じ',w);
+   ok(X.meosCalcBake(['| a |','|-|','| x |'],()=>true)[2]==='| x |','式の無い表は触らない');
+   X.setAuto(false); const T=(L,i,k)=>(L.rows[i].sg[k]||[]).join(''); let L=X.meosTcwLayout(b,50,true); ok(T(L,2,3)==='360'&&T(L,3,3)==='999'&&T(L,4,3)==='660','★1495 手動計算= 空の式は計算して見せ、焼いた値はそのまま',[T(L,2,3),T(L,3,3),T(L,4,3)]);
+   X.setAuto(true); L=X.meosTcwLayout(b,50,true); ok(T(L,3,3)==='300','自動計算= 今の値',T(L,3,3)); X.setAuto(null);
+   const c0=['| 項目 | 内容 | 状態 |','|-|-|-|','| あ | い | う |'], d=mkdoc(c0.concat(['','後'])); const js=[0,1,2,3,4,5,6,7].map(q=>{const c=X.meosTcwCellAt(d,1,q);return c?c.line+':'+c.j:null;}); ok(js.join()==='0:0,0:0,0:0,0:1,0:1,0:2,0:2,0:2','★1495 区切りの行のどこを押しても見出しの列',js); }
  console.log(ng?('NG '+ng+' 件'):'全項目 PASS'); process.exit(ng?1:0);
 })();

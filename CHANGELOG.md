@@ -4,6 +4,15 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1495 (2026-12-21)
+- Fixed: with Auto-calc off, a new calculation in a table cell showed nothing until the table button was pressed. The result now appears as soon as the calculation is added or you leave the cell, and it is written to the file. Results that are already there still change only when you press the table button.
+- Fixed: with Auto-calc off, the table button did not recalculate a table whose cells wrap.
+- Fixed: "Re-calculate all" no longer undoes the wrapped layout of a table.
+- Fixed: in WYSIWYW (👁️✏️), clicking a cell to the right of bold text or inline code could open the next cell.
+- Fixed: in WYSIWYW, clicking the lower half of a header name did nothing. The whole name now opens the header cell.
+- Changed: switching to WYSIWYW with the cursor inside a table draws the table at once and opens the cell you are in. Switching to Raw shows the raw table at once.
+- New: a cell with a calculation has an orange dashed frame.
+
 ### v5.1.1494 (2026-12-20)
 - Changed: the sign for multiplication in a table is now ✖, e.g. `<!--✖←2-->`. You can also type `×`, `x`, `*` or the emoji ✖️; it becomes ✖ when the table is formatted or saved, or when you leave the cell. Tables that already use `Π` keep calculating and are not rewritten; while you edit such a cell it shows ✖.
 

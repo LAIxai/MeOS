@@ -8562,11 +8562,21 @@ function meosWysPaintSoon(ed, ms) { try { if (_meosWysTimer) clearTimeout(_meosW
 // 札(インレイヒント)の口から呼ぶ= 印を出している行だけ
 function meosWysHint(doc, ln) { return null; try { const s = _meosWysShown; if (!s || s.line !== ln || s.uri !== doc.uri.toString()) return null; return { col: s.col, label: '　　', tip: s.eye ? 'Write as you see (👁️) | Click to switch: the cursor line opens as Raw (#️⃣).' : 'Raw on the cursor line (#️⃣) | Click to switch: write as you see (👁️).' }; } catch (_) { return null; } }
 // 押した(選択の知らせ)= 印の桁に落ちたマウスのクリック
+// ★v5.1.1495(俊克 1494 改良3「表の中に居て、WYSIWYWに切り替えても、Raw表示のまま…切替と同時に、WYSIWYWの表示に更新しようよ」): カーソルの在るセルをその場で開く= 表は見たままになり、居場所も変わらない。
+//   逆(Raw へ)は、開いているセルを抜けてカーソルを表の中に残す= 表はすぐ生の字になる
+async function meosWysTableSync(ed) { try { if (!ed || !ed.document || ed.document.languageId !== 'markdown') return; const doc = ed.document, uri = doc.uri.toString();
+    if (!meosWysOn()) { if (_meosCellIn && _meosCellIn.uri === uri) await meosCellInExit(ed, 'keep'); _meosTcwHold = null; return; }
+    if (_meosCellIn || MEOS_RELEASE_PHASE < 3) return; let ln = ed.selection.active.line; const blk = meosTableBlockRange(doc, ln), W = meosFenceWrapColumn(doc); if (!blk || !(W > 0) || meosFenceLines(doc).has(blk.start) || meosModeAtLine(doc, blk.start) === 'raw') return;
+    const lines = []; for (let i = blk.start; i <= blk.end; i++) lines.push(doc.lineAt(i).text); const L = meosTcwLayout(lines, W, true); if (!L || L.rows.some((r, i) => !r.sep && r.h > meosTcwRowsOf(lines[i], W) + (i === L.sep - 1 ? 1 : 0))) return;   // 段の足りない表は▦で詰めるまで Raw のまま(今まで通り)
+    let i = ln - blk.start; const j = meosTcwPipeCell(lines[i], ed.selection.active.character); if (i === L.sep) i--; if (i < 0 || j < 0 || j >= L.c.length) return; const h = meosTcwHeadOf(L, i, j);
+    const t = Math.min(doc.lineCount - 1, meosTblTail(doc, blk.end) + 1), back = new vscode.Selection(t, 0, t, 0); _meosTcwHold = { uri, line: blk.start + h.i, until: Date.now() + 1500 };
+    if (meosCellEditStyle() !== 'inline' || !meosCellInEnter(ed, blk.start + h.i, h.k, back)) ed.selection = back;
+  } catch (e) { meosDbg('[wys] err table ' + (e && e.message)); } }
 function meosWysToggle(ed, ln, alt) {   // v5.1.957: 見たまま⇄Raw の切替(停止線の印とタブ右の札が同じここを呼ぶ) / ★v5.1.958(俊克 957 改良1「普通、全体の切替の為のボタン」): 全体だけ替える(👻の行は行末の専用ボタン)
   const _nm = meosWysNext(alt); meosWysSetMode(_nm); _meosGhostRawOpen = null; meosWysDockGlyph();   // v5.1.1052: 3つ目の 🩻 / v5.1.1053: Me Dock の札も
   meosDbg('[wys] 書き方 → ' + (_nm === 'xray' ? '🩻 X線(隠れた字も1字ずつ)' : _nm === 'wys' ? '👁️ 見たまま' : '#️⃣ Raw') + (alt ? ' (Opt)' : ''));
   try { meosPuzzleBadgeFile(); } catch (_) { }   // v5.1.958: mGATE の絵も替える
-    setTimeout(() => { try { for (const e2 of vscode.window.visibleTextEditors) refresh(e2); } catch (_) { } meosWysPaintSoon(ed, 30); }, 0);
+    setTimeout(async () => { await meosWysTableSync(ed); try { for (const e2 of vscode.window.visibleTextEditors) refresh(e2); } catch (_) { } meosWysPaintSoon(ed, 30); }, 0);
 }
 let _meosWysCtxEye = null, _meosWysCtxXray = null;
 function meosWysCtx(ed) { try { if (!ed || !ed.document || ed.document.languageId !== 'markdown' || ed !== vscode.window.activeTextEditor) return;
@@ -9218,12 +9228,16 @@ function meosTcwSegStarts(text, W) {   // meosTcwRowsOf と同じ折り返しで
 }
 function meosTcwWidth(t) { const fw = (typeof _meosTableCjkW === 'number' && _meosTableCjkW > 1) ? _meosTableCjkW : 1.67; let x = 0; const p = String(t || '');
   for (let i = 0; i < p.length; i++) { const c = p.charCodeAt(i); if (c >= 0xD800 && c <= 0xDBFF) { i++; x += 2; } else x += c === 9 ? 4 : ((meosTcwMonacoFull(c) || c < 32) ? fw : 1); } return x; }
+// ★v5.1.1495(俊克 1494 改良1「11、12行目の項目名の所は、文字の部分をクリックすると選択されない」): 見出しの字は見出しの行と区切りの行の境に描く= 字の下半分は区切りの行の上。区切りの行を押したら、その列の見出しのセルとして扱う
+function meosTcwSepCol(L, t, W, ch) { if (!(L.sep > 0)) return -1; if (meosTcwRowsOf(t, W) === 1) return meosTcwPipeCell(t, ch);
+  const x = meosTcwXAt(t, W, L.rows[L.sep - 1].P, ch).x; let X = 1, k = 0; for (; k < L.c.length - 1; k++) { const nx = X + L.c[k] + 3; if (x < nx - 1) break; X = nx; } return k; }
 function meosTcwCellAt(doc, ln, ch) { try {
   const W = meosFenceWrapColumn(doc); if (!(W > 0)) return null;
   const blk = meosTableBlockRange(doc, ln); if (!blk) return null;
   const lines = []; for (let i = blk.start; i <= blk.end; i++) lines.push(doc.lineAt(i).text);
   const L = meosTcwLayout(lines, W, true); if (!L || !L.c) return null;
-  const i = ln - blk.start, row = L.rows[i]; if (!row || row.sep) return null;
+  const i = ln - blk.start, row = L.rows[i]; if (!row) return null;
+  if (row.sep) { const j = meosTcwSepCol(L, lines[i], W, ch); if (j < 0) return null; const h = meosTcwHeadOf(L, i - 1, j); return meosTcwCellObj(blk, L, blk.start + h.i, lines[h.i], h.k); }
   if (meosTcwRowsOf(lines[i], W) === 1) { const j = meosTcwPipeCell(lines[i], ch); if (j < 0) return null; const h = meosTcwHeadOf(L, i, j); return meosTcwCellObj(blk, L, blk.start + h.i, lines[h.i], h.k); }   // v5.1.1458: 1段の行= 縦線の前に詰め物を入れて見せかけの縦線に揃えてある= 押した字の縦線の番号がそのままセル
   const t = lines[i], x = meosTcwXAt(t, W, row.P, ch).x;   // v5.1.1492
   let X = 1, k = 0; for (; k < L.c.length - 1; k++) { const nx = X + L.c[k] + 3; if (x < nx - 1) break; X = nx; }
@@ -9247,7 +9261,7 @@ function meosTcwHeadOf(L, i, k) { while (i > 0 && L.vc && L.vc[i] && L.vc[i][k])
 function meosTcwPipeCell(t, ch) { const ps = meosRowPipePositions(t); if (ps.length < 2) return -1; let n = 0; for (const p of ps) if (p < ch) n++; return Math.max(0, Math.min(ps.length - 2, n - 1)); }
 // ★v5.1.1458(俊克 1457 改良2「最後の「1」のセルをクリックしたときだけ、短いの部分に青い四角」): 折り返さない短い行は本物の字が左に寄っていて、右のセルを押すと行末に着いた(=隣のセル)。
 //   → 1段の行は、本物の(透明な)字の各縦線の前に詰め物(幅だけの before)を入れ、見せかけの縦線の桁に揃える= 押した所の下に、そのセルの本物の字が来る
-function meosTcwPipeSpacers(t, L, i, ln) { const out = []; try { const P = L.rows[i].P, ps = meosRowPipePositions(t); if (!P || ps.length < 2) return out; let add = 0; const Z = meosTcwCmdZones(t);
+function meosTcwPipeSpacers(t, L, i, ln) { const out = []; try { const P = L.rows[L.rows[i].sep && i > 0 ? i - 1 : i].P, ps = meosRowPipePositions(t); if (!P || ps.length < 2) return out; let add = 0; const Z = meosTcwCmdZones(t);
   for (let j = 0; j < ps.length && j < P.length; j++) {   // v5.1.1493: 結合の行でも縦線の番号= 列(覆われたセルも本文には在る)
     const want = P[j], have = meosTcwWidthV(t, 0, ps[j], Z) + add, d = Math.round((want - have) * 1000) / 1000;
     if (d > 0.01) { out.push({ range: new vscode.Range(ln, ps[j], ln, ps[j]), renderOptions: { before: { contentText: '', textDecoration: 'none; display: inline-block; width: ' + d + 'ch;' } } }); add += d; } } } catch (_) { } return out; }
@@ -9369,8 +9383,9 @@ function meosCellInOffAt(L, i, k, raw, r, x) {   // 見せかけの段 r・桁 x
   for (const ch of Array.from(segs[r] || '')) { const cw = meosStrWidth(ch); if (x < w + cw / 2) break; w += cw; o += ch.length; } return o;
 }
 function meosCellInHit(doc, ci, ln, ch) {   // 押した所(見せかけの絵の上)→ { line, k, off(同じセルの時) }
-  const G = meosCellInLayout(doc, ci); if (!G || ln < G.blk.start || ln > G.blk.end) return null; const { L, lines, blk, W } = G, i = ln - blk.start, row = L.rows[i]; if (!row || row.sep) return null;
+  const G = meosCellInLayout(doc, ci); if (!G || ln < G.blk.start || ln > G.blk.end) return null; const { L, lines, blk, W } = G, i = ln - blk.start, row = L.rows[i]; if (!row) return null;
   const t = lines[i], i0 = ci.line - blk.start, mine = (h) => h.i === i0 && h.k === ci.k, sp = meosCellInSpan(lines[i0], ci.k), V = sp && meosCellInView(sp.raw, ci.res);
+  if (row.sep) { const j = meosTcwSepCol(L, t, W, ch); if (j < 0) return null; const h = meosTcwHeadOf(L, i - 1, j); return mine(h) && sp ? { line: ci.line, k: h.k, off: V.home == null ? sp.raw.length : V.home } : { line: blk.start + h.i, k: h.k }; }   // v5.1.1495: 見出しの字の下半分
   if (meosTcwRowsOf(t, W) === 1) { const j = meosTcwPipeCell(t, ch); if (j < 0) return null; const h = meosTcwHeadOf(L, i, j); if (!mine(h)) return { line: blk.start + h.i, k: h.k }; if (!sp) return null; if (i !== i0) return { line: ci.line, k: h.k, off: V.home == null ? sp.raw.length : V.home }; return { line: ln, k: j, off: V.snap(Math.max(0, Math.min(sp.raw.length, ch - sp.s))) }; }   // v5.1.1458: 1段の行= 縦線の番号(🤝の無い行は縦線の番号=列)
   const { r, x } = meosTcwXAt(t, W, row.P, ch), Rs = meosTcwRowsOf(t, W), Ri = Math.max(row.h, Rs), headOnSep = (i === L.sep - 1) && Rs < Ri, shift = ((i === L.sep - 1) && !headOnSep) ? (Ri + 1 - row.h) / 2 : 0;
   let X = 1, k = 0; for (; k < L.c.length - 1; k++) { const nx = X + L.c[k] + 3; if (x < nx - 1) break; X = nx; }
@@ -9397,7 +9412,7 @@ async function meosCellInExit(ed, how, then) { const ci = _meosCellIn; if (!ci) 
     if (how === 'restore' && ci.prev) ed.selection = ci.prev;   // 先にカーソルを表の外へ(表は見せかけのまま)・selection を置くだけ= スクロールしない
     const blk = ci.line < doc.lineCount ? meosTableBlockRange(doc, ci.line) : null, W = meosFenceWrapColumn(doc);
     if (blk && W > 0) { const lines = [], was = []; for (let i = blk.start; i <= blk.end; i++) { lines.push(doc.lineAt(i).text); was.push(doc.lineAt(i).text); }
-      if (ci.cmd) { const i = ci.line - blk.start, sp = meosCellInSpan(lines[i], ci.k); const down = ci.sig.indexOf('↓') >= 0 || ci.sig.indexOf('↑') >= 0, max = ci.sig.indexOf('\u{1F91D}') < 0 ? 0 : Math.max(2, ci.sig.indexOf('↑') >= 0 ? i + 1 : (down ? lines.length - i : ci.c.length - ci.k)); if (sp) lines[i] = lines[i].slice(0, sp.s) + meosCellInTidy(sp.raw, ci.cmd, max) + lines[i].slice(sp.s + sp.raw.length); }   // v5.1.1493
+      if (ci.cmd) { const i = ci.line - blk.start, sp = meosCellInSpan(lines[i], ci.k); const down = ci.sig.indexOf('↓') >= 0 || ci.sig.indexOf('↑') >= 0, max = ci.sig.indexOf('\u{1F91D}') < 0 ? 0 : Math.max(2, ci.sig.indexOf('↑') >= 0 ? i + 1 : (down ? lines.length - i : ci.c.length - ci.k)); if (sp) lines[i] = lines[i].slice(0, sp.s) + meosCellInTidy(sp.raw, ci.cmd, max) + lines[i].slice(sp.s + sp.raw.length); { const bk = meosCalcBake(lines, (r, k, has) => !has || (r === i && k === ci.k)); for (let q = 0; q < bk.length; q++) lines[q] = bk[q]; } }   // v5.1.1493 / v5.1.1495: 式のセルを抜ける時は、手動計算でもそのセルを計算して書く(表計算ソフトで式を入れた時と同じ)
       const indent = (lines[0].match(/^\s*/) || [''])[0]; let cl = null; try { cl = meosTcwCompactLines(lines.map(l => l.trim()), W); } catch (_) { }
       { const out = cl ? cl.map(l => indent + l) : meosTableTrimWide(lines, W); if (out.join('\n') !== was.join('\n')) { _meosCellInBusy = true; try { const R = new vscode.Range(blk.start, 0, blk.end, doc.lineAt(blk.end).text.length), T = out.join('\n'); let done = false; try { done = await ed.edit(eb => eb.replace(R, T), { undoStopBefore: false, undoStopAfter: true }); } catch (_) { }   // v5.1.1493: 詰め直しは打鍵と同じ1つの取り消しに(Cmd+Z で詰め直す前の乱れた表に止まらない)
         if (!done) { const we = new vscode.WorkspaceEdit(); we.replace(doc.uri, R, T); await vscode.workspace.applyEdit(we); } } finally { _meosCellInBusy = false; } } } }
@@ -43608,6 +43623,14 @@ function meosCalcResolver(rows, sepIdx) {
   return cellVal;
 }
 // 計算セルの表示文字列(空=計算結果なし)。rows/sepIdx が要る(範囲の実データを読むため)。
+const MEOS_CALC_VAL_RE = /^\s*-?[\d.,]+/;   // 命令の直後に焼いてある結果
+// v5.1.1495: 式のセルに結果を書き込む(列の幅や段は変えない)。pick(行, 列, 結果が在るか)= 書くセルを選ぶ
+function meosCalcBake(lines, pick) { try { const rows = lines.map(meosSplitTableRow), sep = rows.findIndex(r => meosIsTableSeparator(r)); if (sep < 0 || !lines.some(t => MEOS_CALC_RE.test(t))) return lines; const calc = meosCalcResolver(rows, sep);
+  return lines.map((t, i) => { if (i === sep || !MEOS_CALC_RE.test(t)) return t; const ps = meosRowPipePositions(t);
+    for (let k = ps.length - 2; k >= 0; k--) { const inner = t.slice(ps[k] + 1, ps[k + 1]), m = MEOS_CALC_RE.exec(inner); if (!m) continue; const end = m.index + m[0].length, rest = inner.slice(end), has = MEOS_CALC_VAL_RE.test(rest);
+      if (meosCalcCellRole(rows, sep, i, k) !== 'result' || !pick(i, k, has)) continue; const v = meosFmtCalc(calc(i, k)); let tail = rest.replace(MEOS_CALC_VAL_RE, ''); if (!/^\s/.test(tail)) tail = ' ' + tail;
+      let d = v.length + tail.length - rest.length; const sp0 = tail.length - tail.replace(/\s+$/, '').length; if (d > 0 && sp0 > 1) tail = tail.slice(0, tail.length - Math.min(d, sp0 - 1)); else if (d < 0) tail += ' '.repeat(-d);
+      t = t.slice(0, ps[k] + 1) + inner.slice(0, end) + v + tail + t.slice(ps[k + 1]); } return t; }); } catch (_) { return lines; } }
 function meosCalcDisplay(rows, sepIdx, r, c) { try { return meosFmtCalc(meosCalcResolver(rows, sepIdx)(r, c)); } catch (_) { return ''; } }
 // 正規化した計算マーカーのコメント文字列(×/x/*/∏→Π・∑→Σ・不要な数字は落とす)。整形で生データもこれに揃える。
 function meosCalcMarkerText(raw) { const mk = meosCalcMarker(raw); if (!mk) return ''; return '<!--' + meosCalcNormalize(MEOS_CALC_RE.exec(mk.raw)[1]) + mk.dir + (mk.n > 0 ? mk.n : '') + (mk.disp ? 'd' : '') + '-->'; }
@@ -44108,8 +44131,9 @@ function meosTcwLayout(lines, W, draw, opt) {   // v5.1.1456: opt= { c: 止め�
   const rs = lines.map(t => meosSplitTableRow(t)); const sep = rs.findIndex(r => meosIsTableSeparator(r)); if (sep < 0) return null;
   if (opt && opt.raw && opt.raw.cmd && rs[opt.raw.i]) rs[opt.raw.i][opt.raw.k] = opt.raw.cmd;   // v5.1.1493: 直しているセルの命令= 入った時のまま(数字を打つ途中で結合が解けて表が揺れない)
   // v5.1.434: 表計算= 自動計算(tableAutoCalc)の時は焼いた値の代わりに今の値(表計算の装飾と同じ meosCalcResolver)・手動の時は焼いた値。印は見せかけの字から外れる
-  let _calc = null; const _hasCalc = MEOS_TABLE_CALC && lines.some(t => MEOS_CALC_RE.test(t)); if (_hasCalc && meosTableAutoCalc()) { try { _calc = meosCalcResolver(rs, sep); } catch (_) { _calc = null; } }
-  const calcFix = (i, k, x) => { if (!_calc) return x; const m = MEOS_CALC_RE.exec(x || ''); if (!m) return x; try { if (meosCalcCellRole(rs, sep, i, k) === 'boundary') return x;
+  let _calc = null; const _hasCalc = MEOS_TABLE_CALC && lines.some(t => MEOS_CALC_RE.test(t)); if (_hasCalc) { try { _calc = meosCalcResolver(rs, sep); } catch (_) { _calc = null; } }
+  const calcFix = (i, k, x) => { if (!_calc) return x; const m = MEOS_CALC_RE.exec(x || ''); if (!m) return x; try { if (!meosTableAutoCalc() && MEOS_CALC_VAL_RE.test(x.slice(m.index + m[0].length))) return x;   // ★v5.1.1495(俊克 1494 バグ1): 手動計算でも、結果がまだ無い式は計算して見せる(空のままにしない)
+    if (meosCalcCellRole(rs, sep, i, k) === 'boundary') return x;
     const before = x.slice(0, m.index), after = x.slice(m.index + m[0].length).replace(/^\s*-?[\d.,]+/, ''); return before + meosFmtCalc(_calc(i, k)) + after; } catch (_) { return x; } };
   const nc = Math.max(...rs.map(r => r.length)); const sty = rs.map((r, i) => { if (i === sep) return []; const ctr = { n: 0 }; return r.map((x, k) => meosTcwStyled(calcFix(i, k, x), ctr)); });   /* v5.1.930: 行の中のリンクの通し番号 */ const vis = rs.map((r, i) => i === sep ? r : sty[i].map(o => o.text));   // v5.1.208: 飾り付き
   if (opt && opt.raw && vis[opt.raw.i] && opt.raw.i !== sep) { vis[opt.raw.i][opt.raw.k] = opt.raw.text; sty[opt.raw.i][opt.raw.k] = { text: opt.raw.text, st: [] }; }   // v5.1.1456: 直しているセル= 生の字
@@ -44220,6 +44244,10 @@ function meosTcwReformatOnWidth() { _meosTcwBtnQuiet = false;   // v5.1.1080: �
     } catch (e) { try { meosDbg('[tcw] 幅で整形し直す 例外 ' + e); } catch (_) { } }
   }, 300);
 }
+// ★v5.1.1495(俊克 1494 改良2「15行目の🎨の絵文字をクリックすると、右のセルが選択されてしまう…太字の調整が影響しているのかな?」): その通り。** や ` を幅0で隠す飾りと、表の下の字を生の幅に戻す飾りは
+//   どちらも !important= 先に作った方が勝つ(VS Code は新しい飾りの CSS を先頭へ差す)。太字の飾りが先に作られた窓では ** が幅0のまま= 右の字が左へ詰まり、隣のセルが開いた。→ 起動の最初に作って必ず勝たせる
+function meosTcwHideInit() { if (!_meosTcwHide) _meosTcwHide = vscode.window.createTextEditorDecorationType({ textDecoration: 'none; color: transparent !important; -webkit-text-fill-color: transparent !important; font-size: 1em !important; letter-spacing: normal !important; padding: 0 !important; margin: 0 !important; display: inline !important;'   /* v5.1.1492: 下の本物の字は生の幅のまま(** などを隠すと縮んで、押した所の字がずれる) */, rangeBehavior: vscode.DecorationRangeBehavior.ClosedClosed });
+  if (!_meosTcwHide0) _meosTcwHide0 = vscode.window.createTextEditorDecorationType({ textDecoration: 'none; color: transparent !important; -webkit-text-fill-color: transparent !important; font-size: 0 !important; letter-spacing: 0 !important;', rangeBehavior: vscode.DecorationRangeBehavior.ClosedClosed }); }   // v5.1.1493: 命令= 幅0
 let _meosTcwHide = null, _meosTcwHide0 = null, _meosTcwPiece = null, _meosTcwLine = null, _meosTcwCover = null; const _meosTcwVirtual = new Map(); const _meosTcwSig = new Map();
 function meosTcwIsVirtual(doc, line) { try { const s = _meosTcwVirtual.get(doc.uri.toString()); return !!(s && s.has(line)); } catch (_) { return false; } }
 // ★v5.1.209(俊克 pm11:09 改良1「見せかけの太字も、Raw と同じ青い色に」): Raw の太字/斜体の色はテーマの字の色(Monokai Dimmed= markup.bold, markup.italic #6089B4)。
@@ -44275,11 +44303,12 @@ function meosApplyTableCellWrapDecorations(editor) {
         const rule = (ln2, rowsDown, px, col, gaps) => { const segs = []; let x0 = 0; (gaps || []).slice().sort((a, b) => a[0] - b[0]).forEach(g => { if (g[0] > x0) segs.push([x0, g[0]]); x0 = Math.max(x0, g[1]); }); segs.push([x0, tw]);   // v5.1.432: 縦の結合の所は線を抜く
           segs.forEach(([a, b]) => { if (b - a <= 0) return; rules.push({ range: new vscode.Range(ln2, 0, ln2, 0), renderOptions: { before: { contentText: '',
           textDecoration: 'none; position: absolute; left: ' + a + 'ch; top: calc(' + em(rowsDown) + 'em - ' + px + 'px); width: ' + (b - a) + 'ch; height: ' + px + 'px; background: ' + col + '; z-index: 4; pointer-events: none;' } } }); }); };
+        const calcAt = (() => { const o = []; try { if (MEOS_TABLE_CALC && lines.some(t => MEOS_CALC_RE.test(t))) { const rs = lines.map(t => meosSplitTableRow(t)); rs.forEach((r, i) => { if (i !== L.sep) r.forEach((x, k) => { if (k < L.c.length && L.span[i][k] !== 0 && !L.vc[i][k] && meosCalcCellRole(rs, L.sep, i, k) === 'result') o.push({ i, k, M: Math.max(1, L.vh[i][k] || 1) }); }); }); } } catch (_) { } return o; })();   // v5.1.1495: 式の在るセル
         rule(blk.start, 0, 2, 'var(--vscode-panel-border)');   // 上端= 最初の行の上に
         for (let i = 0; i < lines.length; i++) {
           const ln2 = blk.start + i, t = lines[i]; set.add(ln2); { let p0 = 0; for (const z of meosTcwCmdZones(t)) { if (z[0] > p0) hides.push(new vscode.Range(ln2, p0, ln2, z[0])); hides0.push(new vscode.Range(ln2, z[0], ln2, z[1])); p0 = z[1]; } hides.push(new vscode.Range(ln2, p0, ln2, t.length)); }
           const Ri = Math.max(L.rows[i].h, meosTcwRowsOf(t, W));
-          if (!L.rows[i].sep && meosTcwRowsOf(t, W) === 1) for (const q of meosTcwPipeSpacers(t, L, i, ln2)) pieces.push(q);   // v5.1.1458
+          if (meosTcwRowsOf(t, W) === 1) for (const q of meosTcwPipeSpacers(t, L, i, ln2)) pieces.push(q);   // v5.1.1458
           if (!L.rows[i].sep) for (const q of meosTcwSpreadPieces(t, W, L.rows[i].P, ln2)) pieces.push(q);   // v5.1.1492
           // v5.1.201: 下を覆う板= その行が取る段の全部を地の色で(ソースに掛かった装飾= インラインコードの板などが透けない)。重なり= 覆う板(2) < 見せかけの字(3) < 罫線(4)
           covers.push({ range: new vscode.Range(ln2, 0, ln2, 0), renderOptions: { before: { contentText: '', textDecoration: 'none; position: absolute; left: 0; top: 0; width: ' + (tw + 1) + 'ch; height: calc(' + em(Ri) + 'em + 1px); background: var(--vscode-editor-background); z-index: 2; pointer-events: none;' } } });
@@ -44323,6 +44352,9 @@ function meosApplyTableCellWrapDecorations(editor) {
                 textDecoration: (link ? (lcss || 'underline') : (scss || 'none')) + '; position: absolute;' + (gs ? ' display: inline-block; width: 0.94em; transform: translateY(0.3em) scale(0.75, 1.3); transform-origin: 0 100%;' : '') + ' left: ' + (Math.round(pz.x * 1000) / 1000) + 'ch; top: ' + top + '; white-space: pre; z-index: 3; pointer-events: none; color: ' + col + ' !important; -webkit-text-fill-color: ' + col + ' !important;'
                   + (s0.indexOf('b') >= 0 ? ' font-weight: 900; -webkit-text-stroke: 0.5px currentcolor;' : '')   /* ★v5.1.210(俊克 pm11:59「太字に見えない・74行目の表の外の太字と同じ太さに」): 実機(CDP)で測った= 表の外の太字は MeOS の飾り font-weight 900 ＋ 縁取り0.5px・見せかけは bold(700)だった→ 同じ値に */ + (s0.indexOf('i') >= 0 ? ' font-style: italic;' : '')
                   + (code ? ' background: #f3e6c4; border-radius: 4px; box-shadow: 0 0 0 1px #cbb98c;' : (sbg ? ' background: ' + sbg + '; border-radius: 2px;' : '')) + (sp1 ? ' z-index: 5;' : '') } } }); }); });
+          // ★v5.1.1495(俊克 1494 改良4「Σなどの式がどこに書いてあるのかが、分かり難い…別の色で囲むとか､何か目印があるといいね」): 式のセル= 橙の点線の枠＋ごく薄い地(青= 直しているセル・赤= 吹き出し・緑= 計算し直した印 と別の色)
+          for (const z of calcAt) if (i >= z.i && i < z.i + z.M && L.rows[i].P && !(ci && ci.line === blk.start + z.i && ci.k === z.k)) { const top1 = i === z.i, bot1 = i === z.i + z.M - 1;
+            pieces.push({ range: new vscode.Range(ln2, 0, ln2, 0), renderOptions: { before: { contentText: '', textDecoration: 'none; position: absolute; left: ' + (L.rows[i].P[z.k] + 1) + 'ch; top: ' + (top1 ? '2px' : '0') + '; width: ' + (L.cap(z.i, z.k) + 2) + 'ch; height: calc(' + em(Ri + (headBand ? 1 : 0)) + 'em - ' + ((top1 ? 2 : 0) + (bot1 ? (headBand ? 6 : 4) : 0)) + 'px); border: 1px dashed rgba(235,150,40,0.85); border-top-width: ' + (top1 ? 1 : 0) + 'px; border-bottom-width: ' + (bot1 ? 1 : 0) + 'px; background: rgba(235,150,40,0.10); box-sizing: border-box; z-index: 3; pointer-events: none;' } } }); }
           if (ci && ln2 >= ci.line) { try { const i0 = ci.line - blk.start, M = Math.max(1, (L.vh && L.vh[i0] && L.vh[i0][ci.k]) || 1), sp = meosCellInSpan(lines[i0], ci.k), k = ci.k, P = L.rows[i].P; if (sp && P && i < i0 + M) {   // v5.1.1456: 直しているセルの青い枠と偽のカーソル(⏸️の窓と同じ棒) / v5.1.1493: 結合= またがる列と行を1つの枠で
             const top1 = i === i0, bot1 = i === i0 + M - 1;
             pieces.push({ range: new vscode.Range(ln2, 0, ln2, 0), renderOptions: { before: { contentText: '', textDecoration: 'none; position: absolute; left: calc(' + (Math.round((P[k] + 1) * 1000) / 1000) + 'ch - 1px); top: ' + (top1 ? '1px' : '0') + '; width: calc(' + (L.cap(i0, k) + 2) + 'ch + 2px); height: calc(' + em(Ri + (headBand ? 1 : 0)) + 'em - ' + ((top1 ? 1 : 0) + (bot1 ? (headBand ? 6 : 3) : 0)) + 'px); border: 1px solid rgb(60,140,255); border-top-width: ' + (top1 ? 1 : 0) + 'px; border-bottom-width: ' + (bot1 ? 1 : 0) + 'px; border-radius: ' + (top1 ? '3px 3px ' : '0 0 ') + (bot1 ? '3px 3px' : '0 0') + '; box-sizing: border-box; z-index: 6; pointer-events: none;' } } });
@@ -44342,12 +44374,11 @@ function meosApplyTableCellWrapDecorations(editor) {
       }
     }
     _meosTcwVirtual.set(uri, set);
-    if (hides.length && !_meosTcwHide) _meosTcwHide = vscode.window.createTextEditorDecorationType({ textDecoration: 'none; color: transparent !important; -webkit-text-fill-color: transparent !important; font-size: 1em !important; letter-spacing: normal !important; padding: 0 !important; margin: 0 !important; display: inline !important;'   /* v5.1.1492: 下の本物の字は生の幅のまま(** などを隠すと縮んで、押した所の字がずれる) */, rangeBehavior: vscode.DecorationRangeBehavior.ClosedClosed });
+    if (hides.length) meosTcwHideInit();
     if (pieces.length && !_meosTcwPiece) _meosTcwPiece = vscode.window.createTextEditorDecorationType({ rangeBehavior: vscode.DecorationRangeBehavior.ClosedClosed });
     if (rules.length && !_meosTcwLine) _meosTcwLine = vscode.window.createTextEditorDecorationType({ rangeBehavior: vscode.DecorationRangeBehavior.ClosedClosed });
     if (covers.length && !_meosTcwCover) _meosTcwCover = vscode.window.createTextEditorDecorationType({ rangeBehavior: vscode.DecorationRangeBehavior.ClosedClosed });
     if (_meosTcwCover) editor.setDecorations(_meosTcwCover, meosTblShutCut(editor, covers));
-    if (hides0.length && !_meosTcwHide0) _meosTcwHide0 = vscode.window.createTextEditorDecorationType({ textDecoration: 'none; color: transparent !important; -webkit-text-fill-color: transparent !important; font-size: 0 !important; letter-spacing: 0 !important;', rangeBehavior: vscode.DecorationRangeBehavior.ClosedClosed });   // v5.1.1493: 命令= 幅0
     if (_meosTcwHide0) editor.setDecorations(_meosTcwHide0, meosTblShutCut(editor, hides0));
     if (_meosTcwHide) editor.setDecorations(_meosTcwHide, meosTblShutCut(editor, hides));
     if (_meosTcwPiece) editor.setDecorations(_meosTcwPiece, meosTblShutCut(editor, pieces));
@@ -44386,7 +44417,7 @@ async function meosFormatTableAtCursor(editor, noZone) {   // noZone= 幅を変�
   let formatted = meosFormatTableAt(doc, blk, raw, funcMap);
   if (!formatted) { vscode.window.setStatusBarMessage('MeOS: 区切り行 |---| が見つかりません(GFMテーブルではない)', 2800); return; }
   _meosTcwBtnQuiet = true;   // v5.1.1079 / ★v5.1.1080(俊克 am00:26 1079 改良1「1回目と2回目の見せ方が違う」): ログ= 1回目は焦点が off→on と跳ね(0.002秒)、off で印を外した直後の on で見せかけを描き、18秒そのまま→ 印は焦点でなく、人がカーソルを動かした時(クリック/キー)と折り返し幅を変えた時に外す
-  try { const _W = meosFenceWrapColumn(doc); const _cl = meosTcwCompactLines(raw.map(l => l.trim()), _W); if (_cl) { formatted = _cl; meosDbg('[tcw] 表ボタン= 詰めた整形 幅=' + _W + ' 行=' + _cl.length); vscode.window.setStatusBarMessage('MeOS: the table is wider than the wrap width ' + _W + ' — cells wrap inside (click outside the table to see it)', 4000); } } catch (_) { }   // v5.1.198: 折り返し幅に収まらない表= セルの中で折り返す形
+  try { const _W = meosFenceWrapColumn(doc); const _cl = meosTcwCompactLines(meosCalcBake(raw.map(l => l.trim()), () => true), _W);   /* v5.1.1495: セルの中で折り返す広い表は、▦ を押しても計算し直していなかった */ if (_cl) { formatted = _cl; meosDbg('[tcw] 表ボタン= 詰めた整形 幅=' + _W + ' 行=' + _cl.length); vscode.window.setStatusBarMessage('MeOS: the table is wider than the wrap width ' + _W + ' — cells wrap inside (click outside the table to see it)', 4000); } } catch (_) { }   // v5.1.198: 折り返し幅に収まらない表= セルの中で折り返す形
   const withIndent = formatted.map(l => indent + l);
   try { _meosTcwPressed.add(meosTcwPressKey(doc, blk)); } catch (_) { }   // v5.1.275: 押した表を覚える(見出しは整形で中身が変わらない)
   if (!noZone && meosTblCanWrap(doc, blk.start)) { const s = await meosTblWrapWrite(editor, blk, withIndent, raw, indent); blk.end += s - blk.start; blk.start = s; }   // ★v5.1.1481: 表膜の無い表= 整形と一緒に付ける
@@ -44436,7 +44467,8 @@ async function meosRecalcAllInScope(editor) {
   for (const blk of blocks) {
     const raw = []; for (let i = blk.start; i <= blk.end; i++) raw.push(doc.lineAt(i).text);
     const indent = (raw[0].match(/^\s*/) || [''])[0];
-    const formatted = meosFormatTableAt(doc, blk, raw, funcMap); if (!formatted) continue;
+    let formatted = meosFormatTableAt(doc, blk, raw, funcMap); if (!formatted) continue;
+    try { if (raw.some(t => meosTcwIsCompactSep(t))) { const cl = meosTcwCompactLines(formatted.map(l => l.trim()), meosFenceWrapColumn(doc)); if (cl) formatted = cl; } } catch (_) { }   // v5.1.1495: 詰めた表は詰めたまま(保存と同じ)
     const withIndent = formatted.map(l => indent + l);
     const changed = (MEOS_TABLE_CALC && MEOS_RELEASE_PHASE >= 3) ? meosCalcChangedCells(raw, withIndent) : [];
     if (changed.length) { tablesChanged++; cellsChanged += changed.length; }
@@ -44618,6 +44650,7 @@ async function meosTableCalcSet(editor, cmd) { if (!editor) return; const doc = 
   const text = doc.lineAt(cur.line).text, k = meosCellIndexAtChar(text, cur.character), sp = meosCellInSpan(text, k); if (!sp) return;
   const had = meosCalcMarker(sp.raw); if (!cmd && !had) { say('MeOS: no calculation in this cell'); return; }
   let body = sp.raw.replace(MEOS_CALC_RE, '').trim(); const mg = meosMergeMarker(body); if (cmd) { const rest = (mg ? meosStripMergeMarker(body) : body).replace(/^-?[\d.,]+$/, ''); body = mg + '<!--' + cmd + '-->' + (rest ? ' ' + rest : ''); }
+  if (cmd) { const blk = meosTableBlockRange(doc, cur.line); if (blk) { const ls = []; for (let i = blk.start; i <= blk.end; i++) ls.push(i === cur.line ? text.slice(0, sp.a) + ' ' + body + ' ' + text.slice(sp.b) : doc.lineAt(i).text); const o = cur.line - blk.start, q = meosCellInSpan(meosCalcBake(ls, (r, c) => r === o && c === k)[o], k); if (q) body = q.raw; } }   // v5.1.1495: 入れた時に計算する
   const we = new vscode.WorkspaceEdit(); we.replace(doc.uri, new vscode.Range(cur.line, sp.a, cur.line, sp.b), ' ' + body + (body ? ' ' : '')); await vscode.workspace.applyEdit(we);
   try { const p = new vscode.Position(cur.line, sp.a + 1); editor.selection = new vscode.Selection(p, p); refresh(editor); } catch (_) { } say('MeOS: ' + (cmd || 'calculation removed')); }
 // v5.1.1493: セルをその場で直している間に Me Dock の表のボタンを押した= 一度抜けて(詰め直す)→ そのセルを相手に命令を打ち → back ならまたそのセルを開く(続けて数字を直せる)。表の形を変える物(行・列)は開き直さずカーソルを元の所へ
@@ -45236,16 +45269,17 @@ function meosApplyTableCalcDecorations(editor) {
         if (text.indexOf('<!--') < 0 || !MEOS_CALC_RE.test(text)) continue;
         if (!meosInTable(doc, ln) || meosFenceLines(doc).has(ln)) continue; /* ★v5.1.1104(俊克 12.03 pm07:29「Claudeアプリの見せ方が正しい・コードブロックの中まで整形しているのは間違い」): 囲いの中は全部文字= 表として描かない */
         const pipes = meosRowPipePositions(text); if (pipes.length < 2) continue;
-        const blk = auto ? blockFor(ln) : null; if (auto && (!blk || blk.sepIdx < 0)) continue;
-        const rowIdx = auto ? (ln - blk.start) : -1;
+        const blk = blockFor(ln); if (!blk || blk.sepIdx < 0) continue;
+        const rowIdx = ln - blk.start;
         for (let k = 0; k < pipes.length - 1; k++) {
           const cs = pipes[k] + 1, ce = pipes[k + 1];
           const cellText = text.slice(cs, ce);
           MEOS_CALC_RE.lastIndex = 0; const cm = MEOS_CALC_RE.exec(cellText); if (!cm) continue;
           const mStart = cs + cm.index, mEnd = mStart + cm[0].length;
           // v3.1.60 手動: マーカー(コメント)だけ隠す=焼いた値(過去の結果)を見せる。再計算は▦時のみ。
-          if (!auto) { hideRanges.push(new vscode.Range(ln, mStart, ln, mEnd)); continue; }
+          if (!auto && MEOS_CALC_VAL_RE.test(text.slice(mEnd, ce))) { hideRanges.push(new vscode.Range(ln, mStart, ln, mEnd)); continue; }
           // v3.1.67 auto: マーカー＋焼き値を隠し、ライブ再計算値をafterで描く(v3.1.59方式)。壁は結果を出さず生テキスト。ファイルは書き換えない(保存で確定)。
+          // v5.1.1495: 手動でも、結果がまだ無い式はここへ来る= 計算して見せる
           const isBoundary = (meosCalcCellRole(blk.rows, blk.sepIdx, rowIdx, k) === 'boundary');
           let hideEnd = mEnd;
           if (!isBoundary) { const bm = /^\s*-?[\d.,]+/.exec(text.slice(mEnd, ce)); if (bm) hideEnd = mEnd + bm[0].length; }
@@ -51272,7 +51306,7 @@ function meosStartUiPing() {
 function activate(context) {
   // ★v4.2.58: 元栓の覚えは globalState= 「止めて」は一度言えば足りる(開き直しても閉じたまま)。
   try { _meosGlobalState = context.globalState; _meosClocksOff = !!context.globalState.get(MEOS_CLOCKS_OFF_KEY, false); } catch (_) { }
-  extensionContext = context;
+  extensionContext = context; try { meosTcwHideInit(); } catch (_) { }   // v5.1.1495: ほかの隠す飾りより先に作る
   meosDiaryTplPrune();   // v5.1.695: 大き過ぎる原型を捨てる(globalState が膨れて窓が固まる)
   meosHtocCachePrune();   // v5.1.772: 大きい目次の控え・git: の写しを捨てる(1.2MB → 窓が固まる)
   try { meosRememberFolders(); context.subscriptions.push(vscode.workspace.onDidChangeWorkspaceFolders(() => { try { meosRememberFolders(); meosPostReopenFolder(vscode.window.activeTextEditor); } catch (_) { } })); } catch (_) { }   // v4.2.684: ふだんのフォルダーを覚える
