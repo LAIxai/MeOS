@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1533 (2026-12-22)
+- Image viewer: for an image that comes from a folder link, the name box shows `folder/file`. Change the part before `/` to rename the folder, the part after it to rename the file, or both at once. Links to the folder and to anything inside it are updated.
+
 ### v5.1.1532 (2026-12-22)
 - Image membranes can hold a link to a folder. All the images in that folder are shown in the viewer, in name order, and images you add to the folder later are included the next time you open it. Folder links and image links can be mixed. Folders inside the folder are not searched.
 - Image viewer: images are now read one at a time as you reach them, so a folder with hundreds of images opens quickly.
