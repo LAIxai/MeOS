@@ -4,6 +4,12 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1526 (2026-12-22)
+- New: image / file membranes. A link only says where a file is on disk; the membrane gives that one place in your note a name of its own, with the time you made it: `-f.- fCN=image_…` … `-.f⊕- fCN=image_…` (other files: `file_…`). The same image linked twice becomes two places you can tell apart, search for (`fCN=image_`) and link to.
+- Put the caret on a line that holds only an image or file link: a 🖼 button appears beside it. Press it to add the membrane. Links on consecutive lines go in together.
+- Buttons on the membrane lines: 🖼 show the images in Me Dock, 🔗 copy a link to this place, 👁 hide the lines while the caret is outside, × remove the lines (the link stays). ▼▲ fold it, as with tables.
+- The image viewer opens over Me Dock only when you press 🖼: click to zoom in, Shift+click to zoom out, Cmd/Ctrl+click to fit, ⇦⇨ for the next image, × or Esc to close. Its name box renames the membrane. Image files on this computer only; Web images and PDF pages are not shown yet.
+
 ### v5.1.1525 (2026-12-22)
 - Fixed (tables, WYSIWYW): a table with many columns fell back to its raw text, so cells got no blue frame and `ins` did not work. When the usual spacing does not fit the wrap width, the table is now drawn without the spaces beside the vertical lines.
 - Fixed: Return after `ins…` in a table shown as raw text split the row in two. It now runs the command there as well.

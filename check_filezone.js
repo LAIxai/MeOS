@@ -1,0 +1,57 @@
+// v5.1.1526: ファイル膜/画像膜(-f.- 〜 -.f⊕-)。使い方: node check_filezone.js
+const fs = require('fs'), path = require('path'), Module = require('module'), SRC = __dirname;
+const H = fs.readFileSync(path.join(SRC, 'check_fcpair.js'), 'utf8');
+const stub = eval('(' + H.slice(H.indexOf('const stub = {'), H.indexOf('const origLoad')).replace(/^const stub = /, '').trim().replace(/;$/, '') + ')');
+stub.workspace.getConfiguration = () => ({ get: (k, d) => d, inspect: () => undefined, update() { } });
+stub.WorkspaceEdit = class { constructor() { this.e = []; } replace(u, r, t) { this.e.push({ r, t }); } insert(u, p, t) { this.e.push({ r: new stub.Range(p.line, p.character, p.line, p.character), t }); } delete(u, r) { this.e.push({ r, t: '' }); } };
+stub.TextEditorSelectionChangeKind = { Keyboard: 1, Mouse: 2, Command: 3 };
+stub.Position = class { constructor(l, c) { this.line = l; this.character = c; } };
+stub.Range = class { constructor(a, b, c, d) { if (typeof a === 'object') { this.start = a; this.end = b; } else { this.start = new stub.Position(a, b); this.end = new stub.Position(c, d); } } };
+stub.Selection = class extends stub.Range { constructor(a, b, c, d) { super(a, b, c, d); this.anchor = this.start; this.active = this.end; } get isEmpty() { return this.start.line === this.end.line && this.start.character === this.end.character; } };
+const o = Module._load; Module._load = function (r) { return r === 'vscode' ? stub : o.apply(this, arguments); };
+const T = path.join(require('os').tmpdir(), 'tp_' + process.pid + '.js');
+fs.writeFileSync(T, fs.readFileSync(path.join(SRC, 'extension.js'), 'utf8') + '\nmodule.exports.__t={meosTblKind,meosTblMark,meosTblInfo,meosTblZone,meosTblZoneTable,meosTblCloseOf,meosTblFind,meosTblNameCol,meosTblShut,meosTblShutList,meosTblZonePress,meosTblRestampPasted,meosTblBtnSync,meosShelfBtns,meosShelfPic,meosShelfTip,meosFileLinks,meosIsFileLine,meosFileBlockRange,meosFileWrap,meosFileRename,meosFileShow,meosFindMembraneLineByName,meosFormatTableAtCursor,meosStopKindOf,meosIsRuleAny,meosStopNextLines,meosImageToViewerData,meosStopBtnSpots,phase:MEOS_RELEASE_PHASE,viewer:MEOS_IMG_VIEWER_ON,setDock:(d)=>{meDockPanel=d},ivSrc:()=>_meosIvSrc};');
+const X = require(T).__t; fs.unlinkSync(T);
+let ng = 0, n = 0; const ok = (c, m, x) => { n++; if (!c) { ng++; console.log('NG', m, x === undefined ? '' : JSON.stringify(x)); } };
+const BTN = '<!-- Mew!UFC ... 🚫 -->', eq = (a, b) => JSON.stringify(a) === JSON.stringify(b), NM = / tCN=table_\d{8}[SMTWtFs]\d{6}[A-Z]*\s?-->/, nn = (L) => L.map(l => l.replace(NM, ' -->')), opens = (L) => L.filter(l => NM.test(l) && /-t\.-/.test(l)), pair = (L) => { const a = X.meosTblInfo(opens(L)[0]), b = X.meosTblInfo(L.find(l => X.meosTblMark(l) === -1), true); return !!a && !!b && a.name === b.name; };   // nn= 自動の名前を外して比べる(v5.1.1481)
+let _mkN = 0; function mk(lines) { let cur = lines.slice(); const _u = 'file:///t' + (++_mkN) + '.md'; /* 文書ごとに別の名前= 行の控え(uri+版)が混ざらない */ const d = { uri: { toString: () => _u, fsPath: '/t.md', scheme: 'file' }, fileName: '/t.md', languageId: 'markdown', version: 1, get lineCount() { return cur.length; }, lineAt: (i) => ({ text: cur[i], range: new stub.Range(i, 0, i, cur[i].length) }), getText: () => cur.join('\n'),
+  offsetAt: (p) => cur.slice(0, p.line).reduce((a, l) => a + l.length + 1, 0) + p.character, positionAt: (o2) => { let l = 0; while (l < cur.length - 1 && o2 > cur[l].length) { o2 -= cur[l].length + 1; l++; } return new stub.Position(l, o2); },
+  apply(we) { let t = d.getText(); const es = we.e.map(x => ({ a: d.offsetAt(x.r.start), b: d.offsetAt(x.r.end), t: x.t })).sort((p, q) => p.a - q.a); for (let k = 1; k < es.length; k++) ok(es[k].a >= es[k - 1].b, '編集の範囲が重ならない', es); for (const x of es.reverse()) t = t.slice(0, x.a) + x.t + t.slice(x.b); cur = t.split('\n'); d.version++; return true; } }; return d; }
+(async () => {
+  const open = (L, l, c) => { const d = mk(L), E = { document: d, viewColumn: 1, selection: new stub.Selection(l, c || 0, l, c || 0), get selections() { return [this.selection]; }, visibleRanges: [], revealRange() { }, setDecorations() { }, edit: async () => true }; stub.window.visibleTextEditors = [E]; stub.window.activeTextEditor = E; stub.window.showTextDocument = async () => E; stub.workspace.applyEdit = async (we) => d.apply(we); return { d, E, t: () => d.getText().split('\n') }; };
+  const ST = /^(.*fCN=)((?:image|file)_\d{8}[SMTWtFs]\d{6}[A-Z]*)(\s?-->)$/, IMG = '![雪の廊下](img/snow.png)', PDF = '[見積](files/a.pdf)', K = (w, i) => X.meosShelfBtns(w.d, i).map(b => b.key).join();
+  // どの行がファイルのリンクの行か
+  for (const t of [IMG, PDF, '  ' + IMG + ' ' + IMG, '![](<img/雪 の 廊下.png>)', '![a](https://x.test/a.png)', '[a](file:///t/a.pdf)', '![a](img/a(1).png "題")', '[絵](~/p/a.HEIC)']) ok(X.meosIsFileLine(t), 'ファイルの行 ' + t);
+  for (const t of ['文 ' + IMG, '[a](https://x.test/a.pdf)', '[a](t.md)', '[a](t.md#名前)', '[a](#b)', '[居場所](👻)', '| ' + IMG + ' |', '- ' + IMG, '', '[a](folder/)', '[a](v5.1)']) ok(!X.meosIsFileLine(t), 'ファイルの行でない ' + t);
+  // カーソルが入る→ 仮の線に🖼・押すと包む・×で外す・もう一度🖼で同じ名前
+  { const w = open(['前', IMG, '後'], 1, 3); await X.meosTblBtnSync(w.E, 2); ok(eq(w.t(), ['前', BTN, IMG, '後']) || eq(w.t(), ['前', IMG, BTN, '後']) || w.t().length === 3, '仮の線', w.t()); }
+  { const w = open(['前', BTN, IMG, '後'], 2, 3); ok(K(w, 1) === 'fw', '仮の線の札= 🖼', K(w, 1)); await X.meosFileWrap(w.E); const L = w.t(), a = ST.exec(L[1]), b = ST.exec(L[3]);
+    ok(a && b && a[2] === b[2] && /^image_/.test(a[2]) && L[1].startsWith('<!-- Mew!UFC -f.- fCN=') && L[3].startsWith('<!-- Mew!UFC -.f⊕- fCN=') && L[2] === IMG && L[0] === '前' && L[4] === '後' && L.length === 5, '包む', L); ok(L[1].length <= 50 && L[3].length <= 50, '折り返し50字に収まる', [L[1].length, L[3].length]);
+    ok(w.E.selection.active.line === 2 && w.E.selection.active.character === 3, 'カーソルは元の字', w.E.selection.active); ok(K(w, 1) === 'tv,fs,tl,te,tx' && K(w, 3) === 'tw,fs,tl,te,tx', '札= 🖼 🔗 👁 ×', [K(w, 1), K(w, 3)]); const c = X.meosShelfBtns(w.d, 1).map(q => q.col); ok(new Set(c).size === c.length, '札の桁は別々', c);
+    ok(X.meosFindMembraneLineByName(w.d, a[2]) === 1, '名前で見つかる'); await X.meosTblZonePress(w.E, 1, 'te'); ok(/^<!-- Mew!FC -f\.- /.test(w.t()[1]) && /^<!-- Mew!FC -\.f⊕- /.test(w.t()[3]), '👁= FC', w.t()); await X.meosTblZonePress(w.E, 1, 'th'); ok(eq(w.t(), L), '👁 もう一度= 元どおり', w.t());
+    const v = w.d.version; await X.meosTblZonePress(w.E, 1, 't'); await X.meosTblZonePress(w.E, 1, 'tu'); ok(w.d.version === v, '表の札は効かない');
+    await X.meosTblZonePress(w.E, 1, 'tx'); ok(eq(w.t(), ['前', IMG, '後']), '×= 線だけ消える', w.t()); await X.meosFileWrap(w.E); ok(eq(w.t(), L), '付け直すと同じ名前(貼ったリンクが生きる)', w.t()); }
+  { const w = open(['前', PDF, '<!-- Mew!FC == (白/黄) -->', BTN, '後'], 1, 0); ok(K(w, 3) === 'fw', '下側の仮の線'); await X.meosFileWrap(w.E); const L = w.t(); ok(/fCN=file_/.test(L[1]) && L[3].startsWith('<!-- Mew!FC ==') && X.meosTblMark(L[4]) === -1 && L[5] === '後' && L.length === 6, 'PDF= file_・FC の行も中に', L); ok(K(w, 1) === 'tv,ff,tl,te,tx', '絵が無い= 🖼 は出さない', K(w, 1)); }
+  { const w = open([IMG, IMG, PDF], 1, 0); await X.meosFileWrap(w.E); ok(w.t().length === 5 && /image_/.test(w.t()[0]) && X.meosTblMark(w.t()[4]) === -1, '続く行はまとめて・文書の端でも', w.t()); }
+  { const w = open(['```', IMG, '```'], 1, 0), v = w.d.version; await X.meosFileWrap(w.E); await X.meosTblBtnSync(w.E, 2); ok(w.d.version === v, '囲いの中は触らない'); }
+  { const w = open(['| a | b |', '|-|-|', '| 1 | 2 |', BTN, IMG], 4, 0); ok(K(w, 3) === 'fw', '表と画像の間= カーソルが画像', K(w, 3)); w.E.selection = new stub.Selection(2, 2, 2, 2); ok(K(w, 3) === 't,tu', 'カーソルが表', K(w, 3)); }
+  // 表膜と混ざらない
+  const FO = '<!-- Mew!UFC -f.- fCN=image_20261222T085454JST -->', FCc = X.meosTblCloseOf(FO), TO = '<!-- Mew!UFC -t.- tCN=table_20261222T085454JST -->', TC = X.meosTblCloseOf(TO); ok(FCc === '<!-- Mew!UFC -.f⊕- fCN=image_20261222T085454JST-->' && TC.includes(' -.t⊕- tCN='), '閉じ線の字', [FCc, TC]);
+  { const { d } = open([FO, IMG, TC], 1); ok(!X.meosTblZone(d, 1) && !X.meosTblZone(d, 2), '開始が f・閉じが t= 組でない'); } { const { d } = open([TO, 'x', FCc], 1); ok(!X.meosTblZone(d, 1), '逆も'); }
+  ok(X.meosTblKind(FO) === 'f' && X.meosTblKind(TO) === 't' && X.meosTblKind('x') === '' && X.meosIsRuleAny(FO) && X.meosStopKindOf(FO) === X.meosStopKindOf('<!-- Mew!UFC -f.- -->'), '種類');
+  { const { d } = open(['<!-- Mew!UFC --- -->', FO, IMG, FCc, '<!-- Mew!UFC --- -->'], 0); ok(X.meosStopNextLines(d, 0).length === 1, '停止線の信号に数えない'); const sp = X.meosStopBtnSpots(d, 1); ok(sp && sp.tbl, '🛑の札は無い'); }
+  { const SH = FCc.replace('⊕', '⊖'), w = open(['前', FO, IMG, SH, '', TO, '| a |', '|-|', TC.replace('⊕', '⊖'), '後'], 0); ok(eq(X.meosTblShutList(w.d).map(z => z.o), [1, 5]), '畳んだ物の並び', X.meosTblShutList(w.d)); ok(K(w, 1) === 'tv,tw,fi,tl' && K(w, 5) === 'tv,tw,ti,tl' && K(w, 3) === '', '畳んだ行の札', [K(w, 1), K(w, 5)]); }
+  { const w = open([FO, '| a | b |', 'x  y', FCc], 2, 0), v = w.d.version; await X.meosFormatTableAtCursor(w.E); ok(X.meosTblInfo(w.t()[0]).name === 'image_20261222T085454JST', 'Me Dock の▦で線が壊れない', w.t()); }
+  // コピーして貼った= 新しい名前
+  { const w = open([FO, IMG, FCc, FO, IMG, FCc], 0); w.E.edit = async (f) => { const we = new stub.WorkspaceEdit(); f({ replace: (r, t) => we.replace(null, r, t) }); return w.d.apply(we); }; await X.meosTblRestampPasted(w.E, 3, 5); const n = [0, 2, 3, 5].map(i => X.meosTblInfo(w.t()[i], true).name); ok(n[0] === n[1] && n[2] === n[3] && n[0] !== n[2] && /^image_/.test(n[2]), '貼った方だけ新しいTS', n); }
+  // 絵を見る= 送る物・名前欄
+  { const dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'fz_')), png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64'); fs.writeFileSync(path.join(dir, 'あ い.png'), png);
+    const got = [], said = []; X.setDock({ visible: true, webview: { postMessage: (m) => got.push(m) } }); stub.window.showInformationMessage = async (m) => { said.push(m); };
+    const w = open([FO, '![絵](<あ い.png>)', '![無い](no.png)', FCc], 1, 0); w.d.uri.fsPath = path.join(dir, 't.md'); await X.meosTblZonePress(w.E, 0, 'fs'); const iv = got.filter(m => m.type === 'imageMembrane'); ok(iv.length === 1 && iv[0].images.length === 1 && iv[0].images[0].src.startsWith('data:image/png;base64,') && iv[0].name === 'image_20261222T085454JST', '🖼= 在る絵だけ送る', iv.map(m => m.images.length));
+    stub.workspace.textDocuments = [w.d]; await X.meosFileRename('雪の廊下 // x'); ok([0, 3].every(i => X.meosTblInfo(w.t()[i], true).name === '雪の廊下') && X.ivSrc().name === '雪の廊下', '名前欄= 両方の線', w.t()); const v = w.d.version; await X.meosFileRename('<>'); ok(w.d.version === v, '空の名前は受けない');
+    const w2 = open([FO, '![a](https://x.test/a.png)', FCc], 1, 0); got.length = 0; await X.meosTblZonePress(w2.E, 0, 'fs'); ok(!got.some(m => m.type === 'imageMembrane') && /Web images/.test(said.join()), 'Web の絵= 出せないと言う', said); X.setDock(undefined); fs.rmSync(dir, { recursive: true }); }
+  // 封印はそのまま
+  ok(X.phase < 5 && X.viewer === true, '元栓は4のまま・絵を見る所だけ開いた', X.phase); { const S = fs.readFileSync(path.join(SRC, 'extension.js'), 'utf8'); ok(/function postMeDockImageMembrane\(editor\) \{\s*if \(MEOS_RELEASE_PHASE < 5\) return;/.test(S), 'カーソルだけでは開かない'); }
+  for (const k of ['fw', 'fs', 'fi', 'ff', 'fk']) ok(/^data:image\/svg/.test(X.meosShelfPic(k).img) && X.meosShelfTip(k), '絵と tip ' + k); for (const k of ['tl', 'tx', 'te', 'th', 'tv', 'tw']) ok(X.meosShelfTip('f:' + k) && !/table/.test(X.meosShelfTip('f:' + k).value || ''), 'tip ' + k);
+  console.log(ng ? 'NG ' + ng : '全項目 PASS ' + n); process.exit(ng ? 1 : 0);
+})();
