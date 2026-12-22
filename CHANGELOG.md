@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1538 (2026-12-22)
+- A link to a folder of images can now be written as an ordinary link, with the "show it here" mark kept in the hidden comment: `[Summer](👻)` and `[!](img/summer)`. Press 👻 on a folder link to get this form. A click shows the images over Me Dock; other apps see a plain link to the folder.
+- Cmd+click (Ctrl+click on Windows and Linux) on a link to a folder opens the folder in Finder or the file manager.
+
 ### v5.1.1537 (2026-12-22)
 - Tables can be shown over Me Dock. Copy a link with 🔗 on a table's line and paste it into a sentence: a click shows the table beside your text, and Cmd+click still jumps to it. The cursor stays where you are writing, the header row stays in view while you scroll, and the table is redrawn when you edit it. Merged cells, calculated values and colours are drawn too.
 - The mark that means "show it here instead of jumping" is now kept in the hidden comment, `[!](file.md#name)`, so other apps see an ordinary link. Links written earlier with a leading `!` still work.
