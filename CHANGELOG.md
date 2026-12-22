@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1543 (2026-12-22)
+- New (macOS): click a link to a Word, Excel, PowerPoint, Pages, Numbers, Keynote, video, audio or HEIC file to see it in a Quick Look window. In a file membrane, the 📄 button shows all its files there. Cmd+click opens the file in its own app.
+- New: ↗ in the image and PDF viewer opens the file you are looking at in its own app, such as Preview.
+
 ### v5.1.1542 (2026-12-22)
 - New: read a PDF beside your text (macOS). Click a link to a PDF, such as `[paper](files/paper.pdf)`, and its pages open over Me Dock: ← → turns the page, a click zooms in. Cmd+click opens it in your PDF app. On GitHub it stays an ordinary link.
 - Add `#page=12` to a link to open at that page — handy for citations. In an image membrane, the page you saw last is written there for you.
