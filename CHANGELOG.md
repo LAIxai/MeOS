@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1532 (2026-12-22)
+- Image membranes can hold a link to a folder. All the images in that folder are shown in the viewer, in name order, and images you add to the folder later are included the next time you open it. Folder links and image links can be mixed. Folders inside the folder are not searched.
+- Image viewer: images are now read one at a time as you reach them, so a folder with hundreds of images opens quickly.
+
 ### v5.1.1531 (2026-12-22)
 - Image viewer: the arrow for the direction you last moved now stays yellow.
 - Image viewer: the first and last images are marked. The arrow that has nowhere further to go gets a bar beside it. Press it there and it turns red and stops once; press again to go round to the other end. Holding ← or → also stops at the end.
