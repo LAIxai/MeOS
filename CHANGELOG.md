@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1531 (2026-12-22)
+- Image viewer: the arrow for the direction you last moved now stays yellow.
+- Image viewer: the first and last images are marked. The arrow that has nowhere further to go gets a bar beside it. Press it there and it turns red and stops once; press again to go round to the other end. Holding ← or → also stops at the end.
+
 ### v5.1.1530 (2026-12-22)
 - Image viewer: the buttons for the previous and next image have bolder arrows, and the one for the direction you moved lights up briefly, whether you click it or press ← →.
 - Fixed: after clicking one of those buttons, the ← → keys left a yellow frame on it, whichever way you moved.
