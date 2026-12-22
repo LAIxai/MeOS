@@ -4,6 +4,12 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1529 (2026-12-22)
+- Image viewer: the name box now holds the file name of the image shown. Change it and press Set (or Enter) to rename the file itself, without going to Finder. Links to that file are updated in open files and in the other `.md` files of the folder. The extension stays the same, and a name already used in that folder is refused. The time stamp button is gone, and the text in the box is smaller.
+- Renaming an image, file or table membrane: put the caret on its opening or closing line and use Edit Me in Me Dock. Both lines and the links to it in open files follow.
+- Fixed: an image whose file name contains spaces was skipped in an image membrane, so the viewer showed one image and no ⇦ ⇨.
+- Fixed: a link copied from a renamed image membrane still showed its time stamp.
+
 ### v5.1.1528 (2026-12-22)
 - New: show images from inside a sentence. An image membrane is where images are kept, one or many. Press its 🔗, paste into any sentence, and the link appears as "🖼 image". Click it to see the images over Me Dock while the text stays where it is; Cmd+click to warp to the membrane. The same membrane can be linked from as many places as you like, in any file.
 - In the text the link is `![image](👻)` with `[](file.md#image_…)` in the FC line below. The leading `!` means "show"; a link without it warps, as before. The time stamp is left out of the visible name, and color and underline work as with other links.

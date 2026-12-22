@@ -9188,11 +9188,12 @@ function meosTblInfo(t, any) { const m = String(t || '').indexOf('Mew!') >= 0 ? 
 //   `<!-- Mew!UFC -f.- fCN=image_TS -->` 〜 `<!-- Mew!UFC -.f⊕- fCN=image_TS -->`(画像= image_ / ほかのファイル= file_)。読む口・畳み・Cmd ジャンプ・名前揃え・貼った時の新しいTS は meosTbl* をそのまま使う(線の字 t|f で見分ける)
 function meosTblKind(t) { const m = String(t || '').indexOf('Mew!') >= 0 ? MEOS_TBL_MARK_RE.exec(t) : null; return m ? (/f/.test(m[1]) ? 'f' : 't') : ''; }
 function meosIsFileZone(doc, z) { return !!z && meosTblKind(doc.lineAt(z.o).text) === 'f'; }
-const MEOS_FILE_LINK_G = /(!?)\[([^\]\n]*)\]\(\s*(<[^>\n]+>|(?:[^()\s]|\([^()\s]*\))+)(?:\s+(?:"[^"\n]*"|'[^'\n]*'))?\s*\)/g;
+// ★v5.1.1529(俊克 1528 改良2「複数画像を入れてあるのに切替ボタンが出ない」= 2枚目の名前「ChatGPT 画像 2026年…png」の空白で読むのを止めていた): 空白の入った名前も1つの行先
+const MEOS_FILE_LINK_G = /(!?)\[([^\]\n]*)\]\(\s*(<[^>\n]+>|(?!<)(?:[^()\n]|\([^()\n]*\))+?)(?:\s+(?:"[^"\n]*"|'[^'\n]*'))?\s*\)/g;
 // 行の中のファイルへのリンク [{alt,url,img}]。sole= その行がファイルへのリンクだけで出来ている時だけ返す。文書(.md)・見出し・Web のページへのリンクは数えない(![]() は Web の絵も数える)
 function meosFileLinks(t, sole) { t = String(t || ''); if (t.indexOf('](') < 0) return []; const out = []; let bad = false;
   const rest = t.replace(MEOS_FILE_LINK_G, (_, bang, alt, u) => { u = u.replace(/^<([\s\S]*)>$/, '$1').trim(); const ext = (/\.([A-Za-z0-9]{1,8})$/.exec(u.replace(/[?#].*$/, '')) || [])[1] || '';
-    if (u === '\u{1F47B}' || (bang && meosFileMeParse(u))) { bad = true; return ''; }   /* v5.1.1528: 画像膜へのリンクは画像ファイルでない */ if (!bang && (/^(?!file:)[a-z][a-z0-9+.-]*:/i.test(u) || !/[A-Za-z]/.test(ext) || /^(md|markdown)$/i.test(ext))) { bad = true; return ''; } out.push({ alt, url: u, img: !!bang || MEOS_IMG_EXT_RE.test(ext) }); return ''; });
+    if (!u || u === '\u{1F47B}' || (bang && meosFileMeParse(u))) { bad = true; return ''; }   /* v5.1.1528: 画像膜へのリンクは画像ファイルでない */ if (!bang && (/^(?!file:)[a-z][a-z0-9+.-]*:/i.test(u) || !/[A-Za-z]/.test(ext) || /^(md|markdown)$/i.test(ext))) { bad = true; return ''; } out.push({ alt, url: u, img: !!bang || MEOS_IMG_EXT_RE.test(ext) }); return ''; });
   return sole && (bad || rest.trim()) ? [] : out; }
 // ★v5.1.1527: 行の字= 👻でしまった行先は真下の FC から戻し、コードの字は外す
 function meosFileTextAt(doc, k) { let t = doc.lineAt(k).text; if (t.indexOf('](') < 0) return ''; if (t.indexOf('](\u{1F47B})') >= 0) for (const b of meosLineEndLinks(t, _fcLinksFor(doc, k)).filter(x => x.ghost && x.target && x.target !== '\u{1F47B}').reverse()) t = t.slice(0, b.textEnd) + '](<' + b.target + '>)' + t.slice(b.end); return t.indexOf('`') >= 0 ? meosMaskCodeSpans(t) : t; }
@@ -18403,7 +18404,7 @@ function meosStopLinkName(doc, i) { try { if (meosMemOuterAt(doc, i) === 1) { co
 // ★v5.1.1340: 膜へのリンク= [膜名](ファイルの場所#膜名)・⏰の warp と同じ「ファイル＋膜名」・場所はホームを ~ に縮める
 // ★★v5.1.1528(俊克 12.22 am09:56「画像膜は複数の画像をまとめておくものとして定義して、そのリンクを文章の中にペーストして書く。warpしないで画像ビューワーに表示・リンクのリンク」):
 //   画像膜の🔗= `![image](👻)`+FC `[](ファイル#膜名)`。頭の ! = 絵を見せるリンク(! の無い `[…](👻)` は今まで通りの warp)。表示は時刻を除いた名前
-function meosImgRefLabel(name) { return String(name || '').replace(/^(image)_\d{8}[SMTWtFs]\d{6}[A-Z]*$/, '$1').replace(/[\[\]]/g, ''); }
+function meosImgRefLabel(name) { return String(name || '').replace(/_?\d{8}[SMTWtFs]\d{6}[A-Z]*$/, '').replace(/[\[\]]/g, '') || 'image'; }   // ★v5.1.1529(俊克 1528 改良1): 名前を付け直した膜も時刻を外す
 // 行の中の「画像膜へのリンク」か(b= meosLineEndLinks の1つ)→ { file, name } か null
 function meosImgRefOf(text, b) { return b && b.ghost && text[b.start - 1] === '!' ? meosFileMeParse(b.target) : null; }
 function meosMeLinkText(doc, name, img) { let f = doc.uri.fsPath || doc.uri.path; try { const h = require('os').homedir(); if (h && f.indexOf(h + '/') === 0) f = '~' + f.slice(h.length); } catch (_) { } return (img ? '![' + meosImgRefLabel(name) : '[' + name) + '](\u{1F47B})\n<!-- Mew!FC [](' + f + '#' + name + ')(' + meosLinkUlLast() + ')(/)//[]tip= -->'; }   // ★v5.1.1341(俊克 1340 改良1「膜名は、FCに入れて、折り畳めるように」): 今のリンク記法(しまった形)= 本文 [膜名](👻)・行先は真下の FC 行
@@ -34275,6 +34276,7 @@ function submarineDepthDisplayForEditor(editor) {
 function meDockModeForEditor(editor) {
   if (!editor) return { mode: 'new', label: 'New Me…', value: getDefaultMembraneName(), line: meDockCurrentLineNumber(editor), navDepth: 0 };
   const flip = meDockFlipColorStateForEditor(editor);
+  { const h = meosZoneOnLine(editor); if (h) return { mode: 'rename', zone: true, label: 'Rename Me…', value: h.name, line: meDockCurrentLineNumber(editor), color: flip.currentColor || '', flipMinusColor: flip.minusColor || '', flipPlusColor: flip.plusColor || '', navDepth: submarineDepthDisplayForEditor(editor) }; }   // ★v5.1.1529: 表膜/画像膜の線
   // v0.9.801: rename mode (Set = rename THIS membrane) only when the cursor is on the membrane line/
   // name. Inside the body stays 'new' (Create a new membrane). Panel visibility is handled separately
   // via the `inMembrane` flag so the membrane controls still show while you sit inside a membrane.
@@ -34465,6 +34467,7 @@ async function addMembraneWithName(nameInput, colorCode = '') {
 async function renameMeWithName(nameInput, colorCode = undefined) {
   const editor = getMeDockTargetEditor();
   if (!editor) return;
+  { const h = meosZoneOnLine(editor); if (h) { await meosZoneRename(editor, h, nameInput); return; } }   // v5.1.1529
   const pair = currentMembranePairForRename(editor);
   if (!pair) {
     vscode.window.showInformationMessage('Rename Me: put the cursor inside a membrane name.');
@@ -34784,7 +34787,7 @@ function updateMeDockMode() {
   meDockPanel.webview.postMessage({ type: 'mode', mode: state.mode, label: state.label, value: state.value, line: state.line, markerOn: meDockCurrentLineMarkerActive, color: state.color || '', flipMinusColor: state.flipMinusColor || '', flipPlusColor: state.flipPlusColor || '', navDepth: state.navDepth || 0, history: meDockLineHistoryState(editor), anchor: activeGreenMeState(editor), standardsOn: currentStandardsOn(), headNav: headNavStateForEditor(editor), markNav: markNavStateForEditor(editor), inMembrane: !!findCurrentPair(editor), refEdit, fmtCtx, fmtCur: fmtCtx ? fmtCtx.__cur : null, warn: (editor ? meosWarningEnds(editor.document) : []), tableWrap: meosTableWrapStateAtCursor(editor), tableAutoCalc: meosTableAutoCalc() });
   try { meosPostMewState(Math.max(0, meosMewLastCount), true); } catch (_) {} // v4.0.68: Me Dockが開き直した時に🐱の現状を必ず同期(件数の計算はしない=キャッシュを送るだけ)
   try { postMeDockImageMembrane(editor); } catch (_) {} // v3.2.0: 画像膜にカーソルが来たらMe Dockに画像ビューアをオーバーレイ(離れたら閉じる)
-  meDockPanel.webview.postMessage({ type: 'encState', onMembrane: state.mode === 'rename', encrypted: isCurrentMembraneEncrypted(editor), vaultUnlocked: !!meosVaultUnlockedPair(editor), ul: meosVaultUnlockedCount() }); // v0.9.9994: Create/Set(rename=膜の上)に同期。膜の上=平文→🔐橙/暗号→🔓白/それ以外=灰
+  meDockPanel.webview.postMessage({ type: 'encState', onMembrane: state.mode === 'rename' && !state.zone, encrypted: isCurrentMembraneEncrypted(editor), vaultUnlocked: !!meosVaultUnlockedPair(editor), ul: meosVaultUnlockedCount() }); // v0.9.9994: Create/Set(rename=膜の上)に同期。膜の上=平文→🔐橙/暗号→🔓白/それ以外=灰
   postFixedWorkingTocSnapshot();
   updateMeDockCurrentLineMarker();
   postMeDockAnchorState(editor);
@@ -35176,7 +35179,7 @@ const MEOS_SHELF_TIPS = {
   te: '**👁 The lines stay visible.** Click to hide them while the caret is outside the table.', th: '**👁 The lines are hidden while the caret is outside the table.** Click to keep them visible.',   /* v5.1.1482 */
   tic: '**Insert a column** — to the right of the cell where you were last. Or type `ins→` / `ins←2` / `ins←1→2` at the end of a cell, then Return. A minus deletes: `ins→-1`.', tir: '**Insert a row** — below the cell where you were last. Or type `ins↓` / `ins↑2` / `ins↑1↓2` at the end of a cell, then Return. A minus deletes: `ins↓-1`.',   /* v5.1.1518 */
   /* ★v5.1.1526: ファイル膜 */ fw: '**🖼 Image / file membrane** — gives this link a place of its own in this file: a pair of lines with a name and the time (fCN=image_…). The same image linked twice becomes two places you can tell apart.',
-  fs: '**🖼 Show in Me Dock** — opens the image over Me Dock. Click it to zoom in, Shift+click to zoom out, Cmd+click to fit, ← → for the next image. × or Esc goes back to where you were writing.', fi: '**🖼 Show in Me Dock** — opens the image over Me Dock. × or Esc goes back.', ff: '**File** — Cmd+click the link below to open it.', fk: '**File membrane** — ▼ opens it.',
+  fs: '**🖼 Show in Me Dock** — opens the image over Me Dock. Click it to zoom in, Shift+click to zoom out, Cmd+click to fit, ← → for the next image. The name box renames the image file itself. × or Esc goes back to where you were writing.', fi: '**🖼 Show in Me Dock** — opens the image over Me Dock. × or Esc goes back.', ff: '**File** — Cmd+click the link below to open it.', fk: '**File membrane** — ▼ opens it.',
   'f:tl': '**🔗 Copy a link to this place** — paste it anywhere, even in the middle of a sentence. For images it shows as 🖼 image: click it to see the images without leaving the sentence, Cmd+click to warp back here. Renaming this place also updates its links in the files that are open.', 'f:tx': '**× Remove the two lines** — the link itself stays.',
   'f:te': '**👁 The lines stay visible.** Click to hide them while the caret is outside.', 'f:th': '**👁 The lines are hidden while the caret is outside.** Click to keep them visible.',
   'f:tv': '**▼ Fold / unfold** — folded, only this line stays.', 'f:tw': '**▲ Fold / unfold** — folded, only the opening line stays.',
@@ -37202,11 +37205,10 @@ color:#ffffff;z-index:4;padding:0}
 .iv-btn:disabled{opacity:.3;cursor:var(--meos-arrow)}
 .iv-btn.iv-close{color:#e5534b;border-color:rgba(229,83,75,.5)}
 .iv-name-row{display:flex;align-items:center;gap:6px;padding:0 8px 6px;border-bottom:1px solid var(--meos-frame,var(--vscode-panel-border));flex:none}
-.iv-name-input{flex:1;min-width:0;font-size:12px;font-weight:700;padding:3px 7px;border:1px solid var(--meos-frame,rgba(127,127,127,.4));border-radius:5px;background:var(--vscode-input-background);color:var(--vscode-input-foreground)}
+.iv-name-input{flex:1;min-width:0;font-size:10px;font-weight:400;padding:3px 6px;border:1px solid var(--meos-frame,rgba(127,127,127,.4));border-radius:5px;background:var(--vscode-input-background);color:var(--vscode-input-foreground)}
 .iv-name-input:focus{border-color:#6366f1;outline:none}
 .iv-name-btn,.iv-name-go{flex:none;font-size:11px;font-weight:700;height:20px;line-height:1;padding:0 7px;border-radius:5px;cursor:var(--meos-hand);border:1px solid var(--meos-frame,rgba(127,127,127,.4));background:var(--vscode-button-secondaryBackground,rgba(127,127,127,.14));color:var(--vscode-foreground)}
 .iv-name-btn:hover,.iv-name-go:hover{filter:brightness(1.15)}
-#iv-name-stamp{background:#a8730e;border-color:#a8730e;color:#fff}
 #iv-name-reset{background:#c0392b;border-color:#c0392b;color:#fff}
 .iv-name-go{background:#1f9d57;border-color:#1f9d57;color:#fff}
 .iv-stage{flex:1;overflow:auto;padding:8px;min-height:0;text-align:center}
@@ -37265,7 +37267,7 @@ color:#ffffff;z-index:4;padding:0}
   <div class="clk-rawline" id="clk-rawline"></div>
   <div class="clk-foot"><span class="clk-modes"><button class="clk-copy" id="clk-read" data-tip="Read this membrane's clock into the panel \u2014 the time, the repeat and the tags. Change what you want and press Set.">read \u23f0</button><button class="clk-copy" id="clk-copy" data-tip="copy \u23f0 | The \u23f0 lines of this membrane, and only those. Paste under another membrane\u2019s closing line.">copy \u23f0</button></span><button class="clk-set" id="clk-set">Set \u23f0</button><button class="clk-set" id="clk-create" data-tip="Create \u23f0 | Add a new clock to this membrane. Off a membrane, it makes a new membrane for it.">Create \u23f0</button></div>
 </div><button class="cancel idx-goto-image" id="idx-goto-image" style="margin-left:auto;font-size:15px" data-tip="Go to this membrane's image | Jump to where the image/attachment is written (the viewer opens there). A second way besides the 🖼 popup on the folded header — handy in a long membrane. Use Back to return.">🖼</button></div></div>
-</div><div class="img-viewer" id="img-viewer"><div class="iv-bar"><button class="iv-btn iv-multi" id="iv-prev" title="Previous image (← key)">⇦</button><button class="iv-btn iv-multi" id="iv-next" title="Next image (→ key)">⇨</button><span class="iv-count iv-multi" id="iv-count"></span><button class="iv-btn" id="iv-zin" title="Zoom in (or click the image)">＋</button><button class="iv-btn" id="iv-zout" title="Zoom out (or Shift+click the image)">－</button><button class="iv-btn" id="iv-zfit" title="Fit to width (or Cmd/Ctrl+click the image)">⊙</button><span class="iv-set"><button class="iv-name-btn" id="iv-name-stamp" title="Time Stamp — put the time now at the end of the name">↻</button><button class="iv-name-btn" id="iv-name-reset" title="Put the current name back">Reset</button><button class="iv-name-go" id="iv-name-go" title="Set — rename the membrane (Enter). The image file itself keeps its name.">Set</button></span><button class="iv-btn iv-close" id="iv-close" title="Close (Esc) — back to Me Dock">×</button></div><div class="iv-name-row"><input class="iv-name-input" id="iv-name" spellcheck="false" title="Name of this image membrane (Enter = Set). The image file itself keeps its name."/></div><div class="iv-stage" id="iv-stage"><img class="iv-img" id="iv-img" alt=""/></div></div><!-- {* ▼mCN=dock_mbmirror // ★v5.1.449(俊克 pm07:44「メニューバーの分身を、Format MeとCurrent Meの間に入れる…クリックすると、メニューバーと同じリストを下に延ばす…Windows/Linuxユーザも全く同じ体験…macユーザは折り畳めるように」) *} -->
+</div><div class="img-viewer" id="img-viewer"><div class="iv-bar"><button class="iv-btn iv-multi" id="iv-prev" title="Previous image (← key)">⇦</button><button class="iv-btn iv-multi" id="iv-next" title="Next image (→ key)">⇨</button><span class="iv-count iv-multi" id="iv-count"></span><button class="iv-btn" id="iv-zin" title="Zoom in (or click the image)">＋</button><button class="iv-btn" id="iv-zout" title="Zoom out (or Shift+click the image)">－</button><button class="iv-btn" id="iv-zfit" title="Fit to width (or Cmd/Ctrl+click the image)">⊙</button><span class="iv-set"><button class="iv-name-btn" id="iv-name-reset" title="Put the current name back">Reset</button><button class="iv-name-go" id="iv-name-go" title="Set — rename the image file on disk (Enter). Links to it are updated.">Set</button></span><button class="iv-btn iv-close" id="iv-close" title="Close (Esc) — back to Me Dock">×</button></div><div class="iv-name-row"><input class="iv-name-input" id="iv-name" spellcheck="false" title="File name of the image shown (Enter = Set). Renames the file on disk and updates the links to it."/></div><div class="iv-stage" id="iv-stage"><img class="iv-img" id="iv-img" alt=""/></div></div><!-- {* ▼mCN=dock_mbmirror // ★v5.1.449(俊克 pm07:44「メニューバーの分身を、Format MeとCurrent Meの間に入れる…クリックすると、メニューバーと同じリストを下に延ばす…Windows/Linuxユーザも全く同じ体験…macユーザは折り畳めるように」) *} -->
 <div class="mbm${_mbmUi.fold ? ' mbm-folded' : ''}${_mbmUi.open ? ' mbm-open' : ''}" id="mbm"><div class="mbm-head"><span class="mbm-fold" id="mbm-fold" data-tip="mGATE menu | &gt; folded → &gt;&gt; the menu-bar tag → v with its list → &gt; (Mac users can keep it folded and use the real menu bar).">${_mbmUi.fold ? '<svg class="mbm-chev" width="10" height="16" viewBox="0 0 10 16"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,2 8,8 2,14" stroke="#000" stroke-width="3.4"/><polyline points="2,2 8,8 2,14" stroke="#fff" stroke-width="1.7"/></g></svg>' : _mbmUi.open ? '<svg class="mbm-chev mbm-down" width="10" height="16" viewBox="0 0 10 16"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,2 8,8 2,14" stroke="#000" stroke-width="3.4"/><polyline points="2,2 8,8 2,14" stroke="#fff" stroke-width="1.7"/></g></svg>' : '<svg class="mbm-chev" width="17" height="16" viewBox="0 0 17 16"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,2 8,8 2,14" stroke="#000" stroke-width="3.4"/><polyline points="9,2 15,8 9,14" stroke="#000" stroke-width="3.4"/><polyline points="2,2 8,8 2,14" stroke="#fff" stroke-width="1.7"/><polyline points="9,2 15,8 9,14" stroke="#fff" stroke-width="1.7"/></g></svg>'}</span><span class="mbm-name" id="mbm-name">mGATE</span><span class="mbm-bar" id="mbm-bar"><span class="mbm-logo mgate-hit" id="mbm-logo" data-tip="mGATE | ${meosOtherEdTip()}${process.platform === 'darwin' ? 'Cmd' : 'Ctrl'}-click: quit ${vscode.env.appName} · Shift-click: show / hide Barman (the mGATE under the menu bar)."><img alt="" draggable="false" src="${meosMgateUri()}"></span><span class="mbm-label${meosHelperScheme() === 'vscode' ? ' mbm-vsc' : ''}" id="mbm-label">⏰</span><span class="mbm-pz" id="mbm-pz"></span><img class="mbm-ed" id="mbm-ed" alt="" draggable="false"></span></div><div class="mbm-list" id="mbm-list"></div></div>
 <!-- {* ▲mCN=dock_mbmirror *} --><!-- v5.1.450(俊克 pm08:14 バグ1「Mepyの上に出てきた」): H-TOC の枠(main.body)の中に入れていた→ 枠の外= 固定の箱(Format Me)の直後・枠の上へ -->
 <main class="body">
@@ -40786,25 +40788,25 @@ window.__renderFmtRing('strike');window.__renderFmtRing('heading');}if(fmtPop&&f
 zoomMembraneCountValue=m.end!==undefined?String(m.end):zoomMembraneCountValue;}else{zoomLineStartValue=m.start!==undefined?String(m.start):zoomLineStartValue;
 zoomLineEndValue=m.end!==undefined?String(m.end):zoomLineEndValue;}if(m.mode){applyZoomMeMode(m.mode,true);}}if(m&&m.type==='imageMembrane'){if(typeof window.__imgViewer==='function')window.__imgViewer(m);
 return;}if(m&&m.type==='imageMembraneName'){if(typeof window.__imgViewerName==='function')window.__imgViewerName(m.name||'');
-return;}if(m&&m.type==='imageMembraneStampResult'){if(typeof window.__imgViewerStamp==='function')window.__imgViewerStamp(m.value||'');
+return;}if(m&&m.type==='imageFileName'){if(typeof window.__imgFileName==='function')window.__imgFileName(m);return;}if(m&&m.type==='imageMembraneStampResult'){if(typeof window.__imgViewerStamp==='function')window.__imgViewerStamp(m.value||'');
 return;}if(m&&m.type==='focusName')focusNameInput(m.select!==false);});
 /* v3.2.0(俊克 7/22): Me Dock 画像ビューア(オーバーレイ)。画像膜にカーソルが来ると通常Me Dockに被さり、膜内の画像を横幅一杯で表示。虫眼鏡ズーム(クリック/＋−/Ctrl+ホイール)・複数は⇦⇨・×で通常Me Dockへ戻る。パネル幅を変えれば画像も伸縮(width:100%)。 */
 (function(){var V=document.getElementById('img-viewer');if(!V)return;var IMG=document.getElementById('iv-img'),NIN=document.getElementById('iv-name'),
 NGO=document.getElementById('iv-name-go'),NST=document.getElementById('iv-name-stamp'),NRS=document.getElementById('iv-name-reset'),
 CNT=document.getElementById('iv-count'),BP=document.getElementById('iv-prev'),BN=document.getElementById('iv-next'),BZI=document.getElementById('iv-zin'),
 BZO=document.getElementById('iv-zout'),BZF=document.getElementById('iv-zfit'),BC=document.getElementById('iv-close'),STAGE=document.getElementById('iv-stage');
-var list=[],idx=0,pct=100,name='';function clampPct(p){return Math.max(20,Math.min(800,Math.round(p)));}function applyZoom(){IMG.style.width=pct+'%';
+var list=[],idx=0,pct=100,name='',mname='';function clampPct(p){return Math.max(20,Math.min(800,Math.round(p)));}function applyZoom(){IMG.style.width=pct+'%';
 }
 /* v3.2.2(俊克 改良2): 虫眼鏡⊕=クリックした点を中心にさらに拡大(Me Dock幅を超えてもよい・その点を画面中央へスクロール)。最大到達で fit に戻す。 */
 function zoomAt(cx,cy,factor){var r=IMG.getBoundingClientRect();var fx=r.width?(cx-r.left)/r.width:0.5,fy=r.height?(cy-r.top)/r.height:0.5;
 fx=Math.max(0,Math.min(1,fx));fy=Math.max(0,Math.min(1,fy));pct=clampPct(pct*factor);applyZoom();requestAnimationFrame(function(){STAGE.scrollLeft=fx*IMG.offsetWidth-STAGE.clientWidth/2;
-STAGE.scrollTop=fy*IMG.offsetHeight-STAGE.clientHeight/2;});}function renderIdx(){if(idx<0)idx=list.length-1;if(idx>=list.length)idx=0;
+STAGE.scrollTop=fy*IMG.offsetHeight-STAGE.clientHeight/2;});}function renderIdx(){if(idx<0)idx=list.length-1;if(idx>=list.length)idx=0;name=list[idx].file||mname;if(NIN)NIN.value=name;
 IMG.src=list[idx].src;CNT.textContent=list.length>1?((idx+1)+' / '+list.length):'';var single=(list.length<2);BP.disabled=single;V.classList.toggle('iv-one',single);
 if(BN)BN.classList.toggle('disabled',single);pct=100;applyZoom();STAGE.scrollTop=0;STAGE.scrollLeft=0;}function render(){if(!list.length){V.classList.remove('on');
-return;}if(NIN&&document.activeElement!==NIN)NIN.value=name;renderIdx();V.classList.add('on');}window.__imgViewer=function(m){if(m&&m.images&&m.images.length){list=m.images;
-name=m.name||'';idx=0;render();if(m.focus){V.tabIndex=-1;V.style.outline='none';V.focus({preventScroll:true});}}else{list=[];V.classList.remove('on');}};function ivClose(){V.classList.remove('on');vscode.postMessage({type:'imageMembraneClosed'});}function go(d){if(list.length<2)return;idx=(idx+d+list.length)%list.length;
+return;}renderIdx();V.classList.add('on');}window.__imgViewer=function(m){if(m&&m.images&&m.images.length){list=m.images;
+mname=m.name||'';idx=0;render();if(m.focus){V.tabIndex=-1;V.style.outline='none';V.focus({preventScroll:true});}}else{list=[];V.classList.remove('on');}};function ivClose(){V.classList.remove('on');vscode.postMessage({type:'imageMembraneClosed'});}function go(d){if(list.length<2)return;idx=(idx+d+list.length)%list.length;
 renderIdx();}function zoom(f){pct=clampPct(pct*f);applyZoom();}function commitName(){if(!NIN)return;var v=(NIN.value||'').trim();
-if(v&&v!==name){vscode.postMessage({type:'imageMembraneRename',value:v});NIN.blur();}}if(BP)BP.addEventListener('click',function(){go(-1);
+if(v&&v!==name)vscode.postMessage(list[idx]&&list[idx].file?{type:'imageFileRename',idx:idx,value:v}:{type:'imageMembraneRename',value:v});V.focus({preventScroll:true});}window.__imgFileName=function(m){if(list[m.idx])list[m.idx].file=m.name;if(m.idx===idx){name=m.name;if(NIN)NIN.value=name;}};if(BP)BP.addEventListener('click',function(){go(-1);
 });if(BN)BN.addEventListener('click',function(){go(1);});if(BZI)BZI.addEventListener('click',function(){zoom(1.25);});if(BZO)BZO.addEventListener('click',function(){zoom(0.8);
 });if(BZF)BZF.addEventListener('click',function(){pct=100;applyZoom();STAGE.scrollTop=0;STAGE.scrollLeft=0;});if(BC)BC.addEventListener('click',ivClose);/* v3.6.2(俊克): 閉じるのは ×ボタン か Esc のみ(カーソル移動では閉じない)。 */document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&V.classList.contains('on')){ivClose();
 ev.stopPropagation();}else if((ev.key==='ArrowLeft'||ev.key==='ArrowRight')&&V.classList.contains('on')&&ev.target!==NIN&&!ev.metaKey&&!ev.ctrlKey&&!ev.altKey){ev.preventDefault();go(ev.key==='ArrowLeft'?-1:1);}});if(IMG)IMG.addEventListener('click',function(ev){if(ev.metaKey||ev.ctrlKey){pct=100;applyZoom();
@@ -40815,8 +40817,7 @@ document.addEventListener('keydown',function(ev){if(!IMG)return;if(ev.key==='Met
 else if(ev.key==='Shift')IMG.style.cursor='zoom-out';});document.addEventListener('keyup',function(ev){if(!IMG)return;if(ev.key==='Meta'||ev.key==='Control'||ev.key==='Shift')IMG.style.cursor='';
 });if(NGO)NGO.addEventListener('click',commitName);if(NRS)NRS.addEventListener('click',function(){if(NIN){NIN.value=name;
 NIN.focus();}});if(NST)NST.addEventListener('click',function(){if(NIN)vscode.postMessage({type:'imageMembraneStamp',value:NIN.value||name});
-});if(NIN)NIN.addEventListener('keydown',function(ev){if(ev.key==='Enter'){ev.preventDefault();commitName();}else if(ev.key==='Escape'){NIN.value=name;
-NIN.blur();}});window.__imgViewerName=function(v){name=v;if(NIN)NIN.value=v;};window.__imgViewerStamp=function(v){if(NIN&&typeof v==='string')NIN.value=v;};if(STAGE)STAGE.addEventListener('wheel',function(ev){if(!ev.ctrlKey&&!ev.metaKey)return;
+});if(NIN)NIN.addEventListener('keydown',function(ev){if(ev.isComposing||ev.keyCode===229)return;if(ev.key==='Enter'){ev.preventDefault();commitName();}else if(ev.key==='Escape'){NIN.value=name;ev.stopPropagation();V.focus({preventScroll:true});}});window.__imgViewerName=function(v){name=v;if(NIN)NIN.value=v;};window.__imgViewerStamp=function(v){if(NIN&&typeof v==='string')NIN.value=v;};if(STAGE)STAGE.addEventListener('wheel',function(ev){if(!ev.ctrlKey&&!ev.metaKey)return;
 ev.preventDefault();zoomAt(ev.clientX,ev.clientY,ev.deltaY<0?1.12:0.9);},{passive:false});})();
 // {* ▲mCN=dock_js_message *}
 // {* ▼mCN=dock_js_hdrwrap // v4.2.504 ヘッダーの折り返しを見張る *}
@@ -42942,8 +42943,8 @@ function toggleMeDock(editorOverride) {
       return;
     }
     if (message && message.type === 'imageMembraneClosed') { const e0 = _meosIvSrc && _meosIvSrc.ed; if (e0 && !e0.document.isClosed) { try { await vscode.window.showTextDocument(e0.document, { viewColumn: e0.viewColumn, preserveFocus: false }); } catch (_) { } } return; }   // v5.1.1528: 絵を閉じた= 書いていた所へ戻る
+    if (message && message.type === 'imageFileRename') { await meosIvFileRename(message.idx | 0, message.value); return; }   // ★v5.1.1529: 出ている絵のファイル名
     if (message && message.type === 'imageMembraneRename') { // v3.2.1: 画像ビューアのEdit Me入力で画像膜を改名(カーソルはその膜内=currentMembranePairForRenameが対象)
-      if (_meosIvSrc) { await meosFileRename(message.value); return; }   // ★v5.1.1526: 🖼で出した絵= そのファイル膜の名前
       await renameMeWithName(message.value);
       try { updateMeDockMode(); } catch (_) {}
       return;
@@ -43074,6 +43075,9 @@ function meosQuickLookThumb(fsPath) {
 function meosImageHoverHeight() { try { const h = Number(vscode.workspace.getConfiguration('laiMembrane').get('imageHoverHeight', 320)); if (h >= 80 && h <= 1600) return Math.round(h); } catch (_) {} return 320; }
 // v3.2.0(俊克 7/22 pm05:15): Me Dock 画像ビューア用。★webviewは本物のChromium=巨大な data: URI も普通に描ける(ホバーの枠制限が無い)ので、file読み込み→base64 data URI をメッセージで送る(localResourceRoots不要)。ラベル=altテキストかファイル名。
 const MEOS_IMG_LINK_RE_G = /!\[([^\]]*)\]\(\s*(<[^>]+>|[^)\s]+)(?:\s+["'][^"']*["'])?\s*\)/g;
+function meosIvPath(docPath, url) { const path = require('path'); url = String(url || '').trim().replace(/^<([\s\S]*)>$/, '$1').trim(); let raw = url.replace(/^file:\/\//i, ''), p; try { p = decodeURI(raw); } catch (_) { p = raw; }
+  if (/^~\//.test(p)) p = path.join(require('os').homedir(), p.slice(2));   // v5.1.1526: MeOS のリンクの形(~/…)
+  return path.normalize(path.isAbsolute(p) ? p : path.join(path.dirname(docPath || ''), p)); }
 function meosImageToViewerData(document, rawUrl, alt) {
   try {
     let url = String(rawUrl || '').trim();
@@ -43082,15 +43086,13 @@ function meosImageToViewerData(document, rawUrl, alt) {
     if (/^data:image\//i.test(url)) return { src: url, label: (alt || 'image') };
     if (/^https?:\/\//i.test(url)) return null; // リモートは非対応(webviewのimg-srcはdata:のみ)
     const path = require('path'), fs = require('fs');
-    let raw = url.replace(/^file:\/\//i, ''); let fsPath; try { fsPath = decodeURI(raw); } catch (_) { fsPath = raw; }
-    if (/^~\//.test(fsPath)) fsPath = path.join(require('os').homedir(), fsPath.slice(2));   // v5.1.1526: MeOS のリンクの形(~/…)
-    if (!path.isAbsolute(fsPath)) fsPath = path.join(path.dirname(document.uri.fsPath || ''), fsPath);
+    const fsPath = meosIvPath(document.uri.fsPath, url);
     if (!fs.existsSync(fsPath) || !fs.statSync(fsPath).isFile() || fs.statSync(fsPath).size > 25 * 1024 * 1024) return null;
     const ext = path.extname(fsPath).toLowerCase().replace('.', '');
     if (!/^(png|jpe?g|gif|webp|bmp|svg|avif|ico)$/.test(ext)) return null;
     const mime = ext === 'jpg' ? 'jpeg' : (ext === 'svg' ? 'svg+xml' : ext);
     const label = (alt && alt.trim()) ? alt.trim() : path.basename(fsPath);
-    return { src: 'data:image/' + mime + ';base64,' + fs.readFileSync(fsPath).toString('base64'), label };
+    return { src: 'data:image/' + mime + ';base64,' + fs.readFileSync(fsPath).toString('base64'), label, file: path.basename(fsPath) };
   } catch (_) { return null; }
 }
 // v3.2.4(俊克 7/22 pm07:09): 画像リンクを貼った/落とした時、実体を <docdir>/img/ にコピーして相対リンクに貼り替える(手作業の移動を不要に)。元データはゴミ箱へ(設定 imageAutoImportTrash=ask/always/never)。復元可能なゴミ箱移動＋img/に実体が残るので安全。
@@ -44230,7 +44232,7 @@ async function meosTblWrapWrite(ed, blk, out, raw, ind, op0) { const doc = ed.do
 // v5.1.1482: 開始線に名前・閉じ線に同じ名前(hid を渡せば 表示/非表示も)= 違う所だけ書く
 async function meosTblEnsure(ed, z, hid, shut) { const doc = ed.document, o = doc.lineAt(z.o).text, c = doc.lineAt(z.c).text, ind = (c.match(/^\s*/) || [''])[0]; let n = meosTblNamed(o, meosIsFileZone(doc, z) && meosFileZoneLinks(doc, z).some(x => x.img) ? 'image' : 'file'); if (hid === undefined) hid = meosTblInfo(n).hid; n = n.replace(/Mew!U?FC(\s+)[-_]([tf])[.\u2296][-_]/, (_, sp, kd) => 'Mew!' + (hid ? 'FC' : 'UFC') + sp + '-' + kd + '.-');
   if (shut === undefined) shut = meosTblShut(doc, z.o); const ci = meosTblInfo(c, true), c2 = ind + meosTblCloseOf(n, shut, ci && ci.cm), we = new vscode.WorkspaceEdit(); if (n !== o) we.replace(doc.uri, new vscode.Range(z.o, 0, z.o, o.length), n); if (c2 !== c) we.replace(doc.uri, new vscode.Range(z.c, 0, z.c, c.length), c2); if (n !== o || c2 !== c) await vscode.workspace.applyEdit(we); return n; }
-async function meosTblSyncName(ed, z, from) { const doc = ed.document, to = from === z.o ? z.c : z.o, a = meosTblInfo(doc.lineAt(from).text, true), t = doc.lineAt(to).text, b = meosTblInfo(t, true); if (!a || !b || !a.name || !b.name || a.name === b.name) return; const at = meosTblNameCol(t), we = new vscode.WorkspaceEdit(); we.replace(doc.uri, new vscode.Range(to, at, to, at + b.name.length), a.name); if (meosTblKind(t) === 'f') meosFileRelink(we, b.name, a.name); await vscode.workspace.applyEdit(we); meosDbg('[tblZone] 名前を揃えた 行' + (to + 1) + ' ' + b.name + ' → ' + a.name); }
+async function meosTblSyncName(ed, z, from) { const doc = ed.document, to = from === z.o ? z.c : z.o, a = meosTblInfo(doc.lineAt(from).text, true), t = doc.lineAt(to).text, b = meosTblInfo(t, true); if (!a || !b || !a.name || !b.name || a.name === b.name) return; const at = meosTblNameCol(t), we = new vscode.WorkspaceEdit(); we.replace(doc.uri, new vscode.Range(to, at, to, at + b.name.length), a.name); meosFileRelink(we, b.name, a.name); await vscode.workspace.applyEdit(we); meosDbg('[tblZone] 名前を揃えた 行' + (to + 1) + ' ' + b.name + ' → ' + a.name); }
 async function meosTblCopyLink(ed, z) { const doc = ed.document, n = await meosTblEnsure(ed, z);
   const img = meosTblKind(n) === 'f' && meosFileZoneLinks(doc, z).some(x => x.img), name = meosTblInfo(n).name, t = meosMeLinkText(doc, name, img); await vscode.env.clipboard.writeText(t); _meosMeLinkCopied = t; meosDbg('[meLink] 表のリンクをコピー ' + t); vscode.window.setStatusBarMessage('MeOS: 🔗 link to ' + (meosTblKind(n) === 'f' ? 'this place' : 'the table') + ' “' + name + '” copied — ' + (img ? 'paste it into a sentence: click it there to see the images, Cmd+click to warp here' : 'paste it into any file and Cmd+click to warp here'), 5000); try { meosShelfPaint(ed); } catch (_) { } }
 // ★v5.1.1485(俊克 12.20 am11:32 改良1「表の中から別のところに移動した時に、リンクボタンで、最後に居たセルに着地するようにしようよ」):
@@ -44278,20 +44280,38 @@ async function meosFileWrap(ed) { try { const doc = ed.document, blk = meosFileB
   await meosTblWrapWrite(ed, blk, raw, raw, (raw[0].match(/^\s*/) || [''])[0], meosFileOpenLine(doc, blk)); } catch (e) { _meosTblBusy = false; meosDbg('[fileZone] err ' + (e && e.message)); } }
 // 絵を見る所だけの元栓。画像をドラッグして img/ へ移す仕組み・ホバー・カーソルで開く動き(MEOS_RELEASE_PHASE 5)は閉じたまま
 const MEOS_IMG_VIEWER_ON = true; let _meosIvSrc = null;   // 今 Me Dock に出している絵の膜 { uri, name }
-async function meosFileShow(ed, z, src) { try { if (!MEOS_IMG_VIEWER_ON) return; const doc = src || ed.document, L = meosFileZoneLinks(doc, z).filter(x => x.img), images = L.map(x => meosImageToViewerData(doc, x.url, x.alt)).filter(Boolean);
+async function meosFileShow(ed, z, src) { try { if (!MEOS_IMG_VIEWER_ON) return; const doc = src || ed.document, L = meosFileZoneLinks(doc, z).filter(x => x.img), files = [], images = L.map(x => { const d = meosImageToViewerData(doc, x.url, x.alt); if (d) files.push(d.file ? meosIvPath(doc.uri.fsPath, x.url) : ''); return d; }).filter(Boolean);
   if (!images.length) { vscode.window.showInformationMessage('MeOS: ' + (L.some(x => /^https?:/i.test(x.url)) ? 'Web images cannot be shown here yet — only image files on this computer.' : 'image not found, or not a format Me Dock can show — ' + (L[0] ? L[0].url : ''))); return; }
   const name = (meosTblInfo(doc.lineAt(z.o).text) || {}).name || ''; let wait = 0; if (!meDockPanel) { _meDockCreatePreserveFocus = true; try { toggleMeDock(ed); } finally { _meDockCreatePreserveFocus = false; } wait = 900; } else if (!meDockPanel.visible) meDockPanel.reveal(undefined, true);
-  if (wait) await new Promise(r => setTimeout(r, wait)); if (!meDockPanel) return; _meosIvSrc = { uri: doc.uri.toString(), name, ed }; meDockPanel.webview.postMessage({ type: 'imageMembrane', name, images, focus: true }); try { meDockPanel.reveal(undefined, false); } catch (_) { }   /* ★v5.1.1528(改良2「←/→キーも使えるように」): 絵にキーを渡す(←→・Esc)。閉じたら元の文書へ戻す */ meosDbg('[fileZone] 🖼 ' + name + ' 絵=' + images.length + '/' + L.length);
+  if (wait) await new Promise(r => setTimeout(r, wait)); if (!meDockPanel) return; _meosIvSrc = { uri: doc.uri.toString(), name, ed, files }; meDockPanel.webview.postMessage({ type: 'imageMembrane', name, images, focus: true }); try { meDockPanel.reveal(undefined, false); } catch (_) { }   /* ★v5.1.1528(改良2「←/→キーも使えるように」): 絵にキーを渡す(←→・Esc)。閉じたら元の文書へ戻す */ meosDbg('[fileZone] 🖼 ' + name + ' 絵=' + images.length + '/' + L.length);
   if (images.length < L.length) vscode.window.setStatusBarMessage('MeOS: ' + (L.length - images.length) + ' of ' + L.length + ' images could not be shown (missing, on the Web, or an unsupported format)', 6000); } catch (e) { meosDbg('[fileZone] err show ' + (e && e.message)); } }
 // v5.1.1528: 文の中の画像膜へのリンク= warp せずに、その膜の絵を出す
 async function meosImgRefShow(ed, ref) { try { const doc = await meosFindFileMe(ref.file, ref.name); if (!doc) return; const o = meosTblFind(doc, ref.name), z = o >= 0 ? meosTblZone(doc, o) : null; if (!z || !meosIsFileZone(doc, z)) { vscode.window.showInformationMessage('MeOS: “' + ref.name + '” is not an image membrane — Cmd+click to go there.'); return; } await meosFileShow(ed, z, doc); } catch (e) { meosDbg('[fileZone] err ref ' + (e && e.message)); } }
 // v5.1.1528: 名前を替えたら、開いている文書の中のリンク(…#元の名前)も付いて行く
 function meosFileRelink(we, old, nm) { let n = 0; for (const d of vscode.workspace.textDocuments || []) { if (!d || d.isClosed || d.languageId !== 'markdown') continue; const t = meosDocText(d), k = '#' + old + ')'; for (let p = t.indexOf(k); p >= 0; p = t.indexOf(k, p + k.length)) { const a = d.positionAt(p + 1); if (!/\.(?:md|markdown)$/i.test(d.lineAt(a.line).text.slice(0, a.character - 1))) continue; we.replace(d.uri, new vscode.Range(a, new vscode.Position(a.line, a.character + old.length)), nm); n++; } } return n; }
-// ビューアの名前欄(Set)= 絵を出している膜の開始線と閉じ線の名前を替える
-async function meosFileRename(v) { try { const src = _meosIvSrc; if (!src) return; const nm = String(v || '').replace(/[<>()\n]/g, '').replace(/\s*\/\/.*$/, '').replace(/--+/g, '-').trim(), doc = vscode.workspace.textDocuments.find(d => d.uri.toString() === src.uri) || await vscode.workspace.openTextDocument(vscode.Uri.parse(src.uri)); if (!nm || nm === src.name || !doc) return;
-  if (meosTblFind(doc, nm) >= 0) { vscode.window.showInformationMessage('MeOS: “' + nm + '” is already used in this file.'); return; }
-  const o = src.name ? meosTblFind(doc, src.name) : -1, z = o >= 0 ? meosTblZone(doc, o) : null; if (!z || !meosIsFileZone(doc, z)) { vscode.window.showInformationMessage('MeOS: “' + src.name + '” was not found in the file.'); return; }
-  const we = new vscode.WorkspaceEdit(); for (const i of [z.o, z.c]) { const t = doc.lineAt(i).text, c = meosTblNameCol(t), q = meosTblInfo(t, true); if (c >= 0 && q) we.replace(doc.uri, new vscode.Range(i, c, i, c + q.name.length), nm); } const rl = meosFileRelink(we, src.name, nm); await vscode.workspace.applyEdit(we); if (rl) meosDbg('[fileZone] リンクも書き換え ' + rl + '本'); src.name = nm; if (meDockPanel) meDockPanel.webview.postMessage({ type: 'imageMembraneName', name: nm }); } catch (e) { meosDbg('[fileZone] err rename ' + (e && e.message)); } }
+// ★★v5.1.1529(俊克 12.22 am10:50 1528 改良4「今、表示している画像のファイル名を修正する、というのが元々の想定。Finder でファイル名を変更するのも面倒だから」):
+//   ビューアの名前欄(Set)= 出ている絵のファイルそのものの名前を替え、そのファイルを指すリンクも書き換える(開いている文書+フォルダの .md)。拡張子は元のまま
+function meosIvRefEdits(text, docPath, abs, nm) { const path = require('path'), N = (p) => String(p).normalize('NFC').toLowerCase(), old = path.basename(abs), out = [], seen = new Set(), want = N(abs);
+  const keys = new Set(); for (const k of [old.normalize('NFC'), old.normalize('NFD')]) { keys.add(k); keys.add(encodeURI(k)); }
+  for (const k of keys) for (let p = text.indexOf(k); p >= 0; p = text.indexOf(k, p + k.length)) { const a = text.lastIndexOf('\n', p - 1) + 1; if (seen.has(a)) continue; seen.add(a); let e = text.indexOf('\n', p); if (e < 0) e = text.length; const line = text.slice(a, e);
+    for (const m of line.matchAll(MEOS_FILE_LINK_G)) { let u = m[3], at = m.index + m[0].indexOf(u, m[0].indexOf('](') + 2); if (u[0] === '<') { u = u.slice(1, -1); at++; } if (/^(?!file:)[a-z][a-z0-9+.-]*:/i.test(u) || N(meosIvPath(docPath, u)) !== want) continue;
+      const c = u.lastIndexOf('/') + 1, seg = u.slice(c), t = seg.replace(/\s+$/, ''); out.push({ a: a + at + c, b: a + at + c + t.length, t: /%[0-9A-Fa-f]{2}/.test(t) ? encodeURI(nm) : nm }); } } return out; }
+async function meosIvFileRename(idx, v) { const say = (t) => { vscode.window.showInformationMessage('MeOS: ' + t); return false; }; try { const fs = require('fs'), path = require('path'), src = _meosIvSrc, abs = src && src.files && src.files[idx]; if (!abs) return false;
+  const old = path.basename(abs), ext = path.extname(old), stem = String(v || '').replace(/[\/\\:<>#?\n\r\t]/g, '').trim().replace(/\.(?:png|jpe?g|gif|webp|bmp|svg|avif|ico)$/i, '').trim(), nm = stem + ext, to = path.join(path.dirname(abs), nm); if (!stem || stem[0] === '.') return say('the file name cannot be empty or start with a dot.'); if (nm === old) return true;
+  { let d = 0; for (const c of nm) { if (c === '(') d++; if (c === ')' && --d < 0) break; if (d > 1) break; } if (d !== 0) return say('parentheses in a file name must come in pairs — links could not be read otherwise.'); }
+  if (!fs.existsSync(abs)) return say('the image is no longer there — ' + abs); const same = (x, y) => x.normalize('NFC').toLowerCase() === y.normalize('NFC').toLowerCase(); if (!same(to, abs) && fs.existsSync(to)) return say('“' + nm + '” already exists in that folder.');
+  const we = new vscode.WorkspaceEdit(), open = (vscode.workspace.textDocuments || []).filter(d => d && !d.isClosed && d.languageId === 'markdown'), keep = []; let n = 0, fN = 0; we.renameFile(vscode.Uri.file(abs), vscode.Uri.file(to), { overwrite: false });
+  const add = (d) => { const es = meosIvRefEdits(d.getText(), d.uri.fsPath, abs, nm); for (const x of es) we.replace(d.uri, new vscode.Range(d.positionAt(x.a), d.positionAt(x.b)), x.t); if (es.length) { n += es.length; fN++; } return es.length; };
+  for (const d of open) add(d); const seen = new Set(open.map(d => d.uri.fsPath));
+  try { for (const u of await vscode.workspace.findFiles('**/*.{md,markdown}', '**/node_modules/**', 2000)) { if (seen.has(u.fsPath)) continue; let t = ''; try { t = await fs.promises.readFile(u.fsPath, 'utf8'); } catch (_) { continue; } if (!meosIvRefEdits(t, u.fsPath, abs, nm).length) continue; const d = await vscode.workspace.openTextDocument(u); if (add(d)) keep.push(d); } } catch (_) { }
+  if (!(await vscode.workspace.applyEdit(we))) return say('the file could not be renamed — ' + old); for (const d of keep) { try { await d.save(); } catch (_) { } }   // 閉じていた文書は保存まで
+  src.files.forEach((f, i) => { if (f === abs) { src.files[i] = to; if (meDockPanel) meDockPanel.webview.postMessage({ type: 'imageFileName', idx: i, name: nm }); } });
+  meosDbg('[fileZone] 画像の名前 ' + old + ' → ' + nm + ' リンク=' + n + ' 文書=' + fN); vscode.window.setStatusBarMessage('MeOS: 🖼 ' + old + ' → ' + nm + '  (' + n + (n === 1 ? ' link' : ' links') + ' updated)', 6000); return true; } catch (e) { meosDbg('[fileZone] err file ' + (e && e.message)); return say('the file could not be renamed.'); } }
+// ★v5.1.1529(改良4「画像膜のリネームは、通常の Edit Me を使えばいい」): カーソルが表膜/画像膜の線の上= Edit Me がその名前を出し、Set で両方の線とリンクを書き換える
+function meosZoneOnLine(ed) { try { const i = ed.selection.active.line; if (!meosTblMark(ed.document.lineAt(i).text)) return null; const z = meosTblZone(ed.document, i), q = z && (meosTblInfo(ed.document.lineAt(z.o).text) || {}).name; return q ? { z, name: q } : null; } catch (_) { return null; } }
+async function meosZoneRename(ed, h, v) { try { const doc = ed.document, nm = String(v || '').replace(/[<>()\n]/g, '').replace(/\s*\/\/.*$/, '').replace(/--+/g, '-').trim(); if (!nm || nm === h.name) return; if (meosTblFind(doc, nm) >= 0) { vscode.window.showInformationMessage('MeOS: “' + nm + '” is already used in this file.'); return; }
+  const we = new vscode.WorkspaceEdit(); for (const i of [h.z.o, h.z.c]) { const t = doc.lineAt(i).text, c = meosTblNameCol(t), q = meosTblInfo(t, true); if (c >= 0 && q && q.name) we.replace(doc.uri, new vscode.Range(i, c, i, c + q.name.length), nm); }
+  const rl = meosFileRelink(we, h.name, nm); await vscode.workspace.applyEdit(we); meosDbg('[tblZone] Edit Me で名前 ' + h.name + ' → ' + nm + ' リンク=' + rl); vscode.window.setStatusBarMessage('MeOS: ' + h.name + ' → ' + nm + '  (' + rl + (rl === 1 ? ' link' : ' links') + ' updated)', 5000); } catch (e) { meosDbg('[tblZone] err rename ' + (e && e.message)); } }
 async function meosTblZonePress(ed, ln, key) { const doc = ed.document, z = meosTblZone(doc, ln); if (!z) return; const t = meosTblZoneTable(doc, z), a = ed.selection.active.line, fz = meosIsFileZone(doc, z);
   if (key === 'fs' || key === 'fi') { await meosFileShow(ed, z); return; } if (key === 'ff' || key === 'fk') return;   // ★v5.1.1526
   if (key === 'tx' && fz) { if (meosTblInfo(doc.lineAt(z.o).text).name) _meosTblNames.set(meosFileKey(doc, z.o + 1, z.c - 1), doc.lineAt(z.o).text.trim()); }
