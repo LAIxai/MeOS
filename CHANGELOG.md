@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1536 (2026-12-22)
+- With the caret on the opening or closing line of a membrane, the 👻 button in Me Dock switches all the 👻 links and images in that membrane to ordinary Markdown links, ready for GitHub. Press it again to stow them. Stowing also takes in ordinary image links on this computer, so long paths no longer make lines wrap early. Nothing outside the membrane changes.
+- An image link stowed with 👻 is now drawn as 🖼 name, and a click shows the image over Me Dock.
+
 ### v5.1.1535 (2026-12-22)
 - Ordinary image links such as `![name](img/picture.png)` in a sentence are now drawn as 🖼 name. Click one to see the image over Me Dock; put the caret on the line to edit it as usual. The text in the file is not changed, so the same line shows the image itself on GitHub. Images on the Web, in tables and in code are left as they were.
 

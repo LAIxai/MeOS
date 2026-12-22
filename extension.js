@@ -18418,8 +18418,10 @@ function meosImgRefLabel(name) { return String(name || '').replace(/_?\d{8}[SMTW
 function meosImgRefOf(text, b) { return b && b.ghost && text[b.start - 1] === '!' ? meosFileMeParse(b.target) : null; }
 // ★★v5.1.1535(俊克 12.22 pm01:41「表記は、通常のリンクとして書いて、MeOS は、それを一時的に👻形式に変換して扱えばいい」): ふつうの画像リンク `![名前](img/絵.png)` も「🖼 名前」と描き、押したら横に出す。
 //   本文は1字も替えない(見せ方だけ)= GitHub では絵がそのまま出る。Web の絵・表の中・コードの中は今まで通り
+// v5.1.1536: 👻にしまった1枚の画像(行先が画像ファイルかフォルダー)→ その行先 か null
+function meosGhostImg(doc, text, b) { try { if (!b || !b.ghost || text[b.start - 1] !== '!' || meosFileMeParse(b.target)) return null; const L = meosFileLinks('![' + b.label.replace(/[\[\]]/g, '') + '](<' + b.target + '>)', false, doc.uri.fsPath)[0]; return L && (L.dir || !/^(?!file:)[a-z][a-z0-9+.-]*:/i.test(L.url) && MEOS_IMG_EXT_RE.test((/\.([A-Za-z0-9]{1,8})$/.exec(L.url) || [])[1] || '')) ? L : null; } catch (_) { return null; } }
 function meosPlainImgs(doc, ln) { try { let t = doc.lineAt(ln).text; if (t.indexOf('![') < 0 || t.indexOf('](') < 0 || /^\s*<!--/.test(t) || meosIsTableLine(t) || meosFenceLines(doc).has(ln)) return []; if (t.indexOf('`') >= 0) t = meosMaskCodeSpans(t); if (t.indexOf('<!--') >= 0) t = t.replace(/<!--.*?-->/g, (m) => ' '.repeat(m.length));
-    const out = []; for (const m of t.matchAll(MEOS_FILE_LINK_G)) { if (!m[1]) continue; const L = meosFileLinks(m[0], false, doc.uri.fsPath)[0]; if (!L || /^[a-z][a-z0-9+.-]*:/i.test(L.url) && !/^file:/i.test(L.url) || !L.dir && !MEOS_IMG_EXT_RE.test((/\.([A-Za-z0-9]{1,8})$/.exec(L.url) || [])[1] || '')) continue; const a = m.index + 2; out.push({ start: m.index, textStart: a, textEnd: a + m[2].length, end: m.index + m[0].length, link: L }); } return out; } catch (_) { return []; } }
+    const out = []; for (const m of t.matchAll(MEOS_FILE_LINK_G)) { if (!m[1] || m[2].endsWith('\u{1F47B}')) continue; const L = meosFileLinks(m[0], false, doc.uri.fsPath)[0]; if (!L || /^[a-z][a-z0-9+.-]*:/i.test(L.url) && !/^file:/i.test(L.url) || !L.dir && !MEOS_IMG_EXT_RE.test((/\.([A-Za-z0-9]{1,8})$/.exec(L.url) || [])[1] || '')) continue; const a = m.index + 2; out.push({ start: m.index, textStart: a, textEnd: a + m[2].length, end: m.index + m[0].length, link: L }); } return out; } catch (_) { return []; } }
 function meosMeLinkText(doc, name, img) { let f = doc.uri.fsPath || doc.uri.path; try { const h = require('os').homedir(); if (h && f.indexOf(h + '/') === 0) f = '~' + f.slice(h.length); } catch (_) { } return (img ? '![' + meosImgRefLabel(name) : '[' + name) + '](\u{1F47B})\n<!-- Mew!FC [](' + f + '#' + name + ')(' + meosLinkUlLast() + ')(/)//[]tip= -->'; }   // ★v5.1.1341(俊克 1340 改良1「膜名は、FCに入れて、折り畳めるように」): 今のリンク記法(しまった形)= 本文 [膜名](👻)・行先は真下の FC 行
 async function meosStopCopyLink(editor, ln) { const name = meosStopLinkName(editor.document, ln); if (!name) return; const t = meosMeLinkText(editor.document, name); await vscode.env.clipboard.writeText(t); _meosMeLinkCopied = t; meosDbg('[meLink] コピー ' + t); vscode.window.setStatusBarMessage('MeOS: 🔗 link to “' + name + '” copied — paste it into any file and Cmd+click to warp here', 5000); }
 // ★★v5.1.1341(俊克 1340 改良2「線をクリックしてボタンを出すのが面倒なので常時出す」→ pm05:04「#️⃣✒️ボタンを常時表示する形で🔗ボタンを」):
@@ -31929,6 +31931,7 @@ async function insertFormatTemplate(kind, editor, fg, bg, level, opt) {
       //   行が空・指定行/コメント・囲いの行・既に ~~ が在る行(入れ子になる)は、今までどおり「取消線」の字を置く。
       if (_ghost && sel.isEmpty && await meosLinkStowUrl(editor, sel, fg, bg)) return;   // v5.1.910: 選ばずにリンクの中で👻= リンクの👻(行全体の取消線より先)
       if (_ghost && sel.isEmpty && await meosLinkTableToggle(editor) > 0) return;   // v5.1.918: 表の中(リンクの外)で👻= その表の👻リンクを一括で GFM ⇄ 👻
+      if (_ghost && sel.isEmpty && await meosLinkMemToggle(editor) !== 0) return;   // ★v5.1.1536: 膜の開始線/閉じ線の上で👻= その膜の中を一括
       if (kind === 'strike' && sel.isEmpty) {
         try {
           const _tx = doc.lineAt(sel.start.line).text;
@@ -38438,7 +38441,7 @@ window.__renderFmtRing=function(kind){const btn=(kind==='highlight')?fmtHighligh
 if(!btn)return;/* v4.0.417: Optionを押している間は裏の顔(👻)を見せる= 押す前に、押した結果が分かる */
 /* v4.0.432: 取消線の面は**これから書く物**を見せる= 既定は👻。🚫(解除)の時は今までどおりリングに任せる。 */
 if(kind==='strike'&&!window.__fmtActionable.strike&&fmtStGhostOn()){btn.textContent='👻';btn.classList.add('ghost-face');
-btn.setAttribute('data-tip','Comment out (\ud83d\udc7b) | The text stays in the file but is not shown at all. Put the caret on that line to see it again.'+String.fromCharCode(10)+'Outside MeOS it is still a strikethrough. Opt \u2192 plain strikethrough \u00b7 \u25be turns it off for good.');
+btn.setAttribute('data-tip','Comment out (\ud83d\udc7b) | The text stays in the file but is not shown at all. Put the caret on that line to see it again.'+String.fromCharCode(10)+'Outside MeOS it is still a strikethrough. Opt \u2192 plain strikethrough \u00b7 \u25be turns it off for good.'+String.fromCharCode(10)+'Caret on a membrane\u2019s \u25bc or \u25b2 line: switches every \ud83d\udc7b link and image in that membrane to ordinary Markdown (for GitHub), and back.');
 btn.classList.remove('fmt-remove');
 /* ★★v4.0.434b→435(俊克「指定した背景色が👻の背景に出る時と出ない時がある。…設定した色を見せておくことも大事」):
    ★★出たり出なかったりは、**面を描く口と色を塗る口が別**だったから(v4.0.421と同じ穴・2度目)＝ここで色を消して
@@ -49948,6 +49951,24 @@ async function meosLinkTableToggle(editor) {
     return list.length;
   } catch (_) { return 0; }
 }
+// ★★v5.1.1536(俊克 12.22 pm01:49「1つの膜の中だけの変換にすれば良いかな。文章を Git に出す時も、膜として書いて置いてその範囲をコピーするとか、アップロードすればいいから」):
+//   カーソルが膜の開始線/閉じ線の上で👻= その膜の中の👻リンクを一括で ふつうのリンク ⇄ 👻(表の一括 v5.1.918 と同じ決まり= 1つでもしまってあれば全部開く)。
+//   しまう時は、まだ箱の無いふつうの画像 `![…](img/…)` もしまう。画像膜へのリンクは、外で壊れた絵に見えないよう開く時に ! を外し、箱に `[!]` と覚える
+function meosLinkMemPlan(doc, a, z) {
+  const G = '\u{1F47B}', stow = [], open = [], plain = [];
+  for (let r = a; r <= z; r++) { const t = doc.lineAt(r).text || ''; if (t.indexOf('](') < 0 || /^\s*<!--/.test(t) || meosIsSpecLine(t) || meosFenceLines(doc).has(r)) continue; const bxs = meosLinkFcBoxes(doc, r), lel = meosLineEndLinks(t, _fcLinksFor(doc, r));
+    for (const b of lel) { if (b.comment) continue; const bx = bxs[b.fcIdx]; if (!bx) continue; if (b.ghost && bx.target && bx.target !== G) stow.push({ r, b, bx, bang: t[b.start - 1] === '!' && !!meosFileMeParse(bx.target) }); else if (b.opened && bx.target === G) open.push({ r, b, bx, bang: doc.lineAt(bx.line).text.slice(0, bx.ts).endsWith('[!](') }); }
+    if (!lel.some(b => b.comment)) for (const p of meosPlainImgs(doc, r)) { if (lel.some(b => b.start === p.start + 1)) continue; const f = lel.find(b => b.start > p.start); plain.push({ r, p, bx: f ? bxs[f.fcIdx] : null, last: bxs[bxs.length - 1] || null, url: t.slice(t.indexOf('](', p.textEnd) + 2, p.end - 1).trim().replace(/^<([\s\S]*)>$/, '$1') }); } }
+  return { stow, open, plain }; }
+async function meosLinkMemToggle(editor) { try { const doc = editor.document, ln = editor.selection.active.line, info = membraneLineInfo(doc, ln); if (!info || !/^(open|close)$/.test(info.kind)) return 0; const pair = currentMembranePairForRename(editor); if (!pair || (pair.start !== ln && pair.end !== ln)) return 0;
+    const G = '\u{1F47B}', P = meosLinkMemPlan(doc, pair.start + 1, pair.end - 1), toGfm = P.stow.length > 0, we = new vscode.WorkspaceEdit(), rg = (l, a, b) => new vscode.Range(l, a, l, b); let n = 0;
+    if (!toGfm && !P.open.length && !P.plain.length) { meosOpFeedback('No 👻 links or images in this membrane'); return -1; }
+    if (toGfm) for (const x of P.stow) { n++; we.replace(doc.uri, rg(x.r, x.b.textEnd, x.b.end), G + '](' + x.bx.target + ')'); if (x.bang) { we.delete(doc.uri, rg(x.r, x.b.start - 1, x.b.start)); we.insert(doc.uri, new vscode.Position(x.bx.line, x.bx.ts - 2), '!'); } we.replace(doc.uri, rg(x.bx.line, x.bx.ts, x.bx.te), G); }
+    else { for (const x of P.open) { n++; if (x.bang) { we.insert(doc.uri, new vscode.Position(x.r, x.b.start), '!'); we.delete(doc.uri, rg(x.bx.line, x.bx.ts - 3, x.bx.ts - 2)); } we.replace(doc.uri, rg(x.r, x.b.gmark ? x.b.textEnd : x.b.textEnd + 2, x.b.gmark ? x.b.end : x.b.end - 1), x.b.gmark ? '](' + G + ')' : G); we.replace(doc.uri, rg(x.bx.line, x.bx.ts, x.bx.te), x.b.target); }
+      const ins = new Map(); for (const x of P.plain) { if (/[<>]/.test(x.url)) continue; n++; const t = doc.lineAt(x.r).text, q = t.indexOf('](', x.p.textEnd) + 2; we.replace(doc.uri, rg(x.r, q, x.p.end - 1), G); let L, c = 0; if (x.bx) { L = x.bx.line; c = doc.lineAt(L).text.lastIndexOf('<!--', x.bx.ts); if (c < 0 || !doc.lineAt(L).text.slice(0, c).trim()) c = 0; } else { L = x.r + 1; while (L < doc.lineCount && meosIsSpecLine(doc.lineAt(L).text || '')) L++; }
+        const k = L + ':' + c, s = '<!-- Mew!FC [](' + x.url + ')(' + meosLinkUlLast() + ')(/)//[]tip= -->' + (c ? '' : '\n'); ins.set(k, (ins.get(k) || '') + s); } for (const [k, s] of ins) { const [L, c] = k.split(':').map(Number); if (L < doc.lineCount) we.insert(doc.uri, new vscode.Position(L, c), s); else we.insert(doc.uri, new vscode.Position(doc.lineCount - 1, doc.lineAt(doc.lineCount - 1).text.length), '\n' + s.replace(/\n$/, '')); } }
+    await vscode.workspace.applyEdit(we); try { await meosFocusBack(editor, editor.selection); } catch (_) { } meosOpFeedback(toGfm ? n + (n === 1 ? ' link' : ' links') + ' in this membrane → ordinary Markdown (press 👻 again to stow)' : '👻 ' + n + (n === 1 ? ' link' : ' links') + ' in this membrane stowed');
+    meosDbg('[linkGhost] 膜の一括 ' + (toGfm ? '👻→GFM' : 'GFM→👻') + ' ' + n + '本 膜=' + pair.id); return n || -1; } catch (e) { meosDbg('[linkGhost] err mem ' + (e && e.message)); return 0; } }
 const _meosLinkPrevSel = new WeakMap();
 // v5.1.901: リンクの👻を押す= URL を本文と FC の間で出し入れ(しまった形 ⇄ 開いた形)。身代り👻(v5.1.885)と同じく、押した後は押す前の所へカーソルを戻す
 function meosLinkGhostClick(e) {
@@ -49973,7 +49994,7 @@ function meosLinkGhostClick(e) {
       // ★v5.1.906(俊克 905 改良1「Proxy👻のRawのときにも、👻をボタン化して…Raw状態のまま、👻の位置が移動するので、よりお化けらしくなる」):
       //   Raw の時は生の字が全部見えている= 👻の両端(左半分/右半分)に落ちた時だけ押したと読む(他の所は字を直すためのクリック)
       // ★v5.1.1528: 画像膜へのリンク= 「🖼 名前」のどこを押しても絵を出し、カーソルは元の所へ(Raw の時は👻の両端だけ= 字を直せる)
-      { const rf = meosLineEndLinks(text, _fcLinksFor(doc, ln)).find(x => meosImgRefOf(text, x) && (_rawHere ? (c === x.textEnd + 2 || c === x.textEnd + 4) : (c >= x.start && c < x.end))); if (rf) { if (!_rawHere && prev) { setRefNoRaw(doc, ln); ed.selection = new vscode.Selection(prev.anchor, prev.active); } meosImgRefShow(ed, meosImgRefOf(text, rf)); return; } }
+      { const rf = meosLineEndLinks(text, _fcLinksFor(doc, ln)).find(x => (meosImgRefOf(text, x) || !meosIsTableLine(text) && meosGhostImg(doc, text, x)) && (_rawHere ? (c === x.textEnd + 2 || c === x.textEnd + 4) : (c >= x.start && c < x.end))); if (rf) { if (!_rawHere && prev) { setRefNoRaw(doc, ln); ed.selection = new vscode.Selection(prev.anchor, prev.active); } { const _mr = meosImgRefOf(text, rf); if (_mr) meosImgRefShow(ed, _mr); else meosImgOneShow(ed, meosGhostImg(doc, text, rf)); } return; } }
       if (!_rawHere) { const pi = meosPlainImgs(doc, ln).find(x => c > x.start && c < x.end); if (pi) { if (prev) { setRefNoRaw(doc, ln); ed.selection = new vscode.Selection(prev.anchor, prev.active); } meosImgOneShow(ed, pi.link); return; } }   // ★v5.1.1535
       b = meosLineEndLinks(text, _fcLinksFor(doc, ln)).find(x => (x.ghost && (_rawHere ? (c === x.textEnd + 2 || c === x.textEnd + 4) : (c > x.textEnd && c < x.end))) ||
         (x.gmark && (_rawHere ? (c === x.textEnd || c === x.textEnd + 2) : (c >= x.textEnd && c <= x.end))));   // v5.1.919: 開いた形 `[表示👻](URL)` の👻(Raw は両端・通常は👻と隠した `](URL)`)
@@ -49984,6 +50005,7 @@ function meosLinkGhostClick(e) {
     try { if (b.ghost && meosTableBlockFor(meosDocLines(doc), L0)) { meosDbg('[linkGhost] 表の中= 開かない(1つの表の一括は Me Dock の👻) 行=' + (L0 + 1)); return; } } catch (_) { }   // ★v5.1.918(俊克 pm05:06「表でリンクを入れる時は、身代わり👻形式のみに制限」): 表の中で👻を押しても URL を本文に出さない(表が崩れない)。Cmd+クリックで飛ぶ
     const G = '\u{1F47B}', we = new vscode.WorkspaceEdit();
     // ★v5.1.919: しまった形 `[表示](👻)` ⇄ 開いた形 `[表示👻](URL)`= 👻が表示の後ろと行先の間を行き来する(古い開いた形 `[表示](URL)` は行先だけ替える)
+    { const _bt = doc.lineAt(bx.line).text, _bl = _bt.slice(0, bx.ts).endsWith('[!]('); if (!b.ghost && _bl) { we.insert(doc.uri, new vscode.Position(L0, b.start), '!'); we.delete(doc.uri, new vscode.Range(bx.line, bx.ts - 3, bx.line, bx.ts - 2)); } }   // v5.1.1536
     if (b.ghost) { if (bx.target === G || !bx.target) return; we.replace(doc.uri, new vscode.Range(L0, b.textEnd, L0, b.end), G + '](' + bx.target + ')'); we.replace(doc.uri, new vscode.Range(bx.line, bx.ts, bx.line, bx.te), G); }
     else if (b.gmark) { if (bx.target !== G) return; we.replace(doc.uri, new vscode.Range(L0, b.textEnd, L0, b.end), '](' + G + ')'); we.replace(doc.uri, new vscode.Range(bx.line, bx.ts, bx.line, bx.te), b.target); }
     else { if (bx.target !== G) return; we.replace(doc.uri, new vscode.Range(L0, b.textEnd + 2, L0, b.end - 1), G); we.replace(doc.uri, new vscode.Range(bx.line, bx.ts, bx.line, bx.te), b.target); }
@@ -50062,7 +50084,7 @@ function meosApplyMeLinkDecorations(editor) {
         // v4.0.94: 行末一括コメント方式 `[表示]()` ＋ 行末の `<!-- Mew! [](行先)(色)(N)//tip -->`。
         // v4.0.190: 指定が真下のFC行に在っても描く。FC行を読みに行くのは**印 `[表示]()` が在る行だけ**(無駄打ちしない)。
         const _lel = meosLineEndLinks(raw, _fcLinksFor(doc, ln)), _claimed = new Set(_lel.map(b => b.start));   // v5.1.901: 開いたリンクは素のリンクの方では描かない
-        for (const b of _lel) { const _ref = !_lTblRows.has(ln) && meosImgRefOf(raw, b);
+        for (const b of _lel) { const _ref = !_lTblRows.has(ln) && (meosImgRefOf(raw, b) || meosGhostImg(doc, raw, b));
           if (_ref) { linkRefPic.push({ range: new vscode.Range(ln, b.start, ln, b.textStart) }); linkRefPad.push({ range: new vscode.Range(ln, b.start - 1, ln, b.start) }); } else
           hideRanges.push(new vscode.Range(ln, (b.ghost || b.gmark) && raw[b.start - 1] === '!' ? b.start - 1 : b.start, ln, b.textStart)); // 開き [   ★v5.1.1527: 👻の画像は前の ! も
           if (_ref) { hideRanges.push(new vscode.Range(ln, b.textEnd, ln, b.end - 1)); linkRefPad.push({ range: new vscode.Range(ln, b.end - 1, ln, b.end) }); }   // v5.1.1528: 「🖼 名前」だけ見せる
