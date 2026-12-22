@@ -4,6 +4,12 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1527 (2026-12-22)
+- Image membranes now read ghost links: `![name](👻)` with the address in the FC line below. The name is drawn like any other ghost link, and 🖼 shows the image.
+- An image inside a sentence can have a membrane too (ghost or plain `![name](file)`). Put the caret on the line and press 🖼; the whole line goes in, with its FC lines. Headings, lists, quotes and table rows are left alone.
+- With the caret outside, the opening line of an image membrane keeps ▼ and 🖼, without the dashed line, and both can be pressed from there. Lines hidden with 👁 still show nothing.
+- Image viewer: smaller buttons, separate ＋ － ⊙, and the name box has a row of its own. ⇦ ⇨ appear only when there are two or more images.
+
 ### v5.1.1526 (2026-12-22)
 - New: image / file membranes. A link only says where a file is on disk; the membrane gives that one place in your note a name of its own, with the time you made it: `-f.- fCN=image_…` … `-.f⊕- fCN=image_…` (other files: `file_…`). The same image linked twice becomes two places you can tell apart, search for (`fCN=image_`) and link to.
 - Put the caret on a line that holds only an image or file link: a 🖼 button appears beside it. Press it to add the membrane. Links on consecutive lines go in together.
