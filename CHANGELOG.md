@@ -4,6 +4,11 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1546 (2026-12-23)
+- Dragging from Finder is now two gestures: **a plain drag adds a link** (the file stays where it is), and **Shift+drag moves** the file or folder next to your note and links to it. This needs the “Drop on Me” switch on (it was called “Drop in Me”). While it is off, Shift+drag only adds a link.
+- Cmd+drag and Cmd+Opt+drag, described in 5.1.1541 and 5.1.1544, are gone: VS Code refuses drops from Finder with those keys.
+- A message now says when a drop only added a link.
+
 ### v5.1.1545 (2026-12-23)
 - ↗ in the image and PDF viewer now shows the file in Quick Look (macOS). Cmd+click ↗ opens it in its own app, such as Preview.
 - The “Drop into text” switch is now called “Drop in Me”. It and “Standards > v” are narrower.
