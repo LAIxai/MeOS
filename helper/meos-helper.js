@@ -1619,14 +1619,16 @@ function run(argv) {
       $.CGWarpMouseCursorPosition({ x: x, y: H0 - y }); $.CGAssociateMouseAndMouseCursorPosition(true); hlog('[ptrGate] ロゴの谷へ ' + x.toFixed(1) + ',' + (H0 - y).toFixed(1)); } catch (e) { hlog('[ptrGate] 失敗 ' + e); }
   };
   // ★v5.1.1547(俊克 12.23 am01:09 改良1「ドラッグもShiftドラッグも緑の⊕で同じに見える・移動を示す握りにするのは?」→ am01:19「移動のときは、BTRONの時でも、ミッキーの手でも、握りの絵をそのまま使おう」):
-  //   ファイルを運んでいる間のポインターと⊕は Mac が描く物で差し替えられない → mGATE の握りの絵(moveCur('grip')= ポインターの設定どおり)を、当たりを矢の先に合わせて重ねる(矢と⊕の方が手前)。
+  //   ファイルを運んでいる間のポインターと⊕は Mac が描く物で差し替えられない → mGATE の握りの絵(moveCur('grip')= ポインターの設定どおり)を、当たりを矢の先に合わせて重ねる(矢と⊕の方が手前なので、矢は隠す)。
   //   出すのは「Finder などからファイルを運んでいる・Shift だけ・エディターの窓の上・Drop on Me が ON(拡張が drop-move に 1 を書く)」の時だけ。放すと移る、の合図
   //   運んでいるか= 押している間に『ドラッグ用の置き場』の数が増えて、中がファイル(0.1秒ごとに数を見るだけ= 0.02ms)
   const dropG = { base: -1, on: false, ft: null, win: null, iv: null, k: '', shown: false, at: 0, over: false, cs: 1 };
-  const dropGHide = () => { if (dropG.shown) { dropG.shown = false; try { dropG.win.orderOut($()); } catch (e) {} } };
+  // ★v5.1.1549(俊克 12.23 am01:37 改良1「握りが下に隠れてしまう。矢尻を隠してみて下さい」): 握りが出ている間だけ矢を隠す。隠すのと戻すのは必ず1対1(数で覚える命令)。握りが消える道(放す・Shift を離す・窓の外・例外)は全部 dropGHide を通る= そこで戻す。係が終わった時は macOS が戻す
+  const dropGArrow = (hide) => { if (!!dropG.hid === hide) return; dropG.hid = hide; try { const e = hide ? $.CGDisplayHideCursor($.CGMainDisplayID()) : $.CGDisplayShowCursor($.CGMainDisplayID()); hlog('[dropG] 矢を' + (hide ? '隠す ' : '戻す ') + e); } catch (x) { hlog('[dropG] 矢 失敗 ' + x); } };
+  const dropGHide = () => { dropGArrow(false); if (dropG.shown) { dropG.shown = false; try { dropG.win.orderOut($()); } catch (e) {} } };
   const dropGEnd = () => { dropG.on = false; dropG.at = 0; dropG.over = false; dropGHide(); try { if (dropG.ft) dropG.ft.invalidate; } catch (e) {} dropG.ft = null; };
   const dropGTick = () => { const pb = $.NSPasteboard.pasteboardWithName($('Apple CFPasteboard drag')), n = Number(pb.changeCount);
-    if ((Number($.NSEvent.pressedMouseButtons) & 1) === 0) { dropG.base = n; if (dropG.on) dropGEnd(); return; }
+    if ((Number($.NSEvent.pressedMouseButtons) & 1) === 0) { dropG.base = n; if (dropG.on || dropG.hid) dropGEnd(); return; }
     if (dropG.on || dropG.base < 0 || n === dropG.base) return; dropG.base = n;
     if (!ObjC.deepUnwrap(pb.types).some(x => x === 'public.file-url')) return;
     let w = ''; try { const t = $.NSString.stringWithContentsOfFileEncodingError($(handFile() + 'drop-move'), $.NSUTF8StringEncoding, null); w = t && !t.isNil() ? ObjC.unwrap(t).trim() : ''; } catch (e) {} if (w !== '1') return;
@@ -1641,7 +1643,7 @@ function run(argv) {
   const dropGStep = () => { if ((Number($.NSEvent.pressedMouseButtons) & 1) === 0) { dropGEnd(); return; }
     if ((Number($.NSEvent.modifierFlags) & 0x1E0000) !== 0x20000) { dropG.at = 0; dropGHide(); return; }
     const p = $.NSEvent.mouseLocation, now = Date.now(); if (now - dropG.at > 150) { dropG.at = now; dropG.over = dropGOver(p); } if (!dropG.over) { dropGHide(); return; }
-    dropGBuild(); dropG.win.setFrameOrigin($.NSMakePoint(p.x - dropG.hx, p.y - dropG.h + dropG.hy));   /* v5.1.1548(俊克 12.23 am01:26「ホットポイントを一致させるような位置に」): 握りの当たり= 矢の先(ふだんの握りと同じ場所) */ if (!dropG.shown) { dropG.shown = true; dropG.win.orderFrontRegardless; hlog('[dropG] 握り'); } };
+    dropGBuild(); dropG.win.setFrameOrigin($.NSMakePoint(p.x - dropG.hx, p.y - dropG.h + dropG.hy));   /* v5.1.1548(俊克 12.23 am01:26「ホットポイントを一致させるような位置に」): 握りの当たり= 矢の先(ふだんの握りと同じ場所) */ if (!dropG.shown) { dropG.shown = true; dropG.win.orderFrontRegardless; hlog('[dropG] 握り'); dropGArrow(true); } };
   const modsTick = () => {
     try { dropGTick(); } catch (e) {}
     try { warpPtr(); } catch (e) {}
@@ -1666,6 +1668,7 @@ function run(argv) {
   try { const rp = dir + '/reopen-menu', fm = $.NSFileManager.defaultManager; if (fm.fileExistsAtPath(rp)) { const o = JSON.parse(ObjC.unwrap($.NSString.stringWithContentsOfFileEncodingError(rp, $.NSUTF8StringEncoding, null)));
     fm.removeItemAtPathError(rp, null); if (Date.now() - Number(o.t) < 10000) { reopenTries = 1; noRestartUntil = Date.now() + 30000; $.NSTimer.scheduledTimerWithTimeIntervalTargetSelectorUserInfoRepeats(0.3, reopener, 'go:', $(), false); } } } catch (e) {}
   while (!quitNow) $.NSRunLoop.currentRunLoop.runUntilDate($.NSDate.dateWithTimeIntervalSinceNow(0.5));
+  try { dropGEnd(); } catch (e) {}   // v5.1.1549: 矢を隠したまま終わらない
   timer.invalidate; modsTimer.invalidate;
   bar.removeStatusItem(item);
   return 'bye';

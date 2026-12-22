@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1549 (2026-12-23)
+- While the gripping hand of a Shift+drag is shown, the arrow is hidden, so the hand is not covered.
+
 ### v5.1.1548 (2026-12-23)
 - The gripping hand of a Shift+drag now sits exactly at the pointer: its hot spot is the tip of the arrow.
 
