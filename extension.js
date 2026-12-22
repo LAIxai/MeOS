@@ -49864,7 +49864,7 @@ let meosLinkGhostSquashDeco = null;   // ★v5.1.920(俊克 919 改良1「区別
 async function meosLinkStowUrl(editor, sel, fg, bg) {
   try {
     const doc = editor.document, ln = sel.start.line, t = doc.lineAt(ln).text, a = sel.start.character, z = sel.end.character;
-    let lk = null, url = ''; const _reAny = /\[([^\]\n]*)\]\(((?:[^()<\n]|\([^()<\n]*\))*)\)/g; let m;   /* v5.1.1527: 画像の URL もしまえる */
+    let lk = null, url = '', edge = null; const _reAny = /\[([^\]\n]*)\]\(((?:[^()<\n]|\([^()<\n]*\))*)\)/g; let m;   /* v5.1.1527: 画像の URL もしまえる */
     while ((m = _reAny.exec(t)) !== null) {
       const us = m.index + m[0].length - 1 - m[2].length, ue = m.index + m[0].length - 1, u = t.slice(us, ue).trim();
       if (!u || u === '\u{1F47B}' || /[()<>]/.test(u) || (/\s/.test(u) && !meosLinkIsDir(doc, u))) continue;
@@ -49872,7 +49872,10 @@ async function meosLinkStowUrl(editor, sel, fg, bg) {
       const whole = !sel.isEmpty && a <= m.index && z >= m.index + m[0].length && z - a <= m[0].length + 2;
       const inside = sel.isEmpty && a > m.index && a < m.index + m[0].length;
       if (inUrl || whole || inside) { lk = { start: m.index, us, ue }; url = u; break; }
+      // ★v5.1.1539(俊克 12.22 pm06:12「なぜ取消線が引かれるのか」→「直して」): `[` も `](…)` も隠れて見えない= リンクのすぐ前/すぐ後ろは中と同じ所に見える→ 端も中と数える(中に居るリンクが在ればそちらが先)
+      if (!edge && sel.isEmpty && (a === m.index || a === m.index + m[0].length || (t[m.index - 1] === '!' && a === m.index - 1))) edge = { lk: { start: m.index, us, ue }, u };
     }
+    if (!lk && edge) { lk = edge.lk; url = edge.u; }
     if (!lk) return false;
     let k = 0; MEOS_EMPTY_LINK_RE.lastIndex = 0; while ((m = MEOS_EMPTY_LINK_RE.exec(t)) !== null) { if (m.index < lk.start) k++; else break; }   // この行で前に在る印(箱を持つリンク)の数
     const boxes = meosLinkFcBoxes(doc, ln), we = new vscode.WorkspaceEdit(), _bg = meosLinkIsDir(doc, url) ? '!' : '', _cut = _bg && t[lk.start - 1] === '!' ? 1 : 0;   // v5.1.1538: フォルダー= FC に [!]・本文の ! は外す

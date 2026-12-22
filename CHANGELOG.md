@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1539 (2026-12-22)
+- Fixed: pressing 👻 with the cursor right before or right after a link hid the whole line instead of stowing the link. The brackets are not visible there, so both places now count as being on the link.
+
 ### v5.1.1538 (2026-12-22)
 - A link to a folder of images can now be written as an ordinary link, with the "show it here" mark kept in the hidden comment: `[Summer](👻)` and `[!](img/summer)`. Press 👻 on a folder link to get this form. A click shows the images over Me Dock; other apps see a plain link to the folder.
 - Cmd+click (Ctrl+click on Windows and Linux) on a link to a folder opens the folder in Finder or the file manager.
