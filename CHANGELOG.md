@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1548 (2026-12-23)
+- The gripping hand of a Shift+drag now sits exactly at the pointer: its hot spot is the tip of the arrow.
+
 ### v5.1.1547 (2026-12-23)
 - With mGATE running, a gripping hand now appears beside the pointer while you Shift+drag a file over the editor: let go, and the file moves next to your note. A plain drag shows no hand. The hand follows your “Pointer hand” setting.
 

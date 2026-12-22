@@ -1619,7 +1619,7 @@ function run(argv) {
       $.CGWarpMouseCursorPosition({ x: x, y: H0 - y }); $.CGAssociateMouseAndMouseCursorPosition(true); hlog('[ptrGate] ロゴの谷へ ' + x.toFixed(1) + ',' + (H0 - y).toFixed(1)); } catch (e) { hlog('[ptrGate] 失敗 ' + e); }
   };
   // ★v5.1.1547(俊克 12.23 am01:09 改良1「ドラッグもShiftドラッグも緑の⊕で同じに見える・移動を示す握りにするのは?」→ am01:19「移動のときは、BTRONの時でも、ミッキーの手でも、握りの絵をそのまま使おう」):
-  //   ファイルを運んでいる間のポインターと⊕は Mac が描く物で差し替えられない → mGATE の握りの絵(moveCur('grip')= ポインターの設定どおり)を、矢の左に付けて出す。
+  //   ファイルを運んでいる間のポインターと⊕は Mac が描く物で差し替えられない → mGATE の握りの絵(moveCur('grip')= ポインターの設定どおり)を、当たりを矢の先に合わせて重ねる(矢と⊕の方が手前)。
   //   出すのは「Finder などからファイルを運んでいる・Shift だけ・エディターの窓の上・Drop on Me が ON(拡張が drop-move に 1 を書く)」の時だけ。放すと移る、の合図
   //   運んでいるか= 押している間に『ドラッグ用の置き場』の数が増えて、中がファイル(0.1秒ごとに数を見るだけ= 0.02ms)
   const dropG = { base: -1, on: false, ft: null, win: null, iv: null, k: '', shown: false, at: 0, over: false, cs: 1 };
@@ -1637,11 +1637,11 @@ function run(argv) {
     const w = L.find(x => { const b = x.kCGWindowBounds; return x.kCGWindowLayer === 0 && x.kCGWindowAlpha !== 0 && p.x >= b.X && p.x < b.X + b.Width && y >= b.Y && y < b.Y + b.Height; }); if (!w) return false;
     const a = $.NSRunningApplication.runningApplicationWithProcessIdentifier(w.kCGWindowOwnerPID); return !!a && !a.isNil() && ObjC.unwrap(a.bundleIdentifier) === edBundle(); };
   const dropGBuild = () => { if (!dropG.win) { const rc = $.NSMakeRect(0, 0, 24, 26), w = $.NSPanel.alloc.initWithContentRectStyleMaskBackingDefer(rc, 128, 2, false); w.setOpaque(false); w.backgroundColor = $.NSColor.clearColor; w.hasShadow = false; w.ignoresMouseEvents = true; w.hidesOnDeactivate = false; w.level = 1000;   /* 運んでいる絵(500)より手前 */ try { w.collectionBehavior = 1 | 16 | 256; } catch (e) {} const iv = $.NSImageView.alloc.initWithFrame(rc); iv.imageScaling = 3; w.contentView = iv; dropG.win = w; dropG.iv = iv; }
-    const k = (handCur.n || 'btron') + dropG.cs; if (dropG.k === k) return; dropG.k = k; const im = moveCur('grip').image, z = im.size; dropG.w = z.width * dropG.cs; dropG.h = z.height * dropG.cs; dropG.iv.image = im; dropG.win.setContentSize($.NSMakeSize(dropG.w, dropG.h)); };
+    const k = (handCur.n || 'btron') + dropG.cs; if (dropG.k === k) return; dropG.k = k; const c = moveCur('grip'), im = c.image, z = im.size, hs = c.hotSpot; dropG.hx = hs.x * dropG.cs; dropG.hy = hs.y * dropG.cs; dropG.w = z.width * dropG.cs; dropG.h = z.height * dropG.cs; dropG.iv.image = im; dropG.win.setContentSize($.NSMakeSize(dropG.w, dropG.h)); };
   const dropGStep = () => { if ((Number($.NSEvent.pressedMouseButtons) & 1) === 0) { dropGEnd(); return; }
     if ((Number($.NSEvent.modifierFlags) & 0x1E0000) !== 0x20000) { dropG.at = 0; dropGHide(); return; }
     const p = $.NSEvent.mouseLocation, now = Date.now(); if (now - dropG.at > 150) { dropG.at = now; dropG.over = dropGOver(p); } if (!dropG.over) { dropGHide(); return; }
-    dropGBuild(); dropG.win.setFrameOrigin($.NSMakePoint(p.x - dropG.w, p.y - dropG.h * 0.6)); if (!dropG.shown) { dropG.shown = true; dropG.win.orderFrontRegardless; hlog('[dropG] 握り'); } };
+    dropGBuild(); dropG.win.setFrameOrigin($.NSMakePoint(p.x - dropG.hx, p.y - dropG.h + dropG.hy));   /* v5.1.1548(俊克 12.23 am01:26「ホットポイントを一致させるような位置に」): 握りの当たり= 矢の先(ふだんの握りと同じ場所) */ if (!dropG.shown) { dropG.shown = true; dropG.win.orderFrontRegardless; hlog('[dropG] 握り'); } };
   const modsTick = () => {
     try { dropGTick(); } catch (e) {}
     try { warpPtr(); } catch (e) {}
