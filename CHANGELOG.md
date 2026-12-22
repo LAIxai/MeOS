@@ -4,6 +4,11 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1541 (2026-12-22)
+- New: drag files and folders from Finder into your text. Hold Shift (VS Code needs it to drop into text), and add the same keys as in Finder: **Shift+Cmd moves** the item next to your note — images and folders of images into `img/`, everything else into `files/` — and links to it. **Shift+Cmd+Opt**, or Shift alone, leaves it where it is and only links to it. A folder moves as a whole and becomes one link that opens all its images.
+- Nothing is overwritten: if the name is taken, a number is added. From another disk, the copy is checked first and the original goes to the Trash. The message after a move has a “Put it back” button.
+- Moving needs macOS; on other systems a drop always makes a link.
+
 ### v5.1.1540 (2026-12-22)
 - Fixed: with the cursor outside a table, bold and highlighted words in its cells ignored their colors and were drawn as plain bold. They now look the same as with the cursor inside, and the same as in the table shown beside the text.
 

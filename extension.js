@@ -44319,6 +44319,45 @@ async function meosTblOpen(ed, z, dir) { const doc = ed.document; _meosTblBusy =
 // ★★v5.1.1526 ファイル膜: 仮の線の🖼= カーソルの居るリンクの行(続くリンクの行も)を包む / 🖼= Me Dock の上に絵を出す(押した時だけ・カーソルが来ただけでは出さない)
 async function meosFileWrap(ed) { try { const doc = ed.document, blk = meosFileBlockRange(doc, ed.selection.active.line); if (!blk || meosTblZone(doc, blk.start) || meosFenceLines(doc).has(blk.start)) return; const raw = []; for (let i = blk.start; i <= blk.end; i++) raw.push(doc.lineAt(i).text);
   await meosTblWrapWrite(ed, blk, raw, raw, (raw[0].match(/^\s*/) || [''])[0], meosFileOpenLine(doc, blk)); } catch (e) { _meosTblBusy = false; meosDbg('[fileZone] err ' + (e && e.message)); } }
+// ★★v5.1.1541(俊克 12.22 pm07:26「ファイルのドラッグ移動を入れてもいいかも」→ pm07:31「フォルダー移動こそ肝」→ pm07:45「cmdドラッグが移動、参照は opt+cmd ドラッグにすれば誰も迷いが無い」= Finder と同じ意味):
+//   Finder から文章へ落とす(VSCodium の決まりで Shift が要る)。Cmd= 日記の隣の img/(絵・絵の入ったフォルダー)か files/ へ移してリンク・それ以外(Cmd+Opt・Shift だけ・キーが読めない)= 元の場所のまま参照。
+//   7月の形(本文が変わるたびに調べて移す・同じ大きさなら元を消す)は使わない= 落とした時だけ・消さない・同じ名前なら番号
+const _meosDropApi = { busy: false };
+// 落とした時に押しているキー(拡張へは届かない)= Mac に直に訊く(約0.07秒)。読めなければ 0= 参照
+function meosDropKeys() { return new Promise(done => { if (process.platform !== 'darwin') return done(0); try { require('child_process').execFile('/usr/bin/osascript', ['-l', 'JavaScript', '-e', "ObjC.import('AppKit'); String(Number($.NSEvent.modifierFlags))"], { timeout: 1500 }, (e, out) => done(e ? 0 : parseInt(out, 10) || 0)); } catch (_) { done(0); } }); }
+function meosDropUris(s) { const out = []; for (const x of String(s || '').split(/\r?\n/)) { if (!x || x[0] === '#') continue; try { const u = vscode.Uri.parse(x.trim(), true); if (u.scheme === 'file' && u.fsPath) out.push(u.fsPath.replace(/(.)\/+$/, '$1')); } catch (_) { } } return [...new Set(out)]; }
+function meosDropUnder(p, dir) { const N = (x) => String(x).normalize('NFC').toLowerCase().replace(/\\/g, '/').replace(/\/+$/, '') + '/'; return N(p).startsWith(N(dir)); }
+// 行先の字= % は %25・空白やかっこの組が崩れた名前は <…>
+function meosDropUrl(u, dir) { u = String(u).split(require('path').sep).join('/').replace(/%/g, '%25').replace(/[<>]/g, encodeURIComponent); let d = 0, bad = !dir && /\s/.test(u); for (const c of u) { if (c === '(') d++; if (c === ')' && --d < 0) bad = true; if (d > 1) bad = true; } return bad || d ? '<' + u + '>' : u; }
+function meosDropFree(dir, name) { const fs = require('fs'), path = require('path'), ext = path.extname(name), stem = path.basename(name, ext); let n = name, i = 1; while (fs.existsSync(path.join(dir, n))) n = stem + '_' + (i++) + ext; return n; }
+async function meosDropTree(p, at, out) { const fs = require('fs').promises, path = require('path'), st = await fs.lstat(p); out.push(at + (st.isDirectory() ? '/' : ':' + (st.isSymbolicLink() ? 'L' : st.size))); if (st.isDirectory()) for (const n of (await fs.readdir(p)).sort()) await meosDropTree(path.join(p, n), at + '/' + n.normalize('NFC'), out); return out; }
+// 1つ移す。同じディスク= 名前の付け替え。別のディスク= 写す→中身の一覧と大きさを突き合わせる→元はゴミ箱(消さない)
+async function meosDropMove(src, dest) { const fs = require('fs').promises; await fs.mkdir(require('path').dirname(dest), { recursive: true }); if (require('fs').existsSync(dest)) throw new Error('already there: ' + dest);
+  try { await fs.rename(src, dest); return 'renamed'; } catch (e) { if (!e || e.code !== 'EXDEV') throw e; }
+  try { await fs.cp(src, dest, { recursive: true, preserveTimestamps: true, errorOnExist: true, force: false, verbatimSymlinks: true }); const a = await meosDropTree(src, '', []), b = await meosDropTree(dest, '', []); if (a.join('\n') !== b.join('\n')) throw new Error('the copy does not match'); }
+  catch (e) { try { await fs.rm(dest, { recursive: true, force: true }); } catch (_) { } throw e; }   // 消すのは、今ここで作った写しだけ(元は触っていない)
+  try { await vscode.workspace.fs.delete(vscode.Uri.file(src), { recursive: true, useTrash: true }); return 'copied'; } catch (e) { return 'kept'; } }
+// 落とした物 → { dir, img }。移して良いか= 日記そのもの/開いている場所/家のフォルダーを含む物は移さない
+function meosDropLook(doc, src) { const fs = require('fs'), path = require('path'); let st; try { st = fs.statSync(src); } catch (_) { return null; } const dir = st.isDirectory(), ext = path.extname(src).slice(1), img = dir ? (meosDirImages(src) || []).length > 0 : MEOS_IMG_EXT_RE.test(ext);
+  const holds = [doc.uri.fsPath, require('os').homedir(), ...(vscode.workspace.workspaceFolders || []).map(f => f.uri.fsPath)].some(p => p && meosDropUnder(p, src)); return { src, dir, img, holds, name: path.basename(src).normalize('NFC') }; }
+async function meosDropRun(doc, list, move) { const path = require('path'), home = doc.uri.scheme === 'file' ? path.dirname(doc.uri.fsPath) : '', out = [], moved = [], bad = [];
+  for (const src of list) { const x = meosDropLook(doc, src); if (!x) { bad.push(path.basename(src)); continue; } let at = src;
+    if (move && home && !meosDropUnder(src, home)) { if (x.holds) bad.push(x.name); else { const sub = x.img ? 'img' : 'files', dest = path.join(home, sub, meosDropFree(path.join(home, sub), x.name)); try { const how = await meosDropMove(src, dest); at = dest; moved.push({ src, dest, sub, how, dir: x.dir }); meosDbg('[drop] ' + how + ' → ' + sub + '/'); } catch (e) { bad.push(x.name); meosDbg('[drop] err move ' + (e && e.message)); } } }
+    const url = meosDropUrl(home && meosDropUnder(at, home) ? path.relative(home, at) : at, x.dir), base = path.basename(at).normalize('NFC'), label = ((x.dir ? base : path.basename(base, path.extname(base))).replace(/[\[\]\n]/g, '').trim() || 'file'); out.push({ dir: x.dir, img: x.img, label, url, at, text: (x.img && !x.dir ? '!' : '') + '[' + label + '](' + url + ')' }); }
+  return { out, moved, bad }; }
+function meosDropSay(doc, R, move) { if (R.bad.length) vscode.window.showWarningMessage('MeOS: ' + (move ? 'left where it is — could not move: ' : 'not found: ') + R.bad.join(', ')); if (!R.moved.length) return; const kept = R.moved.some(m => m.how === 'kept'), one = R.moved.length === 1, path = require('path');
+  vscode.window.showInformationMessage('MeOS: moved ' + (one ? '“' + path.basename(R.moved[0].dest) + '”' : R.moved.length + ' items') + ' into ' + [...new Set(R.moved.map(m => m.sub + '/'))].join(' and ') + (kept ? ' — the original could not be put in the Trash, so it is still there.' : '.'), 'Put it back').then(async a => { if (!a) return; const we = new vscode.WorkspaceEdit(), t = doc.isClosed ? '' : doc.getText(), home = path.dirname(doc.uri.fsPath), fail = [];
+    for (const m of R.moved) { try { if (m.how === 'kept') { await vscode.workspace.fs.delete(vscode.Uri.file(m.dest), { recursive: true, useTrash: true }); } else await meosDropMove(m.dest, m.src); } catch (e) { fail.push(path.basename(m.dest)); meosDbg('[drop] err back ' + (e && e.message)); continue; }
+      const k = '](' + meosDropUrl(path.relative(home, m.dest), m.dir) + ')', v = '](' + meosDropUrl(m.src, m.dir) + ')'; for (let p = t.indexOf(k); p >= 0; p = t.indexOf(k, p + k.length)) we.replace(doc.uri, new vscode.Range(doc.positionAt(p), doc.positionAt(p + k.length)), v); }
+    if (we.size) await vscode.workspace.applyEdit(we); if (fail.length) vscode.window.showWarningMessage('MeOS: could not put back: ' + fail.join(', ')); }); }
+// 文の中に落としたフォルダー= 👻の形(! は FC)へ。落とした字が本文に入ってから、下のリンクから順に
+function meosDropStowLater(doc, texts) { let n = 0; const go = async () => { try { const ed = vscode.window.visibleTextEditors.find(e => e.document === doc); if (!ed) return; for (const x of texts.slice().reverse()) { const t = doc.getText(), p0 = doc.offsetAt(ed.selection.active); let p = t.lastIndexOf(x, p0 + 1); if (p < 0) p = t.indexOf(x); if (p < 0) { if (++n < 20) setTimeout(go, 100); return; } const q = doc.positionAt(p + 1); await meosLinkStowUrl(ed, new vscode.Selection(q, q), '', ''); } } catch (e) { meosDbg('[drop] err stow ' + (e && e.message)); } }; setTimeout(go, 150); }
+async function meosDropEdits(doc, pos, dt, token) { try { const it = dt.get('text/uri-list'), list = meosDropUris(it ? await it.asString() : ''); if (!list.length || _meosDropApi.busy) return undefined; _meosDropApi.busy = true;
+    try { const f = await meosDropKeys(), cmd = !!(f & 0x100000), opt = !!(f & 0x80000), move = cmd && !opt && doc.uri.scheme === 'file'; meosDbg('[drop] 落とした物=' + list.length + ' キー=' + (f >>> 0).toString(16) + (cmd ? ' Cmd' : '') + (opt ? ' Opt' : '') + (f & 0x20000 ? ' Shift' : '') + ' → ' + (move ? '移動' : '参照')); if (token && token.isCancellationRequested) return undefined;
+      const R = await meosDropRun(doc, list, move); setTimeout(() => meosDropSay(doc, R, move), 300); if (!R.out.length) return undefined;
+      const z = meosTblZone(doc, pos.line), zone = z && meosIsFileZone(doc, z), e = new vscode.DocumentDropEdit(''); e.title = move ? 'MeOS: move here and link' : 'MeOS: link to it';
+      if (zone) { const at = pos.line >= z.c ? z.c - 1 : pos.line, we = new vscode.WorkspaceEdit(); we.insert(doc.uri, new vscode.Position(at, doc.lineAt(at).text.length), '\n' + R.out.map(x => '[' + x.label + '](' + x.url + ')').join('\n')); e.additionalEdit = we; return e; }   // 画像膜の中= 1行に1つ
+      e.insertText = R.out.map(x => x.text).join(meosIsTableLine(doc.lineAt(pos.line).text) ? ' ' : '\n'); const D = R.out.filter(x => x.dir).map(x => x.text); if (D.length) meosDropStowLater(doc, D); return e; } finally { _meosDropApi.busy = false; } } catch (e) { meosDbg('[drop] err ' + (e && e.message)); return undefined; } }
 // 絵を見る所だけの元栓。画像をドラッグして img/ へ移す仕組み・ホバー・カーソルで開く動き(MEOS_RELEASE_PHASE 5)は閉じたまま
 const MEOS_IMG_VIEWER_ON = true; let _meosIvSrc = null;   // 今 Me Dock に出している絵の膜 { uri, name }
 // 膜の中のリンク→ 絵の並び [{ abs, file, label } | { src, label }]。フォルダーは中の絵を名前の順に
@@ -52377,6 +52416,7 @@ function activate(context) {
       else vscode.window.showInformationMessage('MeOS: membrane not found: ' + name);
     } catch (_) {}
   }));
+  try { context.subscriptions.push(vscode.languages.registerDocumentDropEditProvider({ language: 'markdown' }, { provideDocumentDropEdits: meosDropEdits }, { dropMimeTypes: ['text/uri-list'] })); } catch (e) { meosDbg('[drop] 登録できない ' + (e && e.message)); }   // v5.1.1541
   context.subscriptions.push(vscode.languages.registerDocumentLinkProvider([{ language: 'markdown' }, { pattern: '**/*.md' }], {
     provideDocumentLinks(document) {
       const _t0 = Date.now(); // v4.0.112: 同上。ここは v4.0.9 で一度固着の犯人になった場所so必ず見る。
