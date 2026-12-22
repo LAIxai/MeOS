@@ -4,6 +4,14 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1528 (2026-12-22)
+- New: show images from inside a sentence. An image membrane is where images are kept, one or many. Press its 🔗, paste into any sentence, and the link appears as "🖼 image". Click it to see the images over Me Dock while the text stays where it is; Cmd+click to warp to the membrane. The same membrane can be linked from as many places as you like, in any file.
+- In the text the link is `![image](👻)` with `[](file.md#image_…)` in the FC line below. The leading `!` means "show"; a link without it warps, as before. The time stamp is left out of the visible name, and color and underline work as with other links.
+- Renaming an image / file membrane also updates its links in the files that are open.
+- Image viewer: ← → keys move between images. Esc or × returns you to where you were writing.
+- With the caret outside, the closing line shows ▲ and 🖼 too, like the opening line.
+- Changed: a sentence that contains an image is no longer offered a membrane of its own (added in 5.1.1527). Paste a link there instead.
+
 ### v5.1.1527 (2026-12-22)
 - Image membranes now read ghost links: `![name](👻)` with the address in the FC line below. The name is drawn like any other ghost link, and 🖼 shows the image.
 - An image inside a sentence can have a membrane too (ghost or plain `![name](file)`). Put the caret on the line and press 🖼; the whole line goes in, with its FC lines. Headings, lists, quotes and table rows are left alone.
