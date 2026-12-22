@@ -4,6 +4,11 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1542 (2026-12-22)
+- New: read a PDF beside your text (macOS). Click a link to a PDF, such as `[paper](files/paper.pdf)`, and its pages open over Me Dock: ← → turns the page, a click zooms in. Cmd+click opens it in your PDF app. On GitHub it stays an ordinary link.
+- Add `#page=12` to a link to open at that page — handy for citations. In an image membrane, the page you saw last is written there for you.
+- Text in the pages cannot be selected or searched here, and PDFs locked with a password open only in their app.
+
 ### v5.1.1541 (2026-12-22)
 - New: drag files and folders from Finder into your text. Hold Shift (VS Code needs it to drop into text), and add the same keys as in Finder: **Shift+Cmd moves** the item next to your note — images and folders of images into `img/`, everything else into `files/` — and links to it. **Shift+Cmd+Opt**, or Shift alone, leaves it where it is and only links to it. A folder moves as a whole and becomes one link that opens all its images.
 - Nothing is overwritten: if the name is taken, a number is added. From another disk, the copy is checked first and the original goes to the Trash. The message after a move has a “Put it back” button.
