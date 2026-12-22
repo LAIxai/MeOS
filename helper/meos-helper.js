@@ -1530,6 +1530,7 @@ function run(argv) {
   //   runUntilDate を返さない(メニューの追跡の間は別の走り方)。→ 描く仕事を『どの走り方でも鳴る』タイマー(CommonModes)に載せる。
   ObjC.registerSubclass({ name: 'MeOSTickH', methods: { 'tick:': { types: ['void', ['id']], implementation: function (t) { const t0 = Date.now(); try { step(); } catch (e) {} const t1 = Date.now(); if (menuUp) { busyOpen.tick += t1 - t0; busyOpen.tickN++; } costMin.ms += t1 - t0; costMin.n++; if (t1 - costMin.at >= 60000) { try { hlog('[cost] 見回り 60秒で ' + costMin.ms + 'ms / ' + costMin.n + '回(1回 ' + Math.round(costMin.ms / Math.max(1, costMin.n)) + 'ms)= 手の ' + Math.round(costMin.ms / (t1 - costMin.at) * 100) + '% 速い見張り=' + (fastCtl.on ? '動' : '休') + ' 切替' + fastCtl.n + '回'); fastCtl.n = 0; } catch (e) {} costMin.at = t1; costMin.ms = 0; costMin.n = 0; }   /* v5.1.826 計測 */ try { cycIdle(); } catch (e) {} const t2 = Date.now(); if (t2 - t0 > 100) try { hlog('[slow] tick step=' + (t1 - t0) + 'ms cycIdle=' + (t2 - t1) + 'ms'); } catch (e) {} } },   // v5.1.767: 測り(100ms超えだけ)
     'mods:': { types: ['void', ['id']], implementation: function (t) { const t0 = Date.now(); try { modsTick(); } catch (e) {} const d = Date.now() - t0; if (d > 100) try { hlog('[slow] mods ' + d + 'ms'); } catch (e) {} } },
+    'drop:': { types: ['void', ['id']], implementation: function (t) { try { dropGStep(); } catch (e) { dropGEnd(); } } },   // v5.1.1547
     'bell:': { types: ['void', ['id']], implementation: function (t) { try { if (ringing && Date.now() < ringing.until) { playBell(); if (isGk()) armGk(); else if (isGrowl() || isPurrF()) armGrowl(); } } catch (e) {} } } } });
   const ticker = $.MeOSTickH.alloc.init;
   // ★v4.2.738(俊克「ポインターを動かさなくても、Shift などを押した瞬間に Me Dock の×の色を変えたい」= ②):
@@ -1617,7 +1618,32 @@ function run(argv) {
       const x = r.origin.x + Math.max(0, (r.size.width - imgAllW) / 2) + LH / 2, y = r.origin.y + (r.size.height - LH) / 2 + LH / 4;   // 下からの物差し(ロゴの下から 1/4 = 上から 3/4)
       $.CGWarpMouseCursorPosition({ x: x, y: H0 - y }); $.CGAssociateMouseAndMouseCursorPosition(true); hlog('[ptrGate] ロゴの谷へ ' + x.toFixed(1) + ',' + (H0 - y).toFixed(1)); } catch (e) { hlog('[ptrGate] 失敗 ' + e); }
   };
+  // ★v5.1.1547(俊克 12.23 am01:09 改良1「ドラッグもShiftドラッグも緑の⊕で同じに見える・移動を示す握りにするのは?」→ am01:19「移動のときは、BTRONの時でも、ミッキーの手でも、握りの絵をそのまま使おう」):
+  //   ファイルを運んでいる間のポインターと⊕は Mac が描く物で差し替えられない → mGATE の握りの絵(moveCur('grip')= ポインターの設定どおり)を、矢の左に付けて出す。
+  //   出すのは「Finder などからファイルを運んでいる・Shift だけ・エディターの窓の上・Drop on Me が ON(拡張が drop-move に 1 を書く)」の時だけ。放すと移る、の合図
+  //   運んでいるか= 押している間に『ドラッグ用の置き場』の数が増えて、中がファイル(0.1秒ごとに数を見るだけ= 0.02ms)
+  const dropG = { base: -1, on: false, ft: null, win: null, iv: null, k: '', shown: false, at: 0, over: false, cs: 1 };
+  const dropGHide = () => { if (dropG.shown) { dropG.shown = false; try { dropG.win.orderOut($()); } catch (e) {} } };
+  const dropGEnd = () => { dropG.on = false; dropG.at = 0; dropG.over = false; dropGHide(); try { if (dropG.ft) dropG.ft.invalidate; } catch (e) {} dropG.ft = null; };
+  const dropGTick = () => { const pb = $.NSPasteboard.pasteboardWithName($('Apple CFPasteboard drag')), n = Number(pb.changeCount);
+    if ((Number($.NSEvent.pressedMouseButtons) & 1) === 0) { dropG.base = n; if (dropG.on) dropGEnd(); return; }
+    if (dropG.on || dropG.base < 0 || n === dropG.base) return; dropG.base = n;
+    if (!ObjC.deepUnwrap(pb.types).some(x => x === 'public.file-url')) return;
+    let w = ''; try { const t = $.NSString.stringWithContentsOfFileEncodingError($(handFile() + 'drop-move'), $.NSUTF8StringEncoding, null); w = t && !t.isNil() ? ObjC.unwrap(t).trim() : ''; } catch (e) {} if (w !== '1') return;
+    handRead(); dropG.cs = doCurS(); dropG.on = true; hlog('[dropG] ファイルを運んでいる 手=' + handCur.n + ' ×' + dropG.cs);
+    dropG.ft = $.NSTimer.timerWithTimeIntervalTargetSelectorUserInfoRepeats(0.016, ticker, 'drop:', $(), true); $.NSRunLoop.currentRunLoop.addTimerForMode(dropG.ft, $.NSRunLoopCommonModes); };
+  // ポインターの下の一番手前のふつうの窓(layer 0= 運んでいる絵や mGATE は数えない)がエディターか
+  const dropGOver = (p) => { const L = ObjC.deepUnwrap(ObjC.castRefToObject($.CGWindowListCopyWindowInfo(1 | 16, 0))), y = $.NSScreen.screens.objectAtIndex(0).frame.size.height - p.y;
+    const w = L.find(x => { const b = x.kCGWindowBounds; return x.kCGWindowLayer === 0 && x.kCGWindowAlpha !== 0 && p.x >= b.X && p.x < b.X + b.Width && y >= b.Y && y < b.Y + b.Height; }); if (!w) return false;
+    const a = $.NSRunningApplication.runningApplicationWithProcessIdentifier(w.kCGWindowOwnerPID); return !!a && !a.isNil() && ObjC.unwrap(a.bundleIdentifier) === edBundle(); };
+  const dropGBuild = () => { if (!dropG.win) { const rc = $.NSMakeRect(0, 0, 24, 26), w = $.NSPanel.alloc.initWithContentRectStyleMaskBackingDefer(rc, 128, 2, false); w.setOpaque(false); w.backgroundColor = $.NSColor.clearColor; w.hasShadow = false; w.ignoresMouseEvents = true; w.hidesOnDeactivate = false; w.level = 1000;   /* 運んでいる絵(500)より手前 */ try { w.collectionBehavior = 1 | 16 | 256; } catch (e) {} const iv = $.NSImageView.alloc.initWithFrame(rc); iv.imageScaling = 3; w.contentView = iv; dropG.win = w; dropG.iv = iv; }
+    const k = (handCur.n || 'btron') + dropG.cs; if (dropG.k === k) return; dropG.k = k; const im = moveCur('grip').image, z = im.size; dropG.w = z.width * dropG.cs; dropG.h = z.height * dropG.cs; dropG.iv.image = im; dropG.win.setContentSize($.NSMakeSize(dropG.w, dropG.h)); };
+  const dropGStep = () => { if ((Number($.NSEvent.pressedMouseButtons) & 1) === 0) { dropGEnd(); return; }
+    if ((Number($.NSEvent.modifierFlags) & 0x1E0000) !== 0x20000) { dropG.at = 0; dropGHide(); return; }
+    const p = $.NSEvent.mouseLocation, now = Date.now(); if (now - dropG.at > 150) { dropG.at = now; dropG.over = dropGOver(p); } if (!dropG.over) { dropGHide(); return; }
+    dropGBuild(); dropG.win.setFrameOrigin($.NSMakePoint(p.x - dropG.w, p.y - dropG.h * 0.6)); if (!dropG.shown) { dropG.shown = true; dropG.win.orderFrontRegardless; hlog('[dropG] 握り'); } };
   const modsTick = () => {
+    try { dropGTick(); } catch (e) {}
     try { warpPtr(); } catch (e) {}
     try { gatePtr(); } catch (e) {}
     try { armTick(); } catch (e) {}

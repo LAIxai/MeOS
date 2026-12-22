@@ -34649,7 +34649,9 @@ async function shedCurrentMembrane(editor) {
 //   VS Code はこの設定を読むのに一覧(登録)に載せていないので、そのままでは update が断られる → package.json の contributes.configuration に同じ既定値(true)で載せて書けるようにした。
 const MEOS_DROP_KEY = 'editor.allowDropIntoGroup';
 function meosDropTextOn() { try { return vscode.workspace.getConfiguration('workbench').get(MEOS_DROP_KEY, true) === false; } catch (_) { return false; } }
-function meosDropTextTell() { try { if (meDockPanel) meDockPanel.webview.postMessage({ type: 'dropTextState', on: meosDropTextOn() }); } catch (_) { } }
+// v5.1.1547: mGATE に「Shift で移る」が効くかを知らせる(握りの絵を出すか)。窓ごとに違う設定なので、前に出た窓が書く
+function meosDropMoveFile() { try { if (process.platform !== 'darwin' || !meosRealHost() || !meosHelperOn()) return; const fs = require('fs'), d = meosHelperDir(); fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(require('path').join(d, 'drop-move'), meosDropTextOn() ? '1' : '0'); } catch (_) { } }
+function meosDropTextTell() { meosDropMoveFile(); try { if (meDockPanel) meDockPanel.webview.postMessage({ type: 'dropTextState', on: meosDropTextOn() }); } catch (_) { } }
 async function meosDropTextSet(on) {
   try {
     if (!(vscode.workspace.workspaceFolders || []).length) vscode.window.showInformationMessage('MeOS: This switch is kept per folder. Open the folder of your notes first (File > Open Folder…).');
@@ -52235,6 +52237,7 @@ function activate(context) {
     try { meosNoteMembraneNameEdit(e.textEditor); } catch (_) { }   // v4.0.351: 膜名を直に直せるようにする
   }));
   context.subscriptions.push(vscode.window.onDidChangeWindowState(st => { if (st && st.focused) _meosWinBackAt = Date.now(); }));   // v5.1.1040
+  meosDropMoveFile(); context.subscriptions.push(vscode.window.onDidChangeWindowState(st => { if (st && st.focused) meosDropMoveFile(); }));   // v5.1.1547
   context.subscriptions.push(vscode.window.onDidChangeWindowState(st => { if (st && st.focused) setTimeout(() => { try { meosAutoFoldSpecLines(vscode.window.activeTextEditor); } catch (_) { } }, 500); }));
   // v4.0.140: 起動直後は「まだアクティブでない/範囲が未計算」で空振りしやすいso、間を空けて3回ぶつける(済みなら即returnするso無駄は無い)。
   try { for (const _e of vscode.window.visibleTextEditors) _meosActivatedAt.set(String(_e.document.uri), Date.now()); } catch (_) { }   // v5.1.217: 起動(インストール直後)も「入ってきた」= 範囲を取りに来るまで畳まない

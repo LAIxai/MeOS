@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1547 (2026-12-23)
+- With mGATE running, a gripping hand now appears beside the pointer while you Shift+drag a file over the editor: let go, and the file moves next to your note. A plain drag shows no hand. The hand follows your “Pointer hand” setting.
+
 ### v5.1.1546 (2026-12-23)
 - Dragging from Finder is now two gestures: **a plain drag adds a link** (the file stays where it is), and **Shift+drag moves** the file or folder next to your note and links to it. This needs the “Drop on Me” switch on (it was called “Drop in Me”). While it is off, Shift+drag only adds a link.
 - Cmd+drag and Cmd+Opt+drag, described in 5.1.1541 and 5.1.1544, are gone: VS Code refuses drops from Finder with those keys.
