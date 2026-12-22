@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1544 (2026-12-22)
+- New: a “Drop into text” switch in Me Dock. ON: files and folders from Finder drop into your text without Shift — **Cmd moves**, **Cmd+Opt** (or no key) only links — and a dropped folder no longer replaces your window. OFF is VS Code's own way, as before.
+- It is off until you turn it on, and is saved for the current folder only. While it is on, you cannot drag a tab to split the editor.
+
 ### v5.1.1543 (2026-12-22)
 - New (macOS): click a link to a Word, Excel, PowerPoint, Pages, Numbers, Keynote, video, audio or HEIC file to see it in a Quick Look window. In a file membrane, the 📄 button shows all its files there. Cmd+click opens the file in its own app.
 - New: ↗ in the image and PDF viewer opens the file you are looking at in its own app, such as Preview.
