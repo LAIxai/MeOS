@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1534 (2026-12-22)
+- Image membranes: the images of a folder are now shown newest first (by the date they were last modified).
+- Image membranes: the image you saw last in a folder is remembered. Its number is written at the end of the folder link in the membrane, such as `img/summer#3_20261222T125338JST`, so every link to that membrane continues from the same place. If an image was added or replaced after that, the viewer starts from the newest one.
+
 ### v5.1.1533 (2026-12-22)
 - Image viewer: for an image that comes from a folder link, the name box shows `folder/file`. Change the part before `/` to rename the folder, the part after it to rename the file, or both at once. Links to the folder and to anything inside it are updated.
 
