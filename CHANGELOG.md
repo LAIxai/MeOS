@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1535 (2026-12-22)
+- Ordinary image links such as `![name](img/picture.png)` in a sentence are now drawn as 🖼 name. Click one to see the image over Me Dock; put the caret on the line to edit it as usual. The text in the file is not changed, so the same line shows the image itself on GitHub. Images on the Web, in tables and in code are left as they were.
+
 ### v5.1.1534 (2026-12-22)
 - Image membranes: the images of a folder are now shown newest first (by the date they were last modified).
 - Image membranes: the image you saw last in a folder is remembered. Its number is written at the end of the folder link in the membrane, such as `img/summer#3_20261222T125338JST`, so every link to that membrane continues from the same place. If an image was added or replaced after that, the viewer starts from the newest one.
