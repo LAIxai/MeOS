@@ -44355,13 +44355,12 @@ function meosRefIsTable(ed, ref) { try { const k = ref.file + '#' + ref.name, h 
 // 表 → 描く物 { head, rows: [[{ c, r, a, n, runs: [{ t, s, u }] }]] }。s= 見た目(CSS の決まった項目だけ)・u= Web のリンク
 function meosTblViewData(doc, blk) { const lines = []; for (let i = blk.start; i <= blk.end; i++) lines.push(doc.lineAt(i).text); const L = meosTcwLayout(lines, 1000000, true); if (!L) return null; const rs = lines.map(t => meosSplitTableRow(t)), sep = L.sep; let calc = null; try { if (MEOS_TABLE_CALC && lines.some(t => MEOS_CALC_RE.test(t))) calc = meosCalcResolver(rs, sep); } catch (_) { }
   const all = meosDocLines(doc), dark = (k, fg) => fg || (k ? (DARK_BG_KEYS.has(k) ? 'white' : 'black') : ''), F = (k) => k && HIGHLIGHT_FG_COLORS[k] || '', B = (k, f) => k && (HIGHLIGHT_COLORS[meosHiBgKey(k, f)] || HIGHLIGHT_COLORS[k]) || '', rows = [];
-  rs.forEach((r, i) => { if (i === sep) return; const ln = blk.start + i, t = lines[i], raw = meosMaskCellBarriers(t).replace(/(`+)([^`]*?)\1/g, m => ' '.repeat(m.length)), sp = MEOS_SPEC_LINE ? meosSpecLineFor(all, ln) : null, ob = (sp && sp.ordBase) || {};
-    const tint = (kind, re) => { const o = []; let n = 0; for (const m of raw.matchAll(re)) { n++; const sc = meosSpecCommentAfter(raw, m.index + m[0].length), q = (ob[kind] || 0) + n, inner = sc ? sc.raw : meosFcFmtInner(sp, kind, q), not = sc ? /^\s*(?:\*{1,3}|~~)?not\b/.test(sc.raw) : meosFcFmtIsNot(sp, kind, q); o.push({ c: inner ? parseColorSpec(inner, kind === '~~' ? 'fg' : 'bg', inner) : null, not }); } return o; };
-    const T3 = tint('***', /\*\*\*([^*\n]+?)\*\*\*/g), T2 = tint('**', /(?<!\*)\*\*(?!\*)([^*\n]+?)\*\*(?!\*)/g), TS = tint('~~', /~~(?!\{)([^~\n]+?)~~/g); let n3 = 0, n2 = 0;
+  rs.forEach((r, i) => { if (i === sep) return; const ln = blk.start + i, t = lines[i], raw = meosTblRawMask(t), sp = MEOS_SPEC_LINE ? meosSpecLineFor(all, ln) : null, star = meosTblStars(raw, sp);
+    const TS = meosTblTint(raw, sp, '~~', /~~(?!\{)([^~\n]+?)~~/g);
     const bs = meosLineEndLinks(meosMaskCellBarriers(t), _fcLinksFor(doc, ln)), lk = [...meosMaskCellBarriers(t).matchAll(/(?<!\!)\[([^\]\n]+)\]\(([^()\s<][^()\n]*)\)/g)].map(m => { const b = bs.find(q => q.start === m.index), u = b ? b.target : m[2]; return { s: b ? meosMeLinkSpec(b.spec) : null, u: /^https?:\/\//i.test(u) ? u : '' }; }), ctr = { n: 0 }, row = [];
     r.forEach((x0, k) => { let x = x0 || ''; const m = calc && MEOS_CALC_RE.exec(x), res = !!m && meosCalcCellRole(rs, sep, i, k) !== 'boundary'; if (res && (meosTableAutoCalc() || !MEOS_CALC_VAL_RE.test(x.slice(m.index + m[0].length)))) x = x.slice(0, m.index) + meosFmtCalc(calc(i, k)) + x.slice(m.index + m[0].length).replace(/^\s*-?[\d.,]+/, '');
-      const S = meosTcwStyled(x, ctr), ch = Array.from(S.text), runs = []; let st0 = null, cur = null, bk = '', tk = null; ch.forEach((c, q) => { const st = S.st[q] || ''; if (st !== st0) { st0 = st; const s = {}; let u = ''; if (st[0] === 'g') { cur = null; return; } const bi = st.slice(0, 2) === 'bi', bn = bi ? '3' : st[0] === 'b' ? '2' : ''; if (bn !== bk) { bk = bn; tk = bn === '3' ? T3[n3++] : bn ? T2[n2++] : null; }
-            if (st.indexOf('c') >= 0) s.code = 1; if (st[0] === 'b' && !(tk && tk.not)) s.b = 1; if ((bi || st[0] === 'i') && !(tk && tk.not)) s.i = 1; if (tk && tk.c) { s.bg = B(tk.c.bgKey, tk.c.fgKey); s.fg = F(dark(tk.c.bgKey, tk.c.fgKey)); }
+      const S = meosTcwStyled(x, ctr), ch = Array.from(S.text), runs = []; let st0 = null, cur = null; ch.forEach((c, q) => { const st = S.st[q] || ''; if (st !== st0) { st0 = st; const s = {}; let u = ''; if (st[0] === 'g') { cur = null; return; } const bi = st.slice(0, 2) === 'bi', tk = star(st);
+            if (st.indexOf('c') >= 0) s.code = 1; if (st[0] === 'b' && !(tk && tk.not)) s.b = 1; if ((bi || st[0] === 'i') && !(tk && tk.not)) s.i = 1; if (tk && (tk.bg || tk.fg)) { s.bg = tk.bg; s.fg = tk.fg; } else if (!s.code && (s.b || s.i)) { const tc = meosThemeTokenColor(s.b ? 'markup.bold' : 'markup.italic') || (s.b && s.i && meosThemeTokenColor('markup.italic')); if (tc) s.fg = tc; }
             const li = st.indexOf('#'), si = st.indexOf('~'), l = li >= 0 ? lk[parseInt(st.slice(li + 1), 10)] : null, z = si >= 0 ? TS[parseInt(st.slice(si + 1), 10)] : null; if (l && st[0] !== 'q') { s.link = 1; u = l.u; if (l.s) { if (l.s.bg) s.bg = B(l.s.bg, l.s.fg); if (l.s.fg || l.s.bg) s.fg = F(l.s.fg || dark(l.s.bg)); } } if (si >= 0) { const ss = z && z.c && (z.c.fgKey || z.c.bgKey) ? meosStrikeSpec(z.c) : null; if (!(z && z.not)) s.del = ss ? F(ss.lineKey) || 'rgba(220,60,60,0.95)' : 'rgba(220,60,60,0.95)'; if (ss) { if (ss.fgKey) s.fg = F(ss.fgKey); if (ss.bgKey) s.bg = HIGHLIGHT_COLORS[ss.bgKey] || ''; } }
             cur = { t: '', s, u }; runs.push(cur); } if (cur) cur.t += c; });
       if (L.span[i][k] === 0 || L.vc[i][k]) return; if (runs.length) { runs[0].t = runs[0].t.replace(/^\s+/, ''); runs[runs.length - 1].t = runs[runs.length - 1].t.replace(/\s+$/, ''); } runs.forEach(q => { q.t = q.t.replace(/<br\s*\/?>/gi, '\n'); }); row.push({ f: k ? 0 : 1, c: L.span[i][k], r: Math.max(1, L.vh[i][k]), a: L.al[k] || 'l', runs: runs.filter(q => q.t) }); });
@@ -44536,6 +44535,15 @@ function meosTcwDisplay(x) { return String(meosStripHiddenForWidth(x) || '').rep
 // ★v5.1.208(俊克 pm04:43「中途半端にするよりは、セル折り返しの仕上げもやったほうが良い」= 引き継ぎ①): 見せかけの字に飾りを残す=
 //   セルの字を1字ずつ飾り(b 太字 / i 斜体 / c インラインコード / l リンク)付きで返す。印は私用の番兵(U+E140〜)に置き換えてから meosStripHiddenForWidth に通し、
 //   残った番兵で飾りを数える。字が meosTcwDisplay と1字でも違えば飾りは捨てる(幅の計算を今までと1つにする)
+// v5.1.1540: 表の1行の強調の色= 種類(3= *** / 2= ** / 1= * / 0= _)ごとに、行の n 番目 → { c: 色の指定, not }。本物の行と同じ読み(直後のコメント→真下の FC)。左の見せかけの表と、右に出す表が、この1つから引く
+const MEOS_TBL_STAR = [['_', /(?<![_A-Za-z0-9])_([^_\n]+?)_(?![_A-Za-z0-9])/g], ['*', /(?<![*A-Za-z0-9])\*([^*\n]+?)\*(?![*A-Za-z0-9])/g], ['**', /\*\*([^*\n]+?)\*\*/g], ['***', /\*\*\*([^*\n]+?)\*\*\*/g]];
+function meosTblTint(raw, sp, kind, re) { const o = [], ob = (sp && sp.ordBase) || {}, bare = raw.replace(/<!--.*?-->/g, m => ' '.repeat(m.length)); let n = 0;
+  // 数え方は meosTcwStyled と同じ順= *** を取ってから **、その後に *(`**甲***乙*` のように隣り合っても番号がずれない)
+  let src = bare; for (let g = 3; g > 0 && MEOS_TBL_STAR[g][0] !== kind && kind[0] !== '~'; g--) src = src.replace(MEOS_TBL_STAR[g][1], (m) => { const k = '\uE000'.repeat(g); return k + m.slice(g, -g) + k; });
+  for (const m of src.matchAll(re)) { n++; const sc = meosSpecCommentAfter(raw, m.index + m[0].length), q = (ob[kind] || 0) + n, inner = sc ? sc.raw : meosFcFmtInner(sp, kind, q), not = sc ? /^\s*(?:\*{1,3}|~~|_)?not\b/.test(sc.raw) : meosFcFmtIsNot(sp, kind, q); o.push({ c: inner ? parseColorSpec(inner, kind === '~~' ? 'fg' : 'bg', inner) : null, not }); } return o; }
+function meosTblStars(raw, sp) { const T = MEOS_TBL_STAR.map(() => null); return (st) => { const m = /\^(\d)\.(\d+)/.exec(st || ''); if (!m) return null; const g = +m[1]; const z = (T[g] || (T[g] = meosTblTint(raw, sp, MEOS_TBL_STAR[g][0], MEOS_TBL_STAR[g][1])))[+m[2]]; if (!z) return null;
+  const c = z.c || {}, bg = c.bgKey ? (HIGHLIGHT_COLORS[meosHiBgKey(c.bgKey, c.fgKey)] || HIGHLIGHT_COLORS[c.bgKey] || '') : '', fk = c.fgKey || (c.bgKey ? (DARK_BG_KEYS.has(c.bgKey) ? 'white' : 'black') : ''); return { not: !!z.not, bg, fg: fk && HIGHLIGHT_FG_COLORS[fk] || '' }; }; }
+function meosTblRawMask(t) { return meosMaskCellBarriers(t).replace(/(`+)([^`]*?)\1/g, m => ' '.repeat(m.length)); }
 function meosTcwStyled(x, ctr) {
   const plain = meosTcwDisplay(x); const none = { text: plain, st: Array.from(plain).map(() => '') };
   try {
@@ -44557,17 +44565,20 @@ function meosTcwStyled(x, ctr) {
       if (String(body).indexOf('\u{1F47B}') === 0) return m;
       return '\uE150' + id + body + '\uE151'; });
     if (ctr) ctr.s = _sk0 + _sk;
-    t = t.replace(/\*\*\*([^*\n]+?)\*\*\*/g, '\uE140\uE144$1\uE145\uE141').replace(/\*\*([^*\n]+?)\*\*/g, '\uE140$1\uE141')
-      .replace(/(?<![*A-Za-z0-9])\*([^*\n]+?)\*(?![*A-Za-z0-9])/g, '\uE144$1\uE145').replace(/(?<![_A-Za-z0-9])_([^_\n]+?)_(?![_A-Za-z0-9])/g, '\uE144$1\uE145');
+    // ★v5.1.1540(俊克 12.22 pm06:27 1539 改良1「文字カーソルが外に出ると、素の太文字として解釈されている」): 強調にも種類ごとの通し番号を付ける(^3.N= *** / ^2.N= ** / ^1.N= * / ^0.N= _)= 描く側が FC の色と not を引く(meosTblStars)
+    const _ks = ctr ? (ctr.k || (ctr.k = [0, 0, 0, 0])) : [0, 0, 0, 0], _kw = (g, a, z) => (m, body) => String.fromCharCode(0xE500 + g * 0x100 + (_ks[g]++)) + a + body + z + '\uE152';
+    t = t.replace(/\*\*\*([^*\n]+?)\*\*\*/g, _kw(3, '\uE140\uE144', '\uE145\uE141')).replace(/\*\*([^*\n]+?)\*\*/g, _kw(2, '\uE140', '\uE141'))
+      .replace(/(?<![*A-Za-z0-9])\*([^*\n]+?)\*(?![*A-Za-z0-9])/g, _kw(1, '\uE144', '\uE145')).replace(/(?<![_A-Za-z0-9])_([^_\n]+?)_(?![_A-Za-z0-9])/g, _kw(0, '\uE144', '\uE145'));
     t = String(meosStripHiddenForWidth(t) || '').replace(/\\\|/g, '|');
-    const ch = [], st = []; let b = 0, it = 0, cd = 0, ln = 0, lid = '', gq = '', sk = 0, sid = '';
+    const ch = [], st = []; let b = 0, it = 0, cd = 0, ln = 0, lid = '', gq = '', sk = 0, sid = ''; const ks = [];
     for (const u of Array.from(t)) {
       const cp = u.codePointAt(0);
       if (cp === 0xE140) b++; else if (cp === 0xE141) b = Math.max(0, b - 1); else if (cp === 0xE144) it++; else if (cp === 0xE145) it = Math.max(0, it - 1);
       else if (cp === 0xE148) ln++; else if (cp === 0xE149) ln = Math.max(0, ln - 1); else if (cp === 0xE14A) cd++; else if (cp === 0xE14B) cd = Math.max(0, cd - 1);
       else if (cp >= 0xE300 && cp < 0xE400) lid = '#' + (cp - 0xE300); else if (cp === 0xE150) sk++; else if (cp === 0xE151) sk = Math.max(0, sk - 1); else if (cp >= 0xE400 && cp < 0xE500) sid = '~' + (cp - 0xE400); else if (cp === 0xE14C) gq = 'g'; else if (cp === 0xE14E) gq = 'q'; else if (cp === 0xE14D || cp === 0xE14F) gq = '';
+      else if (cp >= 0xE500 && cp < 0xE900) ks.push('^' + ((cp - 0xE500) >> 8) + '.' + (cp & 0xFF)); else if (cp === 0xE152) ks.pop();
       else if (cp >= 0xE200 && cp < 0xE200 + codes.length) { for (const v of Array.from(codes[cp - 0xE200])) { ch.push(v); st.push('c' + (ln ? 'l' : '') + (sk ? sid : '')); } }
-      else { ch.push(u); st.push(gq ? gq + lid : ((b ? 'b' : '') + (it ? 'i' : '') + (ln ? 'l' + lid : '') + (cd ? 'c' : '') + (sk ? sid : ''))); }
+      else { ch.push(u); st.push(gq ? gq + lid : ((b ? 'b' : '') + (it ? 'i' : '') + (ln ? 'l' + lid : '') + (cd ? 'c' : '') + (sk ? sid : '') + (ks.length ? ks[ks.length - 1] : ''))); }
     }
     if (ch.join('') !== plain) return none;
     return { text: plain, st };
@@ -44821,6 +44832,7 @@ function meosApplyTableCellWrapDecorations(editor) {
               const _sc = meosSpecCommentAfter(_raw, _m.index + _m[0].length); let _st = null, _not = false;
               if (_sc) _st = parseColorSpec(_sc.raw, 'fg', _sc.raw); else if (_spec) { const _fi = meosFcFmtInner(_spec, '~~', _ob + _k); _not = meosFcFmtIsNot(_spec, '~~', _ob + _k); if (_fi) _st = parseColorSpec(_fi, 'fg', _fi); }
               _ssp.push({ ss: (_st && (_st.fgKey || _st.bgKey)) ? meosStrikeSpec(_st) : null, not: _not }); } } catch (_) { } } return _ssp[n] || null; };
+          let _star = null; const starOf = (s) => { if (s.indexOf('^') < 0) return null; try { if (!_star) _star = meosTblStars(meosTblRawMask(t), MEOS_SPEC_LINE ? meosSpecLineFor(meosDocLines(doc), ln2) : null); return _star(s); } catch (_) { return null; } };   // v5.1.1540
           (L.rows[i].pc || []).forEach((row, j) => { const top = (Math.round((j + shift) * lhEm * 1000) / 1000) + 'em';
             row.forEach(pz => { const s0 = pz.st || '', code = s0.indexOf('c') >= 0, gs = s0[0] === 'g', gq = s0[0] === 'q', link = !gs && !gq && s0.indexOf('l') >= 0;
               const _li = s0.indexOf('#'), sp1 = (link && _li >= 0) ? lspOf(parseInt(s0.slice(_li + 1), 10)) : null;
@@ -44834,11 +44846,12 @@ function meosApplyTableCellWrapDecorations(editor) {
               const _si = s0.indexOf('~'), stk = _si >= 0 ? (sspOf(parseInt(s0.slice(_si + 1), 10)) || { ss: null, not: false }) : null, sss = stk && stk.ss;
               const scss = (stk && !stk.not) ? 'line-through; text-decoration-color: ' + (sss ? (HIGHLIGHT_FG_COLORS[sss.lineKey] || HIGHLIGHT_FG_COLORS.red) : 'rgba(220,60,60,0.95)') + '; text-decoration-thickness: 2px' : '';
               const sfg = (sss && sss.fgKey && HIGHLIGHT_FG_COLORS[sss.fgKey]) ? HIGHLIGHT_FG_COLORS[sss.fgKey] : '', sbg = (sss && sss.bgKey && HIGHLIGHT_COLORS[sss.bgKey]) ? HIGHLIGHT_COLORS[sss.bgKey] : '';
-              const col = code ? '#3b3020' : (link ? (cc1 || 'var(--vscode-textLink-foreground)') : (sfg || ((s0.indexOf('b') >= 0 && boldCol) ? boldCol : ((s0.indexOf('i') >= 0 && itCol) ? itCol : fg))));
+              const stz = starOf(s0), hasB = s0.indexOf('b') >= 0 && !(stz && stz.not), hasI = s0.indexOf('i') >= 0 && !(stz && stz.not), zfg = (stz && stz.fg) || '', zbg = sbg || (stz && !(sp1 && sp1.bg) ? stz.bg : '');
+              const col = code ? '#3b3020' : (link ? (cc1 || zfg || 'var(--vscode-textLink-foreground)') : (sfg || zfg || ((hasB && boldCol) ? boldCol : ((hasI && itCol) ? itCol : fg))));
               pieces.push({ range: new vscode.Range(ln2, 0, ln2, 0), renderOptions: { before: { contentText: pz.t.replace(/ /g, ' '),
                 textDecoration: (link ? (lcss || 'underline') : (scss || 'none')) + '; position: absolute;' + (gs ? ' display: inline-block; width: 0.94em; transform: translateY(0.3em) scale(0.75, 1.3); transform-origin: 0 100%;' : '') + ' left: ' + (Math.round(pz.x * 1000) / 1000) + 'ch; top: ' + top + '; white-space: pre; z-index: 3; pointer-events: none; color: ' + col + ' !important; -webkit-text-fill-color: ' + col + ' !important;'
-                  + (s0.indexOf('b') >= 0 ? ' font-weight: 900; -webkit-text-stroke: 0.5px currentcolor;' : '')   /* ★v5.1.210(俊克 pm11:59「太字に見えない・74行目の表の外の太字と同じ太さに」): 実機(CDP)で測った= 表の外の太字は MeOS の飾り font-weight 900 ＋ 縁取り0.5px・見せかけは bold(700)だった→ 同じ値に */ + (s0.indexOf('i') >= 0 ? ' font-style: italic;' : '')
-                  + (code ? ' background: #f3e6c4; border-radius: 4px; box-shadow: 0 0 0 1px #cbb98c;' : (sbg ? ' background: ' + sbg + '; border-radius: 2px;' : '')) + (sp1 ? ' z-index: 5;' : '') } } }); }); });
+                  + (hasB ? ' font-weight: 900; -webkit-text-stroke: 0.5px currentcolor;' : '')   /* ★v5.1.210(俊克 pm11:59「太字に見えない・74行目の表の外の太字と同じ太さに」): 実機(CDP)で測った= 表の外の太字は MeOS の飾り font-weight 900 ＋ 縁取り0.5px・見せかけは bold(700)だった→ 同じ値に */ + (hasI ? ' font-style: italic;' : '')
+                  + (code ? ' background: #f3e6c4; border-radius: 4px; box-shadow: 0 0 0 1px #cbb98c;' : (zbg ? ' background: ' + zbg + '; border-radius: 2px;' : '')) + (sp1 ? ' z-index: 5;' : '') } } }); }); });
           // ★v5.1.1495(俊克 1494 改良4「Σなどの式がどこに書いてあるのかが、分かり難い…別の色で囲むとか､何か目印があるといいね」): 式のセル= 橙の点線の枠＋ごく薄い地(青= 直しているセル・赤= 吹き出し・緑= 計算し直した印 と別の色)
           for (const z of calcAt) if (i >= z.i && i < z.i + z.M && L.rows[i].P && !(ci && ci.line === blk.start + z.i && ci.k === z.k)) { const top1 = i === z.i, bot1 = i === z.i + z.M - 1;
             pieces.push({ range: new vscode.Range(ln2, 0, ln2, 0), renderOptions: { before: { contentText: '', textDecoration: 'none; position: absolute; left: ' + (L.rows[i].P[z.k] + 1) + 'ch; top: ' + (top1 ? '2px' : '0') + '; width: ' + (L.cap(z.i, z.k) + 2 * L.pe) + 'ch; height: calc(' + em(Ri + (headBand ? 1 : 0)) + 'em - ' + ((top1 ? 2 : 0) + (bot1 ? (headBand ? 6 : 4) : 0)) + 'px); border: 1px ' + (z.hot ? 'solid rgba(120,225,90,0.95)' : 'dashed rgba(235,150,40,0.85)') + '; border-top-width: ' + (top1 ? 1 : 0) + 'px; border-bottom-width: ' + (bot1 ? 1 : 0) + 'px; background: ' + (z.hot ? 'rgba(88,200,64,0.45)' : 'rgba(235,150,40,0.10)') + '; box-sizing: border-box; z-index: 3; pointer-events: none;' } } }); }

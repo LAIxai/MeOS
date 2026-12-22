@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1540 (2026-12-22)
+- Fixed: with the cursor outside a table, bold and highlighted words in its cells ignored their colors and were drawn as plain bold. They now look the same as with the cursor inside, and the same as in the table shown beside the text.
+
 ### v5.1.1539 (2026-12-22)
 - Fixed: pressing 👻 with the cursor right before or right after a link hid the whole line instead of stowing the link. The brackets are not visible there, so both places now count as being on the link.
 
