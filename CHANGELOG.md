@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1537 (2026-12-22)
+- Tables can be shown over Me Dock. Copy a link with 🔗 on a table's line and paste it into a sentence: a click shows the table beside your text, and Cmd+click still jumps to it. The cursor stays where you are writing, the header row stays in view while you scroll, and the table is redrawn when you edit it. Merged cells, calculated values and colours are drawn too.
+- The mark that means "show it here instead of jumping" is now kept in the hidden comment, `[!](file.md#name)`, so other apps see an ordinary link. Links written earlier with a leading `!` still work.
+
 ### v5.1.1536 (2026-12-22)
 - With the caret on the opening or closing line of a membrane, the 👻 button in Me Dock switches all the 👻 links and images in that membrane to ordinary Markdown links, ready for GitHub. Press it again to stow them. Stowing also takes in ordinary image links on this computer, so long paths no longer make lines wrap early. Nothing outside the membrane changes.
 - An image link stowed with 👻 is now drawn as 🖼 name, and a click shows the image over Me Dock.
