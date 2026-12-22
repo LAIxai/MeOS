@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1530 (2026-12-22)
+- Image viewer: the buttons for the previous and next image have bolder arrows, and the one for the direction you moved lights up briefly, whether you click it or press ← →.
+- Fixed: after clicking one of those buttons, the ← → keys left a yellow frame on it, whichever way you moved.
+
 ### v5.1.1529 (2026-12-22)
 - Image viewer: the name box now holds the file name of the image shown. Change it and press Set (or Enter) to rename the file itself, without going to Finder. Links to that file are updated in open files and in the other `.md` files of the folder. The extension stays the same, and a name already used in that folder is refused. The time stamp button is gone, and the text in the box is smaller.
 - Renaming an image, file or table membrane: put the caret on its opening or closing line and use Edit Me in Me Dock. Both lines and the links to it in open files follow.
