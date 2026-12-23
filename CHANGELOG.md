@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1552 (2026-12-23)
+- Images, folders, PDFs and other viewable files dropped into a note are written the way image membranes are linked: `[name](👻)` in the text, and `[!](path)` in the folded comment below it. The 👻 button writes single images the same way, and puts the ordinary `![name](path)` back when you open them.
+
 ### v5.1.1551 (2026-12-23)
 - Files dropped on an empty line now arrive as a finished image/file membrane, the same form the 🖼 button makes. Dropped inside a sentence or a table, they are still plain links.
 - The image viewer’s Quick Look button now shows the same eye as Finder’s.

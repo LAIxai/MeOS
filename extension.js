@@ -44375,6 +44375,11 @@ async function meosDropMove(src, dest) { const fs = require('fs').promises; awai
 // 落とした物 → { dir, img }。移して良いか= 日記そのもの/開いている場所/家のフォルダーを含む物は移さない
 function meosDropLook(doc, src) { const fs = require('fs'), path = require('path'); let st; try { st = fs.statSync(src); } catch (_) { return null; } const dir = st.isDirectory(), ext = path.extname(src).slice(1), img = dir ? (meosDirImages(src) || []).length > 0 : MEOS_IMG_EXT_RE.test(ext);
   const holds = [doc.uri.fsPath, require('os').homedir(), ...(vscode.workspace.workspaceFolders || []).map(f => f.uri.fsPath)].some(p => p && meosDropUnder(p, src)); return { src, dir, img, holds, name: path.basename(src).normalize('NFC') }; }
+// ★★v5.1.1552(俊克 12.23 am10:08「画像のリンク記法は、!をFCの中に入れるようにすると決めたのに、そうなってないよ」): 横に出せる物(絵・フォルダー・PDF・Quick Look の物)= 本文 `[名前](👻)`＋真下に FC `[!](行先)`(v5.1.1537〜38 の決まり)。ほかのファイルはふつうのリンク
+//   FC の行先は <…> を使わない(箱を数える口が読めない)= かっこの組が崩れた名前だけ %28 %29
+const meosDropFcUrl = (p, home) => { const u = meosDropLink(p, home, true); return u[0] === '<' ? u.slice(1, -1).replace(/\(/g, '%28').replace(/\)/g, '%29') : u; };
+const meosDropFc = (x) => '<!-- Mew!FC [!](' + x.url + ')(' + meosLinkUlLast() + ')(/)//[]tip= -->';
+const meosDropRows = (R) => R.out.map(x => x.soft ? '[' + x.label + '](\u{1F47B})\n' + meosDropFc(x) : x.text).join('\n');
 const meosDropLink = (p, home, dir) => meosDropUrl(home && meosDropUnder(p, home) ? require('path').relative(home, p) : p, dir);
 // 移し先の呼び名= 日記のフォルダーの中なら img/ のように・外なら ~/… の形
 function meosDropDirName(to, home) { const path = require('path'), h = require('os').homedir(); return (meosDropUnder(to, home) ? path.relative(home, to) || path.basename(home) : meosDropUnder(to, h) ? '~/' + path.relative(h, to) : to).split(path.sep).join('/') + '/'; }
@@ -44382,12 +44387,12 @@ function meosDropDirName(to, home) { const path = require('path'), h = require('
 async function meosDropRun(doc, list, move, to) { const path = require('path'), home = doc.uri.scheme === 'file' ? path.dirname(doc.uri.fsPath) : '', out = [], moved = [], bad = [];
   for (const src of list) { const x = meosDropLook(doc, src); if (!x) { bad.push(path.basename(src)); continue; } let at = src;
     if (move && home && !meosDropUnder(src, home) && !(to && path.dirname(src) === to)) { if (x.holds || (to && x.dir && meosDropUnder(to, src))) bad.push(x.name); else { const td = to || path.join(home, x.img ? 'img' : 'files'), sub = meosDropDirName(td, home), dest = path.join(td, meosDropFree(td, x.name)); try { const how = await meosDropMove(src, dest); at = dest; moved.push({ src, dest, sub, how, dir: x.dir }); meosDbg('[drop] ' + how + ' → ' + sub); } catch (e) { bad.push(x.name); meosDbg('[drop] err move ' + (e && e.message)); } } }
-    const url = meosDropLink(at, home, x.dir), base = path.basename(at).normalize('NFC'), label = ((x.dir ? base : path.basename(base, path.extname(base))).replace(/[\[\]\n]/g, '').trim() || 'file'); out.push({ dir: x.dir, img: x.img, label, url, at, text: (x.img && !x.dir ? '!' : '') + '[' + label + '](' + url + ')' }); }
+    const soft = x.dir || x.img || meosIsPdfUrl(at) || meosIsQlUrl(at), url = soft ? meosDropFcUrl(at, home) : meosDropLink(at, home, false), base = path.basename(at).normalize('NFC'), label = ((x.dir ? base : path.basename(base, path.extname(base))).replace(/[\[\]\n]/g, '').trim() || 'file'); out.push({ dir: x.dir, img: x.img, soft, label, url, at, text: '[' + label + '](' + url + ')' }); }
   return { out, moved, bad }; }
 function meosDropSay(doc, R, move) { if (R.bad.length) vscode.window.showWarningMessage('MeOS: ' + (move ? 'left where it is — could not move: ' : 'not found: ') + R.bad.join(', ')); if (!R.moved.length) { const far = R.out.filter(x => !(doc.uri.scheme === 'file' && meosDropUnder(x.at, require('path').dirname(doc.uri.fsPath)))); if (far.length && !move) vscode.window.showInformationMessage('MeOS: linked to ' + (far.length === 1 ? '“' + require('path').basename(far[0].at) + '”' : far.length + ' items') + ' — nothing was moved or copied.' + (process.platform === 'darwin' && meosDropTextOn() ? ' Hold Shift while dropping to move it to a folder you choose.' : '')); else if (move && R.out.length && !R.bad.length) vscode.window.showInformationMessage('MeOS: ' + (R.out.length === 1 ? '“' + require('path').basename(R.out[0].at) + '” is' : R.out.length + ' items are') + ' already there — linked, not moved.'); return; } const kept = R.moved.some(m => m.how === 'kept'), one = R.moved.length === 1, path = require('path');
   vscode.window.showInformationMessage('MeOS: moved ' + (one ? '“' + path.basename(R.moved[0].dest) + '”' : R.moved.length + ' items') + ' into ' + [...new Set(R.moved.map(m => m.sub))].join(' and ') + (R.moved.some(m => !meosDropUnder(m.dest, path.dirname(doc.uri.fsPath))) ? ' (outside your note’s folder)' : '') + (kept ? ' — the original could not be put in the Trash, so it is still there.' : R.moved.some(m => m.how === 'copied') ? ' — it came from another disk; the original is in the Trash.' : '.'), 'Put it back').then(async a => { if (!a) return; const we = new vscode.WorkspaceEdit(), t = doc.isClosed ? '' : doc.getText(), home = path.dirname(doc.uri.fsPath), fail = [];
     for (const m of R.moved) { try { if (m.how === 'kept') { await vscode.workspace.fs.delete(vscode.Uri.file(m.dest), { recursive: true, useTrash: true }); } else await meosDropMove(m.dest, m.src); } catch (e) { fail.push(path.basename(m.dest)); meosDbg('[drop] err back ' + (e && e.message)); continue; }
-      const k = '](' + meosDropLink(m.dest, home, m.dir) + ')', v = '](' + meosDropLink(m.src, home, m.dir) + ')'; for (let p = t.indexOf(k); p >= 0; p = t.indexOf(k, p + k.length)) we.replace(doc.uri, new vscode.Range(doc.positionAt(p), doc.positionAt(p + k.length)), v); }
+      const K = new Map([[meosDropLink(m.dest, home, m.dir), meosDropLink(m.src, home, m.dir)], [meosDropFcUrl(m.dest, home), meosDropFcUrl(m.src, home)]]); for (const [a, b] of K) { const k = '](' + a + ')'; for (let p = t.indexOf(k); p >= 0; p = t.indexOf(k, p + k.length)) we.replace(doc.uri, new vscode.Range(doc.positionAt(p), doc.positionAt(p + k.length)), '](' + b + ')'); } }
     if (we.size) await vscode.workspace.applyEdit(we); if (fail.length) vscode.window.showWarningMessage('MeOS: could not put back: ' + fail.join(', ')); }); }
 // 文の中に落としたフォルダー= 👻の形(! は FC)へ。落とした字が本文に入ってから、下のリンクから順に
 function meosDropStowLater(doc, texts) { let n = 0; const go = async () => { try { const ed = vscode.window.visibleTextEditors.find(e => e.document === doc); if (!ed) return; for (const x of texts.slice().reverse()) { const t = doc.getText(), p0 = doc.offsetAt(ed.selection.active); let p = t.lastIndexOf(x, p0 + 1); if (p < 0) p = t.indexOf(x); if (p < 0) { if (++n < 20) setTimeout(go, 100); return; } const q = doc.positionAt(p + 1); await meosLinkStowUrl(ed, new vscode.Selection(q, q), '', ''); } } catch (e) { meosDbg('[drop] err stow ' + (e && e.message)); } }; setTimeout(go, 150); }
@@ -44405,25 +44410,36 @@ async function meosDropAsk(doc, X) { const fs = require('fs'), path = require('p
   finally { if (made && to !== def) try { fs.rmdirSync(def); } catch (_) { } }   // 見せる為に作った空のフォルダー(中に何か在れば消えない)
   if (to) { mem[key] = to; await extensionContext.globalState.update('meosDropTo', mem); } meosDbg('[drop] パネル ' + X.length + '個 → ' + (to ? meosDropDirName(to, home) : '取り消し')); return to; }
 // リンクをどこに・どんな形で書くか(画像膜の中= 1行に1つ)
-function meosDropPlan(doc, pos, R) { const z = meosTblZone(doc, pos.line); if (z && meosIsFileZone(doc, z)) { const at = pos.line >= z.c ? z.c - 1 : pos.line; return { zone: true, pos: new vscode.Position(at, doc.lineAt(at).text.length), text: '\n' + R.out.map(x => '[' + x.label + '](' + x.url + ')').join('\n'), dirs: [] }; }
+function meosDropPlan(doc, pos, R) { const z = meosTblZone(doc, pos.line); if (z && meosIsFileZone(doc, z)) { let at = pos.line >= z.c ? z.c - 1 : pos.line; if (at > z.o || meosFileIsFc(doc, at + 1)) while (at + 1 < z.c && meosFileIsFc(doc, at + 1)) at++; return { zone: true, pos: new vscode.Position(at, doc.lineAt(at).text.length), text: '\n' + meosDropRows(R), dirs: [] }; }
   // ★v5.1.1551(俊克 12.23 am09:37 改良1「中途半端な形になる時と、膜線の上の山ボタンを押した時の完全な形になる時がある。なぜ?」): 空の行に落とした= 初めから膜(🖼 を押したのと同じ形)で入れる。文の中・表の中は、今までどおりリンクだけ
-  if (!z && !doc.lineAt(pos.line).text.trim() && !meosFenceLines(doc).has(pos.line)) { const op = '<!-- Mew!UFC -f.- fCN=' + (R.out.some(x => x.img) ? 'image' : 'file') + '_' + meosMembraneStamp(new Date()) + ' -->'; const end = meosTblCloseOf(op); return { zone: false, pos, end, text: op + '\n' + R.out.map(x => x.text).join('\n') + '\n' + end + (pos.line === doc.lineCount - 1 ? '\n' : ''), dirs: [] }; }
-  return { zone: false, pos, text: R.out.map(x => x.text).join(meosIsTableLine(doc.lineAt(pos.line).text) ? ' ' : '\n'), dirs: R.out.filter(x => x.dir).map(x => x.text) }; }
+  if (!z && !doc.lineAt(pos.line).text.trim() && !meosFenceLines(doc).has(pos.line)) { const op = '<!-- Mew!UFC -f.- fCN=' + (R.out.some(x => x.img) ? 'image' : 'file') + '_' + meosMembraneStamp(new Date()) + ' -->'; const end = meosTblCloseOf(op); return { zone: false, pos, end, text: op + '\n' + meosDropRows(R) + '\n' + end + (pos.line === doc.lineCount - 1 ? '\n' : ''), dirs: [] }; }
+  const t = doc.lineAt(pos.line).text; for (const m of t.matchAll(MEOS_FILE_LINK_G)) if (pos.character > m.index && pos.character < m.index + m[0].length) { pos = new vscode.Position(pos.line, m.index + m[0].length); break; }   // 今あるリンクの上に落とした= その後ろへ(入れ子にしない)
+  const tb = meosIsTableLine(t), J = R.out.map(x => x.text).join(tb ? ' ' : '\n'), dirs = R.out.filter(x => x.soft).map(x => x.text);
+  if (tb && t.trim().endsWith('|') && !t.slice(pos.character).trim()) return { zone: false, pos: new vscode.Position(pos.line, t.lastIndexOf('|')), text: J + ' ', dirs };   // 表の右の外= 最後のセルへ
+  if (tb && t.trim()[0] === '|' && !t.slice(0, pos.character).trim()) return { zone: false, pos: new vscode.Position(pos.line, t.indexOf('|') + 1), text: ' ' + J, dirs };   // 左の外= 最初のセルへ
+  return { zone: false, pos, text: J, dirs }; }
 // 膜で入れた後、カーソルを閉じ線の次の行の頭へ(線の上に居ると記号が見えてしまう)
 function meosDropLand(doc, end) { let n = 0; const go = () => { try { const ed = vscode.window.visibleTextEditors.find(e => e.document === doc); if (!ed) return; const l = ed.selection.active.line; for (const i of [l, l - 1]) if (i >= 0 && doc.lineAt(i).text.trim() === end) { if (i + 1 < doc.lineCount) { ed.selection = new vscode.Selection(i + 1, 0, i + 1, 0); ed.revealRange(new vscode.Range(i + 1, 0, i + 1, 0)); } return; } if (++n < 20) setTimeout(go, 50); } catch (_) { } }; go(); }
-// パネルで選んでから移してリンクを書く。選んでいる間に本文が動いても(⏰など)、落とした所を追う
-async function meosDropAskMove(doc, pos, list, X) { let off = doc.offsetAt(pos); const w = vscode.workspace.onDidChangeTextDocument(e => { if (e.document !== doc) return; for (const c of e.contentChanges) { if (c.rangeOffset + c.rangeLength <= off) off += c.text.length - c.rangeLength; else if (c.rangeOffset < off) off = c.rangeOffset + c.text.length; } });
-  try { const to = await meosDropAsk(doc, X); if (!to) return; const R = await meosDropRun(doc, list, true, to); if (R.out.length) { const ed = vscode.window.visibleTextEditors.find(e => e.document === doc), P = meosDropPlan(doc, doc.positionAt(off), R); let ok = false;
-      if (ed) { const o = doc.offsetAt(P.pos); ok = await ed.edit(b => b.insert(P.pos, P.text)); if (ok) { const q = doc.positionAt(o + P.text.length); ed.selection = new vscode.Selection(q, q); if (P.end) meosDropLand(doc, P.end); } } else { const we = new vscode.WorkspaceEdit(); we.insert(doc.uri, P.pos, P.text); ok = await vscode.workspace.applyEdit(we); }
-      if (!ok) vscode.window.showWarningMessage('MeOS: moved, but the link could not be written: ' + R.out.map(x => x.at).join(', ')); else if (P.dirs.length) meosDropStowLater(doc, P.dirs); }
-    meosDropSay(doc, R, true); } catch (e) { meosDbg('[drop] err ask ' + (e && e.message)); vscode.window.showWarningMessage('MeOS: could not finish the move — ' + (e && e.message)); } finally { w.dispose(); _meosDropApi.busy = false; } }
-async function meosDropEdits(doc, pos, dt, token) { try { const it = dt.get('text/uri-list'), list = meosDropUris(it ? await it.asString() : ''); if (!list.length || _meosDropApi.busy) return undefined; _meosDropApi.busy = true; let later = false;
-    try { const f = await meosDropKeys(), cmd = !!(f & 0x100000), opt = !!(f & 0x80000), move = !!(f & 0x20000) && !cmd && !opt && meosDropTextOn() && doc.uri.scheme === 'file'; meosDbg('[drop] 落とした物=' + list.length + ' キー=' + (f >>> 0).toString(16) + (cmd ? ' Cmd' : '') + (opt ? ' Opt' : '') + (f & 0x20000 ? ' Shift' : '') + ' → ' + (move ? '移動' : '参照')); if (token && token.isCancellationRequested) return undefined;
+// 落とした所を追う(選んでいる間の⏰・表に入った時に足される▦の線で、本文が動く)
+function meosDropTrack(doc, pos) { const T = { off: doc.offsetAt(pos) }, w = vscode.workspace.onDidChangeTextDocument(e => { if (e.document !== doc) return; for (const c of e.contentChanges) { if (c.rangeOffset + c.rangeLength <= T.off) T.off += c.text.length - c.rangeLength; else if (c.rangeOffset < T.off) T.off = c.rangeOffset + c.text.length; } }); T.dispose = () => { try { w.dispose(); } catch (_) { } }; return T; }
+// 追っていた所へ、自分でリンクを書く
+async function meosDropPut(doc, T, R) { if (!R.out.length) return true; const ed = vscode.window.visibleTextEditors.find(e => e.document === doc), P = meosDropPlan(doc, doc.positionAt(T.off), R); let ok = false;
+  if (ed) { const o = doc.offsetAt(P.pos); ok = await ed.edit(b => b.insert(P.pos, P.text)); if (ok) { const q = doc.positionAt(o + P.text.length); ed.selection = new vscode.Selection(q, q); if (P.end) meosDropLand(doc, P.end); } } else { const we = new vscode.WorkspaceEdit(); we.insert(doc.uri, P.pos, P.text); ok = await vscode.workspace.applyEdit(we); }
+  if (ok && P.dirs.length) meosDropStowLater(doc, P.dirs); return ok; }
+// パネルで選んでから移してリンクを書く
+async function meosDropAskMove(doc, T, list, X) {
+  try { const to = await meosDropAsk(doc, X); if (!to) return; const R = await meosDropRun(doc, list, true, to); if (!await meosDropPut(doc, T, R)) vscode.window.showWarningMessage('MeOS: moved, but the link could not be written: ' + R.out.map(x => x.at).join(', '));
+    meosDropSay(doc, R, true); } catch (e) { meosDbg('[drop] err ask ' + (e && e.message)); vscode.window.showWarningMessage('MeOS: could not finish the move — ' + (e && e.message)); } finally { T.dispose(); _meosDropApi.busy = false; } }
+async function meosDropEdits(doc, pos, dt, token) { let T = null, later = false; try { T = meosDropTrack(doc, pos); const tbl = meosIsTableLine(doc.lineAt(pos.line).text), it = dt.get('text/uri-list'), list = meosDropUris(it ? await it.asString() : ''); if (!list.length || _meosDropApi.busy) return undefined; _meosDropApi.busy = true;
+    try { const f = await meosDropKeys(), cmd = !!(f & 0x100000), opt = !!(f & 0x80000), move = !!(f & 0x20000) && !cmd && !opt && meosDropTextOn() && doc.uri.scheme === 'file'; meosDbg('[drop] 落とした物=' + list.length + ' キー=' + (f >>> 0).toString(16) + (cmd ? ' Cmd' : '') + (opt ? ' Opt' : '') + (f & 0x20000 ? ' Shift' : '') + ' → ' + (move ? '移動' : '参照'));
       const e = new vscode.DocumentDropEdit(''); e.title = move ? 'MeOS: move and link' : 'MeOS: link to it';
-      if (move) { const home = require('path').dirname(doc.uri.fsPath), X = list.map(p => meosDropLook(doc, p)).filter(x => x && !x.holds && !meosDropUnder(x.src, home)); if (X.length) { later = true; setTimeout(() => meosDropAskMove(doc, pos, list, X), 120); return e; } }   // ここでは何も書かない(空の編集を返さないと、VS Code が自分でパスを書く)
-      const R = await meosDropRun(doc, list, move); setTimeout(() => meosDropSay(doc, R, move), 300); if (!R.out.length) return undefined;
+      if (move) { const home = require('path').dirname(doc.uri.fsPath), X = list.map(p => meosDropLook(doc, p)).filter(x => x && !x.holds && !meosDropUnder(x.src, home)); if (X.length) { later = true; setTimeout(() => meosDropAskMove(doc, T, list, X), 120); return e; } }   // ここでは何も書かない(空の編集を返さないと、VS Code が自分でパスを書く)
+      const R = await meosDropRun(doc, list, move);
+      // ★v5.1.1552: 表に落とすと、カーソルが入って▦の線が足される= 本文が動いたので VS Code が落とした物を捨てる(リンクが入らない)→ 自分で書く。途中で取り消された時も同じ
+      if (R.out.length && (tbl || (token && token.isCancellationRequested))) { later = true; const T1 = T; setTimeout(async () => { try { await meosDropPut(doc, T1, R); meosDropSay(doc, R, move); } catch (e) { meosDbg('[drop] err put ' + (e && e.message)); } finally { T1.dispose(); _meosDropApi.busy = false; } }, tbl ? 350 : 60); return e; }
+      setTimeout(() => meosDropSay(doc, R, move), 300); if (!R.out.length) return undefined;
       const P = meosDropPlan(doc, pos, R); if (P.zone) { const we = new vscode.WorkspaceEdit(); we.insert(doc.uri, P.pos, P.text); e.additionalEdit = we; return e; }
-      e.insertText = P.text; if (P.end) setTimeout(() => meosDropLand(doc, P.end), 30); if (P.dirs.length) meosDropStowLater(doc, P.dirs); return e; } finally { if (!later) _meosDropApi.busy = false; } } catch (e) { meosDbg('[drop] err ' + (e && e.message)); return undefined; } }
+      e.insertText = P.text; if (P.end) setTimeout(() => meosDropLand(doc, P.end), 30); if (P.dirs.length) meosDropStowLater(doc, P.dirs); return e; } finally { if (!later) _meosDropApi.busy = false; } } catch (e) { meosDbg('[drop] err ' + (e && e.message)); return undefined; } finally { if (T && !later) T.dispose(); } }
 // 絵を見る所だけの元栓。画像をドラッグして img/ へ移す仕組み・ホバー・カーソルで開く動き(MEOS_RELEASE_PHASE 5)は閉じたまま
 const MEOS_IMG_VIEWER_ON = true; let _meosIvSrc = null;   // 今 Me Dock に出している絵の膜 { uri, name }
 // 膜の中のリンク→ 絵の並び [{ abs, file, label } | { src, label }]。フォルダーは中の絵を名前の順に
@@ -49820,7 +49836,7 @@ function meosLineEndLinks(text, fcLinks) {
     if (_tg !== '' && _tg !== '\u{1F47B}') {   // v5.1.901: 素のリンク= 次の指定が `[](👻)`(FC)の時だけ「開いたリンク」として対にする
       // ★v5.1.919(俊克 pm05:34「`[表示👻](URL)`も👻という文字そのものが入って、これもボタン化して、押すと身代わりお化けになる」): 表示の後ろの👻= ボタン(gmark)・表示の字は👻の手前まで
       const _gm = label.endsWith('\u{1F47B}');
-      if (!specs[i].c && specs[i].sp.target === '\u{1F47B}') { out.push({ start, end, label: _gm ? label.slice(0, -2) : label, textStart: start + 1, textEnd: start + 1 + label.length - (_gm ? 2 : 0), target: _tg, spec: specs[i].sp.spec, mark: specs[i].sp.mark || '', comment: null, opened: true, gmark: _gm, fcIdx: i - nTail }); i++; }
+      if (!specs[i].c && specs[i].sp.target === '\u{1F47B}') { out.push({ start, end, label: _gm ? label.slice(0, -2) : label, textStart: start + 1, textEnd: start + 1 + label.length - (_gm ? 2 : 0), target: _tg, spec: specs[i].sp.spec, mark: specs[i].sp.mark || '', comment: null, opened: true, bang: !!specs[i].sp.bang, gmark: _gm, fcIdx: i - nTail }); i++; }
       else if (_gm && !_fcGhost) i++;   // 箱が👻でないのに表示に👻= 数え方(meosEmptyLinkCount)と揃えて1つ進める
       continue;
     }
@@ -49997,11 +50013,11 @@ let meosLinkGhostSquashDeco = null;   // ★v5.1.920(俊克 919 改良1「区別
 async function meosLinkStowUrl(editor, sel, fg, bg) {
   try {
     const doc = editor.document, ln = sel.start.line, t = doc.lineAt(ln).text, a = sel.start.character, z = sel.end.character;
-    let lk = null, url = '', edge = null; const _reAny = /\[([^\]\n]*)\]\(((?:[^()<\n]|\([^()<\n]*\))*)\)/g; let m;   /* v5.1.1527: 画像の URL もしまえる */
+    let lk = null, url = '', edge = null; const _reAny = /\[([^\]\n]*)\]\((<[^>\n]+>|(?:[^()<\n]|\([^()<\n]*\))*)\)/g; let m;   /* v5.1.1552: <…> で包んだ行先(空白の入った画像の名前)も */   /* v5.1.1527: 画像の URL もしまえる */
     while ((m = _reAny.exec(t)) !== null) {
-      const us = m.index + m[0].length - 1 - m[2].length, ue = m.index + m[0].length - 1, u = t.slice(us, ue).trim();
-      if (!u || u === '\u{1F47B}' || /[()<>]/.test(u) || (/\s/.test(u) && !meosLinkIsDir(doc, u))) continue;
-      const inUrl = !sel.isEmpty && a >= us && z <= ue && t.slice(a, z).trim() === u;
+      const us = m.index + m[0].length - 1 - m[2].length, ue = m.index + m[0].length - 1, u0 = t.slice(us, ue).trim().replace(/^<([\s\S]*)>$/, '$1').trim(), u = meosLinkIsPic(u0) && !/^(?:[^()]|\([^()]*\))*$/.test(u0) ? u0.replace(/\(/g, '%28').replace(/\)/g, '%29') : u0;
+      if (!u || u === '\u{1F47B}' || /[<>]/.test(u) || (/[()\s]/.test(u) && !meosLinkIsPic(u) && (/[()]/.test(u) || !meosLinkIsDir(doc, u)))) continue;
+      const inUrl = !sel.isEmpty && a >= us && z <= ue && t.slice(a, z).trim() === t.slice(us, ue).trim();
       const whole = !sel.isEmpty && a <= m.index && z >= m.index + m[0].length && z - a <= m[0].length + 2;
       const inside = sel.isEmpty && a > m.index && a < m.index + m[0].length;
       if (inUrl || whole || inside) { lk = { start: m.index, us, ue }; url = u; break; }
@@ -50011,7 +50027,7 @@ async function meosLinkStowUrl(editor, sel, fg, bg) {
     if (!lk && edge) { lk = edge.lk; url = edge.u; }
     if (!lk) return false;
     let k = 0; MEOS_EMPTY_LINK_RE.lastIndex = 0; while ((m = MEOS_EMPTY_LINK_RE.exec(t)) !== null) { if (m.index < lk.start) k++; else break; }   // この行で前に在る印(箱を持つリンク)の数
-    const boxes = meosLinkFcBoxes(doc, ln), we = new vscode.WorkspaceEdit(), _bg = meosLinkIsDir(doc, url) || meosIsPdfUrl(url) || meosIsQlUrl(url) ? '!' : '', _cut = _bg && t[lk.start - 1] === '!' ? 1 : 0;   // v5.1.1538: フォルダー= FC に [!]・本文の ! は外す
+    const boxes = meosLinkFcBoxes(doc, ln), we = new vscode.WorkspaceEdit(), _bg = meosLinkIsDir(doc, url) || meosLinkIsPic(url) ? '!' : '', _cut = _bg && t[lk.start - 1] === '!' ? 1 : 0;   // v5.1.1538: フォルダー= FC に [!]・本文の ! は外す
     we.replace(doc.uri, new vscode.Range(ln, lk.us, ln, lk.ue), '\u{1F47B}'); if (_cut) we.delete(doc.uri, new vscode.Range(ln, lk.start - 1, ln, lk.start));
     const bx = boxes[k];
     // ★v5.1.918: 表の中= 箱は表の後ろの FC 群の通し番号の所へ(ハイライト等と同じ口 meosWriteMarkAndSpec)。真下に差し込むと表が割れる
@@ -50030,7 +50046,7 @@ async function meosLinkStowUrl(editor, sel, fg, bg) {
       const _ul = meosLinkUlLast(); const _fcl = '<!-- Mew!FC [' + _bg + '](' + url + ')(' + _ul + ')(' + (fg || '') + '/' + (bg || '') + ')//[]tip= -->'; if (at < doc.lineCount) we.insert(doc.uri, new vscode.Position(at, 0), _fcl + '\n'); else we.insert(doc.uri, new vscode.Position(doc.lineCount - 1, doc.lineAt(doc.lineCount - 1).text.length), '\n' + _fcl);   // v5.1.910: リンクボタンと同じ指定つき
     }
     await vscode.workspace.applyEdit(we);
-    try { setRefNoRaw(doc, ln); _meosGhostPress = { uri: doc.uri.toString(), line: ln }; const P = new vscode.Position(ln, lk.us + 3); editor.selection = new vscode.Selection(P, P); } catch (_) { }
+    try { setRefNoRaw(doc, ln); _meosGhostPress = { uri: doc.uri.toString(), line: ln }; const P = new vscode.Position(ln, lk.us + 3 - _cut);   /* v5.1.1552: 前の ! を外した分 */ editor.selection = new vscode.Selection(P, P); } catch (_) { }
     // ★v5.1.905(俊克 904 バグ1「やはり10秒以上かかる」・ログ= [foldWhy] このエディタがアクティブでない → 入ってきた後の畳み範囲が来ない(3秒)× 繰り返し):
     //   👻は Me Dock のボタン= 焦点が Me Dock に残り、VS Code が新しい FC 行の畳み範囲を出さなかった。取消線の👻(v5.1.870)と同じく焦点をエディタへ返す
     try { await meosFocusBack(editor, editor.selection); } catch (_) { }   // 書いた後は必ず true= 取消線の👻を重ねて書かない / v5.1.904: 押しただけの間は FC を開かない(すぐ畳む)
@@ -50081,10 +50097,11 @@ function meosLinkGhostAtCursor(editor) {
 // 👻リンクを素のリンク `[表示](URL)` へ戻す= 本文に URL を書き、FC の箱(そのコメント)を消す。FC 行がその箱だけなら行ごと
 async function meosLinkGhostUnwrap(editor, g) {
   try {
-    const doc = editor.document, b = g.b, bx = g.bx, url = String(g.url || '').trim(), we = new vscode.WorkspaceEdit();
+    const doc = editor.document, b = g.b, bx = g.bx, url0 = String(g.url || '').trim(), url = /\s/.test(url0) && meosLinkBangPic(doc.lineAt(g.bodyLn).text, b, url0) ? '<' + url0 + '>' : url0, we = new vscode.WorkspaceEdit();
     const ft = doc.lineAt(bx.line).text || '', cs = ft.lastIndexOf('<!--', bx.ts), ce0 = ft.indexOf('-->', bx.te);
     if (cs < 0 || ce0 < 0) return false;
     const ce = ce0 + 3;
+    if (meosLinkBangPic(doc.lineAt(g.bodyLn).text, b, url0)) we.insert(doc.uri, new vscode.Position(g.bodyLn, b.start), '!');   // v5.1.1552
     if (b.ghost) we.replace(doc.uri, new vscode.Range(g.bodyLn, b.textEnd + 2, g.bodyLn, b.end - 1), url);
     else if (b.gmark) we.delete(doc.uri, new vscode.Range(g.bodyLn, b.textEnd, g.bodyLn, b.textEnd + 2));   // v5.1.919: 開いた形の表示の後ろの👻を外す
     if (!ft.slice(0, cs).trim() && !ft.slice(ce).trim()) we.delete(doc.uri, new vscode.Range(bx.line, 0, bx.line + 1, 0));
@@ -50131,6 +50148,10 @@ async function meosLinkTableToggle(editor) {
 //   カーソルが膜の開始線/閉じ線の上で👻= その膜の中の👻リンクを一括で ふつうのリンク ⇄ 👻(表の一括 v5.1.918 と同じ決まり= 1つでもしまってあれば全部開く)。
 //   しまう時は、まだ箱の無いふつうの画像 `![…](img/…)` もしまう。画像膜へのリンクは、外で壊れた絵に見えないよう開く時に ! を外し、箱に `[!]` と書く(v5.1.1537: それが正式な形= 戻しても本文に ! は付けない)
 // ★v5.1.1538(俊克 12.22 pm06:05「画像のフォルダーを指定する時も、! を FC の中に入れておけばいい」): フォルダーへのリンクも `[夏](👻)`＋`[!](img/夏)`= 外では普通のリンク(![]() だと外では壊れた絵になる)
+// v5.1.1552: パソコンの中の絵・PDF・Quick Look の物か(名前だけで決める)
+function meosLinkIsPic(u) { u = String(u || '').trim(); return !/^#|^(?!file:)[a-z][a-z0-9+.-]*:/i.test(u) && (MEOS_IMG_EXT_RE.test((/\.([A-Za-z0-9]{1,8})$/.exec(u) || [])[1] || '') || meosIsPdfUrl(u) || meosIsQlUrl(u)); }
+// FC の [!] で覚えている1枚の絵か= 開いた時は本文に ! を戻す(外ではふつうの画像として見える)
+function meosLinkBangPic(t, b, url) { return !!(b && b.bang) && t[b.start - 1] !== '!' && MEOS_IMG_EXT_RE.test((/\.([A-Za-z0-9]{1,8})$/.exec(String(url || '').trim()) || [])[1] || '') && meosLinkIsPic(url) && !meosIsQlUrl(url); }
 function meosLinkIsDir(doc, u) { try { if (!u || /^#|^(?!file:)[a-z][a-z0-9+.-]*:/i.test(u) || /\.(?:md|markdown)#/i.test(u)) return ''; const at = String(u).replace(/^<([\s\S]*)>$/, '$1').trim().replace(MEOS_DIR_AT_RE, '').replace(/(.)\/+$/, '$1'), abs = meosIvPath(doc.uri.fsPath, at), c = _meosIsDirC.get(abs), now = Date.now(); if (c && now - c.t < 30000) return c.v; let v = ''; try { if (require('fs').statSync(abs).isDirectory()) v = abs; } catch (_) { } if (_meosIsDirC.size > 500) _meosIsDirC.clear(); _meosIsDirC.set(abs, { t: now, v }); return v; } catch (_) { return ''; } }
 const _meosIsDirC = new Map();
 // Cmd+クリック= フォルダーを Finder(Windows はエクスプローラー)で開く
@@ -50139,13 +50160,13 @@ function meosLinkMemPlan(doc, a, z) {
   const G = '\u{1F47B}', stow = [], open = [], plain = [];
   for (let r = a; r <= z; r++) { const t = doc.lineAt(r).text || ''; if (t.indexOf('](') < 0 || /^\s*<!--/.test(t) || meosIsSpecLine(t) || meosFenceLines(doc).has(r)) continue; const bxs = meosLinkFcBoxes(doc, r), lel = meosLineEndLinks(t, _fcLinksFor(doc, r));
     for (const b of lel) { if (b.comment) continue; const bx = bxs[b.fcIdx]; if (!bx) continue; if (b.ghost && bx.target && bx.target !== G) stow.push({ r, b, bx, bang: t[b.start - 1] === '!' && !!(meosFileMeParse(bx.target) || meosLinkIsDir(doc, bx.target)) }); else if (b.opened && bx.target === G) open.push({ r, b, bx }); }
-    if (!lel.some(b => b.comment)) for (const p of meosPlainImgs(doc, r)) { if (lel.some(b => b.start === p.start + 1)) continue; const f = lel.find(b => b.start > p.start); plain.push({ r, p, dir: !!(p.link.dir || p.link.pdf || meosIsQlUrl(p.link.url)), bx: f ? bxs[f.fcIdx] : null, last: bxs[bxs.length - 1] || null, url: t.slice(t.indexOf('](', p.textEnd) + 2, p.end - 1).trim().replace(/^<([\s\S]*)>$/, '$1') }); } }
+    if (!lel.some(b => b.comment)) for (const p of meosPlainImgs(doc, r)) { if (lel.some(b => b.start === p.start + 1)) continue; const f = lel.find(b => b.start > p.start); plain.push({ r, p, dir: true /* v5.1.1552: 1枚の絵も FC に [!] */, bx: f ? bxs[f.fcIdx] : null, last: bxs[bxs.length - 1] || null, url: t.slice(t.indexOf('](', p.textEnd) + 2, p.end - 1).trim().replace(/^<([\s\S]*)>$/, '$1') }); } }
   return { stow, open, plain }; }
 async function meosLinkMemToggle(editor) { try { const doc = editor.document, ln = editor.selection.active.line, info = membraneLineInfo(doc, ln); if (!info || !/^(open|close)$/.test(info.kind)) return 0; const pair = currentMembranePairForRename(editor); if (!pair || (pair.start !== ln && pair.end !== ln)) return 0;
     const G = '\u{1F47B}', P = meosLinkMemPlan(doc, pair.start + 1, pair.end - 1), toGfm = P.stow.length > 0, we = new vscode.WorkspaceEdit(), rg = (l, a, b) => new vscode.Range(l, a, l, b); let n = 0;
     if (!toGfm && !P.open.length && !P.plain.length) { meosOpFeedback('No 👻 links or images in this membrane'); return -1; }
-    if (toGfm) for (const x of P.stow) { n++; we.replace(doc.uri, rg(x.r, x.b.textEnd, x.b.end), G + '](' + x.bx.target + ')'); if (x.bang) { we.delete(doc.uri, rg(x.r, x.b.start - 1, x.b.start)); if (!doc.lineAt(x.bx.line).text.slice(0, x.bx.ts).endsWith('[!](')) we.insert(doc.uri, new vscode.Position(x.bx.line, x.bx.ts - 2), '!'); } we.replace(doc.uri, rg(x.bx.line, x.bx.ts, x.bx.te), G); }
-    else { for (const x of P.open) { n++; we.replace(doc.uri, rg(x.r, x.b.gmark ? x.b.textEnd : x.b.textEnd + 2, x.b.gmark ? x.b.end : x.b.end - 1), x.b.gmark ? '](' + G + ')' : G); we.replace(doc.uri, rg(x.bx.line, x.bx.ts, x.bx.te), x.b.target); }
+    if (toGfm) for (const x of P.stow) { n++; we.replace(doc.uri, rg(x.r, x.b.textEnd, x.b.end), G + '](' + x.bx.target + ')'); if (meosLinkBangPic(doc.lineAt(x.r).text, x.b, x.bx.target)) we.insert(doc.uri, new vscode.Position(x.r, x.b.start), '!'); if (x.bang) { we.delete(doc.uri, rg(x.r, x.b.start - 1, x.b.start)); if (!doc.lineAt(x.bx.line).text.slice(0, x.bx.ts).endsWith('[!](')) we.insert(doc.uri, new vscode.Position(x.bx.line, x.bx.ts - 2), '!'); } we.replace(doc.uri, rg(x.bx.line, x.bx.ts, x.bx.te), G); }
+    else { for (const x of P.open) { n++; if (x.b.bang && doc.lineAt(x.r).text[x.b.start - 1] === '!') we.delete(doc.uri, rg(x.r, x.b.start - 1, x.b.start)); we.replace(doc.uri, rg(x.r, x.b.gmark ? x.b.textEnd : x.b.textEnd + 2, x.b.gmark ? x.b.end : x.b.end - 1), x.b.gmark ? '](' + G + ')' : G); we.replace(doc.uri, rg(x.bx.line, x.bx.ts, x.bx.te), x.b.target); }
       const ins = new Map(); for (const x of P.plain) { if (/[<>]/.test(x.url)) continue; n++; const t = doc.lineAt(x.r).text, q = t.indexOf('](', x.p.textEnd) + 2; we.replace(doc.uri, rg(x.r, q, x.p.end - 1), G); if (x.dir && x.p.bang) we.delete(doc.uri, rg(x.r, x.p.start, x.p.start + 1)); let L, c = 0; if (x.bx) { L = x.bx.line; c = doc.lineAt(L).text.lastIndexOf('<!--', x.bx.ts); if (c < 0 || !doc.lineAt(L).text.slice(0, c).trim()) c = 0; } else { L = x.r + 1; while (L < doc.lineCount && meosIsSpecLine(doc.lineAt(L).text || '')) L++; }
         const k = L + ':' + c, s = '<!-- Mew!FC [' + (x.dir ? '!' : '') + '](' + x.url + ')(' + meosLinkUlLast() + ')(/)//[]tip= -->' + (c ? '' : '\n'); ins.set(k, (ins.get(k) || '') + s); } for (const [k, s] of ins) { const [L, c] = k.split(':').map(Number); if (L < doc.lineCount) we.insert(doc.uri, new vscode.Position(L, c), s); else we.insert(doc.uri, new vscode.Position(doc.lineCount - 1, doc.lineAt(doc.lineCount - 1).text.length), '\n' + s.replace(/\n$/, '')); } }
     await vscode.workspace.applyEdit(we); try { await meosFocusBack(editor, editor.selection); } catch (_) { } meosOpFeedback(toGfm ? n + (n === 1 ? ' link' : ' links') + ' in this membrane → ordinary Markdown (press 👻 again to stow)' : '👻 ' + n + (n === 1 ? ' link' : ' links') + ' in this membrane stowed');
