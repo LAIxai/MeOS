@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1564 (2026-12-23)
+- Making a table from plain text: a △ alone between two columns becomes an empty cell. A new △ button right of the table button puts one at the caret, with two spaces on each side. In a table that rates things with ○, ◎ or ×, △ stays as it is.
+
 ### v5.1.1563 (2026-12-23)
 - Making a table from plain text: when columns are separated by two spaces and a stray tab is hidden in one of the lines, that line is now split into all of its columns. Before, it was split only at the tab. Text separated only by tabs works as before.
 
