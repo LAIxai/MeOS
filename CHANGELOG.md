@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1562 (2026-12-23)
+- Command Palette: the 59 internal parts of the mGATE buttons (many of them with the same name, such as "mGATE: M") are no longer listed, and neither is the paused "Fit Tables to Width…". The tab bar buttons and keys work as before.
+- Still listed, only when they apply: show or hide mGATE in the tab bar, show or hide it in the menu bar, and choosing the front button.
+
 ### v5.1.1561 (2026-12-23)
 - Cleanup: eight leftover menu entries for table commands are gone. They never showed in the Command Palette and only wrote eight error lines to the log at every start. Table keys and buttons work as before.
 

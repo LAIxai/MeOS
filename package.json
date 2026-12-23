@@ -2,7 +2,7 @@
   "name": "lai-membrane",
   "displayName": "MeOS — Membrane OS",
   "description": "MeW — Me Writer: a fountain pen for one-file writers. A membrane is just a comment — so it structures, folds, warps, and encrypts your notes and code without touching your data, not by a millimeter. One file, one brain: warp from mGATE by ⏰ timer, sticky note or tag — when a ⏰ rings, it takes you to the spot, even with VSCodium closed; ✅ searchable checklists, 🐙 one-tap GitHub backup (Octopush), 🔐 AES-256 Encrypt Me. M↓Ⓦ↗ — Markdown Warpup: down to lighten, up to warp. MeOS for VSCm — the VSCodium implementation of MeOS (part of MeOS for anywhere, the universal membrane notation; abbreviated μOS). ／ それは、コメント文が命令文になる新世界。あなたのコードや原稿を1mmも汚さない。最軽量のOS。mGATEから、タイマー・付箋・タグでワープ。タイマーが鳴ったら、あなたをその現場に連れて行く。たとえ、VSCodiumを閉じていても。あなたのコードは卵割 (Cleavage) し、1つの生命体になる。最高の創作環境を提供します!!! 1ファイル生涯日記は現実世界に降臨する。全世界の膜を双方向リンクする未来も見えている。 I, My, MeOS 🐣",
-  "version": "5.1.1561",
+  "version": "5.1.1562",
   "publisher": "lai",
   "engines": {
     "vscode": "^1.85.0"
@@ -982,6 +982,266 @@
         {
           "command": "laiMembrane.formatTable",
           "when": "meos.phase >= 3"
+        },
+        {
+          "command": "laiMembrane.gateLogo",
+          "when": "false"
+        },
+        {
+          "command": "laiMembrane.gateQuit",
+          "when": "false"
+        },
+        {
+          "command": "laiMembrane.gateDiaA",
+          "when": "false"
+        },
+        {
+          "command": "laiMembrane.gateDiaM",
+          "when": "false"
+        },
+        {
+          "command": "laiMembrane.gateDiaZ",
+          "when": "false"
+        },
+        {
+          "command": "laiMembrane.gate_M_alt",
+          "when": "false"
+        },
+        {
+          "command": "laiMembrane.gate_M",
+          "when": "false"
+        },
+        {
+          "command": "laiMembrane.gate_M__w",
+          "when": "false"
+        },
+        {
+          "command": "laiMembrane.gate_M__r1",
+          "when": "false"
+        },
+        {
+          "command": "laiMembrane.gate_M__r2",
+          "when": "false"
+        },
+        {
+          "command": "laiMembrane.gate_M__r3",
+          "when": "false"
+        },
+        {
+          "command": "laiMembrane.gate_D_alt",
+          "when": "false"
+        },
+        {
+          "command": "laiMembrane.gate_D",
+          "when": "false"
+        },
+        {
+          "command": "laiMembrane.gate_D__w",
+          "when": "false"
+        },
+        {
+          "command": "laiMembrane.gate_D__r1",
+          "when": "false"
+        },
+        {
+          "command": "laiMembrane.gate_D__r2",
+          "when": "false"
+        },
+        {
+          "command": "laiMembrane.gate_D__r3",
+          "when": "false"
+        },
+        {
+          "command": "laiMembrane.gate_c_alt",
+          "when": "false"
+        },
+        {
+          "command": "laiMembrane.gate_c",
+          "when": "false"
+        },
+        {
+          "command": "laiMembrane.gate_c__w",
+          "when": "false"
+        },
+        {
+          "command": "laiMembrane.gate_c__r1",
+          "when": "false"
+        },
+        {
+          "command": "laiMembrane.gate_c__r2",
+          "when": "false"
+        },
+        {
+          "command": "laiMembrane.gate_c__r3",
+          "when": "false"
+        },
+        {
+          "command": "laiMembrane.gate_T_alt",
+          "when": "false"
+        },
+        {
+          "command": "laiMembrane.gate_T",
+          "when": "false"
+        },
+        {
+          "command": "laiMembrane.gate_T__w",
+          "when": "false"
+        },
+        {
+          "command": "laiMembrane.gate_T__r1",
+          "when": "false"
+        },
+        {
+          "command": "laiMembrane.gate_T__r2",
+          "when": "false"
+        },
+        {
+          "command": "laiMembrane.gate_T__r3",
+          "when": "false"
+        },
+        {
+          "command": "laiMembrane.gate_T__dim",
+          "when": "false"
+        },
+        {
+          "command": "laiMembrane.gate_T__dim_w",
+          "when": "false"
+        },
+        {
+          "command": "laiMembrane.gate_T__dim_r1",
+          "when": "false"
+        },
+        {
+          "command": "laiMembrane.gate_T__dim_r2",
+          "when": "false"
+        },
+        {
+          "command": "laiMembrane.gate_T__dim_r3",
+          "when": "false"
+        },
+        {
+          "command": "laiMembrane.gate_e_alt",
+          "when": "false"
+        },
+        {
+          "command": "laiMembrane.gate_e",
+          "when": "false"
+        },
+        {
+          "command": "laiMembrane.gate_e__w",
+          "when": "false"
+        },
+        {
+          "command": "laiMembrane.gate_e__r1",
+          "when": "false"
+        },
+        {
+          "command": "laiMembrane.gate_e__r2",
+          "when": "false"
+        },
+        {
+          "command": "laiMembrane.gate_e__r3",
+          "when": "false"
+        },
+        {
+          "command": "laiMembrane.gate_o_alt",
+          "when": "false"
+        },
+        {
+          "command": "laiMembrane.gate_o",
+          "when": "false"
+        },
+        {
+          "command": "laiMembrane.gate_o__w",
+          "when": "false"
+        },
+        {
+          "command": "laiMembrane.gate_o__r1",
+          "when": "false"
+        },
+        {
+          "command": "laiMembrane.gate_o__r2",
+          "when": "false"
+        },
+        {
+          "command": "laiMembrane.gate_o__r3",
+          "when": "false"
+        },
+        {
+          "command": "laiMembrane.gate_k_alt",
+          "when": "false"
+        },
+        {
+          "command": "laiMembrane.gate_k",
+          "when": "false"
+        },
+        {
+          "command": "laiMembrane.gate_k__w",
+          "when": "false"
+        },
+        {
+          "command": "laiMembrane.gate_k__r1",
+          "when": "false"
+        },
+        {
+          "command": "laiMembrane.gate_k__r2",
+          "when": "false"
+        },
+        {
+          "command": "laiMembrane.gate_k__r3",
+          "when": "false"
+        },
+        {
+          "command": "laiMembrane.gateFof",
+          "when": "false"
+        },
+        {
+          "command": "laiMembrane.gateFofOn",
+          "when": "false"
+        },
+        {
+          "command": "laiMembrane.gateFofAlt",
+          "when": "false"
+        },
+        {
+          "command": "laiMembrane.gateBack",
+          "when": "false"
+        },
+        {
+          "command": "laiMembrane.gatePin",
+          "when": "false"
+        },
+        {
+          "command": "laiMembrane.gateSeatPick",
+          "when": "config.laiMembrane.tabGate"
+        },
+        {
+          "command": "laiMembrane.gateBarHide",
+          "when": "config.laiMembrane.tabGate"
+        },
+        {
+          "command": "laiMembrane.gateMenuBarOff",
+          "when": "isMac && config.laiMembrane.menuBarHelper"
+        },
+        {
+          "command": "laiMembrane.gateMenuBar",
+          "when": "isMac && !config.laiMembrane.menuBarHelper"
+        },
+        {
+          "command": "laiMembrane.gateBarShow",
+          "when": "!config.laiMembrane.tabGate"
+        },
+        {
+          "command": "laiMembrane.gateHistBack",
+          "when": "false"
+        },
+        {
+          "command": "laiMembrane.gateHistFwd",
+          "when": "false"
+        },
+        {
+          "command": "laiMembrane.tableFitWidth",
+          "when": "false"
         }
       ],
       "editor/title": [
