@@ -1084,7 +1084,7 @@ console.log('㊾ 連れ出したのはMeOSso、帰り道もMeOSthat出す(v4.0.4
      '★戻ったら控えは消す(帰り道は1回きり)', true);
   ok(/function meosMembraneNameAtLine\(doc, line\)/.test(src),
      '★名札は膜の名前= 人は行番号でなく名前で場所を思い出す', true);
-  ok(/\|\| await vscode\.workspace\.openTextDocument\(vscode\.Uri\.parse\(mk\.uri\)\)/.test(src),
+  ok(/\|\| await meosOpenDoc\(vscode\.Uri\.parse\(mk\.uri\)\)/.test(src),
      '★タブを閉じていても開き直して戻れる', true);
 }
 
@@ -1131,7 +1131,7 @@ console.log('(51) ⏰ に「走っている時計の一覧」= 予定表にな�
   ok(/async function meosJumpToScope\(scope, byBell\)/.test(src)
      && /if \(byBell && from\) meosNoteReturnMark/.test(src),
      '★★★帰り道(↩)を出すのは**鐘で連れ出した時だけ**= 自分で選んで飛んだ時は来た道を本人that知っている', true);
-  ok(/\|\| await vscode\.workspace\.openTextDocument\(vscode\.Uri\.parse\(scope\.uri\)\)/.test(src),
+  ok(/\|\| await meosOpenDoc\(vscode\.Uri\.parse\(scope\.uri\)\)/.test(src),
      '★閉じているファイルの時計にも行ける(開いて行く)', true);
   ok(/detail: r\.sc\.hold \? 'Held in Pseudo-WYSIWYG/.test(src),
      '★一覧that「押さえている物」と「ただの呼び鈴」を言い分ける', true);

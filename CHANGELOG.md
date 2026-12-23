@@ -4,6 +4,11 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1554 (2026-12-23)
+- Opening a note no longer leaves it with unsaved changes you did not make. The 🍏 mark on a 🌅LaunchD line is brought up to date the next time you edit the note, not when you open it.
+- The same file is no longer read a second time in the background under its other address (an ordinary tab and the vault 🔐). If both tabs are open, the ordinary one is closed when it has nothing unsaved.
+- When unsaved text comes back after a restart but the file on disk is newer, MeOS says so first: how many lines are only on each side, with “Use the newer file” and “See what differs”.
+
 ### v5.1.1553 (2026-12-23)
 - Shift+drag also moves files when the note is open through the vault (🔐). It used to link to the file and leave it where it was. Links to files under the note’s folder are now short there too.
 - Dropping onto a note that has never been saved now says why nothing can be moved: save the note first.
