@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1550 (2026-12-23)
+- Shift+drag from Finder now asks where to move the file. The usual Mac folder panel opens with a “Move Here” button; you can make a new folder there, and Cancel leaves everything as it was. It opens at the folder you chose last time for this note (images and other files are remembered separately).
+
 ### v5.1.1549 (2026-12-23)
 - While the gripping hand of a Shift+drag is shown, the arrow is hidden, so the hand is not covered.
 
