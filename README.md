@@ -122,7 +122,7 @@ Grapes  △  25
 The U-turn button goes the other way: it takes the bars away and puts a `△` in the empty cells. At the end of a
 row you can leave them out.
 
-**A table beside your text.** Press the orange arrow button on the table's line (it is there on a folded table and on image
+**A table beside your text.** Press the little side table with the arrow pointing right on the table's line (it is there on a folded table and on image
 membranes too; press it again to close), and the table opens over Me Dock and stays there
 while you write anywhere else in the file. Or paste that 🔗 link into a sentence and click it. The caret does not move, the header row stays in view, and when you change the table in your text,
 the one beside it changes too. Cmd+click on the link jumps to the table instead.

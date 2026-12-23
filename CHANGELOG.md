@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1570 (2026-12-23)
+- Side Table: the arrow is thicker now and reaches out over the edge of the little table. The button on a table or image membrane has the same picture turned around, with the arrow pointing right: put it on the side table.
+
 ### v5.1.1569 (2026-12-23)
 - Side Table: the little table itself is now the button that takes you back to where the table or image comes from. It has an arrow on its top. The separate arrow button is gone.
 
