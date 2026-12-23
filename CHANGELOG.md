@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1569 (2026-12-23)
+- Side Table: the little table itself is now the button that takes you back to where the table or image comes from. It has an arrow on its top. The separate arrow button is gone.
+
 ### v5.1.1568 (2026-12-23)
 - The panel that shows a table or an image beside your text has its own logo now, a small wooden side table, at the left end of its bar.
 
