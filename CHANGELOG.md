@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1563 (2026-12-23)
+- Making a table from plain text: when columns are separated by two spaces and a stray tab is hidden in one of the lines, that line is now split into all of its columns. Before, it was split only at the tab. Text separated only by tabs works as before.
+
 ### v5.1.1562 (2026-12-23)
 - Command Palette: the 59 internal parts of the mGATE buttons (many of them with the same name, such as "mGATE: M") are no longer listed, and neither is the paused "Fit Tables to Width…". The tab bar buttons and keys work as before.
 - Still listed, only when they apply: show or hide mGATE in the tab bar, show or hide it in the menu bar, and choosing the front button.

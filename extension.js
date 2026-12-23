@@ -44270,14 +44270,19 @@ function meosTableBlockRange(doc, line) {
 //   コピペしても表にならないことが多い。Joplinはコピペすると表になっていた」): 選んだ行を表にする。
 //   区切り= タブが1つでもあればタブ(空のセルも保つ) / 無ければ2つ以上の空白(全角空白も)= 「New York」のような1つの空白は字の内 /
 //   それでも全行1列なら1つの空白でも切る。1行目を見出しにする。セルの中の | は \| にする。既に | で始まる行(表)を含む選択は今までどおり整形へ。
+// ★v5.1.1563(俊克 12.23 pm04:35「空白2個で区切っていて、これ以外の時はうまく行っている」): 空白2個で区切った行に見えないタブが1つ混じると(お届け指定日⇥ 指定時間帯)、
+//   その行だけタブでしか切らず、2つのセルに固まっていた。→ **ほかの行(タブ無し)が空白2個で切れている時だけ**、タブの行も空白2個で切る。
+//   全部タブの表(Excel・Web)は今まで通り= セルの中の空白2個は字のまま・空のセルも保つ
+function meosMixedGap(ls) { return ls.some(l => l.indexOf('\t') < 0 && /\S(?: |　){2,}\S/.test(l.trim())); }
+function meosTabCells(l, mixed) { return l.split(mixed ? /[ 　]*\t[ 　]*|(?: |　){2,}/ : '\t'); }
 function meosTableRowsFromText(lines) {
   const ls = lines.map(l => l.replace(/\s+$/, '')).filter(l => l.trim() !== '');
   if (ls.length < 2) return null;
   if (ls.some(l => /^\s*\|/.test(l))) return null;
-  let rows;
+  let rows; const mixed = meosMixedGap(ls);
   // ★v4.2.639(俊克 バグ1「2つ以上の空白で2つの列に分けると書いてあるが、そうならない」): タブの判定を選んだ範囲で1回だけしていた= タブの行が混じると、
   //   タブの無い行(山田  次郎)は1つのセルのまま。→ 行ごとに見る= タブの有る行はタブで・無い行は2つ以上の空白(全角空白も)で切る
-  if (ls.some(l => l.indexOf('\t') >= 0)) rows = ls.map(l => l.indexOf('\t') >= 0 ? l.replace(/^[ 　]+/, '').split('\t') : l.trim().split(/(?: |　){2,}|　/));
+  if (ls.some(l => l.indexOf('\t') >= 0)) rows = ls.map(l => l.indexOf('\t') >= 0 ? meosTabCells(l.replace(/^[ 　]+/, ''), mixed) : l.trim().split(/(?: |　){2,}|　/));
   else {
     rows = ls.map(l => l.trim().split(/(?: |　){2,}|　/));
     if (rows.every(r => r.length < 2)) rows = ls.map(l => l.trim().split(/[ 　]+/));
@@ -44306,8 +44311,8 @@ function meosPasteRowsFromText(lines, force) {   // v5.1.1480: force= 人が表�
   const ls = lines.map(l => l.replace(/\s+$/, '')).filter(l => l.trim() !== '');
   if (ls.length < (force ? 1 : 3)) return null;
   if (force ? ls.some(l => /^\s*\|/.test(l)) : ls.some(l => meosStrWidth(l.trim()) > 60 || /^\s*(#|[-*+>]\s|`{3}|~{3}|<!--|\|)/.test(l))) return null;
-  const split = (l) => {
-    if (l.indexOf('\t') >= 0) return l.trim().split('\t').map(x => x.trim());
+  const mixed = meosMixedGap(ls), split = (l) => {
+    if (l.indexOf('\t') >= 0) return meosTabCells(l.trim(), mixed).map(x => x.trim());
     const t = l.trim();
     const a = t.split(/(?: |　){2,}|　/);
     if (a.length >= 2) return a;

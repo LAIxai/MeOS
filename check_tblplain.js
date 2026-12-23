@@ -25,6 +25,10 @@ let _mkN = 0; function mk(lines) { let cur = lines.slice(); const _u = 'file:///
   const ed2 = md.slice(); ed2[2] = ed2[2].replace('荷物', '小包'); const r2 = X.meosTablePlainLines(ed2); ok(!r2.orig && r2.out.some(l => l.indexOf('小包') === 0) && !r2.out.some(l => /\|/.test(l)), '直した字は捨てない(タブ区切り)', r2);
   ok(eq(X.meosTablePlainLines(['| a | b \\| c | |', '|:-|-:|-|', '| <!--🤝→2-->x | y | 3 <!--Σ↑--> |', '| | - | |']).out, ['a\tb | c', 'x\ty\t3', '\t-']), '印と区切りの行を外す・\\| は | に', X.meosTablePlainLines(['| a | b \\| c | |', '|:-|-:|-|', '| <!--🤝→2-->x | y | 3 <!--Σ↑--> |', '| | - | |']).out);
   ok(X.meosTablePlainLines(['A | B のどちらか']) === null, '縦線を含むだけの文は触らない');
+  { const yu = ['お問い合わせ番号  商品種別  付加サービス  サイズ  お届け指定日\t  指定時間帯', '1525-6788-5923  ゆうパック  ８０  指定しない', '配達予定局  複数個口数\t\t\t\t', '狭山郵便局'], y = X.meosTableRowsFromText(yu), y2 = X.meosPasteRowsFromText(yu, true);   // v5.1.1563
+    ok(y && y.every(r => r.length === 6) && y[0].join('/') === 'お問い合わせ番号/商品種別/付加サービス/サイズ/お届け指定日/指定時間帯' && y[1][3] === '指定しない' && y[2][1] === '複数個口数', '空白2個の行にタブが混じっても6列(▦)');
+    ok(y2 && y2[0].length === 6 && y2[0][5] === '指定時間帯', 'もう1つの読み口(貼り付け側)でも6列');
+    const ts = X.meosTableRowsFromText(['名前\t住所\t備考', '山田  太郎\t\t東京  都']); ok(ts[0].length === 3 && ts[1][0] === '山田  太郎' && ts[1][1] === '' && ts[1][2] === '東京  都', '全部タブの表= セルの中の空白2個は字のまま・空のセルも保つ'); }
   ok(X.meosTableRowsFromText(['a\tb', 'x\ty']).length === 2, 'タブ区切り= 選んで▦でまた表になる');
   for (const where of ['上', '下', '下(文末)', 'FCの後']) {
     const fc = where === 'FCの後' ? ['<!-- Mew!FC == (白/黄) -->'] : [], L = where === '上' ? ['前', BTN, ...md, '後'] : where === '下(文末)' ? ['前', ...md, BTN] : ['前', ...md, ...fc, BTN, '後'];
