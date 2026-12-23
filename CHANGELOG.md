@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1561 (2026-12-23)
+- Cleanup: eight leftover menu entries for table commands are gone. They never showed in the Command Palette and only wrote eight error lines to the log at every start. Table keys and buttons work as before.
+
 ### v5.1.1560 (2026-12-23)
 - Tables and image membranes: pressing the orange arrow button again closes what it opened. Pressing the button of another table or image membrane switches to that one. 🖼 on an image membrane works the same way.
 
