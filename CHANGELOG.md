@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1558 (2026-12-23)
+- Tables: the button that shows a table beside your text is now on a folded table too, right after the table icon, so it stays in the same place however long the name is. The table icon itself is only a mark again.
+- That button has a new picture: lines of text with an orange panel and an arrow, meaning "open beside the text".
+
 ### v5.1.1557 (2026-12-23)
 - Tables: a new button at the right end of a table's lines shows the table beside your text, over Me Dock. No link is needed. On a folded table, the table icon does the same without unfolding it.
 
