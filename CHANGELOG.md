@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1559 (2026-12-23)
+- Image membranes: the same orange arrow button as on tables, right after 🖼, shows the images beside your text. It is there with the caret inside, with the caret outside, and when folded. 🖼 still works as before.
+
 ### v5.1.1558 (2026-12-23)
 - Tables: the button that shows a table beside your text is now on a folded table too, right after the table icon, so it stays in the same place however long the name is. The table icon itself is only a mark again.
 - That button has a new picture: lines of text with an orange panel and an arrow, meaning "open beside the text".
