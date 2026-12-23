@@ -35309,7 +35309,7 @@ const MEOS_SHELF_TIPS = {
   'f:tv': '**▼ Fold / unfold** — folded, only this line stays.', 'f:tw': '**▲ Fold / unfold** — folded, only the opening line stays.',
   tl: '**🔗 Copy a link to this table** — paste it anywhere. Click the link to see the table over Me Dock while you write; Cmd+click it to warp back to the cell where you were last. The link finds the table by its name (tCN=…), so rename the table before you copy.',   /* v5.1.1481 */
   tn: '**△ Empty cell** — puts a △ at the caret, with two spaces on each side. A △ alone between the columns becomes an empty cell when you press the table button. You can also just type △.',   /* v5.1.1564 */
-  tu: '**Table → plain text** — for a paste that became a table by mistake. Brings back the text as it was pasted; otherwise removes the bars: two spaces between the cells, and a △ for each empty cell. Cmd+Z = the table again.',   /* v5.1.1478 */
+  tu: '**Table → plain text** — for a paste that became a table by mistake. Brings back the text as it was pasted; otherwise removes the bars: two spaces between the cells, and a △ for each empty cell (not needed at the end of a row). Cmd+Z = the table again.',   /* v5.1.1478 */
   sig: '**🚦 You were here** — a bookmark in this puzzle membrane. It stays put; delete the dotted line to move it.\n\n- Click: to the next 🚥 relay point (none: to the opening ▼).\n- The letter and the P label on ▲ bring you back here.',   /* v5.1.1252 */
   p: '**📌 / ↩** — to the pinned file; from inside it, back to the file you came from.',   /* ★v5.1.1226(俊克 1225 改良3「Me Dock や mGATE のように各ピースに tip」) */
   w: '**#️⃣✏️ / 👁️✏️** — switch between seeing the marks and the clean view.',
@@ -44346,7 +44346,9 @@ function meosTblOrigKeep(rows, raw, pasted) { try { const k = meosTblSig(rows), 
 //   ★▦ で同じ表に戻る形だけを使う= 空白2個+△ → だめならタブ+△(セルの中に空白2個がある) → それもだめならタブだけ(○△× の評価の表・△ が字の表)
 function meosTblPlainOf(rows, ind) {
   const n = Math.max(...rows.map(r => r.length)), R = rows.map(r => { const c = r.slice(); while (c.length < n) c.push(''); return c; }), want = meosTblSig(R);
-  for (const [sep, nil] of [['  ', '△'], ['\t', '△']]) { const out = R.map(r => ind + r.map(c => c || nil).join(sep)); let b = null; try { b = meosTblRowsFromPlain(out); } catch (_) { } if (b && meosTblSig(b.map(r => r.map(c => c.replace(/\\\|/g, '|')))) === want) return out; }
+  // ★v5.1.1566(俊克 pm05:25「△が行末まで連続する所は、△は不要でしょ? 最初からなくても作表できる」): 行末の △ は省く(cut 0)。同じ表に戻らない時だけ= 1行目には残す(1・右端の列が丸ごと空)→ 全部に残す(2)
+  const row = (r, i, cut) => { let e = r.length; if (cut === 0 || (cut === 1 && i > 0)) { while (e > 1 && !r[e - 1]) e--; } return r.slice(0, e).map(c => c || '△'); };
+  for (const [sep, cut] of [['  ', 0], ['  ', 1], ['  ', 2], ['\t', 0], ['\t', 1], ['\t', 2]]) { const out = R.map((r, i) => ind + row(r, i, cut).join(sep)); let b = null; try { b = meosTblRowsFromPlain(out); } catch (_) { } if (b && meosTblSig(b.map(r => r.map(c => c.replace(/\\\|/g, '|')))) === want) return out; }
   return R.map(r => ind + r.join('\t').replace(/\t+$/, ''));
 }
 function meosTablePlainLines(lines) {   // → { out, orig } / 表でなければ null

@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1566 (2026-12-23)
+- The U-turn button no longer writes △ for the empty cells at the end of a row. They are not needed: a short row is filled with empty cells when you press the table button.
+
 ### v5.1.1565 (2026-12-23)
 - The U-turn button (table → plain text) now puts a △ in every empty cell and separates the cells with two spaces instead of tabs, so you can see and edit the empty cells. The table button turns it back into the same table. A paste that became a table by itself still comes back exactly as it was pasted.
 

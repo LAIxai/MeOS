@@ -23,7 +23,7 @@ let _mkN = 0; function mk(lines) { let cur = lines.slice(); const _u = 'file:///
   ok(eq(X.meosTablePlainLines(md).out, raw), '貼った時の字がそのまま戻る(空行も)', X.meosTablePlainLines(md));
   ok(eq(X.meosTablePlainLines(md.map(l => l.replace(/ {2,}/g, ' '))).out, raw), '▦ で詰め直した後でも戻る');
   const ed2 = md.slice(); ed2[2] = ed2[2].replace('荷物', '小包'); const r2 = X.meosTablePlainLines(ed2); ok(!r2.orig && r2.out.some(l => l.indexOf('小包') === 0) && !r2.out.some(l => /\|/.test(l)), '直した字は捨てない', r2);
-  ok(eq(X.meosTablePlainLines(['| a | b \\| c | |', '|:-|-:|-|', '| <!--🤝→2-->x | y | 3 <!--Σ↑--> |', '| | - | |']).out, ['a  b | c  △', 'x  y  3', '△  -  △']), '印と区切りの行を外す・\\| は | に', X.meosTablePlainLines(['| a | b \\| c | |', '|:-|-:|-|', '| <!--🤝→2-->x | y | 3 <!--Σ↑--> |', '| | - | |']).out);
+  ok(eq(X.meosTablePlainLines(['| a | b \\| c | |', '|:-|-:|-|', '| <!--🤝→2-->x | y | 3 <!--Σ↑--> |', '| | - | |']).out, ['a  b | c', 'x  y  3', '△  -']), '印と区切りの行を外す・\\| は | に', X.meosTablePlainLines(['| a | b \\| c | |', '|:-|-:|-|', '| <!--🤝→2-->x | y | 3 <!--Σ↑--> |', '| | - | |']).out);
   ok(X.meosTablePlainLines(['A | B のどちらか']) === null, '縦線を含むだけの文は触らない');
   { const yu = ['お問い合わせ番号  商品種別  付加サービス  サイズ  お届け指定日\t  指定時間帯', '1525-6788-5923  ゆうパック  ８０  指定しない', '配達予定局  複数個口数\t\t\t\t', '狭山郵便局'], y = X.meosTableRowsFromText(yu), y2 = X.meosPasteRowsFromText(yu, true);   // v5.1.1563
     ok(y && y.every(r => r.length === 6) && y[0].join('/') === 'お問い合わせ番号/商品種別/付加サービス/サイズ/お届け指定日/指定時間帯' && y[1][3] === '指定しない' && y[2][1] === '複数個口数', '空白2個の行にタブが混じっても6列(▦)');
@@ -31,7 +31,10 @@ let _mkN = 0; function mk(lines) { let cur = lines.slice(); const _u = 'file:///
     const ts = X.meosTableRowsFromText(['名前\t住所\t備考', '山田  太郎\t\t東京  都']); ok(ts[0].length === 3 && ts[1][0] === '山田  太郎' && ts[1][1] === '' && ts[1][2] === '東京  都', '全部タブの表= セルの中の空白2個は字のまま・空のセルも保つ'); }
   { const P = (md) => X.meosTablePlainLines(md).out, bk = (md) => X.meosTblRowsFromPlain(P(md));   // v5.1.1565
     const yu = ['| 番号 | 種別 | 付加 | サイズ |', '|-|-|-|-|', '| 1525 | ゆうパック | | ８０ |', '| 狭山郵便局 | | | |'], raw2 = ['番号  種別  付加  サイズ', '1525  ゆうパック  △  ８０', '狭山郵便局']; X.meosTblOrigKeep(X.meosTblRowsFromPlain(raw2), raw2);
-    ok(eq(P(yu), ['番号  種別  付加  サイズ', '1525  ゆうパック  △  ８０', '狭山郵便局  △  △  △']) && eq(bk(yu)[1], ['1525', 'ゆうパック', '', '８０']), '↩= 空のセルに △・▦ で同じ表へ', P(yu));
+    ok(eq(P(yu), ['番号  種別  付加  サイズ', '1525  ゆうパック  △  ８０', '狭山郵便局']) && eq(bk(yu)[1], ['1525', 'ゆうパック', '', '８０']), '↩= 空のセルに △・▦ で同じ表へ', P(yu));
+    const tail = ['| 名 | 値 | 備考 |', '|-|-|-|', '| a | 1 | |', '| | | |', '| b | | |'], tp = P(tail); ok(eq(tp, ['名  値  備考', 'a  1', '△', 'b']) && eq(bk(tail), [['名', '値', '備考'], ['a', '1', ''], ['', '', ''], ['b', '', '']]), '行末の △ は省く・丸ごと空の行は △ 1つ', tp);
+    const last = ['| 名 | 値 | |', '|-|-|-|', '| a | 1 | |']; ok(eq(P(last), ['名  値  △', 'a  1']) && bk(last)[0].length === 3, '右端の列が丸ごと空= 1行目だけ △', P(last));
+    const sp = ['| 名 | 値 |', '|-|-|', '| 合計 30 | |', '| a | 2 |']; ok(eq(bk(sp)[1], ['合計 30', '']), '1つの空白で切れてしまう字= △ を残す', P(sp));
     const rate = ['| 店 | 味 | 値段 |', '|-|-|-|', '| A | ○ | △ |', '| B | | × |']; ok(eq(P(rate), ['店\t味\t値段', 'A\t○\t△', 'B\t\t×']) && eq(bk(rate)[2], ['B', '', '×']), '○△× の表= △ を足さない', P(rate));
     const gap = ['| 名 | 住所 | 備考 |', '|-|-|-|', '| 山田  太郎 | | 東京 |']; ok(eq(P(gap), ['名\t住所\t備考', '山田  太郎\t△\t東京']) && eq(bk(gap)[1], ['山田  太郎', '', '東京']), 'セルの中に空白2個= タブで区切って △', P(gap)); }
   { const H = 'お問い合わせ番号  商品種別  付加サービス  サイズ  お届け指定日\t  指定時間帯', r = X.meosTblRowsFromPlain([H, '1525-6788-5923  ゆうパック  △  ８０  △  指定しない', '配達予定局  複数個口数\t\t\t\t', '狭山郵便局']);   // v5.1.1564
