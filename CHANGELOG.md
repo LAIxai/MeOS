@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1553 (2026-12-23)
+- Shift+drag also moves files when the note is open through the vault (🔐). It used to link to the file and leave it where it was. Links to files under the note’s folder are now short there too.
+- Dropping onto a note that has never been saved now says why nothing can be moved: save the note first.
+
 ### v5.1.1552 (2026-12-23)
 - Images, folders, PDFs and other viewable files dropped into a note are written the way image membranes are linked: `[name](👻)` in the text, and `[!](path)` in the folded comment below it. The 👻 button writes single images the same way, and puts the ordinary `![name](path)` back when you open them.
 
