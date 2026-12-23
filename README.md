@@ -111,9 +111,9 @@ Now it is a **table membrane**. ▼▲ fold it into one line, 👁 hides its two
 link, and you land in the cell where you were last. If a paste from a web page became a table by mistake, the U-turn
 button gives you back the text as it was.
 
-**A table beside your text.** Paste that 🔗 link into a sentence and click it: the table opens over Me Dock, next to
-what you are writing. The caret does not move, the header row stays in view, and when you change the table in your text,
-the one beside it changes too. Cmd+click jumps to the table instead.
+**A table beside your text.** Press the last button on the table's line, and the table opens over Me Dock and stays there
+while you write anywhere else in the file. Or paste that 🔗 link into a sentence and click it. The caret does not move, the header row stays in view, and when you change the table in your text,
+the one beside it changes too. Cmd+click on the link jumps to the table instead.
 
 **Pictures beside your text.** Paths to pictures are long, and a big picture pushes your sentences apart. In MeOS a
 picture is a word in the sentence. Click it, and the picture opens beside the text:

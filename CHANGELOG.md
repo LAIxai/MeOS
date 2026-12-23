@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1557 (2026-12-23)
+- Tables: a new button at the right end of a table's lines shows the table beside your text, over Me Dock. No link is needed. On a folded table, the table icon does the same without unfolding it.
+
 ### v5.1.1556 (2026-12-23)
 - README: a new section on editing tables in place, `ins`, table membranes, tables, pictures and PDFs beside your text, dragging files in from Finder, and the weights on membranes. Four outdated sentences about tables are corrected.
 
