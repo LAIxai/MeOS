@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1573 (2026-12-23)
+- Links to a table or an image: the little side table after the name is gone again, it made the text heavy. The table or picture mark in front of the name does both now: press it to show, press it again to put away. On the line with the cursor, press the 👻.
+
 ### v5.1.1572 (2026-12-23)
 - Links to a table, an image membrane or an image have the little side table after their name too. Press it to show the thing in Me Dock, press it again to put it away. On the line with the cursor, where you see the raw text, it stands right after the 👻.
 
