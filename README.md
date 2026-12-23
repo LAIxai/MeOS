@@ -67,6 +67,95 @@ file, too, carries two layers in one — the text you read, and the comments tha
 
 <!-- v5.1 の2本柱(🔐暗号の仮想化/🏦貸金庫膜)の節は、この上に書く(2026.10.21 時点で未記入)。 -->
 
+### NEW in v5.1 (December 2026) — tables inside your text, pictures beside it
+
+*Work on a table where it stands. Keep a table, a picture or a PDF beside you while you write.*
+
+<!-- 絵1: 文章の横に写真か表が出ている所 -->
+
+**Click a cell and type.** In 👁️✏️ WYSIWYW a table keeps its shape while you edit it. The cell you click gets a blue
+frame, and the rest of the table stays drawn, merged cells and all. Text too long for the cell opens in a box over its
+neighbours, so nothing jumps while you type. Return or Esc leaves the cell, and the table takes its new shape. In
+#️⃣✏️ Raw you still see the plain GFM source.
+
+| Key | In a cell |
+|---|---|
+| Tab / Shift+Tab, or Cmd+→ / Cmd+← | next / previous cell |
+| Cmd+↓ / Cmd+↑ | the cell below / above |
+| Tab in the last cell, or Cmd+↓ in the bottom row | adds a row |
+| Cmd+→ in the last cell | adds a column |
+
+(On Windows and Linux, use Ctrl for Cmd.)
+
+**Grow a table by typing.** Write `ins→` at the end of a cell and leave it: a column appears on its right. `ins↓2` adds
+two rows below, `ins←1→2↑3↓1` grows the table on all four sides at once, and a minus deletes: `ins←-1`. Merged cells
+stretch or shrink with it, and `Σ↑3` keeps pointing at the same numbers. If you would rather click, the lines above and
+below the table have a button for a column and a button for a row.
+
+**Calculate and merge in the same way.** Type `Σ↑` for the total of the numbers above, `✖←2` to multiply the two cells
+on the left, `🤝→2` to merge two cells. The same three stand beside the table button in **Format Me**. Totals follow as
+you leave a cell; the file gets them when you save. A calculated cell has an orange dashed frame, and turns green when
+its value has changed.
+
+**A table has a name.** The table button puts a quiet line above and below the table:
+
+```md
+<!-- Mew!UFC -t.- tCN=table_20261222T182346JST // Fruit sales -->
+| Fruit | Qty |
+|-|-|
+| Grapes | 25 |
+<!-- Mew!UFC -.t⊕- tCN=table_20261222T182346JST -->
+```
+
+Now it is a **table membrane**. ▼▲ fold it into one line, 👁 hides its two lines, and 🔗 copies a link to it. Follow the
+link, and you land in the cell where you were last. If a paste from a web page became a table by mistake, the U-turn
+button gives you back the text as it was.
+
+**A table beside your text.** Paste that 🔗 link into a sentence and click it: the table opens over Me Dock, next to
+what you are writing. The caret does not move, the header row stays in view, and when you change the table in your text,
+the one beside it changes too. Cmd+click jumps to the table instead.
+
+**Pictures beside your text.** Paths to pictures are long, and a big picture pushes your sentences apart. In MeOS a
+picture is a word in the sentence. Click it, and the picture opens beside the text:
+
+```md
+We spent the [summer](👻) by the sea.
+<!-- Mew!FC [!](img/summer)(0)(/)//[]tip= -->
+```
+
+The path waits in the comment, which folds away. This one is a **folder**: one link shows every picture in it, newest
+first, and pictures you add later are included. ← → walks through them, a click zooms in, and the next time it opens
+where you stopped. Rest the pointer on the file name to see the full path. Change the name there and press **Set**:
+the file on disk is renamed, and the links to it follow. We have not found another note app that opens a whole folder
+beside the sentence from one ordinary click.
+
+Put pictures on lines of their own, press 🖼, and they become an **image membrane**: one place that you can link to from
+as many sentences as you like.
+
+**PDFs and other files (macOS).** A click on a link to a PDF opens its pages in the same place; add `#page=12` to open at
+that page. Word, Excel, Pages, Keynote, video and audio open in a Quick Look window. Cmd+click always opens the file in
+its own app, or the folder in Finder.
+
+**Drag it in from Finder.** Turn on **Drop on Me** in Me Dock:
+
+| Gesture | What happens |
+|---|---|
+| drag | adds a link; the file stays where it is |
+| **Shift**+drag (macOS) | asks which folder, **moves** the file or folder there, and links to it |
+
+With mGATE running, a gripping hand shows that you are about to move something. Nothing is overwritten, and the message
+after a move has a **Put it back** button. So a day's screenshots leave the Desktop, and your diary knows where they went.
+
+<!-- 絵2: Shift+ドラッグの握り手と Move Here のパネル -->
+
+**Before you post it on GitHub.** `[summer](👻)` is for reading in MeOS. Put the caret on the first or last line of the
+membrane and press 👻 in Me Dock: every hidden link inside becomes an ordinary Markdown link. Press it again to put
+them back.
+
+**A weight on every membrane.** The lines of a membrane carry a small weight with a number: how often you have really
+been there — ten seconds inside, or an edit. A link to a membrane in the same file shows the same weight, so you can see
+which notes you live in before you jump. Only the count is kept, in the file itself.
+
 ### NEW in v5.1 — tables that wrap inside the cell, Anywhere Toolbar, three writing modes, diary bands, stop lines, a ⏰ database, and sticky notes (FUSEN)
 
 <p align="center">
@@ -76,17 +165,17 @@ file, too, carries two layers in one — the text you read, and the comments tha
 
 **Tables wrap inside the cell.** A Markdown table with long cells either stretches far to the right or, once the line
 wraps, loses its columns. In v5.1 a long cell wraps **on screen only**, inside its own cell, and the column lines stay
-straight. The source is an ordinary GFM table — GitHub still reads it as one. Put the cursor in the table and you see
-the raw table, so you edit it as before. While you edit, inline code in it hides its backticks too. You no longer need
-to widen the wrap width for a table: it reads at 50 columns. Step into a table and the green table button appears on
-the nearest Anywhere Toolbar, above or below it — one click lines the table up.
+straight. The source is an ordinary GFM table — GitHub still reads it as one. In 👁️✏️ you edit a cell right
+where it stands; in #️⃣✏️ Raw, put the cursor in the table and you see the raw table. You no longer need
+to widen the wrap width for a table: it reads at 50 columns. Step into a table and a line with the table
+button appears at its edge — one click lines the table up.
 
 **Anywhere Toolbar — the whole mGATE, right where you write.** Draw two stop lines in a row and they become a toolbar:
 every mGATE button in two rows, with the same pictures, dots and actions as the tab bar, plus ← → and Ln. It fits a wrap
 width of 50 and needs no menu bar, so it feels the same on every OS that runs VSCodium. Draw the second line faint and
 dotted (`<!-- Mew!UFC ... ⚪ -->`) and the toolbar is temporary: when you jump, it takes its dotted lines away and appears
-again next to where you land, so ← and → are always at hand. Two solid lines make a permanent toolbar. In a table it adds
-a green button that aligns the table; in a diary it adds a shelf of day, month and year jumps.
+again next to where you land, so ← and → are always at hand. Two solid lines make a permanent toolbar. In a diary
+it adds a shelf of day, month and year jumps.
 
 **MeOS's ← → are not VSCodium's ← →.** The ← → at the top of the VSCodium window follow everything that moves you in
 the window: switching files, clicks and keys that move the caret far, Go to Definition. If you go back and then move
@@ -845,7 +934,7 @@ nothing is proprietary. Open it in MeOS and the comments disappear: you read pro
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/hero/v3.1-recalc-highlight.png" alt="Changed cells flash green — totals update live on screen, the file is baked only on save" width="58%"><br>
-  <sub><b>Auto mode — totals move as you type, the file stays clean.</b> Edit a quantity and the row's amount and the grand total update live on screen; the <code>.md</code> is untouched until you save (Cmd+S), which bakes the results in and <b>flashes the changed cells green</b>. Manual mode (recompute on ▦, Excel-style) is one option away.</sub>
+  <sub><b>Totals follow as you leave a cell, and the file stays clean.</b> Edit a quantity, and the row's amount and the grand total update on screen; the <code>.md</code> is untouched until you save (Cmd+S), which bakes the results in and <b>turns the changed cells green</b>.</sub>
 </p>
 
 <p align="center">

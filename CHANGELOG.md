@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1556 (2026-12-23)
+- README: a new section on editing tables in place, `ins`, table membranes, tables, pictures and PDFs beside your text, dragging files in from Finder, and the weights on membranes. Four outdated sentences about tables are corrected.
+
 ### v5.1.1555 (2026-12-23)
 - Image viewer: rest the pointer on the file name to see the full path of the picture, with the folder it is in shown in bold. It appears even when tips are turned off with the ? button.
 
