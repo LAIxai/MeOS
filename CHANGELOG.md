@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1555 (2026-12-23)
+- Image viewer: rest the pointer on the file name to see the full path of the picture, with the folder it is in shown in bold. It appears even when tips are turned off with the ? button.
+
 ### v5.1.1554 (2026-12-23)
 - Opening a note no longer leaves it with unsaved changes you did not make. The 🍏 mark on a 🌅LaunchD line is brought up to date the next time you edit the note, not when you open it.
 - The same file is no longer read a second time in the background under its other address (an ordinary tab and the vault 🔐). If both tabs are open, the ordinary one is closed when it has nothing unsaved.
