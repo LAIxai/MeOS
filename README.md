@@ -124,7 +124,7 @@ row you can leave them out.
 
 **A table beside your text.** Press the little side table with the arrow pointing right on the table's line (it is there on a folded table and on image
 membranes too; press it again to close), and the table opens over Me Dock and stays there
-while you write anywhere else in the file. Or paste that 🔗 link into a sentence and click it. The caret does not move, the header row stays in view, and when you change the table in your text,
+while you write anywhere else in the file. Or paste that 🔗 link into a sentence: the same little table stands after its name — click to show, click again to put away. The caret does not move, the header row stays in view, and when you change the table in your text,
 the one beside it changes too. Cmd+click on the link jumps to the table instead.
 To go back to the original table or images, click the little wooden side table at the left end of the bar. Click it again
 and you are at the link you came from.
