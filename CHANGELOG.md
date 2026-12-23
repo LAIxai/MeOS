@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1574 (2026-12-24)
+- Pictures are plain links now. A file or folder dropped on an empty line becomes one link and nothing else: no membrane lines around it. A table has something to hold in the text, a picture does not. The 🖼 line that offered to wrap picture links is gone too. Image membranes you already have keep working.
+- A folder link remembers the picture you saw last wherever it stands, not only inside an image membrane.
+
 ### v5.1.1573 (2026-12-23)
 - Links to a table or an image: the little side table after the name is gone again, it made the text heavy. The table or picture mark in front of the name does both now: press it to show, press it again to put away. On the line with the cursor, press the 👻.
 

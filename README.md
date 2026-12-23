@@ -122,11 +122,11 @@ Grapes  △  25
 The U-turn button goes the other way: it takes the bars away and puts a `△` in the empty cells. At the end of a
 row you can leave them out.
 
-**A table beside your text.** Press the little side table with the arrow pointing right on the table's line (it is there on a folded table and on image
-membranes too; press it again to close), and the table opens over Me Dock and stays there
+**A table beside your text.** Press the little side table with the arrow pointing right on the table's line (it is there on a folded table
+too; press it again to close), and the table opens over Me Dock and stays there
 while you write anywhere else in the file. Or paste that 🔗 link into a sentence: click the mark in front of its name to show the table, click it again to put it away. The caret does not move, the header row stays in view, and when you change the table in your text,
 the one beside it changes too. Cmd+click on the link jumps to the table instead.
-To go back to the original table or images, click the little wooden side table at the left end of the bar. Click it again
+To go back to the original table, click the little wooden side table at the left end of the bar. Click it again
 and you are at the link you came from.
 
 **Pictures beside your text.** Paths to pictures are long, and a big picture pushes your sentences apart. In MeOS a
@@ -142,9 +142,6 @@ first, and pictures you add later are included. ← → walks through them, a cl
 where you stopped. Rest the pointer on the file name to see the full path. Change the name there and press **Set**:
 the file on disk is renamed, and the links to it follow. We have not found another note app that opens a whole folder
 beside the sentence from one ordinary click.
-
-Put pictures on lines of their own, press 🖼, and they become an **image membrane**: one place that you can link to from
-as many sentences as you like.
 
 **PDFs and other files (macOS).** A click on a link to a PDF opens its pages in the same place; add `#page=12` to open at
 that page. Word, Excel, Pages, Keynote, video and audio open in a Quick Look window. Cmd+click always opens the file in
@@ -163,7 +160,7 @@ after a move has a **Put it back** button. So a day's screenshots leave the Desk
 <!-- 絵2: Shift+ドラッグの握り手と Move Here のパネル -->
 
 **Before you post it on GitHub.** `[summer](👻)` is for reading in MeOS. Put the caret on the first or last line of the
-membrane and press 👻 in Me Dock: every hidden link inside becomes an ordinary Markdown link. Press it again to put
+membrane it is in and press 👻 in Me Dock: every hidden link inside becomes an ordinary Markdown link. Press it again to put
 them back.
 
 **A weight on every membrane.** The lines of a membrane carry a small weight with a number: how often you have really
