@@ -19,16 +19,21 @@ let _mkN = 0; function mk(lines) { let cur = lines.slice(); const _u = 'file:///
   apply(we) { let t = d.getText(); const es = we.e.map(x => ({ a: d.offsetAt(x.r.start), b: d.offsetAt(x.r.end), t: x.t })).sort((p, q) => p.a - q.a); for (let k = 1; k < es.length; k++) ok(es[k].a >= es[k - 1].b, '編集の範囲が重ならない', es); for (const x of es.reverse()) t = t.slice(0, x.a) + x.t + t.slice(x.b); cur = t.split('\n'); d.version++; return true; } }; return d; }
 (async () => {
   const raw = ['お問い合わせ番号：1234', '', '荷物受付 10月28日17:08', '配達中 10月29日 08:15', '担当店コード：080100'], rows = X.meosPasteRowsFromText(raw);
-  ok(rows, '試験の字は貼ると表になる'); const md = X.meosTableMdFromRows(rows, '', null); X.meosTblOrigKeep(rows, raw);
+  ok(rows, '試験の字は貼ると表になる'); const md = X.meosTableMdFromRows(rows, '', null); X.meosTblOrigKeep(rows, raw, true);
   ok(eq(X.meosTablePlainLines(md).out, raw), '貼った時の字がそのまま戻る(空行も)', X.meosTablePlainLines(md));
   ok(eq(X.meosTablePlainLines(md.map(l => l.replace(/ {2,}/g, ' '))).out, raw), '▦ で詰め直した後でも戻る');
-  const ed2 = md.slice(); ed2[2] = ed2[2].replace('荷物', '小包'); const r2 = X.meosTablePlainLines(ed2); ok(!r2.orig && r2.out.some(l => l.indexOf('小包') === 0) && !r2.out.some(l => /\|/.test(l)), '直した字は捨てない(タブ区切り)', r2);
-  ok(eq(X.meosTablePlainLines(['| a | b \\| c | |', '|:-|-:|-|', '| <!--🤝→2-->x | y | 3 <!--Σ↑--> |', '| | - | |']).out, ['a\tb | c', 'x\ty\t3', '\t-']), '印と区切りの行を外す・\\| は | に', X.meosTablePlainLines(['| a | b \\| c | |', '|:-|-:|-|', '| <!--🤝→2-->x | y | 3 <!--Σ↑--> |', '| | - | |']).out);
+  const ed2 = md.slice(); ed2[2] = ed2[2].replace('荷物', '小包'); const r2 = X.meosTablePlainLines(ed2); ok(!r2.orig && r2.out.some(l => l.indexOf('小包') === 0) && !r2.out.some(l => /\|/.test(l)), '直した字は捨てない', r2);
+  ok(eq(X.meosTablePlainLines(['| a | b \\| c | |', '|:-|-:|-|', '| <!--🤝→2-->x | y | 3 <!--Σ↑--> |', '| | - | |']).out, ['a  b | c  △', 'x  y  3', '△  -  △']), '印と区切りの行を外す・\\| は | に', X.meosTablePlainLines(['| a | b \\| c | |', '|:-|-:|-|', '| <!--🤝→2-->x | y | 3 <!--Σ↑--> |', '| | - | |']).out);
   ok(X.meosTablePlainLines(['A | B のどちらか']) === null, '縦線を含むだけの文は触らない');
   { const yu = ['お問い合わせ番号  商品種別  付加サービス  サイズ  お届け指定日\t  指定時間帯', '1525-6788-5923  ゆうパック  ８０  指定しない', '配達予定局  複数個口数\t\t\t\t', '狭山郵便局'], y = X.meosTableRowsFromText(yu), y2 = X.meosPasteRowsFromText(yu, true);   // v5.1.1563
     ok(y && y.every(r => r.length === 6) && y[0].join('/') === 'お問い合わせ番号/商品種別/付加サービス/サイズ/お届け指定日/指定時間帯' && y[1][3] === '指定しない' && y[2][1] === '複数個口数', '空白2個の行にタブが混じっても6列(▦)');
     ok(y2 && y2[0].length === 6 && y2[0][5] === '指定時間帯', 'もう1つの読み口(貼り付け側)でも6列');
     const ts = X.meosTableRowsFromText(['名前\t住所\t備考', '山田  太郎\t\t東京  都']); ok(ts[0].length === 3 && ts[1][0] === '山田  太郎' && ts[1][1] === '' && ts[1][2] === '東京  都', '全部タブの表= セルの中の空白2個は字のまま・空のセルも保つ'); }
+  { const P = (md) => X.meosTablePlainLines(md).out, bk = (md) => X.meosTblRowsFromPlain(P(md));   // v5.1.1565
+    const yu = ['| 番号 | 種別 | 付加 | サイズ |', '|-|-|-|-|', '| 1525 | ゆうパック | | ８０ |', '| 狭山郵便局 | | | |'], raw2 = ['番号  種別  付加  サイズ', '1525  ゆうパック  △  ８０', '狭山郵便局']; X.meosTblOrigKeep(X.meosTblRowsFromPlain(raw2), raw2);
+    ok(eq(P(yu), ['番号  種別  付加  サイズ', '1525  ゆうパック  △  ８０', '狭山郵便局  △  △  △']) && eq(bk(yu)[1], ['1525', 'ゆうパック', '', '８０']), '↩= 空のセルに △・▦ で同じ表へ', P(yu));
+    const rate = ['| 店 | 味 | 値段 |', '|-|-|-|', '| A | ○ | △ |', '| B | | × |']; ok(eq(P(rate), ['店\t味\t値段', 'A\t○\t△', 'B\t\t×']) && eq(bk(rate)[2], ['B', '', '×']), '○△× の表= △ を足さない', P(rate));
+    const gap = ['| 名 | 住所 | 備考 |', '|-|-|-|', '| 山田  太郎 | | 東京 |']; ok(eq(P(gap), ['名\t住所\t備考', '山田  太郎\t△\t東京']) && eq(bk(gap)[1], ['山田  太郎', '', '東京']), 'セルの中に空白2個= タブで区切って △', P(gap)); }
   { const H = 'お問い合わせ番号  商品種別  付加サービス  サイズ  お届け指定日\t  指定時間帯', r = X.meosTblRowsFromPlain([H, '1525-6788-5923  ゆうパック  △  ８０  △  指定しない', '配達予定局  複数個口数\t\t\t\t', '狭山郵便局']);   // v5.1.1564
     ok(eq(r[1], ['1525-6788-5923', 'ゆうパック', '', '８０', '', '指定しない']), '△ だけのセル= 空のセル', r[1]);
     ok(eq(X.meosTblRowsFromPlain(['名  値  他', 'a  △  b'])[1], ['a', '', 'b']) && eq(X.meosTblRowsFromPlain(['名\t値\t他', 'a\t△\tb'])[1], ['a', '', 'b']), '△= 空白だけの区切りでもタブでも');
@@ -62,7 +67,7 @@ let _mkN = 0; function mk(lines) { let cur = lines.slice(); const _u = 'file:///
     const mail = ['差出人: 山田 太郎info@example.com', '件名: Re: (注文)干支(黒)', '日付: 2026年11月27日  午後05:14.41', '宛先: t.test'], r0 = X.meosPasteRowsFromText(mail), m0 = X.meosTableMdFromRows(r0, '', null); X.meosTblOrigKeep(r0, mail);
     const w = open([O, ...m0, C], 1, 2); await X.meosTblZonePress(w.E, 0, 'tu'); ok(eq(w.t(), [O, ...mail, C]), 'メールの頭が戻る', w.t());
     const fx = mail.slice(); fx[2] = '日付:  2026年11月27日 午後05:14.41'; const w2 = open([O, ...fx, C], 2, 0); await X.meosFormatTableAtCursor(w2.E); const c = w2.t().slice(1, -1).map(l => l.split('|').map(x => x.trim()).filter(Boolean)); ok(eq(c[3], ['日付:', '2026年11月27日 午後05:14.41']) && c.every(x => x.length === 2), '空白を直して Me Dock の ▦= 直したとおりの列', w2.t()); }
-  { const w = open([O, '| a | b |', '|-:|-|', '| <!--🤝→2-->x | y |', C], 1, 2), b = w.d.getText(); await X.meosTblZonePress(w.E, 0, 'tu'); ok(eq(w.t(), [O, 'a\tb', 'x\ty', C]), '貼った物でない表= タブ', w.t()); await X.meosTblZonePress(w.E, 0, 't'); ok(eq(nn(w.t()), b.split('\n')), '直さなければ結合も右寄せも戻る', w.t()); }
+  { const w = open([O, '| a | b |', '|-:|-|', '| <!--🤝→2-->x | y |', C], 1, 2), b = w.d.getText(); await X.meosTblZonePress(w.E, 0, 'tu'); ok(eq(w.t(), [O, 'a  b', 'x  y', C]), '貼った物でない表= 空白2個', w.t()); await X.meosTblZonePress(w.E, 0, 't'); ok(eq(nn(w.t()), b.split('\n')), '直さなければ結合も右寄せも戻る', w.t()); }
   { const w = open([O, 'ひとつながりの文', C].map((l, i) => i === 0 ? ON0 : i === 2 ? X.meosTblCloseOf(ON0) : l), 1, 0), v = w.d.version; await X.meosTblZonePress(w.E, 0, 't'); ok(w.d.version === v, '列に分けられない= 何も変えない', w.t()); }
   { const w = open(['前', ...raw, '後'], 0); const t = raw.join('\n'); stub.env.clipboard = { readText: async () => t }; await new Promise(r => setTimeout(r, 1600)); w.E.selection = new stub.Selection(raw.length, raw[raw.length - 1].length, raw.length, raw[raw.length - 1].length);
     await X.meosPasteToTableMaybe({ document: w.d, contentChanges: [{ range: new stub.Range(1, 0, 1, 0), text: t }] }); const L = w.t(); ok(NM.test(L[1]) && X.meosTblMark(L[L.length - 2]) === -1 && pair(L) && /^\|/.test(L[2]) && L[0] === '前' && L[L.length - 1] === '後', '貼って表になった= 線も引く', L);

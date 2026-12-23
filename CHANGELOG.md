@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1565 (2026-12-23)
+- The U-turn button (table → plain text) now puts a △ in every empty cell and separates the cells with two spaces instead of tabs, so you can see and edit the empty cells. The table button turns it back into the same table. A paste that became a table by itself still comes back exactly as it was pasted.
+
 ### v5.1.1564 (2026-12-23)
 - Making a table from plain text: a △ alone between two columns becomes an empty cell. A new △ button right of the table button puts one at the caret, with two spaces on each side. In a table that rates things with ○, ◎ or ×, △ stays as it is.
 

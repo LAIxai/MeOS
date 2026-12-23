@@ -35309,7 +35309,7 @@ const MEOS_SHELF_TIPS = {
   'f:tv': '**▼ Fold / unfold** — folded, only this line stays.', 'f:tw': '**▲ Fold / unfold** — folded, only the opening line stays.',
   tl: '**🔗 Copy a link to this table** — paste it anywhere. Click the link to see the table over Me Dock while you write; Cmd+click it to warp back to the cell where you were last. The link finds the table by its name (tCN=…), so rename the table before you copy.',   /* v5.1.1481 */
   tn: '**△ Empty cell** — puts a △ at the caret, with two spaces on each side. A △ alone between the columns becomes an empty cell when you press the table button. You can also just type △.',   /* v5.1.1564 */
-  tu: '**Table → plain text** — for a paste that became a table by mistake. Brings back the text as it was pasted; otherwise removes the bars (cells are separated by tabs). Cmd+Z = the table again.',   /* v5.1.1478 */
+  tu: '**Table → plain text** — for a paste that became a table by mistake. Brings back the text as it was pasted; otherwise removes the bars: two spaces between the cells, and a △ for each empty cell. Cmd+Z = the table again.',   /* v5.1.1478 */
   sig: '**🚦 You were here** — a bookmark in this puzzle membrane. It stays put; delete the dotted line to move it.\n\n- Click: to the next 🚥 relay point (none: to the opening ▼).\n- The letter and the P label on ▲ bring you back here.',   /* v5.1.1252 */
   p: '**📌 / ↩** — to the pinned file; from inside it, back to the file you came from.',   /* ★v5.1.1226(俊克 1225 改良3「Me Dock や mGATE のように各ピースに tip」) */
   w: '**#️⃣✏️ / 👁️✏️** — switch between seeing the marks and the clean view.',
@@ -44341,14 +44341,21 @@ function meosPasteRowsFromText(lines, force) {   // v5.1.1480: force= 人が表�
 //   ★返した字はクリップボードと同じ= 放っておくと貼り付けと見なされてまた表になる→ _meosTblPlainAt の間は表にしない
 const _meosTblOrig = new Map(); let _meosTblPlainAt = 0;
 function meosTblSig(rows) { return rows.map(r => r.join('\u0001')).join('\u0002'); }
-function meosTblOrigKeep(rows, raw) { try { const k = meosTblSig(rows); _meosTblOrig.delete(k); _meosTblOrig.set(k, raw.slice()); while (_meosTblOrig.size > 20) _meosTblOrig.delete(_meosTblOrig.keys().next().value); } catch (_) { } }
+function meosTblOrigKeep(rows, raw, pasted) { try { const k = meosTblSig(rows), v = raw.slice(); v.pasted = !!pasted; _meosTblOrig.delete(k); _meosTblOrig.set(k, v); while (_meosTblOrig.size > 20) _meosTblOrig.delete(_meosTblOrig.keys().next().value); } catch (_) { } }
+// ★v5.1.1565(俊克 12.23 pm05:21「Uターンボタンを押したときは、逆に、△を入れる」): 空のセルに △ を入れ、空白2個で区切って戻す(前は見えないタブ)。
+//   ★▦ で同じ表に戻る形だけを使う= 空白2個+△ → だめならタブ+△(セルの中に空白2個がある) → それもだめならタブだけ(○△× の評価の表・△ が字の表)
+function meosTblPlainOf(rows, ind) {
+  const n = Math.max(...rows.map(r => r.length)), R = rows.map(r => { const c = r.slice(); while (c.length < n) c.push(''); return c; }), want = meosTblSig(R);
+  for (const [sep, nil] of [['  ', '△'], ['\t', '△']]) { const out = R.map(r => ind + r.map(c => c || nil).join(sep)); let b = null; try { b = meosTblRowsFromPlain(out); } catch (_) { } if (b && meosTblSig(b.map(r => r.map(c => c.replace(/\\\|/g, '|')))) === want) return out; }
+  return R.map(r => ind + r.join('\t').replace(/\t+$/, ''));
+}
 function meosTablePlainLines(lines) {   // → { out, orig } / 表でなければ null
   const all = lines.map(l => meosSplitTableRow(l)), hasSep = all.some((c, i) => i > 0 && meosIsTableSeparator(c));
   if (!hasSep && !lines.every(l => /^\s*\|/.test(l))) return null;   // 縦線を含むだけの文= 触らない
   let cut = false; const rows = all.filter((c, i) => { if (!cut && i > 0 && meosIsTableSeparator(c)) { cut = true; return false; } return true; });
-  const og = _meosTblOrig.get(meosTblSig(rows)); if (og) return { out: og.slice(), orig: true };
+  const og = _meosTblOrig.get(meosTblSig(rows)); if (og && (og.pasted || !rows.some(r => r.some(c => !c.trim())))) return { out: og.slice(), orig: true };
   const ind = (lines[0].match(/^\s*/) || [''])[0];
-  return { out: rows.map(r => ind + r.map(c => meosStripMergeMarker(c).replace(new RegExp(MEOS_CALC_RE.source, 'gu'), '').replace(/\\\|/g, '|').trim()).join('\t').replace(/\t+$/, '')), orig: false };
+  return { out: meosTblPlainOf(rows.map(r => r.map(c => meosStripMergeMarker(c).replace(new RegExp(MEOS_CALC_RE.source, 'gu'), '').replace(/\\\|/g, '|').trim())), ind), orig: false };
 }
 // ★v5.1.1480(俊克 12.19 pm11:15「テーブル膜として、範囲を簡単に与える方法・-t.- と -.t- で特殊な線を引く・ペーストで表だと判断した時にも引く・目立たない感じで・その線の上に表ボタンやUターンボタン」+1479 改良1「素にした後、直してまた表に」):
 //   表膜= 開始線 -t.- 〜 閉じ線 -.t-。範囲は本文の字なので、素に戻しても、開き直しても、どこが表か分かる。止まらない線(灰色の短い一点鎖線)。
@@ -44370,8 +44377,8 @@ async function meosTableToPlain(ed, z) { try {
     if (tail > blk.end) we.replace(doc.uri, new vscode.Range(tail, L(tail), dn ? tail + 1 : tail, dn ? L(tail + 1) : L(tail)), end);
     else if (dn) we.delete(doc.uri, new vscode.Range(tail, L(tail), tail + 1, L(tail + 1))); }
   await meosTblEdit(ed, we, blk.start, r.out.length - lines.length + (z ? 0 : 2), () => { const e = s + r.out.length - 1; return new vscode.Selection(s, 0, e, doc.lineAt(e).text.length); });   // 全体を選んだ姿= どこが戻ったか見える・そのまま消す/写すもできる
-  meosDbg('[tblPlain] 表を素に戻した 行' + (blk.start + 1) + '〜' + (blk.end + 1) + ' ' + (r.orig ? '貼った時の字' : 'タブ区切り') + (z ? '' : ' 表膜の線を足した'));
-  vscode.window.setStatusBarMessage('MeOS: table → plain text (' + (r.orig ? 'as pasted' : 'cells separated by tabs') + ') — edit it, then press the table button', 5000);
+  meosDbg('[tblPlain] 表を素に戻した 行' + (blk.start + 1) + '〜' + (blk.end + 1) + ' ' + (r.orig ? '元の字' : '空のセルは△') + (z ? '' : ' 表膜の線を足した'));
+  vscode.window.setStatusBarMessage('MeOS: table → plain text (' + (r.orig ? 'as it was' : 'empty cells are △') + ') — edit it, then press the table button', 5000);
 } catch (e) { _meosTblBusy = false; meosDbg('[tblPlain] err ' + (e && e.message)); } }
 function meosTblZoneBody(doc, z) { let s = z.o + 1, e = z.c - 1; while (e >= s && /^\s*<!--\s*Mew!FC\b/.test(doc.lineAt(e).text)) e--; while (s <= e && !doc.lineAt(s).text.trim()) s++; while (e >= s && !doc.lineAt(e).text.trim()) e--; return s <= e ? { s, e } : null; }   // 中の字(前後の空行と、表の下の FC 行は除く)
 // ★v5.1.1564(俊克 12.23 pm05:08「空セルは△だね。コンピューター業界では、空白を示すから・ツールボタンのところに△ボタンを追加しよう」): 空白2個の区切りでは空のセルを書けなかった→ △ だけのセル= 空のセル。
@@ -44686,7 +44693,7 @@ async function meosPasteToTableMaybe(e) {
   const we = new vscode.WorkspaceEdit();
   const op = meosTblOpenLine(); we.replace(doc.uri, new vscode.Range(s0, 0, e0, doc.lineAt(e0).text.length), op + '\n' + out.join('\n') + '\n' + meosTblCloseOf(op));   // v5.1.1480: 表膜の線も引く
   if (doc.version !== v) return;
-  meosTblOrigKeep(rows, raw);
+  meosTblOrigKeep(rows, raw, true);
   await vscode.workspace.applyEdit(we);
   try { const ed = vscode.window.activeTextEditor, cl = s0 + out.length + 1; if (ed && ed.document === doc) { if (ed.selection.isEmpty && ed.selection.active.line === cl) { const l = cl - 1, c = doc.lineAt(l).text.length; ed.selection = new vscode.Selection(l, c, l, c); } refresh(ed); meosApplyTimerLineDecorations(ed); meosShelfPaint(ed); } } catch (_) { }   // カーソルが閉じ線の上= 表の最後へ(線が Raw に開かない)
   vscode.window.setStatusBarMessage('MeOS: pasted lines → table ▦ (' + rows.length + ' rows × ' + rows[0].length + ' columns) — Cmd+Z = as pasted', 5000);

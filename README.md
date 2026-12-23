@@ -119,6 +119,8 @@ Fruit  Origin  Qty
 Grapes  △  25
 ```
 
+The U-turn button goes the other way: it takes the bars away and puts a `△` in every empty cell.
+
 **A table beside your text.** Press the orange arrow button on the table's line (it is there on a folded table and on image
 membranes too; press it again to close), and the table opens over Me Dock and stays there
 while you write anywhere else in the file. Or paste that 🔗 link into a sentence and click it. The caret does not move, the header row stays in view, and when you change the table in your text,
