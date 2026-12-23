@@ -64,7 +64,7 @@ function mkEd(d, sel) {
   return ed;
 }
 const sel = (a, b) => ({ start: { line: a, character: 0 }, end: { line: b, character: 2 }, active: { line: b, character: 2 }, isEmpty: false });
-const R = '<!-- Mew!UFC --- -->', isBadge = (t) => /Mew!U?FC mCN \(📊⊕0\+0\)/.test(t), badges = (d) => d.L.filter(isBadge), isClock = (t) => /^<!-- Mew!UFC ⏰ 🔕\/🔕 ↺↻\(0y1d0h0m0s\)×1 v2\d{3}-\d\d-\d\d \d\d:\d\d[.:]\d\d \/\/ ♥️Timer dd -->$/.test(t), settle = () => new Promise(r => setTimeout(r, 40)), clocks = (d) => d.L.filter(t => t.indexOf('⏰') >= 0);
+const R = '<!-- Mew!UFC --- -->', isBadge = (t) => /Mew!U?FC mCN \(📊⊕0\+0\)/.test(t), badges = (d) => d.L.filter(isBadge), isClock = (t) => /^<!-- Mew!UFC ⏰ 🔕\/🔕 ↺↻\(0y1d0h0m0s\)×1 v2\d{3}-\d\d-\d\d \d\d:\d\d(?:[.:]\d\d)? \/\/ ♥️Timer dd -->$/.test(t), settle = () => new Promise(r => setTimeout(r, 40)), clocks = (d) => d.L.filter(t => t.indexOf('⏰') >= 0);
 const past = '<!-- Mew!UFC ⏰ 🔕/🔕 ↺ 2026-01-01 09:00 -->', far = '<!-- Mew!UFC ⏰ 🔕/🔕 ↺ 2099-01-01 09:00 -->', paused = '<!-- Mew!UFC ⏰⏸ 🔕/🔕 ↺ 2026-01-01 09:00 -->';
 const H1 = '<!-- {* ♥️▼mP7=f_20261108S005813JST //  *} -->', H2 = '<!-- {* ♥️▲mP7=f_20261108S005814JST //  *} -->', Hm = '<!-- {* ♥️▶◀mP7=f_20261108S005900JST //  *} -->', Fn = 'f_20261108S005813JST';
 (async () => {
