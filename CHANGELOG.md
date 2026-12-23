@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1567 (2026-12-23)
+- The table or image shown beside your text has a new button at the left end of its bar: back to where it comes from. It takes you to the table or the image membrane, in the cell or line where it lives. If you opened it from a link in a sentence, press again to go to that link. What is shown stays open.
+
 ### v5.1.1566 (2026-12-23)
 - The U-turn button no longer writes △ for the empty cells at the end of a row. They are not needed: a short row is filled with empty cells when you press the table button.
 

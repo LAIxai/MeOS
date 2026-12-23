@@ -124,7 +124,8 @@ row you can leave them out.
 
 **A table beside your text.** Press the orange arrow button on the table's line (it is there on a folded table and on image
 membranes too; press it again to close), and the table opens over Me Dock and stays there
-while you write anywhere else in the file. Or paste that 🔗 link into a sentence and click it. The caret does not move, the header row stays in view, and when you change the table in your text,
+while you write anywhere else in the file. Or paste that 🔗 link into a sentence and click it. The same arrow pointing back,
+at the left end of its bar, takes you to the original table or images, and from there to the link you came from. The caret does not move, the header row stays in view, and when you change the table in your text,
 the one beside it changes too. Cmd+click on the link jumps to the table instead.
 
 **Pictures beside your text.** Paths to pictures are long, and a big picture pushes your sentences apart. In MeOS a
