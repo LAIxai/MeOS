@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1580 (2026-12-24)
+- The **fl** button is there for folders too. Yellow: the link opens at the picture you saw last, or at a newer one. Press it, and the link is fixed at the picture you see: `pics#pic=a.png`. It is fixed by the name of the file, so it stays the same picture when new ones are added, and it follows when you rename the picture in the side table. ← → still walk through the whole folder.
+
 ### v5.1.1579 (2026-12-24)
 - A PDF link shows the page it will open at, right after its name: `P6`. Yellow means the page floats with you, gray means it is fixed, the same colors as the **fl** button. It is drawn from the link itself, so the name you wrote is never changed. A link that has no page yet shows nothing.
 
