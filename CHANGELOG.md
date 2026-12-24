@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1583 (2026-12-24)
+- Fixed: after you turned to another page or picture and closed the side table with ×, the number after the name of the link (`P3`, `N3`) changed only at your next click in the text. It now changes when you close.
+
 ### v5.1.1582 (2026-12-24)
 - At the page or picture you fixed, the button now reads **fx** (fixed) in red. Yellow **fl** and red **fx** never exist together: a click on a gray **fl** lets the link float again, a click on the yellow **fl** fixes it here, and a click on the red **fx** lets it float.
 
