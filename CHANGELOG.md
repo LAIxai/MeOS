@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1595 (2026-12-25)
+- **Click a wide table while the wrap width is off, and MeOS switches it on.** A table wider than 50 columns cannot be drawn without a fixed width. The width is the one you last used, 50 at first. A message says what happened and how to go back: open the wrap-width button in Me Dock and turn the switch off.
+- If you turn the switch off yourself, a click on a table leaves it off. The table button still switches it on, because it has to.
+
 ### v5.1.1594 (2026-12-25)
 - **Markdown wraps at 50 columns from the start.** MeOS can only draw a table, wrap its long cells and let you edit a cell in place when it knows the wrap width. VSCodium's own setting for Markdown, "wrap at the edge of the window", does not tell. So on a fresh install these features did not work, and now they do. About 50 columns is also a comfortable line to write and read. If you like 90, drag the bar in Me Dock's wrap-width button. A width you set yourself for Markdown is kept.
 - **The wrap-width button has an on/off switch.** Off wraps at the edge of the window. The width is remembered for when you switch it on again. Choosing a width, by the bar or with ↻, also switches it on; before, this did nothing while lines wrapped at the window.

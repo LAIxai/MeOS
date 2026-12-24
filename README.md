@@ -713,7 +713,8 @@ so it stays through quitting VSCodium and restarting the Mac, and it starts the 
 editor wraps it at 80 columns and breaks it apart again. Right beside the table button in **Format Me** sits a
 **wrap width** button: press it, drag the bar or type the number, and the text re-wraps as you move. MeOS starts Markdown at
 50 columns, because it needs a fixed width to draw a table and to let you edit its cells in place. The switch beside the bar
-turns the fixed width off; lines then wrap at the edge of the window, and wide tables show as plain text. Keep three widths — say
+turns the fixed width off; lines then wrap at the edge of the window, and wide tables show as plain text. The table button
+switches it back on when a table needs it. Keep three widths — say
 80 for prose, 140 for a wide table, 200 for the widest — and **↻** steps through them (red, blue, green), so a
 table that did not fit a moment ago opens out in one click. A thin vertical line stands at the wrap width and
 moves with it, so you can see where a line will break. The number counts half-width characters: a line of

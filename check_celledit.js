@@ -20,6 +20,7 @@ function mkdoc(lines){const cur=lines.slice();return {cur,uri:{toString:()=>'fil
  ok(X.meosFenceWrapColumn(mkdoc(['a']))===50,'折り返し幅を試験の設定(50)から読む',X.meosFenceWrapColumn(mkdoc(['a'])));
  // v5.1.1594: 折り返しがオフでも、50桁に収まる表は描ける・広い表は素の字のまま
  { const S=mkdoc(['| 果物 | 数 |','|-|-:|','| りんご | 7 |']),B={start:0,end:2},G=mkdoc(['| 番号 | 事 |','|-|-|','| 1 | 折り返すほど長い字を入れておいた試験用のセルですから窓の幅を越えます |']); ok(X.meosTblW(S,B)===50&&X.meosTblW(G,B)===50,'オン= 折り返し幅'); const w0=CFG.wordWrap; for (const m of ['on','off']) { CFG.wordWrap=m; ok(X.meosTblW(S,B)===300&&X.meosTblW(G,B)===0,'オフ('+m+')= 小さい表だけ',[X.meosTblW(S,B),X.meosTblW(G,B)]); } CFG.wordWrap=w0;
+   { const E=fs.readFileSync(path.join(SRC,'extension.js'),'utf8'); ok(/if \(!btn && extensionContext\.globalState\.get\('meosWrapOffHand'\)\) return false;/.test(E)&&/if \(!noZone\) await meosWrapForce\(editor, blk, true\);/.test(E),'広い表を押すとオン・自分でオフにした人には表ボタンだけ'); }
    const D=JSON.parse(fs.readFileSync(path.join(SRC,'package.json'),'utf8')).contributes.configurationDefaults['[markdown]']; ok(D&&D['editor.wordWrap']==='wordWrapColumn'&&D['editor.wordWrapColumn']===50,'Markdown の既定= 50桁',D); }
  // ② 詰めた表で、押した字 → セル
  const raw=['| 名前 | とても長い説明の文章が続いて、折り返しが起きるかどうかを確かめるための行です | 値 |','|-|-|-|','| りんご | 赤くて丸い果物で、秋においしくなる。日本の各地で作られている | 100 |'];
