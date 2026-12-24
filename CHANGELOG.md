@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1589 (2026-12-24)
+- A link to a table remembers your place too. Click a cell in the table beside your text to mark it, or just scroll; when you close the table, the link keeps the row and the column, `R5C3`, and opens there next time with the cell framed. Each link has its own place, and the place stands after its name.
+- The **fl** / **fx** button works for tables as it does for PDFs and folders: `#R5C3fl` floats, `#R5C3` is fixed. Links you already have keep working, and renaming the table keeps the place.
+
 ### v5.1.1588 (2026-12-24)
 - A fixed link to a folder now keeps just the number, `pics#n=3`, the third newest picture, as a PDF keeps its page. The file name is no longer written. Links fixed by name in 5.1.1580 to 5.1.1587 (`pics#pic=a.png`) are still read.
 
