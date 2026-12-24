@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1584 (2026-12-24)
+- A new link to a folder or a PDF shows a yellow `N1` or `P1` from the start, because that is where it will open. An empty folder shows nothing.
+
 ### v5.1.1583 (2026-12-24)
 - Fixed: after you turned to another page or picture and closed the side table with ×, the number after the name of the link (`P3`, `N3`) changed only at your next click in the text. It now changes when you close.
 
