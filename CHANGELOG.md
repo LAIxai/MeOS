@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1582 (2026-12-24)
+- At the page or picture you fixed, the button now reads **fx** (fixed) in red. Yellow **fl** and red **fx** never exist together: a click on a gray **fl** lets the link float again, a click on the yellow **fl** fixes it here, and a click on the red **fx** lets it float.
+
 ### v5.1.1581 (2026-12-24)
 - The **fl** button turns red at the page or picture you fixed. Turn to another one and it is gray, so you can see which one is fixed. Yellow still means floating. The page after the name of a link follows: yellow for floating, red for fixed.
 - A link to a folder shows its number after the name too: `N3` is the third newest picture.

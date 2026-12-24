@@ -139,14 +139,14 @@ We spent the [summer](👻) by the sea.
 
 The path waits in the comment, which folds away. This one is a **folder**: one link shows every picture in it, newest
 first, and pictures you add later are included. ← → walks through them, a click zooms in, and the next time it opens
-where you stopped. Press the yellow **fl** to fix the link at the picture you see; it then opens at that picture, even
+where you stopped. Press the yellow **fl** to fix the link at the picture you see (a red **fx**); it then opens at that picture, even
 after new ones arrive. Rest the pointer on the file name to see the full path. Change the name there and press **Set**:
 the file on disk is renamed, and the links to it follow. We have not found another note app that opens a whole folder
 beside the sentence from one ordinary click.
 
 **PDFs and other files (macOS).** A click on a link to a PDF opens its pages in the same place, and each link
 remembers the page you left it at: two links to one PDF can stay at page 1 and page 8. The yellow **fl** next to the
-page number says that the page floats with you (`#page=8fl` in the comment). Press it and it turns red: the link
+page number says that the page floats with you (`#page=8fl` in the comment). Press it and it becomes a red **fx**: the link
 always opens there, written `#page=3` as on the Web. A few of them make an index.
 The page stands after the name (**P3**, and **N3** for the third picture of a folder; yellow floats, red is fixed), so
 you know what will open before you click.
