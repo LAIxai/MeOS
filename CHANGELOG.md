@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1593 (2026-12-24)
+- README: the part about the table beside your text is easier to read, and says how the two views share one cell. No change in how MeOS works.
+
 ### v5.1.1592 (2026-12-24)
 - The table in your text and the table beside it now move together. Go to another cell in the editor, by mouse, arrow keys or Tab, and the yellow frame follows at once, in Raw and WYSIWYW alike; a long table scrolls only when the cell is out of sight. While you edit a table as raw text, the side table shows which cell you are in.
 - The other way too: click a cell in the side table and the editor goes to that cell, ready to type. This happens only while your caret is in that table. When you are reading a sentence with the table beside it, a click there leaves your caret where it is.

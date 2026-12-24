@@ -122,15 +122,21 @@ Grapes  △  25
 The U-turn button goes the other way: it takes the bars away and puts a `△` in the empty cells. At the end of a
 row you can leave them out.
 
-**A table beside your text.** Press the little side table with the arrow pointing right on the table's line (it is there on a folded table
-too; press it again to close), and the table opens over Me Dock and stays there
-while you write anywhere else in the file. Or paste that 🔗 link into a sentence: click the mark in front of its name to show the table, click it again to put it away. The caret does not move, the header row stays in view, and when you change the table in your text,
-the one beside it changes too. While your caret is in the table, a yellow frame beside it follows you from cell to cell, and a click on
-a cell there brings the caret to it. Cmd+click on the link jumps to the table instead.
+**A table beside your text.** Press the little side table with the arrow pointing right on the table's line (a folded
+table has it too). The table opens over Me Dock and stays there while you write anywhere else in the file. The header row
+stays in view, and when you change the table in your text, the one beside it changes too. Press again to close it.
+
+You can also paste that 🔗 link into a sentence. Click the mark in front of its name to show the table, and click it again
+to put it away; the caret does not move. Cmd+click on the link jumps to the table instead.
+
+**Two views, one cell.** While your caret is in the table, a yellow frame beside it follows you from cell to cell. Click a
+cell in the side table, and the caret goes to that cell, ready to type. This helps most in #️⃣✏️ Raw: find the cell in the
+tidy table on the right, and edit the source on the left.
+
 In a long table, click a cell to mark your place. The link remembers it (**R5C3**: row 5, column 3) and opens there next
-time, beside your text or in the table itself, whichever you used last; the yellow **fl** next to it fixes the link at that cell (a red **fx**).
-To go back to the original table, click the little wooden side table at the left end of the bar. Click it again
-and you are at the link you came from.
+time, beside your text or in the table itself, whichever you used last. The yellow **fl** next to it fixes the link at that
+cell (a red **fx**). To go back to the original table, click the little wooden side table at the left end of the bar. Click
+it again, and you are at the link you came from.
 
 **Pictures beside your text.** Paths to pictures are long, and a big picture pushes your sentences apart. In MeOS a
 picture is a word in the sentence. Click it, and the picture opens beside the text:
