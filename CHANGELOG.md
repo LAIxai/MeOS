@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1581 (2026-12-24)
+- The **fl** button turns red at the page or picture you fixed. Turn to another one and it is gray, so you can see which one is fixed. Yellow still means floating. The page after the name of a link follows: yellow for floating, red for fixed.
+- A link to a folder shows its number after the name too: `N3` is the third newest picture.
+
 ### v5.1.1580 (2026-12-24)
 - The **fl** button is there for folders too. Yellow: the link opens at the picture you saw last, or at a newer one. Press it, and the link is fixed at the picture you see: `pics#pic=a.png`. It is fixed by the name of the file, so it stays the same picture when new ones are added, and it follows when you rename the picture in the side table. ← → still walk through the whole folder.
 
