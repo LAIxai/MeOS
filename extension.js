@@ -44473,6 +44473,8 @@ function meosTblNote(ed, kind, act) { try { const doc = ed.document, uri = doc.u
     _meosTblPend = q; _meosTblPendT = setTimeout(() => { if (_meosTblPend === q) { _meosTblPend = null; meosTblLastPut(q); } }, 700); } catch (_) { } }
 function meosTblLastPos(doc, o) { try { const z = meosTblZone(doc, o), nm = z && (meosTblInfo(doc.lineAt(z.o).text) || {}).name, r = nm ? meosTblLastMap()[nm] : null; if (!r) return null; let l = Math.min(z.o + r[0], z.c - 1); while (l > z.o && !meosIsTableLine(doc.lineAt(l).text)) l--; if (l <= z.o) return null;
     const t = doc.lineAt(l).text, ps = meosRowPipePositions(t); if (r[1] < 0 || ps.length < 2) return new vscode.Position(l, Math.min(r[2], t.length)); const j = Math.min(r[1], ps.length - 2), s = t.slice(ps[j] + 1, ps[j + 1]), tr = s.trim(), lead = tr ? s.indexOf(tr) : Math.min(1, s.length); return new vscode.Position(l, ps[j] + 1 + lead + Math.min(r[2], tr.length)); } catch (_) { return null; } }
+// ★v5.1.1591(俊克 12.24 pm11:05 改良1「表でセルをクリックして、サイドテーブルボタンを押した時だけ、そのセルに印が出ない」): 木の机で出す時も、最後に居たセルを渡す。まだどのセルにも居ない表= 今まで通り頭から・枠なし
+function meosTblAtNow(doc, z) { try { const nm = (meosTblInfo(doc.lineAt(z.o).text) || {}).name, q = _meosTblPend; if (q && q.nm === nm) meosTblLastPut(q); const p = meosTblLastPos(doc, z.o); return (p && meosTblRcOf(doc, p.line, p.character)) || undefined; } catch (_) { return undefined; } }
 // ★v5.1.1590(俊克 12.24 pm06:51「最期に居たセルのR?C?をFCに書き込んでおけばいいんじゃないの?」): リンクから表へ飛んだら、そのリンクを覚えておき、表を離れた時に最後に居たセルを FC の R?C?fl に書く= 横に出した時と同じ1つの場所
 let _meosTblVia = null;
 function meosTblRcOf(doc, ln, ch) { const z = meosTblZone(doc, ln), b = z && meosTblZoneTable(doc, z); if (!b || ln < b.start || ln > b.end) return null; let sep = b.start; while (sep <= b.end && !meosIsTableSeparator(meosSplitTableRow(doc.lineAt(sep).text))) sep++; if (ln === sep) return null; return { r: ln - b.start + (ln > sep ? 0 : 1), c: Math.max(0, meosTcwPipeCell(doc.lineAt(ln).text, ch)) + 1 }; }
@@ -44764,7 +44766,7 @@ async function meosTblZonePress(ed, ln, key) { const doc = ed.document, z = meos
     meosDbg('[tblZone] 表膜の線を消した 行' + (z.o + 1) + ' と ' + (z.c + 1)); return; }
   if (key === 'tn') { await meosTblNilPress(ed, z); return; }   // v5.1.1564
   if (key === 'ti') return;   // 畳んだ行の表の印(押せない)
-  if (key === 'ts') { const nm = (meosTblInfo(await meosTblEnsure(ed, z)) || {}).name, y = nm && meosTblZone(doc, z.o); if (y && !(await meosIvPressOff(doc, nm))) await meosTblViewOpen(ed, doc, y, nm); return; }   // ★v5.1.1557: 表を横に出す。畳んだ行の表の印(1488 では押せない印)も、画像膜の 🖼 と同じく開かずに出す
+  if (key === 'ts') { const nm = (meosTblInfo(await meosTblEnsure(ed, z)) || {}).name, y = nm && meosTblZone(doc, z.o); if (y && !(await meosIvPressOff(doc, nm))) await meosTblViewOpen(ed, doc, y, nm, meosTblAtNow(doc, y)); return; }   // ★v5.1.1557: 表を横に出す。畳んだ行の表の印(1488 では押せない印)も、画像膜の 🖼 と同じく開かずに出す
   if (key === 'tl') { await meosTblCopyLink(ed, z); return; }
   if (key === 'tc') { await meosTblLand(ed, z.o, true); return; }
   if (key === 'tic' || key === 'tir') { await meosTblInsBtn(ed, z, key === 'tic'); return; }   // v5.1.1518

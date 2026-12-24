@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1591 (2026-12-24)
+- The side-table button on a table's own line now opens the table at the cell you are in, with the same yellow frame as a link. Before, this one way always started from the top with no frame.
+
 ### v5.1.1590 (2026-12-24)
 - One place for both ways of reading a table. Cmd+click on a table link now lands on the cell in its `R5C3`, and when you leave the table the link keeps the last cell you were in. So what you see beside your text and where you land in the table are the same cell. A fixed link (red) always lands on its own cell and is never rewritten.
 - The little wooden side table takes you to the cell you were looking at, not to the last cell you edited.
