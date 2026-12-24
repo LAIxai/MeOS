@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1592 (2026-12-24)
+- The table in your text and the table beside it now move together. Go to another cell in the editor, by mouse, arrow keys or Tab, and the yellow frame follows at once, in Raw and WYSIWYW alike; a long table scrolls only when the cell is out of sight. While you edit a table as raw text, the side table shows which cell you are in.
+- The other way too: click a cell in the side table and the editor goes to that cell, ready to type. This happens only while your caret is in that table. When you are reading a sentence with the table beside it, a click there leaves your caret where it is.
+
 ### v5.1.1591 (2026-12-24)
 - The side-table button on a table's own line now opens the table at the cell you are in, with the same yellow frame as a link. Before, this one way always started from the top with no frame.
 
