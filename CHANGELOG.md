@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1577 (2026-12-24)
+- A PDF beside your text has an **fx** button next to the page number. Press it and the link you came from always opens at that page. It is pale while the page is free and yellow when it is fixed; on other pages it reads `3fx`, the page it is fixed at. Press again to let it go.
+
 ### v5.1.1576 (2026-12-24)
 - Cmd+click on a link to a picture, a PDF, a folder or a table no longer opens the thing beside your text as well. It only goes to where it is kept.
 - Cmd+click on a PDF, Word, Excel, video or audio link shows the file in Finder, like pictures, instead of opening it in its app. You see what lies next to it and decide yourself whether to open it.
