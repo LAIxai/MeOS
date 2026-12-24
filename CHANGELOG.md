@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1579 (2026-12-24)
+- A PDF link shows the page it will open at, right after its name: `P6`. Yellow means the page floats with you, gray means it is fixed, the same colors as the **fl** button. It is drawn from the link itself, so the name you wrote is never changed. A link that has no page yet shows nothing.
+
 ### v5.1.1578 (2026-12-24)
 - The page in a PDF link is written the way the Web writes it: `#page=3` is a fixed page, the link always opens there. A page that follows you is `#page=8fl`, fl for floating: the page you saw last. The button next to the page number is **fl** now, not fx: yellow while the page floats, pale when it is fixed. `#page=3fx` from the last versions is still read as fixed. A `#page=8` that versions 5.1.1575 to 1577 wrote on their own now counts as fixed; press **fl** once to let it float again.
 
