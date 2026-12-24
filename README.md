@@ -144,10 +144,10 @@ the file on disk is renamed, and the links to it follow. We have not found anoth
 beside the sentence from one ordinary click.
 
 **PDFs and other files (macOS).** A click on a link to a PDF opens its pages in the same place, and each link
-remembers the page you left it at: two links to one PDF can stay at page 1 and page 8. Press **fx** next
-to the page number to fix it: that link always opens at that page (`#page=3fx` in the comment), so a few of them make
-an index. Word, Excel, Pages, Keynote, video and audio open
-in a Quick Look window. Cmd+click on any of these links takes you to where the file is kept, in Finder.
+remembers the page you left it at: two links to one PDF can stay at page 1 and page 8. The yellow **fl** next to the
+page number says that the page floats with you (`#page=8fl` in the comment). Press it and the page is fixed: the link
+always opens there, written `#page=3` as on the Web. A few of them make an index. Word, Excel, Pages, Keynote, video and
+audio open in a Quick Look window. Cmd+click on any of these links takes you to where the file is kept, in Finder.
 
 The small 🔗 after a name copies the link. Paste it into another sentence or another file. While the PDF is open, the
 copy starts at the page you see.

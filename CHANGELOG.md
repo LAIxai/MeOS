@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1578 (2026-12-24)
+- The page in a PDF link is written the way the Web writes it: `#page=3` is a fixed page, the link always opens there. A page that follows you is `#page=8fl`, fl for floating: the page you saw last. The button next to the page number is **fl** now, not fx: yellow while the page floats, pale when it is fixed. `#page=3fx` from the last versions is still read as fixed. A `#page=8` that versions 5.1.1575 to 1577 wrote on their own now counts as fixed; press **fl** once to let it float again.
+
 ### v5.1.1577 (2026-12-24)
 - A PDF beside your text has an **fx** button next to the page number. Press it and the link you came from always opens at that page. It is pale while the page is free and yellow when it is fixed; on other pages it reads `3fx`, the page it is fixed at. Press again to let it go.
 
