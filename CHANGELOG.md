@@ -4,6 +4,12 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1575 (2026-12-24)
+- Links that open beside your text have a small 🔗 after their name: it copies the link, so you can paste the same one somewhere else. Pasted into a file in another folder, its path is adjusted so it still finds the file. While the PDF or folder is open, the copy starts at the page you see.
+- A PDF link remembers the page you saw last again. The page is kept in the comment under each link, so two links to the same PDF can stay at different pages. `#page=3fx` fixes the page: that link always opens at page 3. A page written in the sentence itself, `[name](file.pdf#page=12)`, is never changed.
+- PDF links have their own icon.
+- Cmd+click on a link to a single picture shows it in Finder. Folders and PDFs already did something, pictures did nothing.
+
 ### v5.1.1574 (2026-12-24)
 - Pictures are plain links now. A file or folder dropped on an empty line becomes one link and nothing else: no membrane lines around it. A table has something to hold in the text, a picture does not. The 🖼 line that offered to wrap picture links is gone too. Image membranes you already have keep working.
 - A folder link remembers the picture you saw last wherever it stands, not only inside an image membrane.

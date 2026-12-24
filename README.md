@@ -143,9 +143,13 @@ where you stopped. Rest the pointer on the file name to see the full path. Chang
 the file on disk is renamed, and the links to it follow. We have not found another note app that opens a whole folder
 beside the sentence from one ordinary click.
 
-**PDFs and other files (macOS).** A click on a link to a PDF opens its pages in the same place; add `#page=12` to open at
-that page. Word, Excel, Pages, Keynote, video and audio open in a Quick Look window. Cmd+click always opens the file in
-its own app, or the folder in Finder.
+**PDFs and other files (macOS).** A click on a link to a PDF opens its pages in the same place, and each link
+remembers the page you left it at: two links to one PDF can stay at page 1 and page 8. Write `#page=3fx` in the comment
+and that link always opens at page 3, so a few of them make an index. Word, Excel, Pages, Keynote, video and audio open
+in a Quick Look window. Cmd+click opens the file in its own app; a picture or a folder is shown in Finder.
+
+The small 🔗 after a name copies the link. Paste it into another sentence or another file. While the PDF is open, the
+copy starts at the page you see.
 
 **Drag it in from Finder.** Turn on **Drop on Me** in Me Dock:
 
