@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1576 (2026-12-24)
+- Cmd+click on a link to a picture, a PDF, a folder or a table no longer opens the thing beside your text as well. It only goes to where it is kept.
+- Cmd+click on a PDF, Word, Excel, video or audio link shows the file in Finder, like pictures, instead of opening it in its app. You see what lies next to it and decide yourself whether to open it.
+
 ### v5.1.1575 (2026-12-24)
 - Links that open beside your text have a small 🔗 after their name: it copies the link, so you can paste the same one somewhere else. Pasted into a file in another folder, its path is adjusted so it still finds the file. While the PDF or folder is open, the copy starts at the page you see.
 - A PDF link remembers the page you saw last again. The page is kept in the comment under each link, so two links to the same PDF can stay at different pages. `#page=3fx` fixes the page: that link always opens at page 3. A page written in the sentence itself, `[name](file.pdf#page=12)`, is never changed.
