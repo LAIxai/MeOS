@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1587 (2026-12-24)
+- The side table: opened in the middle, both arrows are gray, because you have not moved yet. Your first press now always turns its arrow yellow, even when it brings you to the first or the last picture. Before, it could jump from gray to red.
+
 ### v5.1.1586 (2026-12-24)
 - The side table: at the first or the last page or picture, the arrow on that side is red, whether you opened it there or turned to it. To go on to the other end, press it twice: the first press is a safety stop. If you hold the key down, it stops at the end, and the next press goes on.
 
