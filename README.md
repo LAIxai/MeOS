@@ -127,7 +127,7 @@ too; press it again to close), and the table opens over Me Dock and stays there
 while you write anywhere else in the file. Or paste that 🔗 link into a sentence: click the mark in front of its name to show the table, click it again to put it away. The caret does not move, the header row stays in view, and when you change the table in your text,
 the one beside it changes too. Cmd+click on the link jumps to the table instead.
 In a long table, click a cell to mark your place. The link remembers it (**R5C3**: row 5, column 3) and opens there next
-time; the yellow **fl** next to it fixes the link at that cell (a red **fx**).
+time, beside your text or in the table itself, whichever you used last; the yellow **fl** next to it fixes the link at that cell (a red **fx**).
 To go back to the original table, click the little wooden side table at the left end of the bar. Click it again
 and you are at the link you came from.
 

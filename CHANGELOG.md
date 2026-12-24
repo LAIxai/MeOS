@@ -4,6 +4,11 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1590 (2026-12-24)
+- One place for both ways of reading a table. Cmd+click on a table link now lands on the cell in its `R5C3`, and when you leave the table the link keeps the last cell you were in. So what you see beside your text and where you land in the table are the same cell. A fixed link (red) always lands on its own cell and is never rewritten.
+- The little wooden side table takes you to the cell you were looking at, not to the last cell you edited.
+- In WYSIWYW mode you land inside the cell, ready to type, and the table keeps its shape. It used to open as raw text. The same holds when you press a table link while a cell is open.
+
 ### v5.1.1589 (2026-12-24)
 - A link to a table remembers your place too. Click a cell in the table beside your text to mark it, or just scroll; when you close the table, the link keeps the row and the column, `R5C3`, and opens there next time with the cell framed. Each link has its own place, and the place stands after its name.
 - The **fl** / **fx** button works for tables as it does for PDFs and folders: `#R5C3fl` floats, `#R5C3` is fixed. Links you already have keep working, and renaming the table keeps the place.
