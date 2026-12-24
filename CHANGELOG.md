@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1588 (2026-12-24)
+- A fixed link to a folder now keeps just the number, `pics#n=3`, the third newest picture, as a PDF keeps its page. The file name is no longer written. Links fixed by name in 5.1.1580 to 5.1.1587 (`pics#pic=a.png`) are still read.
+
 ### v5.1.1587 (2026-12-24)
 - The side table: opened in the middle, both arrows are gray, because you have not moved yet. Your first press now always turns its arrow yellow, even when it brings you to the first or the last picture. Before, it could jump from gray to red.
 
