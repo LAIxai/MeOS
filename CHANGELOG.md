@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1603 (2026-12-25)
+- **Side Table: the right-click menu has only Copy.** Cut and Paste did nothing there. With nothing selected, no menu opens. The name field keeps all three.
+
 ### v5.1.1602 (2026-12-25)
 - README: the part on stop lines now says what Cmd+↓/↑ does at a membrane. It halts in front of one made with Create and then goes in; it jumps over a ♥ or letter membrane. No change in how MeOS works.
 
