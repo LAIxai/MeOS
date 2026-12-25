@@ -289,7 +289,8 @@ white: Me Dock's tips too).
 **Organ bands — the cerebral cortex and the hippocampus.** A file with diary bands gets two more bands, once: the
 cerebral cortex (`≈≈≈`) right after the diary, and the hippocampus (`〜〜〜`) near the end of the file. TOP lands on the
 cortex. EOF lands in the hippocampus, at the last place you were there — recent things are the easiest to recall. The
-⏰ database lives at the top of the hippocampus.
+⏰ database lives at the top of the hippocampus. These are the left ones. If you want more room, make a right cortex or a right
+hippocampus from the menu at the right end of a stop line; each gets its own button on Anywhere Toolbar.
 Each band opens and closes with ▼▲ at its left end, like any membrane: ▼ opens it at the top, ▲ opens it and takes
 you to its closing line. Once it is open, the ▼ at the top or the ▲ on the closing band folds it again. Opt+↑/↓ jumps over a band from outside. On Anywhere Toolbar, 🧠 and the seahorse take you back to where you last were in the cortex and the
 hippocampus, and while you are inside one of them the Me Dock date button shows its mark instead of the day.
@@ -432,7 +433,7 @@ Today's diary gets a 🚦 too, meaning only "the last place you were": warp away
 **🚦 Every place has a top, a bottom and a middle.** Wherever you are, a 🚦 marks the last place you were, and the
 label beside it says which place it belongs to:
 
-- **Ⓣ** today's diary;
+- **D1** the whole diary, **Ⓣ** today's diary;
 - **P1–P6** a letter membrane (in its colour);
 - **CL / CR** the left / right cerebral cortex, **HL / HR** the left / right hippocampus;
 - **C** any other membrane — *Current Me*, white on blue. There is one C per file, and it follows you into the membrane
@@ -443,6 +444,11 @@ same three points with one button: **in the middle it takes you to the top, at t
 bottom back to the 🚦**. Where there is no middle yet, it just goes top ⇄ bottom. You land in the middle of the screen,
 and the top or bottom gets its own label only while you stand there, so only one of the three is ever shown. Current
 Me in Me Dock goes the same round.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/hero/v5.1-three-regions.png" alt="One file, three regions - the diary, the cerebral cortex (left and right) and the hippocampus (left and right), folded as bands in one file, with the stop line menu that makes them; the brain and seahorse buttons on Anywhere Toolbar warp to the last place you were; the D1 and T labels beside the traffic light go round the middle, the top and the bottom of the whole diary or of today's diary" width="80%"><br>
+  <sub><b>NEW in v5.1 — one file, three regions.</b> Diary, cerebral cortex, hippocampus. <b>D1</b> goes round the whole diary, <b>Ⓣ</b> round today: middle → top → bottom → back to the 🚦.</sub>
+</p>
 
 The 🚦 keeps up with you without being told. Warp away — with Ⓣ, a letter, 🧠 or the seahorse, a link — and the 🚦 of
 the place you left moves to where you were, so its label brings you straight back. A top or bottom you only landed on

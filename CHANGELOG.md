@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1604 (2026-12-25)
+- README: a new picture, "one file, three regions", and a note on the right cortex and hippocampus. No change in how MeOS works.
+
 ### v5.1.1603 (2026-12-25)
 - **Side Table: the right-click menu has only Copy.** Cut and Paste did nothing there. With nothing selected, no menu opens. The name field keeps all three.
 
