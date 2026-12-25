@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1606 (2026-12-26)
+- The version for the stores. The first time you switch to 🩻, the writing-mode button goes round all three modes for 24 hours, so you can get to know them.
+
 ### v5.1.1605 (2026-12-26)
 - 🐛 Tables: the line under a row could be missing when the row's text was almost exactly as wide as the wrap width. MeOS counted the row as two lines tall, because it took a full-width character to be a little wider than it is. It now measures the real width in your editor font.
 - 🐛 Tables: when a row takes two lines only because its source is long (a formula, ~~strikethrough~~), the vertical lines now run through the empty second line.

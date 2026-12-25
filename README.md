@@ -29,7 +29,7 @@ Markdown Warpup: Cell Merge &amp; Wrap, Sticky Notes Anywhere, ⏰Database</p>
        その前= 4K記念(2026.11.05・実数4406→4.4K)。
        実数や最新版と合わなくても、俊克が言うまで更新しないこと(v4.0.108で一度間違えて release を v4.0 にしてしまった)。
        前の記念碑= 1014 / v2.0(2026.07.20 Open VSX v2.0.63公開)。 -->
-  <a href="https://open-vsx.org/extension/lai/lai-membrane"><img src="https://img.shields.io/badge/downloads-4.7K-4caf50" alt="Downloads on Open VSX (4.7K at the v5.1 release)"></a>
+  <a href="https://open-vsx.org/extension/lai/lai-membrane"><img src="https://img.shields.io/badge/downloads-5K-4caf50" alt="Downloads on Open VSX (5K at the v5.1.1606 release)"></a>
   <a href="https://github.com/LAIxai/MeOS/releases/latest"><img src="https://img.shields.io/badge/release-v5.1-2196f3" alt="Latest Release (v5.1)"></a>
   <a href="https://socket.dev/openvsx/package/lai.lai-membrane"><img src="https://img.shields.io/badge/socket.dev-98%C2%B7100%C2%B7100%C2%B7100%C2%B7100-7c3aed" alt="Socket scores at v5.1.853: Supply Chain 98, Vulnerability 100, Quality 100, Maintenance 100, License 100"></a>
 </p>
