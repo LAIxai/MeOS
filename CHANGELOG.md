@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1598 (2026-12-25)
+- **The Quick Look window is now MeOS's own (macOS).** The title is just the file name; the word "[DEBUG]" is gone. A PDF opens at the page you were looking at beside your text, and you can select its text and copy it with Cmd+C. The title shows the page number. Space, Esc or Cmd+W closes the window, and a button in the title bar opens the file in its usual app.
+
 ### v5.1.1597 (2026-12-25)
 - **PDFs open beside your text on Windows and Linux too.** MeOS now comes with PDF.js, the PDF library of Firefox. Until now this worked only on macOS. Not tested on a Windows or Linux machine yet; please tell us how it goes.
 - **On macOS you can choose who draws the page.** The **Kit** button above a PDF page switches to **JS** (PDF.js) and back to PDFKit, the library Preview uses. The page and the zoom stay as they are, so you see at once what differs. MeOS remembers your choice.
