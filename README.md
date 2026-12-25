@@ -367,9 +367,10 @@ Morse code, give eight lines in all:
 | `〜〜〜` | wavy | `≈≈≈` | double wavy |
 
 Hold ↓ or ↑ and the cursor pauses on the line before it. Let go, and it stays there; keep holding for a
-second, and it jumps on as Cmd+↓/↑ does and stops there. **Cmd+↓/↑** jumps from stop line to stop line, so one long file reads like a stack of short notes. Seen
-from outside, a membrane edged with stop lines is a single stop: Cmd+↓/↑ halts in front of it, and the next press
-jumps over the whole membrane. Step inside, and its own lines take over.
+second, and it jumps on as Cmd+↓/↑ does and stops there. **Cmd+↓/↑** jumps from stop line to stop line, so one long file reads like a stack of short notes.
+In front of a membrane made with **Create**, Cmd+↓/↑ halts once, and the next press takes you in, where its own lines take over. To go
+past membranes, use Opt+↓/↑, which stops only at double lines (`===`). A membrane made with ♥ or a Me Dock letter is a single
+stop: the next press jumps over it.
 **Change the style with the ↻.** The white ↻ in a circle of the line's colour moves on one style per click, and the
 arrow turns 45° with each style. Press a digit within a second of the click to pick a style directly (1 solid … 8 double wavy).
 
@@ -390,7 +391,7 @@ FC line, one more ↓ takes you into the text, and Cmd+↑ from below lands at t
 **Switch a line off, without deleting it.** Click the 🛑 at the left end: the line shrinks to a short grey stub, as wide as the three buttons at its left end, and while its buttons
 show, a blue **OFF** sign stands at its left end — in the text it is `<!-- Mew!UFC --- 🚫 -->`, and nothing stops there
 any more. The stub tells you a line is there, and that Cmd+↓/↑ will pass it: faint means "a quiet stop", grey means "no stop here". Click OFF to turn it
-back on, as a dark line. Leave a membrane's edge off on one side and it becomes a one-way door: Cmd+↓ walks in, Cmd+↑ jumps over.
+back on, as a dark line. Leave the edge of a ♥ or letter membrane off on one side and it becomes a one-way door: Cmd+↓ walks in, Cmd+↑ jumps over.
 
 **The right 🛑 is a signal for the lines ahead.** The left sign tells you about this line; the right one tells you about
 the next stop lines below it, however far away they are — up to the end of the membrane it sits in (on a closing edge,
@@ -408,8 +409,8 @@ stays as you typed it. In Japanese input, `~` three times gives `〜〜〜` (`�
 and holding Opt over 🛑 turns solid into double and wavy into double wavy. With the cursor on a stop line,
 🛑 turns into 🚫 and takes it off.
 
-A new membrane gets a faint line under its opening edge and a dark one above its closing edge; a line you type by hand
-is dark. On a membrane boundary the line turns green under the opening membrane and blue above the closing one. Two dashes
+A membrane made with **Create** gets its lines by itself: solid ones (`---`) outside, two-dot ones (`-..-`) just inside. A line you
+type by hand is dark. On a membrane boundary the line turns green under the opening membrane and blue above the closing one. Two dashes
 are not enough, and inside a code block it stays text. It is a UFC line (one that never folds), so it does not break
 a list of clocks — the badge line and the chains reach across it.
 
