@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1601 (2026-12-25)
+- README: the examples of MeOS links are shown on the store page as they are written. The build used to turn them into long web addresses. No change in how MeOS works.
+
 ### v5.1.1600 (2026-12-25)
 - **PDF pages beside your text are drawn by PDF.js on every system**, so everyone sees the same page and can select its text. The Kit / JS button of 5.1.1597 is gone. On macOS, the eye button shows the page as PDFKit draws it, in its own window.
 - On macOS, a PDF that PDF.js cannot read, or one over 200 MB, is still drawn by PDFKit.

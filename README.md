@@ -1295,4 +1295,4 @@ why it does it that way.
 
 ## Changelog
 
-Full version history: see **[CHANGELOG.md](./CHANGELOG.md)**.
+Full version history: see **[CHANGELOG.md](https://github.com/LAIxai/MeOS/blob/main/CHANGELOG.md)**.
