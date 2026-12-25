@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1599 (2026-12-25)
+- **Select and copy text from a PDF in the Side Table.** When the page is drawn by JS (PDF.js: always on Windows and Linux, and with the JS button on macOS), drag over the text and copy it.
+- On such a page the pointer is no longer always a magnifier. It becomes one after you press + or −, and goes away at 100% or with ⊙. While it is a magnifier, a click zooms and a drag selects. Pictures, scanned pages and pages drawn by Kit work as before: click to zoom.
+
 ### v5.1.1598 (2026-12-25)
 - **The Quick Look window is now MeOS's own (macOS).** The title is just the file name; the word "[DEBUG]" is gone. A PDF opens at the page you were looking at beside your text, and you can select its text and copy it with Cmd+C. The title shows the page number. Space, Esc or Cmd+W closes the window, and a button in the title bar opens the file in its usual app.
 
