@@ -1292,6 +1292,9 @@ And this is a fact: **one AI wrote this membrane-structured code, and another AI
 MeOS is being built in the open, one idea at a time. Each of these is a short piece on one thing it does and
 why it does it that way.
 
+- 🧬 [Markdownのテーブルで「セル折返し↩️」もあきらめない — GFMテーブルに完全準拠](https://zenn.dev/laixai/articles/94e8dd91bb677b) — v5.1
+- 🧬 [One-stopボタン、メニューバー常駐⏰、🌅SYS起動⏰、キーボードで7ヶ所へワープ、今日の日記を自動生成](https://zenn.dev/laixai/articles/62c81f93dcda2f)
+- 🧬 [⏰タイマーが鳴ったら、その膜に飛んで行くってよ!!](https://zenn.dev/laixai/articles/1a889a202ef762)
 - 🧬 [Markdown救済計画 — 命令はコメントに書く（Mew!FC編）](https://zenn.dev/laixai/articles/984be096ecd321) — v4.0の記法そのもの
 - 🧬 [Markdownの表計算 — GFM完全準拠](https://zenn.dev/laixai/articles/36c6cc3746140e)
 - 🧬 [Markdownのテーブルで「セル結合」はあきらめない](https://zenn.dev/laixai/articles/35886fef09ed26)

@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1607 (2026-12-26)
+- README: three more articles in the list.
+
 ### v5.1.1606 (2026-12-26)
 - The version for the stores. The first time you switch to 🩻, the writing-mode button goes round all three modes for 24 hours, so you can get to know them.
 
