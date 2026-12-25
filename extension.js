@@ -9297,7 +9297,7 @@ function meosTblBtnAt(doc, i) { try { if (i < 0 || i >= doc.lineCount || doc.lin
 let _meosCellEdit = null, _meosTcwHold = null; const _meosSelPrev = new Map();
 function meosTcwHeld(uri, blk) { const h = _meosTcwHold, c = _meosCellEdit || _meosCellIn; if (c && c.uri === uri && c.line >= blk.start && c.line <= blk.end) return true; return !!(h && h.uri === uri && Date.now() < h.until && h.line >= blk.start && h.line <= blk.end); }
 function meosTcwSegStarts(text, W) {   // meosTcwRowsOf と同じ折り返しで、各段の頭の字の位置
-  const fw = (typeof _meosTableCjkW === 'number' && _meosTableCjkW > 1) ? _meosTableCjkW : 1.67;
+  const fw = meosWrapCjkW();
   const p = String(text || ''), v = p.length, out = [0]; if (v <= 1) return out;
   const wOf = (c) => c === 9 ? 4 : ((meosTcwMonacoFull(c) || c < 32) ? fw : 1);
   let last = 0, brk = 0, brkX = 0, lim = W, x, i0 = 1, pc = p.charCodeAt(0), pk;
@@ -41059,6 +41059,11 @@ NIN.focus();}});if(NST)NST.addEventListener('click',function(){if(NIN)vscode.pos
 });if(NIN)NIN.addEventListener('keydown',function(ev){if(ev.isComposing||ev.keyCode===229)return;if(ev.key==='Enter'){ev.preventDefault();commitName();}else if(ev.key==='Escape'){NIN.value=name;ev.stopPropagation();V.focus({preventScroll:true});}});window.__imgViewerName=function(v){name=v;if(NIN)NIN.value=v;};window.__imgViewerStamp=function(v){if(NIN&&typeof v==='string')NIN.value=v;};if(STAGE)STAGE.addEventListener('wheel',function(ev){if(!ev.ctrlKey&&!ev.metaKey)return;
 ev.preventDefault();zoomAt(ev.clientX,ev.clientY,ev.deltaY<0?1.12:0.9);},{passive:false});})();
 // {* ▲mCN=dock_js_message *}
+/* ★v5.1.1605: 全角の本当の幅(半角=1)を、エディターと同じ字・Monaco と同じ測り方(256字)で測って送る= 表の行が何段に折れるかを正しく数えるため */
+(function(){var t=0;function ms(){var cs=getComputedStyle(document.documentElement),g=function(k){return cs.getPropertyValue('--vscode-editor-font-'+k).trim();},ff=g('family'),fz=parseFloat(g('size'));if(!ff||!(fz>0))return;
+var b=document.createElement('div');b.style.cssText='position:absolute;left:0;top:-50000px;width:50000px;visibility:hidden;white-space:nowrap;letter-spacing:0';b.style.fontFamily=ff;b.style.fontSize=fz+'px';b.style.fontWeight=g('weight')||'normal';document.body.appendChild(b);
+var m=function(c){var s=document.createElement('span');s.textContent=c.repeat(256);b.appendChild(s);b.appendChild(document.createElement('br'));return s.offsetWidth;};var n=m('n'),f=m('ｍ');b.remove();if(n>0&&f>0)vscode.postMessage({type:'wrapCjk',r:Math.round(f/n*10000)/10000});}
+function go(){clearTimeout(t);t=setTimeout(ms,600);}go();try{new MutationObserver(go).observe(document.documentElement,{attributes:true,attributeFilter:['style']});}catch(_){}})();
 // {* ▼mCN=dock_js_hdrwrap // v4.2.504 ヘッダーの折り返しを見張る *}
 (function(){const hd=document.querySelector('header.title');const tl=document.querySelector('.title-left');const ac=document.querySelector('.title-actions');if(!hd||!tl||!ac)return;
 function chk(){const w=ac.offsetTop>tl.offsetTop+6;hd.classList.toggle('hdr-wrap',w);}
@@ -43192,6 +43197,7 @@ function toggleMeDock(editorOverride) {
     if (message && message.type === 'imageMembraneClosed') { await meosIvKeep(); if (_meosIvSrc) _meosIvSrc.done = true; const e0 = _meosIvSrc && _meosIvSrc.ed; if (e0 && !e0.document.isClosed) { try { await vscode.window.showTextDocument(e0.document, { viewColumn: e0.viewColumn, preserveFocus: false }); } catch (_) { } } return; }   // v5.1.1528: 絵を閉じた= 書いていた所へ戻る
     if (message && message.type === 'imageOrigin') { await meosIvOrigin(); return; }   // v5.1.1567
     if (message && message.type === 'imageOpenApp') { const q = _meosIvSrc, f = q && q.key === message.key && q.files && q.files[message.idx | 0]; if (!f) return; if (MEOS_MAC && !message.app) { meosQlShow([f], (q.pages || [])[message.idx | 0]); return; }   /* v5.1.1545(俊克 12.23 改良3「ここでクイックルックが表示するはずだよね? ただの画像だからね」): ↗= Quick Look・Cmd+クリック= アプリ */ meosDbg('[fileZone] アプリで開く'); if (!meosRealHost()) return; try { await vscode.env.openExternal(vscode.Uri.file(f)); } catch (_) { vscode.window.showInformationMessage('MeOS: it could not be opened — ' + f); } return; }   // v5.1.1543
+    if (message && message.type === 'wrapCjk') { meosWrapCjkSet(message.r); return; }   // v5.1.1605
     if (message && message.type === 'pdfJs') { if (_meosPjWait && _meosPjWait.id === message.id) _meosPjWait.fin(message.r); return; }   // v5.1.1597
     if (message && message.type === 'imageText') { await meosIvText(message); return; }   // v5.1.1599
     if (message && message.type === 'imageNeed') { await meosIvSend(message); return; }   // v5.1.1532
@@ -44924,8 +44930,17 @@ function meosTcwBrkClass(cp) {
   if (!_meosTcwBrkMap) { _meosTcwBrkMap = new Map(); for (const c of MEOS_TCW_BRK_BEFORE) _meosTcwBrkMap.set(c.charCodeAt(0), 1); for (const c of MEOS_TCW_BRK_AFTER) _meosTcwBrkMap.set(c.charCodeAt(0), 2); }
   return _meosTcwBrkMap.get(cp) || 0;
 }
+// ★v5.1.1605(俊克 12.26 am00:06 バグ1「横に3つ結合の下に横線が出てない」): 真因= Monaco が1段に収めた行を「2段」と数え、罫線を1段下(次の行の線と同じ所)に引いた。
+//   全角の幅を 1.67 と置いていたが、本当の比は 1.661(Menlo の実測)= 全角12字で0.1桁ずれ、50桁ちょうどの境目(116行= 50.04 と計算・本当は 49.93)で段が1つ増える。
+//   → Monaco の折り返しの写し(段の数・段の頭)だけは、Me Dock が Monaco と同じ測り方(n と ｍ を256字)で測った本当の比を使う。桁揃えの物差し(tableCjkWidth)は今まで通り
+let _meosWrapCjk = 0;
+function meosWrapCjkW() { if (_meosWrapCjk > 1) return _meosWrapCjk; return (typeof _meosTableCjkW === 'number' && _meosTableCjkW > 1) ? _meosTableCjkW : 1.67; }
+function meosWrapCjkInit() { try { const f = String(vscode.workspace.getConfiguration('editor').get('fontFamily', '') || ''), k = extensionContext.globalState.get('meosWrapCjk'); _meosWrapCjk = (k && k.f === f && k.r >= 1.2 && k.r <= 2.3) ? k.r : (/^\s*['"]?Menlo\b/.test(f) ? 1.661 : 0); } catch (_) { } }
+function meosWrapCjkSet(r) { r = Number(r); if (!(r >= 1.2 && r <= 2.3) || Math.abs(r - _meosWrapCjk) < 0.0002) return; meosDbg('[wrapCjk] 全角の本当の比 ' + _meosWrapCjk + ' → ' + r); _meosWrapCjk = r; _meosTcwNeedCache.clear();
+  try { extensionContext.globalState.update('meosWrapCjk', { r, f: String(vscode.workspace.getConfiguration('editor').get('fontFamily', '') || '') }); } catch (_) { }
+  for (const e of vscode.window.visibleTextEditors) { try { if (isMarkdownDocument(e.document)) { refresh(e); meosApplyTableCellWrapDecorations(e); } } catch (_) { } } }
 function meosTcwRowsOf(text, W) {
-  const fw = (typeof _meosTableCjkW === 'number' && _meosTableCjkW > 1) ? _meosTableCjkW : 1.67;
+  const fw = meosWrapCjkW();
   const p = String(text || ''), v = p.length; if (v <= 1) return 1;
   const wOf = (c) => c === 9 ? 4 : ((meosTcwMonacoFull(c) || c < 32) ? fw : 1);
   let rows = 1, last = 0, brk = 0, brkX = 0, lim = W, x, i0 = 1, pc = p.charCodeAt(0), pk;
@@ -45253,6 +45268,9 @@ function meosApplyTableCellWrapDecorations(editor) {
           const headBand = (i === L.sep - 1) && !headOnSep, shift = headBand ? (Ri + 1 - L.rows[i].h) / 2 : 0;
           if (L.rows[i].sep) rule(ln2, Ri, 3, 'var(--vscode-foreground)'); else if (!headOnSep && !headBand) rule(ln2, Ri, 2, 'var(--vscode-panel-border)', L.rows[i].gaps);
           if (headBand && L.rows[i].pc && L.rows[i].pc[0]) for (let k = 0; k <= Ri; k++) L.rows[i].pc[0].filter(pz => pz.st === 'p').forEach(pz => pieces.push({ range: new vscode.Range(ln2, 0, ln2, 0), renderOptions: { before: { contentText: pz.t,
+            textDecoration: 'none; position: absolute; left: ' + (Math.round(pz.x * 1000) / 1000) + 'ch; top: ' + (Math.round(k * lhEm * 1000) / 1000) + 'em; white-space: pre; z-index: 3; pointer-events: none; color: ' + fg + ' !important; -webkit-text-fill-color: ' + fg + ' !important;' } } }));
+          // ★v5.1.1605: 字は1段で足りても、ソースが長くて行が2段取る時(式や ~~ の在る行)= 余った段にも縦線を引く(134行目の2段目で縦線が途切れていた)
+          if (!L.rows[i].sep && !headBand && !(ci && L.pop) && L.rows[i].pc && L.rows[i].pc[0]) for (let k = L.rows[i].h; k < Ri; k++) L.rows[i].pc[0].filter(pz => pz.st === 'p').forEach(pz => pieces.push({ range: new vscode.Range(ln2, 0, ln2, 0), renderOptions: { before: { contentText: pz.t,
             textDecoration: 'none; position: absolute; left: ' + (Math.round(pz.x * 1000) / 1000) + 'ch; top: ' + (Math.round(k * lhEm * 1000) / 1000) + 'em; white-space: pre; z-index: 3; pointer-events: none; color: ' + fg + ' !important; -webkit-text-fill-color: ' + fg + ' !important;' } } }));
           if (L.rows[i].sep) { logs.push((ln2 + 1) + ':sep'); continue; }   // 区切りの行の --- は描かない(太い線だけ)
           // ★v5.1.208: 段ごとに駒(縦線・飾りの塊)を桁の位置(ch)に置く。太字=太く/斜体=傾け/インラインコード=クリームの板(家の板と同じ #f3e6c4・濃い茶の字)/リンク=リンクの色＋下線
@@ -53007,6 +53025,7 @@ function activate(context) {
   context.subscriptions.push(vscode.commands.registerCommand('laiMembrane.tableDelRow', () => meosTableDelRow(vscode.window.activeTextEditor || getMeDockTargetEditor())));
   context.subscriptions.push(vscode.commands.registerCommand('laiMembrane.tableDupCol', () => meosTableColOp(vscode.window.activeTextEditor || getMeDockTargetEditor(), 'dup')));
   context.subscriptions.push(vscode.commands.registerCommand('laiMembrane.tableDelCol', () => meosTableColOp(vscode.window.activeTextEditor || getMeDockTargetEditor(), 'del')));
+  meosWrapCjkInit();   // v5.1.1605
   try { meosReadTableCjkWidth(); } catch (_) {} // v0.9.999164: テーブルの全角幅係数を設定から読む
   context.subscriptions.push(vscode.workspace.onDidChangeConfiguration(e => { try { meosDbgReset(); } catch (_) { } if (e.affectsConfiguration('laiMembrane.tableCjkWidth')) { try { meosReadTableCjkWidth(); refresh(vscode.window.activeTextEditor); } catch (_) {} }
     // ★★v4.2.294(俊克 バグ1「同じ折り返し110であっても、何回かやっていると、表示that異なる」の真因):
