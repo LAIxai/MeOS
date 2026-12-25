@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1596 (2026-12-25)
+- README: a picture of the Side Table, from dragging a folder in to seeing its pictures beside your text. No change in how MeOS works.
+
 ### v5.1.1595 (2026-12-25)
 - **Click a wide table while the wrap width is off, and MeOS switches it on.** A table wider than 50 columns cannot be drawn without a fixed width. The width is the one you last used, 50 at first. A message says what happened and how to go back: open the wrap-width button in Me Dock and turn the switch off.
 - If you turn the switch off yourself, a click on a table leaves it off. The table button still switches it on, because it has to.

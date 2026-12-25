@@ -71,7 +71,10 @@ file, too, carries two layers in one — the text you read, and the comments tha
 
 *Work on a table where it stands. Keep a table, a picture or a PDF beside you while you write.*
 
-<!-- 絵1: 文章の横に写真か表が出ている所 -->
+<p align="center">
+  <img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/hero/v5.1-side-table.png" alt="Side Table - hold Shift and drag a folder from Finder into your text, choose where it goes, and the folder moves there and leaves a link; click the link and its pictures open beside your text, one after another; tables and PDFs open there too, and a file can be renamed on the spot" width="80%"><br>
+  <sub><b>NEW in v5.1 — Side Table.</b> Shift+drag a folder into your text: it moves where you choose and leaves a link. Click the link, and its pictures open beside your text.</sub>
+</p>
 
 **Click a cell and type.** In 👁️✏️ WYSIWYW a table keeps its shape while you edit it. The cell you click gets a blue
 frame, and the rest of the table stays drawn, merged cells and all. Text too long for the cell opens in a box over its
@@ -175,8 +178,6 @@ copy starts at the page you see.
 
 With mGATE running, a gripping hand shows that you are about to move something. Nothing is overwritten, and the message
 after a move has a **Put it back** button. So a day's screenshots leave the Desktop, and your diary knows where they went.
-
-<!-- 絵2: Shift+ドラッグの握り手と Move Here のパネル -->
 
 **Before you post it on GitHub.** `[summer](👻)` is for reading in MeOS. Put the caret on the first or last line of the
 membrane it is in and press 👻 in Me Dock: every hidden link inside becomes an ordinary Markdown link. Press it again to put
