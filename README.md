@@ -156,14 +156,18 @@ name to see the full path. Change the name there and press **Set**:
 the file on disk is renamed, and the links to it follow. We have not found another note app that opens a whole folder
 beside the sentence from one ordinary click.
 
-**PDFs and other files (macOS).** A click on a link to a PDF opens its pages in the same place, and each link
+**PDFs.** A click on a link to a PDF opens its pages in the same place, and each link
 remembers the page you left it at: two links to one PDF can stay at page 1 and page 8. The yellow **fl** next to the
 page number says that the page floats with you (`#page=8fl` in the comment). Press it and it becomes a red **fx**: the link
 always opens there, written `#page=3` as on the Web. A few of them make an index.
 The page stands after the name (**P3**, and **N3** for the third picture of a folder; yellow floats, red is fixed), so
 you know what will open before you click.
 
-Word, Excel, Pages, Keynote, video and audio open in a Quick Look window. Cmd+click on any of these links takes you to
+Pages are drawn by [PDF.js](https://mozilla.github.io/pdf.js/), the PDF library of Firefox, which comes with MeOS. On
+macOS they are first drawn by PDFKit, the one Preview uses, and a small **Kit** / **JS** button above the page switches
+between the two. If a page looks odd in one, look at it in the other.
+
+**Other files (macOS).** Word, Excel, Pages, Keynote, video and audio open in a Quick Look window. Cmd+click on any of these links takes you to
 where the file is kept, in Finder.
 
 The small 🔗 after a name copies the link. Paste it into another sentence or another file. While the PDF is open, the
@@ -1121,6 +1125,9 @@ permission, attribution, or fee**. Derivative notations are welcome.
 This VSCodium extension's source code is released under the **MIT
 License**. See `LICENSE` in the repository root. The extension is
 freely available for use, study, modification, and redistribution.
+
+PDF.js (`media/pdfjs`) is included unmodified under the **Apache License 2.0**; the fonts and
+decoders that come with it keep their own licenses, in the same folder.
 
 ### Trademark — Common-Law ™ (Unregistered)
 

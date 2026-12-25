@@ -4,6 +4,11 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1597 (2026-12-25)
+- **PDFs open beside your text on Windows and Linux too.** MeOS now comes with PDF.js, the PDF library of Firefox. Until now this worked only on macOS. Not tested on a Windows or Linux machine yet; please tell us how it goes.
+- **On macOS you can choose who draws the page.** The **Kit** button above a PDF page switches to **JS** (PDF.js) and back to PDFKit, the library Preview uses. The page and the zoom stay as they are, so you see at once what differs. MeOS remembers your choice.
+- PDF.js is loaded only when it is needed. Me Dock may now read MeOS's own files, which PDF.js needs; it still cannot reach any website.
+
 ### v5.1.1596 (2026-12-25)
 - README: a picture of the Side Table, from dragging a folder in to seeing its pictures beside your text. No change in how MeOS works.
 
