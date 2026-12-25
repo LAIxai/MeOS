@@ -4,6 +4,11 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1600 (2026-12-25)
+- **PDF pages beside your text are drawn by PDF.js on every system**, so everyone sees the same page and can select its text. The Kit / JS button of 5.1.1597 is gone. On macOS, the eye button shows the page as PDFKit draws it, in its own window.
+- On macOS, a PDF that PDF.js cannot read, or one over 200 MB, is still drawn by PDFKit.
+- Fixed: selecting text in a PDF page (5.1.1599) would not have worked on Windows and Linux.
+
 ### v5.1.1599 (2026-12-25)
 - **Select and copy text from a PDF in the Side Table.** When the page is drawn by JS (PDF.js: always on Windows and Linux, and with the JS button on macOS), drag over the text and copy it.
 - On such a page the pointer is no longer always a magnifier. It becomes one after you press + or −, and goes away at 100% or with ⊙. While it is a magnifier, a click zooms and a drag selects. Pictures, scanned pages and pages drawn by Kit work as before: click to zoom.

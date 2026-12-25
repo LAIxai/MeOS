@@ -163,14 +163,13 @@ always opens there, written `#page=3` as on the Web. A few of them make an index
 The page stands after the name (**P3**, and **N3** for the third picture of a folder; yellow floats, red is fixed), so
 you know what will open before you click.
 
-Pages are drawn by [PDF.js](https://mozilla.github.io/pdf.js/), the PDF library of Firefox, which comes with MeOS. On
-macOS they are first drawn by PDFKit, the one Preview uses, and a small **Kit** / **JS** button above the page switches
-between the two. If a page looks odd in one, look at it in the other.
-
-On a page drawn by **JS** you can select the text with the mouse and copy it, right beside your notes. Press **＋** or
+Pages are drawn by [PDF.js](https://mozilla.github.io/pdf.js/), the PDF library of Firefox, which comes with MeOS,
+so a page looks the same on macOS, Windows and Linux. You can select the text with the mouse and copy it, right beside
+your notes. Press **＋** or
 **－** and the pointer becomes a magnifier: click to go closer, drag to select. **⊙** goes back to the full width. A scanned
-page has no text to select, so there the magnifier is always on. The eye button opens the same page in a bigger
-window, where you can select and copy the text (macOS). Space or Esc closes it.
+page has no text to select, so there the magnifier is always on. On macOS the eye button opens the same page in a bigger
+window, drawn by PDFKit, the library Preview uses. If a page looks odd beside your text, look at it there. Space or Esc
+closes it.
 
 **Other files (macOS).** Word, Excel, Pages, Keynote, video and audio open in a Quick Look window. Cmd+click on any of these links takes you to
 where the file is kept, in Finder.
