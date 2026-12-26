@@ -156,6 +156,8 @@ name to see the full path. Change the name there and press **Set**:
 the file on disk is renamed, and the links to it follow. We have not found another note app that opens a whole folder
 beside the sentence from one ordinary click.
 
+A link to **one picture** opens at that picture, and ← → walks through the others in the same folder.
+
 **PDFs.** A click on a link to a PDF opens its pages in the same place, and each link
 remembers the page you left it at: two links to one PDF can stay at page 1 and page 8. The yellow **fl** next to the
 page number says that the page floats with you (`#page=8fl` in the comment). Press it and it becomes a red **fx**: the link

@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1608 (2026-12-26)
+- **Side Table: a link to one picture now lets you page through its folder.** It opens at that picture, and ← / → go through the other pictures in the same folder, newest first, as with a folder link. The link itself is not changed: it always opens at its own picture.
+
 ### v5.1.1607 (2026-12-26)
 - README: three more articles in the list.
 
