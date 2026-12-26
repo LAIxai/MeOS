@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1621 (2026-12-26)
+- **The zoom of the side table goes round, like the pages.** At the largest size (800%) **＋** turns red, at the smallest (20%) **－** does; press once more and you are at the other end. A held key stops there first. Clicking a picture and the wheel do not go round.
+
 ### v5.1.1620 (2026-12-26)
 - The **fl** / **fx** button of the side table now reads **FL** / **FX**. What is written in your text stays the same (`#page=8fl`).
 - With only two pictures, the arrows are red in turn: each of the two is an end, so yellow no longer appears.
