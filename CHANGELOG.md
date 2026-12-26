@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1615 (2026-12-26)
+- **Rename a table from the side table.** The box at the top now shows the full name of the table you are looking at. Click it, change it, press Enter: the name in your text and the links to the table change with it, just like the name of a picture.
+- In the history list, the one you are looking at now has its whole row tinted.
+
 ### v5.1.1614 (2026-12-26)
 - **The side table button in Me Dock.** It is now just the little side table, without the ▾. Click it: the list hangs right under it, and the white arrow appears on the table.
 - **The list shows each table by its full name** (the name on its own line, such as `table_20261226s131249JST`). Rename a table there or in Edit Me, and the list and the open side table follow.
