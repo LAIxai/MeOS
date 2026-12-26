@@ -155,8 +155,8 @@ We spent the [summer](👻) by the sea.
 ```
 
 The path waits in the comment, which folds away. This one is a **folder**: one link shows every picture in it, newest
-first, and pictures you add later are included. ← → walks through them, a click zooms in, and the next time it opens
-where you stopped. Press the yellow **fl** to fix the link at that number (a red **fx**). Rest the pointer on the file
+first, and pictures you add later are included. ← → walks through them, ↑ ↓ or a click zooms, and the next time it opens
+where you stopped. Hold ↑ or ↓ and the zoom stops once at the full width. Press the yellow **fl** to fix the link at that number (a red **fx**). Rest the pointer on the file
 name to see the full path. Change the name there and press **Set**:
 the file on disk is renamed, and the links to it follow. We have not found another note app that opens a whole folder
 beside the sentence from one ordinary click.

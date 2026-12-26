@@ -4,6 +4,11 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1619 (2026-12-26)
+- **↑ and ↓ zoom the side table.** ← → change the picture, ↑ ↓ change its size. Hold a key and the zoom stops once at the full width; press again to go past it.
+- The eye button (Quick Look) now stays at the right of **Set**, next to ×.
+- Fixed: a folder or file whose name ends with a space did not open from its link after you dropped it into a note.
+
 ### v5.1.1618 (2026-12-26)
 - The zoom button of the side table is now small and round: about the height of the buttons beside it, so it takes less room in the row.
 
