@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1618 (2026-12-26)
+- The zoom button of the side table is now small and round: about the height of the buttons beside it, so it takes less room in the row.
+
 ### v5.1.1617 (2026-12-26)
 - **One zoom button in the side table.** **＋** on top, **－** below, and a wedge with **⊙** pointing into them from the right. The part that is true now is yellow: ＋ when enlarged, － when reduced, ⊙ at the full width.
 
