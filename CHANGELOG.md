@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1622 (2026-12-26)
+- **The side table zooms around the middle of what you see.** With **＋** **－** and ↑ ↓ the middle stays in the middle, and if you shrink a picture and enlarge it again you are back at the same spot. With a pinch or Cmd+wheel, the spot under the pointer stays put.
+
 ### v5.1.1621 (2026-12-26)
 - **The zoom of the side table goes round, like the pages.** At the largest size (800%) **＋** turns red, at the smallest (20%) **－** does; press once more and you are at the other end. A held key stops there first. Clicking a picture and the wheel do not go round.
 
