@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1624 (2026-12-26)
+- Fixed: a picture shorter than the side table slid down from the pointer with every press of ↑. The spot under the pointer now stays put there too.
+
 ### v5.1.1623 (2026-12-26)
 - **↑ and ↓ zoom around the pointer.** While the pointer is on the picture, the spot under it stays put, as with a pinch. Off the picture, and with the **＋** **－** buttons, the middle stays in the middle.
 
