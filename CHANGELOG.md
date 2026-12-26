@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1611 (2026-12-26)
+- **The writing-mode button is on the table's own line too.** It is the last button there, after the side table. Press it to switch between Raw and WYSIWYW without leaving the table; Opt+click for X-ray.
+
 ### v5.1.1610 (2026-12-26)
 - README: the three writing modes are shown with the pictures of their own buttons, fountain-pen nib and all, in place of the pencil emoji. No change in how MeOS works.
 
