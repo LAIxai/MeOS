@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1616 (2026-12-26)
+- **The history of the side table is kept.** The last 5 tables and pictures are still there after you update MeOS or restart VSCodium, each at the place and size you left it. Only where they are is saved, not what is in a table. Anything from an encrypted diary is not saved at all: it stays in the list only while the window is open.
+
 ### v5.1.1615 (2026-12-26)
 - **Rename a table from the side table.** The box at the top now shows the full name of the table you are looking at. Click it, change it, press Enter: the name in your text and the links to the table change with it, just like the name of a picture.
 - In the history list, the one you are looking at now has its whole row tinted.

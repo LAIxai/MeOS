@@ -142,7 +142,7 @@ cell (a red **fx**). To go back to the original table, click the little wooden s
 it again, and you are at the link you came from.
 
 It stays when you switch to another file, so you can read a table from one file while you write in another. The **▾** at the
-right end of its name lists the last 5 tables and pictures you had there. After you close it, the same list is on the little
+right end of its name lists the last 5 tables and pictures you had there. The list is kept when you restart. After you close it, the same list is on the little
 side table next to the file name in Me Dock. The box at the top shows the name of the table: click it, type a new
 name and press Enter, and the name in your text and the links to the table change with it.
 
