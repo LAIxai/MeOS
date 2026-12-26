@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1625 (2026-12-27)
+- **The smallest size appears where the pointer is.** Going round from the largest size to the smallest (and back) no longer throws the picture to the top: the spot under the pointer stays under it. **⊙** still puts the picture at the top.
+- **An enlarged picture moves up and down too**, not only sideways, even while it is shorter than the side table.
+
 ### v5.1.1624 (2026-12-26)
 - Fixed: a picture shorter than the side table slid down from the pointer with every press of ↑. The spot under the pointer now stays put there too.
 
