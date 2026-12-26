@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1610 (2026-12-26)
+- README: the three writing modes are shown with the pictures of their own buttons, fountain-pen nib and all, in place of the pencil emoji. No change in how MeOS works.
+
 ### v5.1.1609 (2026-12-26)
 - **A link to one picture shows its place in the folder.** A red **N3** after the name means it is the third newest of the pictures you can page through. Red, because the link always opens at that picture; the number moves when newer pictures come in. A picture that is alone in its folder has no number.
 - The number after a folder link fixed at a picture is updated soon after you add or remove pictures. It could lag by up to 30 seconds.

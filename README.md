@@ -76,10 +76,10 @@ file, too, carries two layers in one — the text you read, and the comments tha
   <sub><b>NEW in v5.1 — Side Table.</b> Shift+drag a folder into your text: it moves where you choose and leaves a link. Click the link, and its pictures open beside your text.</sub>
 </p>
 
-**Click a cell and type.** In 👁️✏️ WYSIWYW a table keeps its shape while you edit it. The cell you click gets a blue
+**Click a cell and type.** In <img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/gate/wys_eye.png" alt="WYSIWYW button" height="24" align="absmiddle"> WYSIWYW a table keeps its shape while you edit it. The cell you click gets a blue
 frame, and the rest of the table stays drawn, merged cells and all. Text too long for the cell opens in a box over its
 neighbours, so nothing jumps while you type. Return or Esc leaves the cell, and the table takes its new shape. In
-#️⃣✏️ Raw you still see the plain GFM source.
+<img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/gate/wys_raw.png" alt="Raw button" height="24" align="absmiddle"> Raw you still see the plain GFM source.
 
 | Key | In a cell |
 |---|---|
@@ -133,7 +133,7 @@ You can also paste that 🔗 link into a sentence. Click the mark in front of it
 to put it away; the caret does not move. Cmd+click on the link jumps to the table instead.
 
 **Two views, one cell.** While your caret is in the table, a yellow frame beside it follows you from cell to cell. Click a
-cell in the side table, and the caret goes to that cell, ready to type. This helps most in #️⃣✏️ Raw: find the cell in the
+cell in the side table, and the caret goes to that cell, ready to type. This helps most in <img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/gate/wys_raw.png" alt="Raw button" height="24" align="absmiddle"> Raw: find the cell in the
 tidy table on the right, and edit the source on the left.
 
 In a long table, click a cell to mark your place. The link remembers it (**R5C3**: row 5, column 3) and opens there next
@@ -207,8 +207,8 @@ which notes you live in before you jump. Only the count is kept, in the file its
 
 **Tables wrap inside the cell.** A Markdown table with long cells either stretches far to the right or, once the line
 wraps, loses its columns. In v5.1 a long cell wraps **on screen only**, inside its own cell, and the column lines stay
-straight. The source is an ordinary GFM table — GitHub still reads it as one. In 👁️✏️ you edit a cell right
-where it stands; in #️⃣✏️ Raw, put the cursor in the table and you see the raw table. You no longer need
+straight. The source is an ordinary GFM table — GitHub still reads it as one. In <img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/gate/wys_eye.png" alt="WYSIWYW button" height="24" align="absmiddle"> you edit a cell right
+where it stands; in <img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/gate/wys_raw.png" alt="Raw button" height="24" align="absmiddle"> Raw, put the cursor in the table and you see the raw table. You no longer need
 to widen the wrap width for a table: it reads at 50 columns. Step into a table and a line with the table
 button appears at its edge — one click lines the table up.
 
@@ -242,11 +242,11 @@ link). Add **Shift** to turn its ↻ and pick one of the three presets. Me Dock 
 **Four doors, one set of buttons.** The same buttons now open from four places: Anywhere Toolbar, Me Dock, the tab bar,
 and mGATE under the menu bar (macOS). The writing-mode button has the same shape and size in all of them.
 
-**Three ways to write — #️⃣✏️ Raw, 👁️✏️ WYSIWYW, 🩻✏️ X-ray.** In 👁️✏️ the marks are hidden, and the caret skips them
-like plain text: ← / → and Backspace pass over `***`, `==`, link parts and FC comments in one press. 🩻✏️ X-ray keeps
+**Three ways to write — <img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/gate/wys_raw.png" alt="Raw button" height="24" align="absmiddle"> Raw, <img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/gate/wys_eye.png" alt="WYSIWYW button" height="24" align="absmiddle"> WYSIWYW, <img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/gate/wys_xray.png" alt="X-ray button" height="24" align="absmiddle"> X-ray.** In <img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/gate/wys_eye.png" alt="WYSIWYW button" height="24" align="absmiddle"> the marks are hidden, and the caret skips them
+like plain text: ← / → and Backspace pass over `***`, `==`, link parts and FC comments in one press. <img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/gate/wys_xray.png" alt="X-ray button" height="24" align="absmiddle"> X-ray keeps
 the marks hidden but lets the caret count every hidden character one by one, so you can feel that MeOS only decorates
-the text as written and never converts it. Opt+click the writing-mode button for 🩻✏️. After each store release the
-button walks through all three modes for a day, so everyone meets 🩻✏️ once.
+the text as written and never converts it. Opt+click the writing-mode button for <img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/gate/wys_xray.png" alt="X-ray button" height="24" align="absmiddle">. After each store release the
+button walks through all three modes for a day, so everyone meets <img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/gate/wys_xray.png" alt="X-ray button" height="24" align="absmiddle"> once.
 
 **Diary bands.** Two `===` stop lines and one `-.-` line open the diary; the same lines in reverse order close it. Each
 band folds into one row, and a file with diary bands counts as a diary — no `#Diary` tag needed. Inside the diary,
