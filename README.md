@@ -141,6 +141,10 @@ time, beside your text or in the table itself, whichever you used last. The yell
 cell (a red **fx**). To go back to the original table, click the little wooden side table at the left end of the bar. Click
 it again, and you are at the link you came from.
 
+It stays when you switch to another file, so you can read a table from one file while you write in another. The **▾** at the
+right end of its name lists the last 5 tables and pictures you had there. After you close it, the same list is on the little
+side table next to the file name in Me Dock.
+
 **Pictures beside your text.** Paths to pictures are long, and a big picture pushes your sentences apart. In MeOS a
 picture is a word in the sentence. Click it, and the picture opens beside the text:
 

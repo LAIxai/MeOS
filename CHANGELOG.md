@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1613 (2026-12-26)
+- **A history for the side table.** The last 5 tables and pictures you had beside your text, from any file. Press the ▾ at the right end of the name in the side table, or, after you closed it, the little side table next to the file name in Me Dock. Each one opens at the cell or picture where you left it, without leaving the file you are writing in. The list lasts until you close the window.
+
 ### v5.1.1612 (2026-12-26)
 - **Fixed: Cmd+← / Cmd+→ stopped working, and the caret could jump far away.** If you left a table cell open in WYSIWYW and went to another file, the keys still belonged to that cell: Cmd+← / → did nothing, and Return or Esc sent the caret to the table's line number in the wrong file. The cell keys now work only in the file the cell is in.
 - **The side table (or image) stays when you switch files.** It comes back at the same cell or picture and the same zoom. Only you close it, with × or Esc, and closing it keeps you in the file you are in.
