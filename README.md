@@ -157,6 +157,7 @@ the file on disk is renamed, and the links to it follow. We have not found anoth
 beside the sentence from one ordinary click.
 
 A link to **one picture** opens at that picture, and ← → walks through the others in the same folder.
+A red **N3** after the name says it is the third newest there.
 
 **PDFs.** A click on a link to a PDF opens its pages in the same place, and each link
 remembers the page you left it at: two links to one PDF can stay at page 1 and page 8. The yellow **fl** next to the
