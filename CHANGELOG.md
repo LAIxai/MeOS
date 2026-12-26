@@ -4,6 +4,11 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1620 (2026-12-26)
+- The **fl** / **fx** button of the side table now reads **FL** / **FX**. What is written in your text stays the same (`#page=8fl`).
+- With only two pictures, the arrows are red in turn: each of the two is an end, so yellow no longer appears.
+- Fixed: the FL button was missing for a folder whose name ends with a space.
+
 ### v5.1.1619 (2026-12-26)
 - **↑ and ↓ zoom the side table.** ← → change the picture, ↑ ↓ change its size. Hold a key and the zoom stops once at the full width; press again to go past it.
 - The eye button (Quick Look) now stays at the right of **Set**, next to ×.

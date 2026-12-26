@@ -137,8 +137,8 @@ cell in the side table, and the caret goes to that cell, ready to type. This hel
 tidy table on the right, and edit the source on the left.
 
 In a long table, click a cell to mark your place. The link remembers it (**R5C3**: row 5, column 3) and opens there next
-time, beside your text or in the table itself, whichever you used last. The yellow **fl** next to it fixes the link at that
-cell (a red **fx**). To go back to the original table, click the little wooden side table at the left end of the bar. Click
+time, beside your text or in the table itself, whichever you used last. The yellow **FL** next to it fixes the link at that
+cell (a red **FX**). To go back to the original table, click the little wooden side table at the left end of the bar. Click
 it again, and you are at the link you came from.
 
 It stays when you switch to another file, so you can read a table from one file while you write in another. The **▾** at the
@@ -156,7 +156,7 @@ We spent the [summer](👻) by the sea.
 
 The path waits in the comment, which folds away. This one is a **folder**: one link shows every picture in it, newest
 first, and pictures you add later are included. ← → walks through them, ↑ ↓ or a click zooms, and the next time it opens
-where you stopped. Hold ↑ or ↓ and the zoom stops once at the full width. Press the yellow **fl** to fix the link at that number (a red **fx**). Rest the pointer on the file
+where you stopped. Hold ↑ or ↓ and the zoom stops once at the full width. Press the yellow **FL** to fix the link at that number (a red **FX**). Rest the pointer on the file
 name to see the full path. Change the name there and press **Set**:
 the file on disk is renamed, and the links to it follow. We have not found another note app that opens a whole folder
 beside the sentence from one ordinary click.
@@ -165,8 +165,8 @@ A link to **one picture** opens at that picture, and ← → walks through the o
 A red **N3** after the name says it is the third newest there.
 
 **PDFs.** A click on a link to a PDF opens its pages in the same place, and each link
-remembers the page you left it at: two links to one PDF can stay at page 1 and page 8. The yellow **fl** next to the
-page number says that the page floats with you (`#page=8fl` in the comment). Press it and it becomes a red **fx**: the link
+remembers the page you left it at: two links to one PDF can stay at page 1 and page 8. The yellow **FL** next to the
+page number says that the page floats with you (`#page=8fl` in the comment). Press it and it becomes a red **FX**: the link
 always opens there, written `#page=3` as on the Web. A few of them make an index.
 The page stands after the name (**P3**, and **N3** for the third picture of a folder; yellow floats, red is fixed), so
 you know what will open before you click.
