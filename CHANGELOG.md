@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1623 (2026-12-26)
+- **↑ and ↓ zoom around the pointer.** While the pointer is on the picture, the spot under it stays put, as with a pinch. Off the picture, and with the **＋** **－** buttons, the middle stays in the middle.
+
 ### v5.1.1622 (2026-12-26)
 - **The side table zooms around the middle of what you see.** With **＋** **－** and ↑ ↓ the middle stays in the middle, and if you shrink a picture and enlarge it again you are back at the same spot. With a pinch or Cmd+wheel, the spot under the pointer stays put.
 
