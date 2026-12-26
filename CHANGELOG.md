@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1617 (2026-12-26)
+- **One zoom button in the side table.** **＋** on top, **－** below, and a wedge with **⊙** pointing into them from the right. The part that is true now is yellow: ＋ when enlarged, － when reduced, ⊙ at the full width.
+
 ### v5.1.1616 (2026-12-26)
 - **The history of the side table is kept.** The last 5 tables and pictures are still there after you update MeOS or restart VSCodium, each at the place and size you left it. Only where they are is saved, not what is in a table. Anything from an encrypted diary is not saved at all: it stays in the list only while the window is open.
 
