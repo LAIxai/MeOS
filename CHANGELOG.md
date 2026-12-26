@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1612 (2026-12-26)
+- **Fixed: Cmd+← / Cmd+→ stopped working, and the caret could jump far away.** If you left a table cell open in WYSIWYW and went to another file, the keys still belonged to that cell: Cmd+← / → did nothing, and Return or Esc sent the caret to the table's line number in the wrong file. The cell keys now work only in the file the cell is in.
+- **The side table (or image) stays when you switch files.** It comes back at the same cell or picture and the same zoom. Only you close it, with × or Esc, and closing it keeps you in the file you are in.
+
 ### v5.1.1611 (2026-12-26)
 - **The writing-mode button is on the table's own line too.** It is the last button there, after the side table. Press it to switch between Raw and WYSIWYW without leaving the table; Opt+click for X-ray.
 
