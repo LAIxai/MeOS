@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1614 (2026-12-26)
+- **The side table button in Me Dock.** It is now just the little side table, without the ▾. Click it: the list hangs right under it, and the white arrow appears on the table.
+- **The list shows each table by its full name** (the name on its own line, such as `table_20261226s131249JST`). Rename a table there or in Edit Me, and the list and the open side table follow.
+
 ### v5.1.1613 (2026-12-26)
 - **A history for the side table.** The last 5 tables and pictures you had beside your text, from any file. Press the ▾ at the right end of the name in the side table, or, after you closed it, the little side table next to the file name in Me Dock. Each one opens at the cell or picture where you left it, without leaving the file you are writing in. The list lasts until you close the window.
 
