@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1627 (2026-12-27)
+- **A pinch goes round too.** A pinch stops at the largest or smallest size. Lift your fingers, pinch the same way once more, and the picture goes round to the other end, with the spot under the pointer still in place. Cmd+wheel does the same.
+
 ### v5.1.1626 (2026-12-27)
 - **What hangs from the menu bar steps aside (macOS).** Rest the pointer on it for 3 seconds without clicking and everything hanging there hides, so you can press the button underneath. It comes back after 10 seconds, once the pointer has left that spot. A red reminder that appears under a resting pointer does not hide.
 
