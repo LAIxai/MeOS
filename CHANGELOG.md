@@ -4,6 +4,11 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1651 (2026-12-27)
+- **A table in a picture folder.** Copy the 🔗 of a table, open a folder beside your text and press **Cmd+V** (Ctrl+V on Windows and Linux). A small card goes into the folder, and when you come to it with ← →, the table itself is shown, live from its note. Pictures, PDFs and tables now open from one link.
+- The card is a small SVG picture. It holds the name of the table and the path of its note, never the contents. In Finder or on GitHub you see a card with the name on it. While the note is locked or the table is gone, you see the card and the reason.
+- Rename the table there, and the card is renamed with it.
+
 ### v5.1.1650 (2026-12-27)
 - **PDFs in a picture folder.** A link to a folder skipped its PDFs without a word. Now each PDF stands among the pictures as one page, with a red **PDF: Enter** label. Press Enter or click the label to go in and turn its pages with ← →. **Esc** brings you back to the folder, and the page you were reading stays there as the cover, also after a restart.
 - A folder with PDFs only opens too. If there is nothing to show in a folder, the message says so.
