@@ -41969,7 +41969,7 @@ function meosMeDockRedraw() {
   { const q = _meosIvSrc; if (q && !q.done) setTimeout(() => { meosIvAgain(q).catch(e => meosDbg('[tblView] err again ' + (e && e.message))); }, 80); }   /* v5.1.1612: 出していた表/絵を戻す(1560 の「何も出ていない」にするのはやめた) */
   meDockPanel.webview.html = meDockHtml();   // ★v5.1.252(俊克 pm06:21 バグ1「取消線ボタンが動作しない・229から」): data-phase は '<body>' の文字の置き換えで足していた→ v5.1.226 で body に class を付けた時から置き換えが空振り(②③の Format の🚫・H-TOC の右クリックなど phase≥2/4 の物が全部止まっていた)。→ テンプレートに直に書く(足す口は1つ)
   setTimeout(() => { try { meosPostTagList(); } catch (_) { } }, 1200);   // ★v5.1.329(俊克 10.30 am11:10 バグ1「TAG を展開しても Tag&Go 以外何も出ない」): 札の一覧はタブを替えた時にしか数えず、起動直後は Me Dock より先にタブが開くので0件のままだった→ Me Dock を作ったら1回数える(メニューバーの TAG もこの一覧)
-  setTimeout(() => postFixedWorkingTocSnapshot(), 80); setTimeout(() => meosIvHistPost(), 200);   // v5.1.1613
+  setTimeout(() => postFixedWorkingTocSnapshot(), 80); setTimeout(() => meosIvHistPost(), 200); setTimeout(() => meosIvHistPost(), 1500);   // v5.1.1613 / 1628: 起動直後は中身がまだ聞いていない事がある→ もう1度
   setTimeout(() => { updateMeDockMode(); updateMeDockCurrentLineMarker(); }, 80);
   setTimeout(() => meosPostViewMode(), 80);
   // ★v4.2.540(俊克「解除後、ファイル名が消えたまま・他のウィンドウから戻ってエディタを押すと完全復活」): ファイル名の口(postMeDockFile)は
@@ -42015,7 +42015,7 @@ function toggleMeDock(editorOverride) {
   if (_meosIvSrc) _meosIvSrc.done = true;   /* v5.1.1560: 面を描き直した= 何も出ていない */
   meDockPanel.webview.html = meDockHtml();   // ★v5.1.252(俊克 pm06:21 バグ1「取消線ボタンが動作しない・229から」): data-phase は '<body>' の文字の置き換えで足していた→ v5.1.226 で body に class を付けた時から置き換えが空振り(②③の Format の🚫・H-TOC の右クリックなど phase≥2/4 の物が全部止まっていた)。→ テンプレートに直に書く(足す口は1つ)
   setTimeout(() => { try { meosPostTagList(); } catch (_) { } }, 1200);   // ★v5.1.329(俊克 10.30 am11:10 バグ1「TAG を展開しても Tag&Go 以外何も出ない」): 札の一覧はタブを替えた時にしか数えず、起動直後は Me Dock より先にタブが開くので0件のままだった→ Me Dock を作ったら1回数える(メニューバーの TAG もこの一覧)
-  setTimeout(() => postFixedWorkingTocSnapshot(), 80); setTimeout(() => meosIvHistPost(), 200);   // v5.1.1613
+  setTimeout(() => postFixedWorkingTocSnapshot(), 80); setTimeout(() => meosIvHistPost(), 200); setTimeout(() => meosIvHistPost(), 1500);   // v5.1.1613 / 1628: 起動直後は中身がまだ聞いていない事がある→ もう1度
   meDockCurrentLineMarkerActive = true;
   updateMeDockCurrentLineMarker();
   setTimeout(() => { updateMeDockMode(); updateMeDockCurrentLineMarker(); }, 80);
@@ -44778,18 +44778,26 @@ async function meosImgOneShow(ed, x, ln) { try { if (!MEOS_IMG_VIEWER_ON) return
 //   ファイル切替の ▾ と同じ箱。押す所は2つ= 横に出している間は名前の右の ▾ / 閉じた後は Me Dock のファイル名の右の机。
 //   金庫を閉じた日記・見つからなくなった膜の物は一覧に出さない
 // ★v5.1.1616(俊克 12.26 pm02:42 改良1「履歴は、やはり、保存しておこうよ。バージョンアップの度に、初期化されてしまうので、面倒くさい」): globalState に置く(窓どうしで同じ5つ)。
-//   書くのは在りか(ファイル・膜の名前・絵の道・居た所・大きさ)だけ= 表の中身は開く時に本文から読む。金庫(暗号)の日記の物は、名前も外へ書かない= 今まで通り開いている間だけ
+//   書くのは在りか(ファイル・膜の名前・絵の道・居た所・大きさ)だけ= 表の中身は開く時に本文から読む。金庫(暗号)の日記の物は、名前も平文では外へ書かない
+// ★v5.1.1628(俊克 12.27 am10:21 改良1「バージョンを上げた時に、サイドテーブルボタンが出ない。履歴を保存しているのだから、出るべきでしょ?」): 真因= 俊克の日記は金庫の物なので、1616 は1件も残していなかった(保存は空)。
+//   → 金庫の物は MeOS の鍵と同じ置き場(context.secrets= macOS キーチェーンで暗号化)へ。読むのは非同期なので _meosIvHistV に控え、読み終わるまで(null)は書かない。閉じた金庫の物は今まで通り一覧に出さず、数にも入れない(開いたら出る)
+let _meosIvHistV = null, _meosIvHistVJ = '', _meosIvHistVQ = Promise.resolve(), _meosIvHistVB = 0;
+async function meosIvHistVLoad(first) { try { const S = extensionContext && extensionContext.secrets; if (!S || _meosIvHistVB) return; const j = (await S.get(MEOS_IVH_KEY)) || '[]'; if (_meosIvHistVB || (!first && j === _meosIvHistVJ)) return; const a = JSON.parse(j); if (!Array.isArray(a)) return;
+  const now = first && _meosIvHistV === null ? _meosIvHist.map(meosIvHistPack).filter(x => x && x.v) : []; _meosIvHistVJ = j; _meosIvHistV = now.concat(a.filter(x => x && !now.some(y => y.k === x.k))); meosIvHistLoad(); if (now.length) meosIvHistSave(); meosIvHistPost(); meosDbg('[ivHist] 金庫の物を読んだ ' + a.length); } catch (e) { meosDbg('[ivHist] err vload ' + (e && e.message)); } }
+function meosIvHistInit(context) { if (!context.secrets) return; meosIvHistVLoad(true); try { context.subscriptions.push(context.secrets.onDidChange(e => { if (e.key === MEOS_IVH_KEY) meosIvHistVLoad(); })); } catch (_) { }
+  const f = d => { if (meosIvHistVault(d.uri) && _meosIvHist.length) setTimeout(() => meosIvHistPost(), 300); }; context.subscriptions.push(vscode.workspace.onDidOpenTextDocument(f), vscode.workspace.onDidCloseTextDocument(f)); }
 let _meosIvHist = [], _meosIvHistN = 0;
 function meosIvHistKey(q) { return [q.uri, q.table ? 't' : 'i', q.name || (q.files || []).join('\n') || q.urls].join('\n'); }
 const MEOS_IVH_KEY = 'meosIvHist'; let _meosIvHistT = null;
 function meosIvHistVault(u) { return String(u || '').startsWith(MEOS_VAULT_SCHEME + ':'); }
-function meosIvHistPack(h) { try { const q = h.q, f = q.from; if (meosIvHistVault(q.uri)) return null; const o = { uri: q.uri, name: q.name || '', files: q.files || [], pct: q.pct };
+function meosIvHistPack(h) { try { const q = h.q, f = q.from; const o = { uri: q.uri, name: q.name || '', files: q.files || [], pct: q.pct };
   if (q.table) Object.assign(o, { table: true, rc: q.rc }); else { const im = (q.images || []).map((x, i) => (q.files[i] ? { label: x.label, pdf: x.pdf } : { label: x.label, file: x.file, src: x.src })); if (!im.length || im.some(x => 'src' in x && !/^https?:/i.test(x.src || ''))) return null; Object.assign(o, { images: im, dirs: q.dirs, own: q.own, pages: q.pages, at: q.at, urls: q.urls }); }
-  if (f && f.uri && !meosIvHistVault(f.uri.toString())) o.from = Object.assign({}, f, { uri: f.uri.toString() }); const j = JSON.stringify(o); if (j.length > 500000) { meosDbg('[ivHist] 大き過ぎて残さない ' + j.length); return null; } return { k: h.k, t: h.t || 0, q: JSON.parse(j) }; } catch (e) { meosDbg('[ivHist] err pack ' + (e && e.message)); return null; } }
-function meosIvHistLoad() { try { const a = extensionContext && extensionContext.globalState.get(MEOS_IVH_KEY); if (!Array.isArray(a)) return; const was = new Map(_meosIvHist.map(h => [h.k, h])), out = _meosIvHist.filter(h => !meosIvHistPack(h));   // 外へ書かない物は、この窓の間だけ残る
+  if (f && f.uri) o.from = Object.assign({}, f, { uri: f.uri.toString() }); const j = JSON.stringify(o); if (j.length > 500000) { meosDbg('[ivHist] 大き過ぎて残さない ' + j.length); return null; } const r = { k: h.k, t: h.t || 0, q: JSON.parse(j) }; if (meosIvHistVault(o.uri) || (o.from && meosIvHistVault(o.from.uri))) r.v = 1; return r; } catch (e) { meosDbg('[ivHist] err pack ' + (e && e.message)); return null; } }
+function meosIvHistLoad() { try { const g = extensionContext && extensionContext.globalState.get(MEOS_IVH_KEY); if (!Array.isArray(g) && !_meosIvHistV) return; const a = (Array.isArray(g) ? g : []).concat(_meosIvHistV || []); const was = new Map(_meosIvHist.map(h => [h.k, h])), out = _meosIvHist.filter(h => { const p = meosIvHistPack(h); return !p || (p.v && !_meosIvHistV); });   // 外へ書けない物は、この窓の間だけ残る
   for (const x of a) { if (!x || !x.k || !x.q || out.some(h => h.k === x.k)) continue; let h = was.get(x.k); if (!h) { const q = Object.assign({}, x.q, { done: true }); if (q.from) q.from = Object.assign({}, q.from, { uri: vscode.Uri.parse(q.from.uri) }); h = { id: ++_meosIvHistN, k: x.k, q }; } h.t = x.t || 0; out.push(h); }
   _meosIvHist = out.sort((p, q) => (q.t || 0) - (p.t || 0)).slice(0, 5); } catch (e) { meosDbg('[ivHist] err load ' + (e && e.message)); } }
-function meosIvHistSave() { clearTimeout(_meosIvHistT); _meosIvHistT = null; try { if (extensionContext) Promise.resolve(extensionContext.globalState.update(MEOS_IVH_KEY, _meosIvHist.map(meosIvHistPack).filter(Boolean))).catch(() => { }); } catch (e) { meosDbg('[ivHist] err save ' + (e && e.message)); } }
+function meosIvHistSave() { clearTimeout(_meosIvHistT); _meosIvHistT = null; try { if (extensionContext) { const L = _meosIvHist.map(meosIvHistPack).filter(Boolean), v = L.filter(x => x.v), j = JSON.stringify(v); Promise.resolve(extensionContext.globalState.update(MEOS_IVH_KEY, L.filter(x => !x.v))).catch(() => { });
+  if (_meosIvHistV && j !== _meosIvHistVJ) { _meosIvHistV = v; _meosIvHistVJ = j; _meosIvHistVB++; const S = extensionContext.secrets; _meosIvHistVQ = _meosIvHistVQ.then(() => S.store(MEOS_IVH_KEY, j)).catch(e => meosDbg('[ivHist] err store ' + (e && e.message))).then(() => { setTimeout(() => { _meosIvHistVB--; }, 200); }); } } } catch (e) { meosDbg('[ivHist] err save ' + (e && e.message)); } }
 function meosIvHistSoon() { clearTimeout(_meosIvHistT); _meosIvHistT = setTimeout(() => { meosIvHistLoad(); meosIvHistSave(); }, 800); }   // 居る所・大きさ・頁が替わった
 function meosIvHistDrop(f) { meosIvHistLoad(); _meosIvHist = _meosIvHist.filter(h => !f(h)); meosIvHistSave(); meosIvHistPost(true); }
 function meosIvHistPut(q) { meosIvHistLoad(); const k = meosIvHistKey(q), i = _meosIvHist.findIndex(h => h.k === k), h = i >= 0 ? _meosIvHist.splice(i, 1)[0] : { id: ++_meosIvHistN, k }; h.q = q; h.t = Date.now(); _meosIvHist.unshift(h); _meosIvHist.length = Math.min(5, _meosIvHist.length); meosIvHistSave(); meosIvHistPost(); }
@@ -44803,7 +44811,7 @@ function meosIvHistRow(h) { try { const q = h.q, d = meosIvHistDoc(q); if (!d &&
   if (q.table) return Object.assign(out, { label: q.name, sub: '' });   // ★v5.1.1614(俊克 改良2「表膜の膜名があるんだから、それをリストに表示すればいい・分かり難ければ自分で名前を直せばいい」)
   const i = Math.max(0, Math.min(q.at | 0, q.images.length - 1)), f = q.images[i] || {}, n = q.files[i] ? meosIvShown(q.files[i], q.dirs && q.dirs[i]) : f.file || f.label || 'image', pg = (q.pages || [])[i], me = n + (pg ? ' p.' + pg : q.images.length > 1 ? '  ' + (i + 1) + '/' + q.images.length : '');
   return Object.assign(out, q.name ? { label: meosImgRefLabel(q.name), sub: me } : { label: me, sub: '' }); } catch (_) { return null; } }
-function meosIvHistPost(list) { if (!meDockPanel) return; meosIvHistLoad(); meDockPanel.webview.postMessage(list ? { type: 'ivHist', n: _meosIvHist.length, list: _meosIvHist.map(meosIvHistRow).filter(Boolean) } : { type: 'ivHist', n: _meosIvHist.length }); }
+function meosIvHistPost(list) { if (!meDockPanel) return; meosIvHistLoad(); const n = _meosIvHist.filter(h => !meosIvHistVault(h.q.uri) || meosIvHistDoc(h.q)).length; meDockPanel.webview.postMessage(list ? { type: 'ivHist', n, list: _meosIvHist.map(meosIvHistRow).filter(Boolean) } : { type: 'ivHist', n }); }
 async function meosIvHistOpen(id) { const h = _meosIvHist.find(x => x.id === id); if (!h || !meDockPanel) return; const q0 = h.q; if (q0 === _meosIvSrc && !q0.done) return; await meosIvKeep();
   let doc = meosIvHistDoc(q0); if (!doc && !String(q0.uri).startsWith(MEOS_VAULT_SCHEME + ':')) try { doc = await vscode.workspace.openTextDocument(vscode.Uri.parse(q0.uri)); } catch (_) { }   // 閉じたファイル= タブは開かずに読む
   const gone = (t) => { meosIvHistDrop(x => x === h || x.k === h.k); vscode.window.showInformationMessage('MeOS: ' + t); };
@@ -52443,7 +52451,7 @@ function meosStartUiPing() {
 function activate(context) {
   // ★v4.2.58: 元栓の覚えは globalState= 「止めて」は一度言えば足りる(開き直しても閉じたまま)。
   try { _meosGlobalState = context.globalState; _meosClocksOff = !!context.globalState.get(MEOS_CLOCKS_OFF_KEY, false); } catch (_) { }
-  extensionContext = context; try { meosTcwHideInit(); } catch (_) { }   // v5.1.1495: ほかの隠す飾りより先に作る
+  extensionContext = context; try { meosIvHistInit(context); } catch (_) { } try { meosTcwHideInit(); } catch (_) { }   // v5.1.1495: ほかの隠す飾りより先に作る
   meosDiaryTplPrune();   // v5.1.695: 大き過ぎる原型を捨てる(globalState が膨れて窓が固まる)
   meosHtocCachePrune();   // v5.1.772: 大きい目次の控え・git: の写しを捨てる(1.2MB → 窓が固まる)
   try { meosRememberFolders(); context.subscriptions.push(vscode.workspace.onDidChangeWorkspaceFolders(() => { try { meosRememberFolders(); meosPostReopenFolder(vscode.window.activeTextEditor); } catch (_) { } })); } catch (_) { }   // v4.2.684: ふだんのフォルダーを覚える
