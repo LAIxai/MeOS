@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1626 (2026-12-27)
+- **What hangs from the menu bar steps aside (macOS).** Rest the pointer on it for 3 seconds without clicking and everything hanging there hides, so you can press the button underneath. It comes back after 10 seconds, once the pointer has left that spot. A red reminder that appears under a resting pointer does not hide.
+
 ### v5.1.1625 (2026-12-27)
 - **The smallest size appears where the pointer is.** Going round from the largest size to the smallest (and back) no longer throws the picture to the top: the spot under the pointer stays under it. **⊙** still puts the picture at the top.
 - **An enlarged picture moves up and down too**, not only sideways, even while it is shorter than the side table.

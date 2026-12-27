@@ -1196,6 +1196,7 @@ function run(argv) {
     if (!gateClk) return false;
     if (gateClk.live && (!has || !ownerAlive(owner))) {   /* v5.1.1472: 10分の区切りはやめた・待っていた拡張が閉じたら終わり */ gateClkEnd(); return false; }
     if (!gateClk.live && gateClkIdle() >= SHIP_IDLE) { const u = gateClk.url; hlog('[ship] 手が止まった→ 連れて行く'); gateClkEnd(); openWarp(u); return false; }
+    if (gateRest.off) { if (dockOut.shown) dockOutHide(); return true; }   // v5.1.1626: 退いている間も、手が止まったら連れて行く番(上)は続ける
     if (!gateClk.at) { if (!gateSeat()) return false; if (!dockOut.shown) dockOutShowLogo(); gateClk.at = now; dockOutPaint(); hlog('[ship] ⏰をぶら下げた'); } else if (!dockOut.shown) { dockOutShowLogo(); dockOutPaint(); }
     dockOut.leaveAt = 0; gateFollow(); return true; };
   const gateClkPress = () => { if (!gateClkOn() || !gateClk.at) return false; if (Date.now() - gateClk.at < 500) return true;   /* M やピースを押そうとした所へ出た時は受けない */ const u = gateClk.url; hlog('[ship] ⏰を押した→ ワープ'); stopBell(); gateClkEnd(); dockOutHide(); openWarp(u); return true; };
@@ -1214,9 +1215,22 @@ function run(argv) {
     if (!gateVer.del && now - gateVer.t > 3000) { gateVer.del = true; gateVerDel(); }
     if (!dockOut.shown) dockOutShowLogo(); if (!gatePz()) gatePzShow(true); dockOut.leaveAt = 0;
     gateFollow(); return true; };
+  // ★v5.1.1626(俊克 12.27 am09:49 改良1「ぶら下がりの下のウィンドウのツールボタンを押したい時があるので、ポインターを3秒乗せてクリックしなかったら、ぶら下がりを一時撤退・赤色の札は10秒後くらいに復活」):
+  //   どれか1つ(M/ピース/⏰・赤い札・緑の案内)に3秒 → 重なって並ぶので全部まとめて退く → 10秒たち、ポインターがその場所から出ていたら戻る(居る間に戻すと、下のボタンを押す所へ割り込む)
+  //   人が動かして乗せた時だけ数える= 置きっぱなしのポインターの上に赤い札が出ても退かない(留守の間に見落とさない)。退いた後に席を外した時も、赤い札か⏰が在れば10秒動かないのを見て戻す。エディターを起こす M(gateStay)は退かない
+  const GATE_DWELL = 3000, GATE_REST = 10000, gateRest = { off: false, at: 0, mv: 0, x: NaN, y: NaN, z: [] };
+  const gateRestStep = (r, i) => { if (!(Math.abs(i.x - r.x) <= 2 && Math.abs(i.y - r.y) <= 2)) { r.x = i.x; r.y = i.y; r.mv = i.now; }
+    if (r.off) { const inn = r.z.some(f => i.x >= f.x - 6 && i.x <= f.x + f.w + 6 && i.y >= f.y - 6 && i.y <= f.y + f.h + 6); if (i.now - r.at >= GATE_REST && (!inn || (i.need && i.now - r.mv >= GATE_REST))) { r.off = false; r.at = 0; r.z = []; return 'back'; } return ''; }
+    if (i.pr) r.mv = i.now;   /* 押した= 人が居る */ if (!i.over || i.pr) { r.at = 0; return ''; } if (!r.at) { if (i.now - r.mv < 1000) r.at = i.now; return ''; }
+    if (i.now - r.at < GATE_DWELL) return ''; r.off = true; r.at = i.now; r.z = i.z; return 'off'; };
+  const gateRestTick = () => { try { const wins = [dockOut.shown && dockOut.win, doHint.on && doHint.win, doSiren.on && doSiren.win].filter(Boolean); if (!wins.length && !gateRest.off) { gateRest.at = 0; }
+      const p = $.NSEvent.mouseLocation; let pr = false; try { pr = (Number($.NSEvent.pressedMouseButtons) & 3) !== 0; } catch (e) {}
+      const st = gateRestStep(gateRest, { now: Date.now(), x: p.x, y: p.y, pr, over: gateHintOver() || !!(dockOut.shown && dockOut.logo && !gateStay && dockOutOnWin()), need: !!gateClk || sirenRead().items.length > 0, z: wins.map(w => { const f = w.frame; return { x: f.origin.x, y: f.origin.y, w: f.size.width, h: f.size.height }; }) });
+      if (st) hlog(st === 'off' ? '[rest] 3秒乗せて押さない→ ぶら下がりを退ける' : '[rest] ぶら下がりを戻す'); } catch (e) { gateRest.off = false; } };
   const dockOutTickLogo = () => { let tr = false; try { tr = tracking(); } catch (e) {} if (tr || menuUp) { if (dockOut.shown) dockOutHide(); return; }
     if (gateClkTick()) return;   // v5.1.1471: 鳴った⏰が一番先
     if (gateStay) { if (edRunning()) { gateStay = null; hlog('[ptrGate] エディターが起きた→ 分身はいつもの出し方へ'); } else { if (!dockOut.shown) dockOutShowLogo(); dockOut.leaveAt = 0; return; } }   // v5.1.1466
+    if (gateRest.off) { if (dockOut.shown) dockOutHide(); return; }   // v5.1.1626
     if (gateVerTick()) return;   // v5.1.1468
     if (dockOut.shown && gatePzHold()) { dockOut.leaveAt = 0; return; }   // v5.1.1467
     if (pieceHit() === '\u0000logo' || (!gateHintOver() /* v5.1.1501: 案内の上= M を出して案内を動かさない */ && dockOutNearLogo())) { if (!dockOut.shown) { dockOutShowLogo(); hlog('[dockOut] 札のロゴに近づいた→ 分身を出す'); } dockOut.leaveAt = 0; return; }
@@ -1261,7 +1275,7 @@ function run(argv) {
   const sirenText = (it, n, now) => { const d = new Date(it.at), h = d.getHours(), p2 = (x) => (x < 10 ? '0' : '') + x, c = (h < 12 ? 'am' : 'pm') + p2(h % 12) + ':' + p2(d.getMinutes()), day = d.toDateString() === new Date(now).toDateString() ? '' : p2(d.getMonth() + 1) + '.' + p2(d.getDate()) + ' ', m = Math.floor((now - it.at) / 60000), t = String(it.text || ''), H = Math.floor(m / 60);
     return '\ud83d\ude93 ' + (t.length > 60 ? t.slice(0, 59) + '\u2026' : t) + (!day && t.indexOf(c) >= 0 ? '' : '  ' + day + c) + (m < 1 ? '' : '  +' + (H >= 24 ? Math.floor(H / 24) + 'd' : H ? H + 'h' + p2(m % 60) + 'm' : m + 'm')) + (n > 1 ? '  (' + n + ')' : ''); };
   const sirenPress = () => { const o = sirenRead(true), it = o.items.shift(); if (!it) return; sirenWrite(o); hlog('[siren] 押した→ 消して、その膜へ'); try { if (ringing) stopBell(); } catch (e) {} openWarp(warpUrl(it, false)); };   // ★v5.1.1506(俊克 12.21 pm04:19「clickで飛ぶと同時に消した方が良い」): Shift+クリックは無くした= 押し方は1つ
-  const gateHintTick = () => { let below = null, seat; const seatNow = () => { if (seat !== undefined) return seat; let tr = false; try { tr = tracking(); } catch (e) {} return seat = tr || menuUp ? null : gateSeat(); }; if (dockOut.shown) below = dockOut.win.frame.origin.y;
+  const gateHintTick = () => { let below = null, seat; const seatNow = () => { if (seat !== undefined) return seat; let tr = false; try { tr = tracking(); } catch (e) {} return seat = tr || menuUp || gateRest.off ? null : gateSeat(); }; if (dockOut.shown) below = dockOut.win.frame.origin.y;
     try { if (gateHintHit(doSiren)) sirenPress(); const L = sirenRead().items, s = L.length ? seatNow() : null; if (!s) gateHintHide(doSiren); else { gateHintDraw(doSiren, sirenText(L[0], L.length, Date.now()), L[0].k + '@' + L[0].at, true, s, below); below = doSiren.y - doSiren.h; } } catch (e) { gateHintHide(doSiren); }
     try { const f = dir + '/gate-hint'; if (!$.NSFileManager.defaultManager.fileExistsAtPath(f)) { gateHintHide(doHint); doHint.over = false; return; }
       let o = null; try { o = JSON.parse(ObjC.unwrap($.NSString.stringWithContentsOfFileEncodingError(f, $.NSUTF8StringEncoding, null))); } catch (e) {}
@@ -1650,7 +1664,7 @@ function run(argv) {
     try { gatePtr(); } catch (e) {}
     try { armTick(); } catch (e) {}
     try { pzlTick(); } catch (e) {}
-    try { dockOutTick(); } catch (e) {} gateHintTick();
+    gateRestTick(); try { dockOutTick(); } catch (e) {} gateHintTick();
     try { dockOutXStep(); } catch (e) {}   // ★v5.1.548: 札のロゴの×
     if (!$.NSFileManager.defaultManager.fileExistsAtPath(dir + '/mods-want')) { modsLast = -1; return; }
     let f = 0; try { f = Number($.CGEventSourceFlagsState(1)) || 0; } catch (e) {} if (!f) f = Number($.NSEvent.modifierFlags) || 0;   // v4.2.742(俊克「エディタから入ると左右どちらも濃紺」): NSEvent は左右を返さない→ CG の機械の状態を先に
