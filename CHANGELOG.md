@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1655 (2026-12-28)
+- The folder that holds live tables has a name: **Live Drawer**. One link opens your pictures, PDFs and tables beside your text, and the tables change as you change them in your note. The README and the tip of the table button (▦+) use it now.
+
 ### v5.1.1654 (2026-12-28)
 - **An empty folder opens too.** A link to a folder with no pictures, PDFs or tables in it opens beside your text with nothing in it. Copy the 🔗 of a table, click the table button (▦+), and the first card goes in. You no longer need a picture there first.
 - If you delete everything from a folder in Finder, its drawer in the history opens empty; if something was put in meanwhile, it is shown.

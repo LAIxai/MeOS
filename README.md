@@ -173,8 +173,9 @@ A red **N3** after the name says it is the third newest there.
 **PDFs in the same folder** stand among the pictures, each as one page. Press **Enter** to go in and turn its pages with ← →.
 **Esc** brings you back, and the page you were reading is the cover now, so ← → takes you on to the next picture.
 
-**A table in the same folder.** Copy the 🔗 of a table, open the folder beside your text and click the table button (▦+) to the
-left of the name, or press Cmd+V (Ctrl+V on Windows and Linux). A small card goes into the folder, and when you come to it with ← →, the table itself is there, live
+**Live Drawer: a table on the table.** A folder beside your text can hold tables too, and they are live: change the table in your
+note, and the one on the right changes with it. You watch it there and write on the left. Copy the 🔗 of a table, open the folder beside your text and click the table button (▦+) to the
+left of the name, or press Cmd+V (Ctrl+V on Windows and Linux). A small card goes into the folder, and when you come to it with ← →, the table itself is there, straight
 from its note. So one link opens your pictures, PDFs and tables together. The card holds the name of the table and the
 path of its note, never the contents. The folder may be empty: it opens with nothing in it, ready for the first table.
 
