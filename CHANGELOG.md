@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1647 (2026-12-27)
+- The drawer you looked into last is green now. Yellow was lost in the color of the wood. The one before it is still blue.
+
 ### v5.1.1646 (2026-12-27)
 - A link to one picture opens the drawer of its folder, and the drawer keeps the folder in its name (folder/picture).
 
