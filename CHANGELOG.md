@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1631 (2026-12-27)
+- **A click beside the picture zooms too.** In the side table a click on the empty space around a picture enlarges it and Shift+click shrinks it, around the middle. Shift+click no longer selects the picture and turns it gray.
+
 ### v5.1.1630 (2026-12-27)
 - **A pinch stops once at the full width**, just as holding ↑ or ↓ does. Lift your fingers and pinch again to go on. Cmd+wheel does the same.
 
