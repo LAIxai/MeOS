@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1649 (2026-12-27)
+- The history of the side table has a name: **Hyper 5-Drawer Side Table (H5DST)**. From outside it has one drawer, inside there are five. The README and the tips use it now.
+
 ### v5.1.1648 (2026-12-27)
 - The drawer you looked into last is green now, with a red knob: 🔴 marks the last one you pressed, as in the puzzles. Yellow was lost in the color of the wood. The one before it is still blue.
 

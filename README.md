@@ -141,9 +141,15 @@ time, beside your text or in the table itself, whichever you used last. The yell
 cell (a red **FX**). To go back to the original table, click the little wooden side table at the left end of the bar. Click
 it again, and you are at the link you came from.
 
-It stays when you switch to another file, so you can read a table from one file while you write in another. The **▾** at the
-right end of its name lists the last 5 tables and pictures you had there. The list is kept when you restart. After you close it, the same list is on the little
-side table next to the file name in Me Dock. The box at the top shows the name of the table: click it, type a new
+It stays when you switch to another file, so you can read a table from one file while you write in another.
+
+**Hyper 5-Drawer Side Table (H5DST).** From outside it has one drawer. Click the little side table next to the file name in
+Me Dock, and there are five, with the last 5 tables, PDFs and picture folders you had beside your text. A drawer stays where it is: what is in the
+third drawer is in the third drawer the next time too. The one you opened last is green with a red knob, and the one before it is
+blue, so you can go back and forth between the two. Something new goes in at the top, and the oldest leaves at the bottom. The drawers keep their contents when
+you restart. While the side table is open, the **▾** at the right end of the name shows the same drawers.
+
+The box at the top shows the name of the table: click it, type a new
 name and press Enter, and the name in your text and the links to the table change with it.
 
 **Pictures beside your text.** Paths to pictures are long, and a big picture pushes your sentences apart. In MeOS a
