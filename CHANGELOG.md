@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1633 (2026-12-27)
+- **The side table shows the zoom as a number**, such as 800%, right under the picture number (1 / 4). 100% is the full width of the side table; for a table it is the normal letter size. The range is 20% to 800%.
+
 ### v5.1.1632 (2026-12-27)
 - **A click keeps the spot under the pointer too.** In the side table a click or Shift+click zooms around the pointer, as ↑ ↓ and a pinch do. The spot you click no longer slides to the middle, so the picture stays under the pointer while you shrink it.
 
