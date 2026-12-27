@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1644 (2026-12-27)
+- **The drawer you looked into last is yellow**, also after you closed the side table. Its knob shines only while it is open beside your text.
+
 ### v5.1.1643 (2026-12-27)
 - **The history list looks like a chest of drawers.** Every row is a drawer with a round brass knob. The one you have open beside your text is yellow, and its knob shines.
 
