@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1636 (2026-12-27)
+- **The history list in Me Dock has a tail**, like a speech balloon, pointing at the little side table it comes from.
+
 ### v5.1.1635 (2026-12-27)
 - **100% is green**, on the number and on the **⊙** button: the place where the zoom stops once on its way. Yellow is anywhere between, red is an end.
 - Fixed: in a narrow Me Dock the zoom buttons dropped to the second row since the zoom number was added.
