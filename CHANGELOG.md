@@ -4,6 +4,11 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1645 (2026-12-27)
+- **A drawer stays where it is.** In the history list of the side table, opening something again no longer moves it to the top, so what is in the third drawer stays in the third drawer. Only something new goes in at the top, and the others move down by one.
+- **The drawer you had open before the last one is blue**, next to the yellow one you looked into last, so you can go back and forth between the two.
+- A folder keeps its drawer when you add pictures to it.
+
 ### v5.1.1644 (2026-12-27)
 - **The drawer you looked into last is yellow**, also after you closed the side table. Its knob shines only while it is open beside your text.
 
