@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1641 (2026-12-27)
+- **The history list has the color of the wood of the side table**, so it stands out from Me Dock. It hangs a little lower on a longer tail, and the date of your last edit stays visible above it.
+
 ### v5.1.1640 (2026-12-27)
 - The tail of the history list is slimmer and longer: it passes between the legs of the little side table and ends right under the drawer.
 
