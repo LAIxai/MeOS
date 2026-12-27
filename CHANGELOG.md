@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1632 (2026-12-27)
+- **A click keeps the spot under the pointer too.** In the side table a click or Shift+click zooms around the pointer, as ↑ ↓ and a pinch do. The spot you click no longer slides to the middle, so the picture stays under the pointer while you shrink it.
+
 ### v5.1.1631 (2026-12-27)
 - **A click beside the picture zooms too.** In the side table a click on the empty space around a picture enlarges it and Shift+click shrinks it, around the middle. Shift+click no longer selects the picture and turns it gray.
 
