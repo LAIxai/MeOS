@@ -170,6 +170,9 @@ beside the sentence from one ordinary click.
 A link to **one picture** opens at that picture, and ← → walks through the others in the same folder.
 A red **N3** after the name says it is the third newest there.
 
+**PDFs in the same folder** stand among the pictures, each as one page. Press **Enter** to go in and turn its pages with ← →.
+**Esc** brings you back, and the page you were reading is the cover now, so ← → takes you on to the next picture.
+
 **PDFs.** A click on a link to a PDF opens its pages in the same place, and each link
 remembers the page you left it at: two links to one PDF can stay at page 1 and page 8. The yellow **FL** next to the
 page number says that the page floats with you (`#page=8fl` in the comment). Press it and it becomes a red **FX**: the link

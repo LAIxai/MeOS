@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1650 (2026-12-27)
+- **PDFs in a picture folder.** A link to a folder skipped its PDFs without a word. Now each PDF stands among the pictures as one page, with a red **PDF: Enter** label. Press Enter or click the label to go in and turn its pages with ← →. **Esc** brings you back to the folder, and the page you were reading stays there as the cover, also after a restart.
+- A folder with PDFs only opens too. If there is nothing to show in a folder, the message says so.
+
 ### v5.1.1649 (2026-12-27)
 - The history of the side table has a name: **Hyper 5-Drawer Side Table (H5DST)**. From outside it has one drawer, inside there are five. The README and the tips use it now.
 
