@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1653 (2026-12-27)
+- The table button in the side table is yellow only while the 🔗 of a table is still what you copied last. Copy anything else, in any app, and it goes gray. On a Mac, MeOS looks at the number of copies for this, not at what you copied.
+- The file of a table card has the same name as the table, date and time included, so two cards are never mixed up. Cards made with 5.1.1651 and 5.1.1652 are renamed when you come to them. A name you gave the file yourself stays.
+
 ### v5.1.1652 (2026-12-27)
 - **A button to put a table into the folder.** It stands to the left of the name while a folder is open in the side table. Copy the 🔗 of a table and it turns yellow; click it, and the table goes into the folder. Cmd+V still works, and you can also paste the link into the name box.
 - Fixed: after you went from a table in a folder to its note, the link to the folder could get a cell position it should not have (`#R3C2fl`), and then it no longer opened. Links that already have it open again, and the extra part goes away the next time you close the side table.
