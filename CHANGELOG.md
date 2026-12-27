@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1640 (2026-12-27)
+- The tail of the history list is slimmer and longer: it passes between the legs of the little side table and ends right under the drawer.
+
 ### v5.1.1636 (2026-12-27)
 - **The history list in Me Dock has a tail**, like a speech balloon, pointing at the little side table it comes from.
 
