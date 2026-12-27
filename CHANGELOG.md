@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1652 (2026-12-27)
+- **A button to put a table into the folder.** It stands to the left of the name while a folder is open in the side table. Copy the 🔗 of a table and it turns yellow; click it, and the table goes into the folder. Cmd+V still works, and you can also paste the link into the name box.
+- Fixed: after you went from a table in a folder to its note, the link to the folder could get a cell position it should not have (`#R3C2fl`), and then it no longer opened. Links that already have it open again, and the extra part goes away the next time you close the side table.
+
 ### v5.1.1651 (2026-12-27)
 - **A table in a picture folder.** Copy the 🔗 of a table, open a folder beside your text and press **Cmd+V** (Ctrl+V on Windows and Linux). A small card goes into the folder, and when you come to it with ← →, the table itself is shown, live from its note. Pictures, PDFs and tables now open from one link.
 - The card is a small SVG picture. It holds the name of the table and the path of its note, never the contents. In Finder or on GitHub you see a card with the name on it. While the note is locked or the table is gone, you see the card and the reason.
