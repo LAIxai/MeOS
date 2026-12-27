@@ -44791,7 +44791,8 @@ let _meosIvHist = [], _meosIvHistN = 0;
 // ★★v5.1.1645(俊克 12.27 pm04:51「開く度に順番が変わると、どの引出を開けるかがシンプルに決められない。3段目にあるものは、常に3段目にある。新しいリンクの時はリストが1つずつ下がる・1つ前に見ていた引出も別の色で」):
 //   n= 入れた時(段の場所。見直しても変わらない)・t= 最後に見た時(色)。6つ目が入ったら一番下を出す。ただし今の物と1つ前に見た物は残し、その上を出す
 //   同じ段= 同じフォルダー(フォルダーのリンク・画像1枚のリンク)。中の絵が増えても別の段にしない
-function meosIvHistKey(q) { const path = require('path'), one = !!q.urls && !String(q.urls).includes('\n'), F = (q.files || []).map((f, i) => (f && !(q.pages || [])[i] && (one || (q.dirs || [])[i]) ? path.dirname(f) + '/' : f)); return [q.uri, q.table ? 't' : 'i', q.name || [...new Set(F)].join('\n') || q.urls].join('\n'); }
+function meosIvHistDir(q, i) { return !q.name && !!(q.files || [])[i] && !(q.pages || [])[i] && (!!(q.dirs || [])[i] || (!!q.urls && !String(q.urls).includes('\n'))); }   // その絵はフォルダーの引き出しの物か(v5.1.1646 俊克 pm05:16「フォルダーの中のファイルへのリンクをクリックした時は、フォルダーの引出を黄色くする」= 段も名前もフォルダーの物のまま)
+function meosIvHistKey(q) { const path = require('path'), F = (q.files || []).map((f, i) => (meosIvHistDir(q, i) ? path.dirname(f) + '/' : f)); return [q.uri, q.table ? 't' : 'i', q.name || [...new Set(F)].join('\n') || q.urls].join('\n'); }
 function meosIvHistOrder(a) { const L = a.sort((p, q) => (q.n || 0) - (p.n || 0)), keep = new Set(L.slice().sort((p, q) => (q.t || 0) - (p.t || 0)).slice(0, 2)); for (let i = L.length - 1; i >= 0 && L.length > 5; i--) if (!keep.has(L[i])) L.splice(i, 1); return L; }
 const MEOS_IVH_KEY = 'meosIvHist'; let _meosIvHistT = null;
 function meosIvHistVault(u) { return String(u || '').startsWith(MEOS_VAULT_SCHEME + ':'); }
@@ -44814,7 +44815,7 @@ function meosIvHistDoc(q) { return (vscode.workspace.textDocuments || []).find(d
 function meosIvHistRow(h) { try { const q = h.q, d = meosIvHistDoc(q); if (!d && String(q.uri).startsWith(MEOS_VAULT_SCHEME + ':')) return null; if (d && q.name && meosIvFind(d, q) < 0) return null;
   const base = require('path').basename(vscode.Uri.parse(q.uri).path), out = { id: h.id, table: !!q.table, doc: base, cur: q === _meosIvSrc && !q.done, pic: meosShelfPic(q.table ? 't' : 'fs').img || '' };
   if (q.table) return Object.assign(out, { label: q.name, sub: '' });   // ★v5.1.1614(俊克 改良2「表膜の膜名があるんだから、それをリストに表示すればいい・分かり難ければ自分で名前を直せばいい」)
-  const i = Math.max(0, Math.min(q.at | 0, q.images.length - 1)), f = q.images[i] || {}, n = q.files[i] ? meosIvShown(q.files[i], q.dirs && q.dirs[i]) : f.file || f.label || 'image', pg = (q.pages || [])[i], me = n + (pg ? ' p.' + pg : q.images.length > 1 ? '  ' + (i + 1) + '/' + q.images.length : '');
+  const i = Math.max(0, Math.min(q.at | 0, q.images.length - 1)), f = q.images[i] || {}, n = q.files[i] ? meosIvShown(q.files[i], (q.dirs && q.dirs[i]) || meosIvHistDir(q, i)) : f.file || f.label || 'image', pg = (q.pages || [])[i], me = n + (pg ? ' p.' + pg : q.images.length > 1 ? '  ' + (i + 1) + '/' + q.images.length : '');
   return Object.assign(out, q.name ? { label: meosImgRefLabel(q.name), sub: me } : { label: me, sub: '' }); } catch (_) { return null; } }
 // v5.1.1645: last= 最後に見た物・prev= その1つ前に見た物(色だけ。場所は動かない)
 function meosIvHistPost(list) { if (!meDockPanel) return; meosIvHistLoad(); const n = _meosIvHist.filter(h => !meosIvHistVault(h.q.uri) || meosIvHistDoc(h.q)).length; if (!list) { meDockPanel.webview.postMessage({ type: 'ivHist', n }); return; } const R = _meosIvHist.map(h => ({ t: h.t || 0, r: meosIvHistRow(h) })).filter(x => x.r), [a, b] = R.slice().sort((p, q) => q.t - p.t); if (a) a.r.last = true; if (b) b.r.prev = true; meDockPanel.webview.postMessage({ type: 'ivHist', n, list: R.map(x => x.r) }); }

@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1646 (2026-12-27)
+- A link to one picture opens the drawer of its folder, and the drawer keeps the folder in its name (folder/picture).
+
 ### v5.1.1645 (2026-12-27)
 - **A drawer stays where it is.** In the history list of the side table, opening something again no longer moves it to the top, so what is in the third drawer stays in the third drawer. Only something new goes in at the top, and the others move down by one.
 - **The drawer you had open before the last one is blue**, next to the yellow one you looked into last, so you can go back and forth between the two.
