@@ -4,11 +4,14 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1629 (2026-12-27)
+- **The little side table is always there** next to the file name in Me Dock, even before you have opened anything beside your text. The list is simply empty then.
+
 ### v5.1.1628 (2026-12-27)
 - Fixed: the side table button was missing after an update when your diary has an encrypted membrane. The last 5 tables and pictures from such a diary are now kept too. They are stored encrypted, in the same place as the key of MeOS (the keychain on macOS), never as plain text, and are listed only while the diary is open.
 
 ### v5.1.1627 (2026-12-27)
-- **A pinch goes round too.** A pinch stops at the largest or smallest size. Lift your fingers, pinch the same way once more, and the picture goes round to the other end, with the spot under the pointer still in place. Cmd+wheel does the same.
+- **Pinch Loop: a pinch goes round too.** A pinch stops at the largest or smallest size. Lift your fingers, pinch the same way once more, and the picture goes round to the other end, with the spot under the pointer still in place. Cmd+wheel does the same.
 
 ### v5.1.1626 (2026-12-27)
 - **What hangs from the menu bar steps aside (macOS).** Rest the pointer on it for 3 seconds without clicking and everything hanging there hides, so you can press the button underneath. It comes back after 10 seconds, once the pointer has left that spot. A red reminder that appears under a resting pointer does not hide.
