@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1654 (2026-12-28)
+- **An empty folder opens too.** A link to a folder with no pictures, PDFs or tables in it opens beside your text with nothing in it. Copy the 🔗 of a table, click the table button (▦+), and the first card goes in. You no longer need a picture there first.
+- If you delete everything from a folder in Finder, its drawer in the history opens empty; if something was put in meanwhile, it is shown.
+
 ### v5.1.1653 (2026-12-27)
 - The table button in the side table is yellow only while the 🔗 of a table is still what you copied last. Copy anything else, in any app, and it goes gray. On a Mac, MeOS looks at the number of copies for this, not at what you copied.
 - The file of a table card has the same name as the table, date and time included, so two cards are never mixed up. Cards made with 5.1.1651 and 5.1.1652 are renamed when you come to them. A name you gave the file yourself stays.

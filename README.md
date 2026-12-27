@@ -176,7 +176,7 @@ A red **N3** after the name says it is the third newest there.
 **A table in the same folder.** Copy the 🔗 of a table, open the folder beside your text and click the table button (▦+) to the
 left of the name, or press Cmd+V (Ctrl+V on Windows and Linux). A small card goes into the folder, and when you come to it with ← →, the table itself is there, live
 from its note. So one link opens your pictures, PDFs and tables together. The card holds the name of the table and the
-path of its note, never the contents.
+path of its note, never the contents. The folder may be empty: it opens with nothing in it, ready for the first table.
 
 **PDFs.** A click on a link to a PDF opens its pages in the same place, and each link
 remembers the page you left it at: two links to one PDF can stay at page 1 and page 8. The yellow **FL** next to the
