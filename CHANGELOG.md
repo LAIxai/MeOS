@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1630 (2026-12-27)
+- **A pinch stops once at the full width**, just as holding ↑ or ↓ does. Lift your fingers and pinch again to go on. Cmd+wheel does the same.
+
 ### v5.1.1629 (2026-12-27)
 - **The little side table is always there** next to the file name in Me Dock, even before you have opened anything beside your text. The list is simply empty then.
 

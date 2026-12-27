@@ -41105,7 +41105,7 @@ NIN.focus();}});if(NST)NST.addEventListener('click',function(){if(NIN)vscode.pos
    間は「前の1つを描き終えた時」から数える= 大きな絵で描くのが遅れた時に、指を離したと見誤らない。触れただけの揺れでは越えない(動きの合計 6 から)。戻り= 0:いつもの拡大/縮小 1:越える 2:何もしない */
 function zTurn(w,t,dy,pin,end){var d=dy<0?1:-1;if(!(t-w.t<250)){w.e=end;w.h=false;w.a=0;}if(w.h)return 2;if(w.e&&w.e===end&&w.e===d){w.a+=Math.abs(dy);if(pin&&w.a<6)return 2;w.h=true;return 1;}w.e=0;return 0;}var zW={t:-1e9,e:0,h:false,a:0};
 if(STAGE)STAGE.addEventListener('wheel',function(ev){if(!ev.ctrlKey&&!ev.metaKey)return;
-ev.preventDefault();if(!ev.deltaY)return;var up=ev.deltaY<0,k=zTurn(zW,ev.timeStamp,ev.deltaY,ev.ctrlKey,pct>=ZMX?1:pct<=ZMN?-1:0);if(k<2)zPin(zAt(ev),function(){if(k){pct=up?ZMN:ZMX;applyZoom();}else zoom(up?1.12:0.9);});var tk=function(){zW.t=Math.max(zW.t,performance.now());};tk();if(!k)requestAnimationFrame(function(){requestAnimationFrame(tk);});},{passive:false});})();
+ev.preventDefault();if(!ev.deltaY)return;var up=ev.deltaY<0,k=zTurn(zW,ev.timeStamp,ev.deltaY,ev.ctrlKey,pct>=ZMX?1:pct<=ZMN?-1:0),was=pct;if(k<2)zPin(zAt(ev),function(){if(k){pct=up?ZMN:ZMX;applyZoom();}else zoom(up?1.12:0.9);});/* ★v5.1.1630(俊克 12.27 am10:47「ピンチ巡回でも、等倍で一時停止しようよ」): 等倍に着いたら、そのピンチの間は止まる(↑↓の押しっ放しと同じ) */if(pct===100&&was!==100)zW.h=true;var tk=function(){zW.t=Math.max(zW.t,performance.now());};tk();if(!k)requestAnimationFrame(function(){requestAnimationFrame(tk);});},{passive:false});})();
 // {* ▲mCN=dock_js_message *}
 /* ★v5.1.1605: 全角の本当の幅(半角=1)を、エディターと同じ字・Monaco と同じ測り方(256字)で測って送る= 表の行が何段に折れるかを正しく数えるため */
 (function(){var t=0;function ms(){var cs=getComputedStyle(document.documentElement),g=function(k){return cs.getPropertyValue('--vscode-editor-font-'+k).trim();},ff=g('family'),fz=parseFloat(g('size'));if(!ff||!(fz>0))return;
