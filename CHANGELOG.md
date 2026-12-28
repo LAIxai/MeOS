@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1662 (2026-12-28)
+- README: a new picture for the tables that wrap inside the cell. It now shows the table button that appears in the table, and the table folded into one line.
+
 ### v5.1.1661 (2026-12-28)
 - The red number of the last drawer covers less of the little side table: the far corner of its top is in sight.
 

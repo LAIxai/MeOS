@@ -221,8 +221,8 @@ which notes you live in before you jump. Only the count is kept, in the file its
 ### NEW in v5.1 — tables that wrap inside the cell, Anywhere Toolbar, three writing modes, diary bands, stop lines, a ⏰ database, and sticky notes (FUSEN)
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/hero/v5.1-table-cell-wrap.png" alt="Cell wrap - a long GFM table falls apart when the lines wrap at 50 columns; after the table button, each long cell wraps inside its own cell at the same width; the Raw view shows the source is still plain GFM" width="80%"><br>
-  <sub><b>NEW in v5.1 — tables that wrap inside the cell.</b> Top: a long table breaks when the line wraps. Bottom: the same width, wrapped cell by cell. Right: the source stays plain GFM.</sub>
+  <img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/hero/v5.1-table-cell-wrap.png" alt="Cell wrap - a long GFM table falls apart when the lines wrap at 50 columns; click the table button that appears when you step into the table, and each long cell wraps inside its own cell at the same width; the Raw view shows the source is still plain GFM; the whole table folds into one line" width="80%"><br>
+  <sub><b>NEW in v5.1 — tables that wrap inside the cell.</b> Top: a long table breaks when the line wraps. Bottom: the same width, wrapped cell by cell. Right: the source stays plain GFM, and the whole table folds into one line.</sub>
 </p>
 
 **Tables wrap inside the cell.** A Markdown table with long cells either stretches far to the right or, once the line
@@ -230,7 +230,8 @@ wraps, loses its columns. In v5.1 a long cell wraps **on screen only**, inside i
 straight. The source is an ordinary GFM table — GitHub still reads it as one. In <img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/gate/wys_eye.png" alt="WYSIWYW button" height="24" align="absmiddle"> you edit a cell right
 where it stands; in <img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/gate/wys_raw.png" alt="Raw button" height="24" align="absmiddle"> Raw, put the cursor in the table and you see the raw table. You no longer need
 to widen the wrap width for a table: it reads at 50 columns. Step into a table and a line with the table
-button appears at its edge — one click lines the table up.
+button appears at its edge — one click lines the table up. The table also gets a name and a ▼ of its own: click the ▼,
+and the whole table folds into one line.
 
 **Anywhere Toolbar — the whole mGATE, right where you write.** Draw two stop lines in a row and they become a toolbar:
 every mGATE button in two rows, with the same pictures, dots and actions as the tab bar, plus ← → and Ln. It fits a wrap
