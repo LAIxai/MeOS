@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1660 (2026-12-28)
+- The red number of the last drawer sits closer to the little side table in Me Dock and touches its corner.
+
 ### v5.1.1659 (2026-12-28)
 - The place after a link and in the drawers has a circled letter now: **Ⓝ2** is the second newest, **Ⓞ4** the fourth oldest. O4 was easy to read as 04.
 
