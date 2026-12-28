@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1657 (2026-12-28)
+- **N** and **O** now sit on the shoulders of the two arrows of the side table, and say where each arrow goes: **N** to the newer ones, **O** to the older ones. Click either one and they change places, and so does the order. The bar is as narrow as it was before 5.1.1656.
+
 ### v5.1.1656 (2026-12-28)
 - **Newest first or oldest first.** When a folder is open in the side table, a small **N** stands before the page number. Click it and it becomes a brown **O**: the oldest picture comes first. At the first picture you go to the first of the other order; anywhere else you stay at the picture you see. The link remembers it: the mark after its name is **O3** then, the third from the oldest (`#o3_…` in the comment, `#o=3` when fixed).
 - **The drawers show where you were.** Each drawer has the place at its right end: N3/12 or O3/12 in a folder, P8/21 in a PDF, R5C2 in a table. Yellow floats, red is fixed, as after the links.
