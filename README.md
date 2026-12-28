@@ -221,8 +221,8 @@ which notes you live in before you jump. Only the count is kept, in the file its
 ### NEW in v5.1 — tables that wrap inside the cell, Anywhere Toolbar, three writing modes, diary bands, stop lines, a ⏰ database, and sticky notes (FUSEN)
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/hero/v5.1-table-cell-wrap.png" alt="Cell wrap - a long GFM table falls apart when the lines wrap at 50 columns; click the table button that appears when you step into the table, and each long cell wraps inside its own cell at the same width; the Raw view shows the source is still plain GFM; the whole table folds into one line" width="80%"><br>
-  <sub><b>NEW in v5.1 — tables that wrap inside the cell.</b> Top: a long table breaks when the line wraps. Bottom: the same width, wrapped cell by cell. Right: the source stays plain GFM, and the whole table folds into one line.</sub>
+  <img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/hero/v5.1-table-cell-wrap.png" alt="Cell wrap - a long GFM table falls apart when the lines wrap at 50 columns; click the table button that appears when you step into the table, and each long cell wraps inside its own cell at the same width; the Raw view shows the source is still plain GFM; plain text with two spaces between the columns becomes the same table, and one button takes it back; the whole table folds into one line" width="80%"><br>
+  <sub><b>NEW in v5.1 — tables that wrap inside the cell.</b> Top: a long table breaks when the line wraps. Bottom: the same width, wrapped cell by cell. Right: start from plain text with two spaces between the columns — one button makes the table, one takes it back. The source stays plain GFM, and the whole table folds into one line.</sub>
 </p>
 
 **Tables wrap inside the cell.** A Markdown table with long cells either stretches far to the right or, once the line
