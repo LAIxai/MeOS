@@ -147,7 +147,7 @@ It stays when you switch to another file, so you can read a table from one file 
 Me Dock, and there are five, with the last 5 tables, PDFs and picture folders you had beside your text. A drawer stays where it is: what is in the
 third drawer is in the third drawer the next time too. The one you opened last is green with a red knob, and the one before it is
 blue, so you can go back and forth between the two. Something new goes in at the top, and the oldest leaves at the bottom. The drawers keep their contents when
-you restart. While the side table is open, the **▾** at the right end of the name shows the same drawers. At the right end of each drawer you see the place you left it at (N3, P8 or R5C2).
+you restart. While the side table is open, the **▾** at the right end of the name shows the same drawers. At the right end of each drawer you see the place you left it at (N3, P8 or R5C2). The red number on the shoulder of the little side table is the drawer you opened last: click it, and it opens at once, without the list.
 
 The box at the top shows the name of the table: click it, type a new
 name and press Enter, and the name in your text and the links to the table change with it.

@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1658 (2026-12-28)
+- **One click back to the last drawer.** The little side table in Me Dock has a red number on its shoulder, 1 to 5: the drawer you opened last. Click the number, and that drawer opens at once where you left it, without the list. A click on the side table itself shows the five drawers, as before.
+
 ### v5.1.1657 (2026-12-28)
 - **N** and **O** now sit on the shoulders of the two arrows of the side table, and say where each arrow goes: **N** to the newer ones, **O** to the older ones. Click either one and they change places, and so does the order. The bar is as narrow as it was before 5.1.1656.
 
