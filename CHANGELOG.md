@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1668 (2026-12-29)
+- Side table: ← → keep the zoom and the place you look at, so you can compare the same spot from picture to picture. A PDF keeps the zoom and starts at the top of each page.
+
 ### v5.1.1667 (2026-12-29)
 - Side table: the 1 on the red knob is now in the middle of the knob.
 
