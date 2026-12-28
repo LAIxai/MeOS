@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1667 (2026-12-29)
+- Side table: the 1 on the red knob is now in the middle of the knob.
+
 ### v5.1.1666 (2026-12-29)
 - Side table: the red knob now comes out of the near right corner of the little side table, so the table itself stays in sight.
 
