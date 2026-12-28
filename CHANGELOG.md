@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1666 (2026-12-29)
+- Side table: the red knob now comes out of the near right corner of the little side table, so the table itself stays in sight.
+
 ### v5.1.1665 (2026-12-29)
 - Side table: the number of the last drawer is now on a red drawer knob, so it no longer looks like the round buttons in Me Dock.
 
