@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1665 (2026-12-29)
+- Side table: the number of the last drawer is now on a red drawer knob, so it no longer looks like the round buttons in Me Dock.
+
 ### v5.1.1664 (2026-12-29)
 - Side table: in a folder with ten or more images, the N / O mark on the → button no longer covers the count (such as 2/261).
 
