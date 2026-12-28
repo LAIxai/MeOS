@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1661 (2026-12-28)
+- The red number of the last drawer covers less of the little side table: the far corner of its top is in sight.
+
 ### v5.1.1660 (2026-12-28)
 - The red number of the last drawer sits closer to the little side table in Me Dock and touches its corner.
 
