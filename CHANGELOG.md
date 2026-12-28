@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1656 (2026-12-28)
+- **Newest first or oldest first.** When a folder is open in the side table, a small **N** stands before the page number. Click it and it becomes a brown **O**: the oldest picture comes first. At the first picture you go to the first of the other order; anywhere else you stay at the picture you see. The link remembers it: the mark after its name is **O3** then, the third from the oldest (`#o3_…` in the comment, `#o=3` when fixed).
+- **The drawers show where you were.** Each drawer has the place at its right end: N3/12 or O3/12 in a folder, P8/21 in a PDF, R5C2 in a table. Yellow floats, red is fixed, as after the links.
+
 ### v5.1.1655 (2026-12-28)
 - The folder that holds live tables has a name: **Live Drawer**. One link opens your pictures, PDFs and tables beside your text, and the tables change as you change them in your note. The README and the tip of the table button (▦+) use it now.
 

@@ -147,7 +147,7 @@ It stays when you switch to another file, so you can read a table from one file 
 Me Dock, and there are five, with the last 5 tables, PDFs and picture folders you had beside your text. A drawer stays where it is: what is in the
 third drawer is in the third drawer the next time too. The one you opened last is green with a red knob, and the one before it is
 blue, so you can go back and forth between the two. Something new goes in at the top, and the oldest leaves at the bottom. The drawers keep their contents when
-you restart. While the side table is open, the **▾** at the right end of the name shows the same drawers.
+you restart. While the side table is open, the **▾** at the right end of the name shows the same drawers. At the right end of each drawer you see the place you left it at (N3, P8 or R5C2).
 
 The box at the top shows the name of the table: click it, type a new
 name and press Enter, and the name in your text and the links to the table change with it.
@@ -162,7 +162,7 @@ We spent the [summer](👻) by the sea.
 
 The path waits in the comment, which folds away. This one is a **folder**: one link shows every picture in it, newest
 first, and pictures you add later are included. ← → walks through them, ↑ ↓ or a click zooms, and the next time it opens
-where you stopped. Hold ↑ or ↓, or pinch, and the zoom stops once at the full width. At the largest or smallest size **＋** or **－** turns red, and one more press goes round to the other end. A pinch does it too: lift your fingers and pinch the same way once more (**Pinch Loop**). Rest the pointer on a spot and ↑ ↓, a click, a pinch or Cmd+wheel keeps that spot in place; otherwise the middle stays in the middle. Press the yellow **FL** to fix the link at that number (a red **FX**). Rest the pointer on the file
+where you stopped. Hold ↑ or ↓, or pinch, and the zoom stops once at the full width. At the largest or smallest size **＋** or **－** turns red, and one more press goes round to the other end. A pinch does it too: lift your fingers and pinch the same way once more (**Pinch Loop**). Rest the pointer on a spot and ↑ ↓, a click, a pinch or Cmd+wheel keeps that spot in place; otherwise the middle stays in the middle. Press the yellow **FL** to fix the link at that number (a red **FX**). The small **N** before the number means newest first. Click it for the oldest first (**O**); the link remembers that too, and shows **O3** after its name instead of **N3**. Rest the pointer on the file
 name to see the full path. Change the name there and press **Set**:
 the file on disk is renamed, and the links to it follow. We have not found another note app that opens a whole folder
 beside the sentence from one ordinary click.
