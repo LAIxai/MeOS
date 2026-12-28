@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1659 (2026-12-28)
+- The place after a link and in the drawers has a circled letter now: **Ⓝ2** is the second newest, **Ⓞ4** the fourth oldest. O4 was easy to read as 04.
+
 ### v5.1.1658 (2026-12-28)
 - **One click back to the last drawer.** The little side table in Me Dock has a red number on its shoulder, 1 to 5: the drawer you opened last. Click the number, and that drawer opens at once where you left it, without the list. A click on the side table itself shows the five drawers, as before.
 

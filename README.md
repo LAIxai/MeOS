@@ -147,7 +147,7 @@ It stays when you switch to another file, so you can read a table from one file 
 Me Dock, and there are five, with the last 5 tables, PDFs and picture folders you had beside your text. A drawer stays where it is: what is in the
 third drawer is in the third drawer the next time too. The one you opened last is green with a red knob, and the one before it is
 blue, so you can go back and forth between the two. Something new goes in at the top, and the oldest leaves at the bottom. The drawers keep their contents when
-you restart. While the side table is open, the **▾** at the right end of the name shows the same drawers. At the right end of each drawer you see the place you left it at (N3, P8 or R5C2). The red number on the shoulder of the little side table is the drawer you opened last: click it, and it opens at once, without the list.
+you restart. While the side table is open, the **▾** at the right end of the name shows the same drawers. At the right end of each drawer you see the place you left it at (Ⓝ3, P8 or R5C2). The red number on the shoulder of the little side table is the drawer you opened last: click it, and it opens at once, without the list.
 
 The box at the top shows the name of the table: click it, type a new
 name and press Enter, and the name in your text and the links to the table change with it.
@@ -162,13 +162,13 @@ We spent the [summer](👻) by the sea.
 
 The path waits in the comment, which folds away. This one is a **folder**: one link shows every picture in it, newest
 first, and pictures you add later are included. ← → walks through them, ↑ ↓ or a click zooms, and the next time it opens
-where you stopped. Hold ↑ or ↓, or pinch, and the zoom stops once at the full width. At the largest or smallest size **＋** or **－** turns red, and one more press goes round to the other end. A pinch does it too: lift your fingers and pinch the same way once more (**Pinch Loop**). Rest the pointer on a spot and ↑ ↓, a click, a pinch or Cmd+wheel keeps that spot in place; otherwise the middle stays in the middle. Press the yellow **FL** to fix the link at that number (a red **FX**). The small **N** and **O** on the two arrows say where each one goes: to the newer pictures or to the older ones. Click either to swap them, and the oldest comes first; the link remembers that too, and shows **O3** after its name instead of **N3**. Rest the pointer on the file
+where you stopped. Hold ↑ or ↓, or pinch, and the zoom stops once at the full width. At the largest or smallest size **＋** or **－** turns red, and one more press goes round to the other end. A pinch does it too: lift your fingers and pinch the same way once more (**Pinch Loop**). Rest the pointer on a spot and ↑ ↓, a click, a pinch or Cmd+wheel keeps that spot in place; otherwise the middle stays in the middle. Press the yellow **FL** to fix the link at that number (a red **FX**). The small **Ⓝ** and **Ⓞ** on the two arrows say where each one goes: to the newer pictures or to the older ones. Click either to swap them, and the oldest comes first; the link remembers that too, and shows **Ⓞ3** after its name instead of **Ⓝ3**. Rest the pointer on the file
 name to see the full path. Change the name there and press **Set**:
 the file on disk is renamed, and the links to it follow. We have not found another note app that opens a whole folder
 beside the sentence from one ordinary click.
 
 A link to **one picture** opens at that picture, and ← → walks through the others in the same folder.
-A red **N3** after the name says it is the third newest there.
+A red **Ⓝ3** after the name says it is the third newest there.
 
 **PDFs in the same folder** stand among the pictures, each as one page. Press **Enter** to go in and turn its pages with ← →.
 **Esc** brings you back, and the page you were reading is the cover now, so ← → takes you on to the next picture.
@@ -183,7 +183,7 @@ path of its note, never the contents. The folder may be empty: it opens with not
 remembers the page you left it at: two links to one PDF can stay at page 1 and page 8. The yellow **FL** next to the
 page number says that the page floats with you (`#page=8fl` in the comment). Press it and it becomes a red **FX**: the link
 always opens there, written `#page=3` as on the Web. A few of them make an index.
-The page stands after the name (**P3**, and **N3** for the third picture of a folder; yellow floats, red is fixed), so
+The page stands after the name (**P3**, and **Ⓝ3** for the third picture of a folder; yellow floats, red is fixed), so
 you know what will open before you click.
 
 Pages are drawn by [PDF.js](https://mozilla.github.io/pdf.js/), the PDF library of Firefox, which comes with MeOS,
