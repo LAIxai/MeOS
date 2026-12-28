@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1664 (2026-12-29)
+- Side table: in a folder with ten or more images, the N / O mark on the → button no longer covers the count (such as 2/261).
+
 ### v5.1.1663 (2026-12-29)
 - README: the picture of the tables that wrap inside the cell now also shows the plain text a table starts from, with two spaces between the columns.
 
