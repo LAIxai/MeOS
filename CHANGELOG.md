@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1669 (2026-12-29)
+- Fixed: with the window zoomed, a zoomed picture in the side table moved a little to the lower right each time you pressed ← or →.
+
 ### v5.1.1668 (2026-12-29)
 - Side table: ← → keep the zoom and the place you look at, so you can compare the same spot from picture to picture. A PDF keeps the zoom and starts at the top of each page.
 
