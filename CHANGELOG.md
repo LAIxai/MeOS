@@ -4,6 +4,12 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1674 (2026-12-29)
+- Side table: a drawer follows its folder. When you rename the folder, or move it on the same disk, the drawer still opens at the same picture (macOS). If that does not find it, MeOS looks in the folders next to it for one with the same files inside, and asks you when it is not sure.
+- MeOS then tells you the new name and offers **Fix the link**, which updates the link in your note. Nothing in your note changes until you click it, and Cmd+Z brings it back.
+- A link that turned into 👻 because its folder was renamed or moved still opens the drawer, if you have opened it before.
+- When the folder is in the Trash, MeOS says so and does not open it.
+
 ### v5.1.1673 (2026-12-29)
 - Side table: when a drawer opens under your pointer, no tip pops up over the picture. Tips come back once you move off that button.
 
