@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1675 (2026-12-29)
+- Side table: **Fix the link** is now inside the side table, right under the name. It stays there until you click it, instead of in a notification that went away while you were reading.
+
 ### v5.1.1674 (2026-12-29)
 - Side table: a drawer follows its folder. When you rename the folder, or move it on the same disk, the drawer still opens at the same picture (macOS). If that does not find it, MeOS looks in the folders next to it for one with the same files inside, and asks you when it is not sure.
 - MeOS then tells you the new name and offers **Fix the link**, which updates the link in your note. Nothing in your note changes until you click it, and Cmd+Z brings it back.
