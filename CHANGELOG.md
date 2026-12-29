@@ -4,6 +4,12 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1671 (2026-12-29)
+- Side table: a drawer opened from the little side table reads its folder again, so pictures you added are there and deleted ones are gone. You stay at the same picture.
+- When the folder or the file of a drawer is not there, MeOS says where it looked, and the drawer stays (for example, while an external disk is not connected).
+- With two windows open, a drawer remembers the place you saw last in either window, and the red number follows when you come back to a window.
+- A link to a table by a relative path opens the file at that path first, not a copy with the same table name.
+
 ### v5.1.1670 (2026-12-29)
 - Side table: the red knob grows when the pointer comes to the little side table. Its foot stays where it is, so both the knob and the table are easy to click.
 
