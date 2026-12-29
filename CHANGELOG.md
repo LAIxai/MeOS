@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1673 (2026-12-29)
+- Side table: when a drawer opens under your pointer, no tip pops up over the picture. Tips come back once you move off that button.
+
 ### v5.1.1672 (2026-12-29)
 - Side table: the red **PDF: Enter** label is on the picture again when a drawer opens right at a PDF. It was drawn over the buttons at the top.
 
