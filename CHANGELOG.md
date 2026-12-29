@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1677 (2026-12-30)
+- Side table: when the visible text of a link is exactly the folder's or the file's old name, renaming now changes that text too, along with where it points. **Fix the link** does the same. Words you chose yourself stay as they are.
+
 ### v5.1.1676 (2026-12-30)
 - Side table: when you rename a file or a folder in the name field, notes in background tabs get their links updated and saved too. A note you can see on screen, or one with unsaved changes, is updated but left for you to save.
 
