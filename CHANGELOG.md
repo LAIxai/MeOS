@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1670 (2026-12-29)
+- Side table: the red knob grows when the pointer comes to the little side table. Its foot stays where it is, so both the knob and the table are easy to click.
+
 ### v5.1.1669 (2026-12-29)
 - Fixed: with the window zoomed, a zoomed picture in the side table moved a little to the lower right each time you pressed ← or →.
 
