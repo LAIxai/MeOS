@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1679 (2026-12-30)
+- **Only the mark in front of a link opens it.** Click the name of a link to a picture, a folder, a PDF, a table or a note, and the caret goes in and shows the link as it is written, ready to edit, as with membranes. The mark opens it, and Cmd+click on the name still goes to Finder (or warps to the table). Links inside table cells have no mark, so they open from the name as before.
+- A link whose folder was renamed or moved has the mark too, so you can still open it and press **Fix the link**.
+
 ### v5.1.1678 (2026-12-30)
 - **A link to another note.** A link to a `.md` file has its own mark now. Click it, and the note opens in a tab. Cmd+click shows the file in Finder, as with pictures and PDFs. Before, these links were left to VS Code, which looks for a full path (`/Volumes/…`) inside your workspace, so a click on one led nowhere.
 - Drop a `.md` file into your text, and the link folds away like the others: `[name](👻)` with the path in the comment below. The notice that nothing was moved no longer appears for it. The 👻 button folds and unfolds these links too.

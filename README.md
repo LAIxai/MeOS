@@ -72,8 +72,8 @@ file, too, carries two layers in one — the text you read, and the comments tha
 *Work on a table where it stands. Keep a table, a picture or a PDF beside you while you write.*
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/hero/v5.1-side-table.png" alt="Side Table - hold Shift and drag a folder from Finder into your text, choose where it goes, and the folder moves there and leaves a link; click the link and its pictures open beside your text, one after another; tables and PDFs open there too, and a file can be renamed on the spot" width="80%"><br>
-  <sub><b>NEW in v5.1 — Side Table.</b> Shift+drag a folder into your text: it moves where you choose and leaves a link. Click the link, and its pictures open beside your text.</sub>
+  <img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/hero/v5.1-side-table.png" alt="Side Table - hold Shift and drag a folder from Finder into your text, choose where it goes, and the folder moves there and leaves a link; click the mark in front of it and its pictures open beside your text, one after another; tables and PDFs open there too, and a file can be renamed on the spot" width="80%"><br>
+  <sub><b>NEW in v5.1 — Side Table.</b> Shift+drag a folder into your text: it moves where you choose and leaves a link. Click the mark in front of it, and its pictures open beside your text.</sub>
 </p>
 
 **Click a cell and type.** In <img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/gate/wys_eye.png" alt="WYSIWYW button" height="24" align="absmiddle"> WYSIWYW a table keeps its shape while you edit it. The cell you click gets a blue
@@ -153,7 +153,8 @@ The box at the top shows the name of the table: click it, type a new
 name and press Enter, and the name in your text and the links to the table change with it.
 
 **Pictures beside your text.** Paths to pictures are long, and a big picture pushes your sentences apart. In MeOS a
-picture is a word in the sentence. Click it, and the picture opens beside the text:
+picture is a word in the sentence with a small mark in front. Click the mark, and the picture opens beside the text. Click the
+word itself, and you see the link as it is written, ready to edit, like everything else in MeOS:
 
 ```md
 We spent the [summer](👻) by the sea.
@@ -179,7 +180,7 @@ left of the name, or press Cmd+V (Ctrl+V on Windows and Linux). A small card goe
 from its note. So one link opens your pictures, PDFs and tables together. The card holds the name of the table and the
 path of its note, never the contents. The folder may be empty: it opens with nothing in it, ready for the first table.
 
-**PDFs.** A click on a link to a PDF opens its pages in the same place, and each link
+**PDFs.** A click on the mark in front of a PDF link opens its pages in the same place, and each link
 remembers the page you left it at: two links to one PDF can stay at page 1 and page 8. The yellow **FL** next to the
 page number says that the page floats with you (`#page=8fl` in the comment). Press it and it becomes a red **FX**: the link
 always opens there, written `#page=3` as on the Web. A few of them make an index.
@@ -194,7 +195,7 @@ page has no text to select, so there the magnifier is always on. On macOS the ey
 window, drawn by PDFKit, the library Preview uses. If a page looks odd beside your text, look at it there. Space or Esc
 closes it.
 
-**Other notes.** Drop a `.md` file into your text, and you get a link to that note. Click it, and the note opens in a tab.
+**Other notes.** Drop a `.md` file into your text, and you get a link to that note. Click the **M↓** mark in front of it, and the note opens in a tab.
 
 **Other files (macOS).** Word, Excel, Pages, Keynote, video and audio open in a Quick Look window. Cmd+click on any of these links takes you to
 where the file is kept, in Finder.
