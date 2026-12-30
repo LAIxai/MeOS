@@ -4,6 +4,12 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1690 (2026-12-31)
+- **Crop no longer cuts the picture.** ✂️ Crop now only notes which part to show, inside the picture file. Every pixel of the original stays. Click the crop button again to see the whole picture and drag a new part, or click **Show all**. You can change it as often as you like, and nothing goes to the Trash.
+- The crop button turns yellow when only a part of the picture is shown.
+- ■ Hide still paints solid black into the picture itself, over the whole picture, and the old one goes to the Trash. You can use both: the crop stays where it was.
+- Other apps show the whole picture, without the crop. To keep something from being seen, use Hide, not Crop.
+
 ### v5.1.1689 (2026-12-30)
 - **Crop and hide, right in the side table.** A PNG or JPEG shown there has a new crop button. Drag over the picture, then choose ✂️ Crop (keep only this area) or ■ Hide (cover it with solid black, as many areas as you like). Enter saves, Esc cancels, Cmd/Ctrl+Z undoes a step.
 - The picture keeps its name, its place in the drawer and every link to it. The old picture goes to the Trash. If it cannot be moved there, nothing is changed.

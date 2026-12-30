@@ -202,8 +202,9 @@ Cmd+click changes that timer: 3, 5, 7 or 9 seconds. The pictures go into a `tmp`
 with `{tmp > name}` into the folder `name` in it. Opt+click chooses another place for this file. The same two 📷 are on the menu bar, so you can shoot any app,
 even while the editor is closed.
 
-**Crop and hide.** A PNG or JPEG in the side table has a crop button. Drag over the picture, then choose ✂️ Crop or ■ Hide (solid black), and press Enter.
-The picture keeps its name and its links, and the old one goes to the Trash. To share a picture you hid something in, empty the Trash as well.
+**Crop and hide.** A PNG or JPEG in the side table has a crop button. Drag over the picture, then choose ✂️ Crop or ■ Hide, and press Enter.
+Crop only notes which part to show. The whole picture stays in the file, so you can change the part any time, and other apps still show all of it.
+Hide paints solid black into the picture itself, and the old one goes to the Trash. To share a picture safely, use Hide, and empty the Trash as well.
 
 **Other files (macOS).** Word, Excel, Pages, Keynote, video and audio open in a Quick Look window. Cmd+click on any of these links takes you to
 where the file is kept, in Finder.
