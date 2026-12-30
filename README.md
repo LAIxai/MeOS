@@ -204,7 +204,7 @@ even while the editor is closed.
 
 **Crop, focus and hide.** A PNG or JPEG in the side table has a crop button. Drag over the picture, then choose one, and press Enter.
 ✂️ Crop cuts the picture. ■ Hide paints solid black into it. For both, the old picture goes to the Trash.
-🔦 Focus shows only one part, to point at it. The whole picture stays in the file, so you can move the focus any time, and other apps still show all of it. To share a picture safely, use Hide, and empty the Trash as well.
+🔍 Focus shows only one part, to point at it. The whole picture stays in the file, so you can move the focus any time, and other apps still show all of it. To share a picture safely, use Hide, and empty the Trash as well.
 
 **Other files (macOS).** Word, Excel, Pages, Keynote, video and audio open in a Quick Look window. Cmd+click on any of these links takes you to
 where the file is kept, in Finder.

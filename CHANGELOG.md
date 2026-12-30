@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1692 (2026-12-31)
+- Focus has its own icon: a framed picture with a magnifying glass over it, instead of the flashlight.
+
 ### v5.1.1691 (2026-12-31)
 - The crop button now gives three choices: **✂️ Crop** really cuts the picture, as in other tools. **🔦 Focus** shows only one part, to point at it instead of drawing an arrow. **■ Hide** covers with solid black.
 - Focus is what 1690 called Crop: the whole picture stays in the file, and you can move the focus or click **Show all** any time. The button is blue while a focus is on.
