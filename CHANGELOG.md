@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1688 (2026-12-30)
+- **Important fix**: in a note you had just opened, pressing one 📷 on the toolbar and then the other could make the two press each other without end, and the Mac stopped responding. Toolbar buttons now react to the mouse only, and the screenshot tool never opens twice within 1.5 seconds.
+- Coming back to a window whose caret was on a toolbar button no longer presses that button.
+
 ### v5.1.1687 (2026-12-30)
 - 📷 screenshots now go into a `tmp` folder next to your `.md` file by default, just as pictures go into `img`. Under a heading with `{tmp > name}` they go into `tmp/name`. Opt+click still chooses another place for the file.
 
