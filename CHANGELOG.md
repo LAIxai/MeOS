@@ -4,6 +4,11 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1689 (2026-12-30)
+- **Crop and hide, right in the side table.** A PNG or JPEG shown there has a new crop button. Drag over the picture, then choose ✂️ Crop (keep only this area) or ■ Hide (cover it with solid black, as many areas as you like). Enter saves, Esc cancels, Cmd/Ctrl+Z undoes a step.
+- The picture keeps its name, its place in the drawer and every link to it. The old picture goes to the Trash. If it cannot be moved there, nothing is changed.
+- Hide is solid black, not a mosaic or a blur: text under those can sometimes be read back. The old picture in the Trash still shows what you hid, until you empty it.
+
 ### v5.1.1688 (2026-12-30)
 - **Important fix**: in a note you had just opened, pressing one 📷 on the toolbar and then the other could make the two press each other without end, and the Mac stopped responding. Toolbar buttons now react to the mouse only, and the screenshot tool never opens twice within 1.5 seconds.
 - Coming back to a window whose caret was on a toolbar button no longer presses that button.
