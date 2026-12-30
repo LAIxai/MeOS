@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1696 (2026-12-31)
+- Point at the Focus button and its magnifying glass grows, so you can see the sunspots up close.
+
 ### v5.1.1695 (2026-12-31)
 - The Focus icon: the magnifying glass now looks closer, at the large sunspots near the edge of the sun.
 
