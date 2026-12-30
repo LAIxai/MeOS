@@ -198,8 +198,8 @@ closes it.
 **Other notes.** Drop a `.md` file into your text, and you get a link to that note. Click the **M↓** mark in front of it, and the note opens in a tab.
 
 **Screenshots (macOS).** The two 📷 on the toolbar in your text open the screenshot tool of macOS: one with no timer, one with the timer shown on it.
-Cmd+click changes that timer: 3, 5, 7 or 9 seconds. Opt+click chooses where this file keeps its screenshots, and under a heading
-with `{tmp > name}` they go into the folder `name` there. The same two 📷 are on the menu bar, so you can shoot any app,
+Cmd+click changes that timer: 3, 5, 7 or 9 seconds. The pictures go into a `tmp` folder next to your file, and under a heading
+with `{tmp > name}` into the folder `name` in it. Opt+click chooses another place for this file. The same two 📷 are on the menu bar, so you can shoot any app,
 even while the editor is closed.
 
 **Other files (macOS).** Word, Excel, Pages, Keynote, video and audio open in a Quick Look window. Cmd+click on any of these links takes you to
