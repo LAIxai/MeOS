@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1684 (2026-12-30)
+- **📷 on the menu bar too (macOS)**: the two 📷 take the place of the two latest puzzle pieces, and hang down in full size beside the big mGATE logo when you come near it. They work while the editor is behind other windows, and even while it is closed. The copy of the menu bar in Me Dock has them as well.
+- 📷 on the toolbar: when the caret is somewhere else, the heading right below that toolbar now decides the folder.
+
 ### v5.1.1683 (2026-12-30)
 - The two 📷 are now **one above the other**, like the other buttons: no timer on top, the timer below. More lines have room for both this way.
 

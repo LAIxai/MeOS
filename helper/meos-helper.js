@@ -361,7 +361,8 @@ function run(argv) {
     cycRevLoad();   // v5.1.364
     dashFit(m);   // ★v5.1.405(俊克 11.02 am11:31「一点鎖線の長さを変えているのは意図的か?」= 意図ではない): 線の絵の幅は作った時の幅のまま、後でメニューが広がっても伸びなかった(全部同じ所で止まり、区切り線より短い)＋淡い灰で背景に溶けて長さが違って見えた→ 開く直前に今のメニューの幅へ伸ばす・絵はテンプレート(明暗に合わせて黒/白)×0.45= 区切り線と同じ調子
     try { hlog('[menu] open flags=0x' + fl.toString(16) + ' items=' + m.numberOfItems + (m.isEqual(item.menu) ? '' : ' (古いメニュー)')); } catch (e) {}
-    try { const _q = pieceHit(); if (_q === '\u0000logo') { menuCancel(m); const _cm = (fl & 0x100000) !== 0, _sh = (fl & 0x20000) !== 0;
+    try { const _q = pieceHit(); if (_q === CAM0 || _q === CAMT) { menuCancel(m); shotPress(_q, (fl & 0x100000) !== 0); return; }   // v5.1.1684
+      if (_q === '\u0000logo') { menuCancel(m); const _cm = (fl & 0x100000) !== 0, _sh = (fl & 0x20000) !== 0;
         if (_cm) { hlog('[menu] 札のロゴを Cmd クリック→ エディターを終える'); edQuit(); } else if (_sh) { dockOutToggle('札のロゴを Shift クリック'); } else { hlog('[menu] 札のロゴをクリック→ 最前面/起動'); edLaunch(); } return; }   // ★v5.1.468(俊克 am02:43「Barman が出ていなくても、メニューバーだけで終了・Shiftクリックで Barman のオン/オフ」): 467 を戻し Shift= 出す/閉じる   // v5.1.463
       if (_q === '\u0000quit') { hlog('[menu] 札の終了ボタンを押した→ 閉じてエディターを終える(Barman はそのまま)'); menuCancel(m); edQuit(); return; }
       if (_q === '\u0000launch') { hlog('[menu] 札の自分のアイコンを押した→ 何もしない(名札)'); menuCancel(m); return; }   // ★v5.1.446(俊克「VSCm/VSCodeロゴは自分自身が何者かだけを示す(何も起動しない)」)
@@ -856,6 +857,26 @@ function run(argv) {
   // ★v5.1.407(俊克 pm00:00「1つ前のも追加…[Ⓣ][c]…[Ⓣ]をクリックすれば[c][Ⓣ]のように入れ替る」): [1つ前(白い点)][最後(🔴)]の2枚。左を押すとその字へ飛び、2枚が入れ替わる(拡張の meosPuzzleLastSet が1つ前を送る)
   // ★v5.1.402(俊克 11.02 am10:27 改良1「[c]にワープしたあとに、他の場所にタイマーなどで飛んだ時、このメニューバーの[c]をクリックすると、戻れるように」):
   //   札は押すとメニューが開く→ 開く直前(menuWillOpen)にポインターが札の右端のピースの上なら、閉じて /puzzle で拡張へ(Opt+クリックと同じ作り)。ピースの場所= 札の枠の中で絵は真ん中寄せ→ 右端から余白と幅で
+  // ★★v5.1.1684(俊克 12.30 pm06:03 改良1「今や使い道がほとんどない2つの直近に開いたパズルの所を、スクショのボタンに差し替え・mGATE に近づいた時に出る拡大版にも2つ」):
+  //   CAM0= いつも0秒・CAMT= 3/5/7/10秒(Cmd+クリックで回す)。エディターが居れば shot-req を置いて拡張に頼む(カーソルの見出しのフォルダーへ入れるため・エディターは前へ出ない)。
+  //   居ない/1.2秒返事が無い時は自分で開く(保存先は macOS の設定のまま)。元のタイマーは shot-old に控え、道具が終わったら戻す
+  const CAM0 = '\u0001', CAMT = '\u0002', SHOT_SECS = [3, 5, 7, 10], SHOT_COL = { 0: [0x5b, 0x6b, 0x7f], 3: [0x3f, 0x9a, 0x56], 5: [0xc7, 0x9a, 0x12], 7: [0xe0, 0x76, 0x1e], 10: [0xd6, 0x45, 0x45] };
+  const shot = { n: 3, hold: 0, at: 0, wait: 0 };
+  const shotSh = 'D=com.apple.screencapture; S="$1"; [ -f "$S" ] || { defaults read $D captureDelay 2>/dev/null || echo none; } > "$S"; defaults write $D captureDelay -int "$2"; open -a Screenshot; sleep 4; while pgrep -x screencaptureui >/dev/null; do sleep 1.5; done; [ -f "$S" ] || exit 0; o=$(cat "$S"); rm -f "$S"; case "$o" in ""|*[!0-9]*) defaults delete $D captureDelay;; *) defaults write $D captureDelay -int "$o";; esac';
+  const shotRun = (n) => { hlog('[shot] 自分で開く ' + n + '秒'); try { $.NSTask.launchedTaskWithLaunchPathArguments('/bin/sh', $(['-c', shotSh, 'sh', dir + '/shot-old', String(n)])); } catch (e) { hlog('[shot] 開けない ' + e); } };
+  const shotReq = (o) => { try { return !!$(JSON.stringify(Object.assign({ t: Date.now() }, o))).writeToFileAtomicallyEncodingError(dir + '/shot-req', true, $.NSUTF8StringEncoding, null); } catch (e) { return false; } };
+  const shotKeep = (n) => { try { const f = dir + '/puzzle-last', o = JSON.parse(ObjC.unwrap($.NSString.stringWithContentsOfFileEncodingError(f, $.NSUTF8StringEncoding, null))); o.shot = n; $(JSON.stringify(o)).writeToFileAtomicallyEncodingError(f, true, $.NSUTF8StringEncoding, null); } catch (e) {} };
+  const shotPress = (ch, cmd) => { const now = Date.now(); if (now - shot.at < 250) return; shot.at = now;
+    if (cmd && ch === CAMT) { shot.n = SHOT_SECS[(SHOT_SECS.indexOf(shot.n) + 1) % SHOT_SECS.length]; shot.hold = now + 1500; hlog('[shot] Cmd+クリック→ ' + shot.n + '秒'); if (ownerAlive(owner)) shotReq({ op: 'sec', n: shot.n }); else shotKeep(shot.n); try { step(); } catch (e) {} try { if (dockOut.shown) dockOutPaint(); } catch (e) {} return; }
+    const n = ch === CAMT ? shot.n : 0; try { dockOutHide(); } catch (e) {} if (ownerAlive(owner) && shotReq({ op: 'open', n: n })) { shot.wait = now; shot.wn = n; hlog('[shot] 拡張に頼む ' + n + '秒'); } else shotRun(n); };
+  const shotTick = () => { if (!shot.wait || Date.now() - shot.wait < 1200) return; shot.wait = 0; const f = dir + '/shot-req', fm = $.NSFileManager.defaultManager; if (fm.fileExistsAtPath(f)) { fm.removeItemAtPathError(f, null); hlog('[shot] 拡張の返事が無い'); shotRun(shot.wn); } };
+  const drawCam = (x, n) => { const T = pzRgb(SHOT_COL[n] || SHOT_COL[0]), W = $.NSColor.colorWithWhiteAlpha(0.91, 1), R = $.NSMakeRect, bp = $.NSBezierPath;   // 幅16・高さ2〜16.4(どこでもツールバーの📷と同じ形)
+    const b = bp.bezierPathWithRoundedRectXRadiusYRadius(R(x + 0.5, 2.5, 15, 11.6), 2, 2), h = bp.bezierPathWithRoundedRectXRadiusYRadius(R(x + 4.7, 11, 6.6, 5), 1.4, 1.4);
+    W.setStroke; for (const p of [h, b]) { p.lineWidth = 1; p.stroke; } T.setFill; h.fill; b.fill;
+    const r = n ? 5 : 3.7, cx = x + 8, cy = 8.3; $.NSColor.whiteColor.setFill; bp.bezierPathWithOvalInRect(R(cx - r, cy - r, r * 2, r * 2)).fill;
+    if (!n) { T.setFill; bp.bezierPathWithOvalInRect(R(cx - 2.4, cy - 2.4, 4.8, 4.8)).fill; return; }
+    const a = $.NSMutableAttributedString.alloc.init; a.mutableString.setString($(String(n))); const g = $.NSMakeRange(0, a.length); a.addAttributeValueRange($.NSFontAttributeName, $.NSFont.systemFontOfSizeWeight(n > 9 ? 7.4 : 9, 0.62), g); a.addAttributeValueRange($.NSForegroundColorAttributeName, $.NSColor.blackColor, g); if (n > 9) a.addAttributeValueRange($.NSKernAttributeName, $(-0.5), g);
+    const z = a.size; a.drawAtPoint($.NSMakePoint(cx - z.width / 2 - (n > 9 ? 0.15 : 0), cy - z.height / 2)); };
   let pieceImgW = 0, imgAllW = 0, logoW = 0;   // v5.1.463: 札の絵の全幅と左端ロゴの幅(ロゴの当たり)
   // ★v5.1.437(俊克 pm00:23 改良2「メニューバーにも、⏻ボタンを付けよう。ここをクリックしても、mGATEは消えないようにする」): 札の右端= 終了ボタン(⌘Q)。押すとエディターだけ終える(メニューは開かず Barman も消さない)
   const QUIT_W = 19, LAUNCH_W = 19;   // v5.1.442: どちらも 隙間3＋16   // 隙間3＋ボタン20 / v5.1.439: 起動ボタン= 隙間3＋アイコン16
@@ -884,14 +905,13 @@ function run(argv) {
     if (!pieceImgW) return false;
     const pad = Math.max(0, (r.size.width - pieceImgW) / 2), xr = r.origin.x + r.size.width - pad; if (!(p.y >= r.origin.y && p.y <= r.origin.y + r.size.height)) return '';
     for (let j = 0; j < ctlItems.length; j++) { const rx = xr - j * 19; if (p.x >= rx - 16 - 1 && p.x <= rx + (j === 0 ? pad : 1)) return '\u0000' + ctlItems[ctlItems.length - 1 - j]; }   // v5.1.443: 右から ⌘Q/起動・もう一方   // v5.1.442: 右端= ⌘Q・その左= 起動
-    if (!pzl.ch) return '';
     const x1 = xr - ctlW, x0 = x1 - 17;
-    if (p.x >= x0 - 1 && p.x <= x1 + (ctlW ? 1 : pad)) return pzl.ch; if (pzl.prev && p.x >= x0 - 18 && p.x < x0 - 1) return pzl.prev; return ''; } catch (e) { return ''; } };   // v5.1.407: 押した字(右=最後・左=1つ前)を返す
+    if (p.x >= x0 - 1 && p.x <= x1 + (ctlW ? 1 : pad)) return CAMT; if (p.x >= x0 - 18 && p.x < x0 - 1) return CAM0; return '';   /* v5.1.1684: 直近のパズル2枚の席= 📷2つ */ } catch (e) { return ''; } };   // v5.1.407: 押した字(右=最後・左=1つ前)を返す
   // ★v5.1.403(俊克 11.02 am11:03「🔴の配置は直してよ」= Me Dock と大きく違う): 401 は🔴(4/6/8pt)がピース(13pt)の下端に食い込んでいた。Me Dock= ピースの下に隙間を空けて小さな点(ピースの高さの約1/5)。
   //   → ピースを 14×11.5 に縮めて上へ寄せ(下に6pt空ける)、🔴は 3/4.5/6pt(Me Dock の 4/6/8 と同じ 2:3:4)・下端は札の下0.5ptで揃える= 段1は2.5ptの隙間・段3だけ上へ育ってピースに少し被る(Me Dock と同じ)
   // ★v5.1.404(俊克 am11:06 改良1「メニューバーは小さいので、🔴はさっきの大きさの方が見やすい・今回は明らかに小さい」「🔴の表示位置が微妙に異なる」): 🔴は 4/6/8pt に戻す。
   //   位置は Me Dock の .md-tile.md-dot::after と同じ数= 🔴の下端はピースの下端の6pt下(bottom:-6px)・段1は真ん中・段2は左端・段3は右端 → 段1は2ptの隙間・段2は接する・段3は2pt被る(Me Dock と同じ)。ピースは14×12・下端を札の下から6pt
-  const drawPiece = (x0, H, chArg, white) => { const ch = chArg || pzl.ch, isT = ch === 'T', isF = ch === '\u2661', TW = 14, TH = 12, ty = 6;
+  const drawPiece = (x0, H, chArg, white) => { if (chArg === CAM0 || chArg === CAMT) { drawCam(x0 - 1, chArg === CAMT ? shot.n : 0); return; } const ch = chArg || pzl.ch, isT = ch === 'T', isF = ch === '\u2661', TW = 14, TH = 12, ty = 6;
     // ★v5.1.931(俊克 11.26 am08:26「Me Dockのファイルメニューの📌ボタンだけを…mGATEの♥️ボタンの右に大きく置こう」): 📌の席(字 \u2316)= 白い板を敷かず、📌を札いっぱいに描く(パズルの札と見分ける)
     // v5.1.932(俊克 931 改良2「パズルピースと同じ大きさ…ファイルメニューの右肩のボタンのコピー」): 白い札の上に 📌 / ↩(拡張が puzzle-last の pj に書く)。帰り先の無い📌は薄く
     // ★v5.1.933(俊克 932 改良1「Me Dockの📌ボタンをそのまま…楕円のボタンに…↩の楕円内の上下の位置は散々直したので、そのままコピーして拡大」): 肩のボタン(.title-file-jump)の寸法をそのまま拡大=
@@ -951,7 +971,7 @@ function run(argv) {
   //   wGATE は NSApplication を回さず(runUntilDate だけ)、札とメニューのクリックは macOS が代わりに扱う→ 自分の小窓へのクリックは誰も読まない。412 の受け皿(mouseDown)は呼ばれなかった。
   //   → 全体の受け渡しは変えない(メニューを壊さない)。小窓が開いている間だけ0.02秒ごとにマウスのボタンを見て、同じタイルの上で押して放したら押したとみなす
   // ★v5.1.429(俊克 am05:54「日記でないファイルでは、Ⓣを非表示に」): 並べる字= 並び(ord)から、日記帳でない時(dots に T が無い)は T を抜く。窓の幅も枚数に合わせる
-  const doOrd = () => { if (dockOut.logo) return ''; const o = String(pzl.ord || ''); return ((typeof pzl.dots === 'string' && pzl.dots.indexOf('T') < 0) ? o.replace('T', '') : o) + FOF + (dockOut.wys ? WYS : '') + (dockOut.pj ? PIN : ''); };   // ★v5.1.1054(俊克 12.02 am09:22「mGATEも [#️⃣✏️] [📌/↩] の順に」): ♥ の右に書き方(Me Dock と同じ)・📌/↩ は右端   // v5.1.958: 右端に 👁️✏️   // v5.1.932: 留めが無ければ📌の席を出さない(肩のボタンと同じ)
+  const doOrd = () => { if (dockOut.logo) return CAM0 + CAMT;   /* v5.1.1684: 大きいロゴの右に📷2つ */ const o = String(pzl.ord || ''); return ((typeof pzl.dots === 'string' && pzl.dots.indexOf('T') < 0) ? o.replace('T', '') : o) + FOF + (dockOut.wys ? WYS : '') + (dockOut.pj ? PIN : ''); };   // ★v5.1.1054(俊克 12.02 am09:22「mGATEも [#️⃣✏️] [📌/↩] の順に」): ♥ の右に書き方(Me Dock と同じ)・📌/↩ は右端   // v5.1.958: 右端に 👁️✏️   // v5.1.932: 留めが無ければ📌の席を出さない(肩のボタンと同じ)
   // ★v5.1.1070(俊克 12.02 pm07:05 1069 改良1「メニューバーのM〜♥️のスコープから👁️✏️/📌を分離しよう」): 札の位置と幅は全部ここ(doSlotW / doSX / doW / doHit)から引く。
   //   字の組(M〜♥)= 今までどおり同じ幅 DO_TW。右の組(✏️/📌)= PIN_DX だけ離し、書き方の札だけ広い DO_WW(どこでもツールバーの札と同じ形= 幅:高さ 2.2:1.4・字の札の約1.35倍の高さ)
   const DO_WW = 27 * DO_S;   /* v5.1.1072: 1070 の大きさへ戻す */
@@ -969,6 +989,7 @@ function run(argv) {
   const edLaunch = () => { try { const a = $.NSRunningApplication.runningApplicationsWithBundleIdentifier(edBundle()); if (Number(a.count) > 0) { a.objectAtIndex(0).activateWithOptions(2); hlog('[launch] 前へ出した'); }
     else { const u = edAppUrl(); if (u) { $.NSWorkspace.sharedWorkspace.openURL(u); hlog('[launch] 起こした'); } } } catch (e) { hlog('[launch] 失敗 ' + e); } edRunAt = 0; };
   const dockOutFire = (i) => { const ch = doOrd().charAt(i); if (!ch || i < 0) return;
+    if (ch === CAM0 || ch === CAMT) { let c = false; try { c = (Number($.NSEvent.modifierFlags) & 0x100000) !== 0; } catch (e) {} shotPress(ch, c); return; }   // v5.1.1684
     let alt = ''; try { if ((Number($.NSEvent.modifierFlags) & 0x80000) !== 0) alt = 'alt=1'; } catch (e) {}   // ★v5.1.541: Opt+クリック= 印を巡る
     let cmd = false; try { cmd = (Number($.NSEvent.modifierFlags) & 0x100000) !== 0; } catch (e) {}   // ★v5.1.546: Cmd+クリック= 一括で消す(🔴は動かさない)
     if (ch === WYS) { const w = dockOut.wys; hlog('[dockOut] ' + (w === 'xray' ? '🩻✏️' : w === 'eye' ? '👁️✏️' : '#️⃣✏️') + ' を' + (alt ? ' Opt ' : '') + '押した→ 書き方を替える'); dockOut.wys = alt ? (w === 'xray' ? 'eye' : 'xray') : (w === 'raw' ? 'eye' : (w === 'eye' && dockOut.w3) ? 'xray' : 'raw'); try { dockOutPaint(); } catch (x) {} openWarp(scheme + '://' + ext + '/wys' + (alt ? '?' + alt : '')); return; }   // ★v5.1.1052: 🩻✏️(初日は3つ巡る・Opt= 🩻)   // ★v5.1.958: 返事を待たずに絵を替える
@@ -1003,9 +1024,9 @@ function run(argv) {
   // ★v5.1.446(俊克 pm06:27「mGATEロゴを起動ボタンにする…Shiftクリックで閉じる(Shift長押しで出るので Shift キー連合)」): ロゴ= 押す→ edLaunch・Shift+押す→ 閉じる。タイルの外の地は何もしない
   // ★v5.1.531(俊克 11.06 am08:35 バグ1「純白の↖なのに、ワープ/最前面に出てしまう」= ポインターの形を動作条件に・改良1「mGATEの範囲をロゴの形により厳密に、斜めの境界に」): ロゴの絵(mgate-big.png)の外形は上辺 49〜127/176・下辺 全幅の台形(実測)。指も押す判定もこの1つ
   const DO_LOGO_TOP = 49 / 176;
-  const dockOutOnLogo = () => { try { if (!dockOut.win) return false; if (dockOut.logo) return dockOutOnWin(); const f = dockOut.win.frame, p = $.NSEvent.mouseLocation, u = (p.x - f.origin.x - DO_LX) / DO_LG, v = (p.y - f.origin.y - (f.size.height - DO_LG) / 2) / DO_LG; if (v < 0 || v > 1) return false; const e = DO_LOGO_TOP * v; return u >= e && u <= 1 - e; } catch (e) { return false; } };
+  const dockOutOnLogo = () => { try { if (!dockOut.win) return false; if (dockOut.logo) return dockOutOnWin() && $.NSEvent.mouseLocation.x - dockOut.win.frame.origin.x < DO_LOGO_W; const f = dockOut.win.frame, p = $.NSEvent.mouseLocation, u = (p.x - f.origin.x - DO_LX) / DO_LG, v = (p.y - f.origin.y - (f.size.height - DO_LG) / 2) / DO_LG; if (v < 0 || v > 1) return false; const e = DO_LOGO_TOP * v; return u >= e && u <= 1 - e; } catch (e) { return false; } };
   const dockOutOnWin = () => { try { if (!dockOut.win) return false; const f = dockOut.win.frame, p = $.NSEvent.mouseLocation; return p.x >= f.origin.x && p.x <= f.origin.x + f.size.width && p.y >= f.origin.y && p.y <= f.origin.y + f.size.height; } catch (e) { return false; } };
-  const dockOutDot = (i) => { const ch = doOrd().charAt(i), white = ch !== pzl.ch; if (ch === FOF || ch === PIN || ch === WYS) return null; if (typeof pzl.dots === 'string' && pzl.dots.indexOf(ch) < 0 && (white || ch === 'T')) return null; const lv = white ? 1 : pzl.lv, d = lv === 3 ? 8 : lv === 2 ? 6 : 4, dx = lv === 3 ? 15 - d : lv === 2 ? 1 : 1 + (14 - d) / 2; return { x: (dx + d / 2) * DO_S, y: DO_PAD + d / 2 * DO_S, r: d / 2 * DO_S }; };   // v5.1.531: drawPiece と同じ計算= 🔴は段で左/右へ動き大きくなる(521 は真ん中の白い点の位置に決め打ちで、🔴の上に指が出ない所があった)
+  const dockOutDot = (i) => { const ch = doOrd().charAt(i), white = ch !== pzl.ch; if (ch === FOF || ch === PIN || ch === WYS || ch === CAM0 || ch === CAMT) return null; if (typeof pzl.dots === 'string' && pzl.dots.indexOf(ch) < 0 && (white || ch === 'T')) return null; const lv = white ? 1 : pzl.lv, d = lv === 3 ? 8 : lv === 2 ? 6 : 4, dx = lv === 3 ? 15 - d : lv === 2 ? 1 : 1 + (14 - d) / 2; return { x: (dx + d / 2) * DO_S, y: DO_PAD + d / 2 * DO_S, r: d / 2 * DO_S }; };   // v5.1.531: drawPiece と同じ計算= 🔴は段で左/右へ動き大きくなる(521 は真ん中の白い点の位置に決め打ちで、🔴の上に指が出ない所があった)
   const dockOutOnTile = () => { try { const i = dockOutAt(); if (i < 0) return false; const mp = $.NSEvent.mouseLocation, f = dockOut.win.frame, x = mp.x - f.origin.x, y = mp.y - f.origin.y, t0 = doSX(i), tw = doSlotW(doOrd().charAt(i)); const isW = doOrd().charAt(i) === WYS; if (x >= t0 + 2 && x <= t0 + tw - 2 && y >= (isW ? DO_WY + (DO_WH / DO_S - 16.7) * DO_S : 19) && y <= (isW ? DO_WY + DO_WH - 1 : 44)) return true;   /* v5.1.1070: 広い札は幅も高さも広い */ const c = dockOutDot(i); return !!c && Math.hypot(x - (t0 + c.x), y - c.y) <= c.r + 1.5; } catch (e) { return false; } };   /* v5.1.521(俊克 pm06:45 改良1「🔴ボタンの横では↖」): 指は白い札と丸い点の上だけ(スクショの実寸・窓の下からの座標) */   // v5.1.519: dockOutAt は「どの字の列か」だけ。指も押す判定もこの dockOutOnTile(v5.1.531)
   const dockOutOnGrip = () => { try { if (dockOut.logo) return false; return dockOutInPanel() && dockOutFront() && $.NSEvent.mouseLocation.x - dockOut.win.frame.origin.x < DO_LX + DO_LG / 2 && !dockOutOnLogo(); } catch (e) { return false; } };   // ★v5.1.534(俊克 am10:04「掴めるのは、mGATEロゴの左側の隙間だけに限定しよう。🔴と白マークの間で移動手が現れたら、うざいでしょ?」): 窓の左端〜ロゴの斜めの線まで。他の地は従来の↖= 何も起きない
   const dockOutHandAt = () => dockOutOnTile() ? dockOutAt() : dockOutOnLogo() ? -2 : -1;   // ★v5.1.531: 指が出る所だけ押せる(字の番号 / -2= ロゴ / -1= ↖の所= 何も起きない)。押した時に↖なら放す位置に関係なく何もしない
@@ -1080,7 +1101,7 @@ function run(argv) {
         if (menuCancelN >= 5) { hlog('[menu] 5回閉じさせても閉じない→ V-helper ごと起こし直す'); try { $(JSON.stringify({ t: Date.now(), fired: fired, preDone: preDone })).writeToFileAtomicallyEncodingError(dir + '/fired-carry.json', true, $.NSUTF8StringEncoding, null); } catch (e) {} try { bar.removeStatusItem(item); } catch (e) {} $.exit(3); } } } else logoCmd.mp = 0;   // v5.1.980: 強制終了と同じ事を自分で(launchd が起こし直す・メニューは開き直さない)   // ★v5.1.814 計測(俊克 813「Database を押したら4〜5秒経ってからワープ」= 光った行は閉じる5.7秒前): 指の上げ下げを記録= 1回目の押しが届いていたか
       if (!menuUp && !nearBar()) { logoCmd.dn = -1; return; } if (logoCmd.dn === -1) { logoCmd.dn = dockOutCnt(1); return; }   /* v5.1.824: 札の上に居る時だけ押した数を読む(来た時に読み直す) */
       const dn = dockOutCnt(1); if (dn === logoCmd.dn) return; logoCmd.dn = dn;
-    if ((Number($.NSEvent.modifierFlags) & 0x100000) === 0) return; if (pieceHit() !== '\u0000logo') return; hlog('[menu] 札のロゴを Cmd クリック→ エディターを終える'); edQuit(); } catch (e) {} } } } });
+    if ((Number($.NSEvent.modifierFlags) & 0x100000) === 0) return; { const _q = pieceHit(); if (_q === CAM0 || _q === CAMT) { shotPress(_q, true); return; } } if (pieceHit() !== '\u0000logo') return; hlog('[menu] 札のロゴを Cmd クリック→ エディターを終える'); edQuit(); } catch (e) {} } } } });
   try { logoCmd.tg = $.MeOSLogoCmdT.alloc.init; logoCmd.t = $.NSTimer.timerWithTimeIntervalTargetSelectorUserInfoRepeats(0.03, logoCmd.tg, 'tick:', $(), true); $.NSRunLoop.currentRunLoop.addTimerForMode(logoCmd.t, $.NSRunLoopCommonModes); } catch (e) {}
   // ★v5.1.828(俊克 pm02:10「ブランチの間に進めておいて」・826 実測= 見回り(0.5秒)は3%・残りの約12%は速いタイマーが1秒に20〜50回起きる手間そのもの):
   //   ポインターが mGATE にも札にも近くない・メニューも閉じている・掴み/押し/点滅も無い間は、速いタイマー3本(mGATE 0.02秒・手 0.05秒・ロゴ 0.03秒)を止める。
@@ -1130,7 +1151,7 @@ function run(argv) {
   const dockOutTipHide = () => { doTip.ch = ''; doTip.t = ''; try { if (doTip.win) doTip.win.orderOut($()); } catch (e) {} };
   const dockOutTipShow = (t) => { dockOutTipBuild(); const dk = gateDark(), tf = doTip.tf; tf.stringValue = $(t); tf.textColor = dk ? $.NSColor.blackColor : $.NSColor.whiteColor; doTip.bg.fillColor = dk ? $.NSColor.colorWithWhiteAlpha(0.84, 1) : $.NSColor.colorWithWhiteAlpha(0.27, 1);
     const sz = tf.cell.cellSizeForBounds($.NSMakeRect(0, 0, 320, 2000)); doTip.w = Math.ceil(sz.width) + 16; doTip.h = Math.ceil(sz.height) + 8; doTip.s = doCurS(); doTip.x = doTip.y = NaN; const f0 = doTip.win.frame; doTip.win.setFrameDisplay($.NSMakeRect(f0.origin.x, f0.origin.y, doTip.w, doTip.h), true); dockOutTipPlace(); doTip.win.orderFrontRegardless; };
-  const dockOutTipStep = () => { try { const i = !dockOut.drag && !dockOut.glide && dockOutFront() && dockOutOnTile() ? dockOutAt() : -1, ch = i >= 0 ? doOrd().charAt(i) : (gateClkOn() || gatePz()) && dockOutOnWin() && dockOutFront() ? (gateClkOn() ? '\u23f0' : pzl.ch) : '', t = !ch ? '' : ch === '\u23f0' ? (gateClk.name || 'Go to the membrane') : ch === 'T' ? 'Today' : ch === WYS ? (dockOut.wys === 'xray' ? 'X-ray: marks hidden, the caret still counts each hidden character\nClick: show the raw marks (#\ufe0f\u20e3\u270f\ufe0f) | Opt+click: WYSIWYW (\ud83d\udc41\ufe0f\u270f\ufe0f)' : dockOut.wys === 'eye' ? 'WYSIWYW: What You See Is What You Write\nClick: ' + (dockOut.w3 ? 'X-ray (\ud83e\ude7b\u270f\ufe0f)' : 'show the raw marks (#\ufe0f\u20e3\u270f\ufe0f)') + ' | Opt+click: X-ray (\ud83e\ude7b\u270f\ufe0f)' : 'Raw: the marks as written\nClick: back to WYSIWYW (\ud83d\udc41\ufe0f\u270f\ufe0f) | Opt+click: X-ray (\ud83e\ude7b\u270f\ufe0f)') : ch === PIN ? String((dockOut.pj || {}).tip || '') : String(dockOut.tips[ch === FOF ? 'f' : ch] || ''); if (ch === doTip.ch && t === doTip.t) { if (t) dockOutTipPlace(); return; } if (!t) { dockOutTipHide(); doTip.ch = ch; return; } doTip.ch = ch; doTip.t = t; dockOutTipShow(t); } catch (e) { hlog('[dockOut] tip 例外 ' + e); } };   // v5.1.969(俊克 11.28 pm11:10「mGATEの👁️✏️ / #️⃣✏️ボタンのtipを出そう」): WYS の札は今の書き方(👁️=WYSIWYW / #️⃣=Raw)と押すと何になるかを出す
+  const dockOutTipStep = () => { try { const i = !dockOut.drag && !dockOut.glide && dockOutFront() && dockOutOnTile() ? dockOutAt() : -1, ch = i >= 0 ? doOrd().charAt(i) : (gateClkOn() || gatePz()) && dockOutOnWin() && dockOutFront() ? (gateClkOn() ? '\u23f0' : pzl.ch) : '', t = !ch ? '' : ch === CAM0 ? 'Screenshot, no timer' : ch === CAMT ? 'Screenshot after ' + shot.n + ' seconds\nCmd+click: 3 \u2192 5 \u2192 7 \u2192 10' : ch === '\u23f0' ? (gateClk.name || 'Go to the membrane') : ch === 'T' ? 'Today' : ch === WYS ? (dockOut.wys === 'xray' ? 'X-ray: marks hidden, the caret still counts each hidden character\nClick: show the raw marks (#\ufe0f\u20e3\u270f\ufe0f) | Opt+click: WYSIWYW (\ud83d\udc41\ufe0f\u270f\ufe0f)' : dockOut.wys === 'eye' ? 'WYSIWYW: What You See Is What You Write\nClick: ' + (dockOut.w3 ? 'X-ray (\ud83e\ude7b\u270f\ufe0f)' : 'show the raw marks (#\ufe0f\u20e3\u270f\ufe0f)') + ' | Opt+click: X-ray (\ud83e\ude7b\u270f\ufe0f)' : 'Raw: the marks as written\nClick: back to WYSIWYW (\ud83d\udc41\ufe0f\u270f\ufe0f) | Opt+click: X-ray (\ud83e\ude7b\u270f\ufe0f)') : ch === PIN ? String((dockOut.pj || {}).tip || '') : String(dockOut.tips[ch === FOF ? 'f' : ch] || ''); if (ch === doTip.ch && t === doTip.t) { if (t) dockOutTipPlace(); return; } if (!t) { dockOutTipHide(); doTip.ch = ch; return; } doTip.ch = ch; doTip.t = t; dockOutTipShow(t); } catch (e) { hlog('[dockOut] tip 例外 ' + e); } };   // v5.1.969(俊克 11.28 pm11:10「mGATEの👁️✏️ / #️⃣✏️ボタンのtipを出そう」): WYS の札は今の書き方(👁️=WYSIWYW / #️⃣=Raw)と押すと何になるかを出す
   // ★v5.1.547(俊克 11.06 pm07:28 バグ1「mGATEの♥の上でcmdを押しても黄色い×が出ない」): Me Dock の×は webview の中の絵なので mGATE には無かった→ 札の上で効くキーの間、同じ×(Cmd=黄・Opt=緑)をポインターの先に小窓で出す。Ⓣには効かないので無印
   const doX = { win: null, iv: null, k: '', img: {} };
   const dockOutXImg = (k) => { if (doX.img[k]) return doX.img[k]; const im = $.NSImage.alloc.initWithSize($.NSMakeSize(20, 20)); im.lockFocus;
@@ -1143,7 +1164,7 @@ function run(argv) {
   const dockOutXHide = () => { doX.k = ''; try { if (doX.win) doX.win.orderOut($()); } catch (e) {} };
   // ★v5.1.548(俊克 pm07:56 バグ1「MW-GATEロゴはCmdクリックで終了なので、ここも黄色×を。メニューバーの小さいロゴでも」): 2つのロゴも Cmd だけ黄。札のロゴは mGATE が閉じている間も見るので modsTick(0.1秒)からも呼ぶ
   const dockOutXStep = () => { try { const f = Number($.NSEvent.modifierFlags) || 0, cm = (f & 0x100000) !== 0, op = (f & 0x80000) !== 0; let k = '';
-    if (cm || op) { const on = dockOut.shown && !dockOut.drag && !dockOut.glide && dockOutFront(), i = on && dockOutOnTile() ? dockOutAt() : -1, ch = i >= 0 ? doOrd().charAt(i) : ''; if (ch && ch !== 'T' && ch !== PIN) k = cm ? 'c' : 'o'; else if (cm && !ch && ((on && dockOutOnLogo()) || pieceHit() === '\u0000logo')) k = 'c'; }
+    if (cm || op) { const on = dockOut.shown && !dockOut.drag && !dockOut.glide && dockOutFront(), i = on && dockOutOnTile() ? dockOutAt() : -1, ch = i >= 0 ? doOrd().charAt(i) : ''; if (ch && ch !== 'T' && ch !== PIN && ch !== CAM0 && ch !== CAMT) k = cm ? 'c' : 'o'; else if (cm && !ch && ((on && dockOutOnLogo()) || pieceHit() === '\u0000logo')) k = 'c'; }
     if (!k) { if (doX.k) dockOutXHide(); return; } dockOutXBuild(); if (k !== doX.k) { doX.k = k; doX.iv.image = dockOutXImg(k); doX.win.orderFrontRegardless; } const p = $.NSEvent.mouseLocation; doX.win.setFrameOrigin($.NSMakePoint(p.x - 10, p.y - 10)); } catch (e) { hlog('[dockOut] × 例外 ' + e); } };
   const dockOutHide = () => { dockOutTipHide(); dockOutXHide(); try { if (dockOut.shown && dockOut.win) dockOut.win.orderOut($()); } catch (e) {} try { if (dockOut.ft) { dockOut.ft.invalidate; dockOut.ft = null; } } catch (e) {} dockOut.shown = false; dockOut.pz = 0; dockOut.pin = false; dockOut.leaveAt = 0; dockOut.downAt = -1; dockOut.drag = null; dockOut.glide = null; };
   // ★v5.1.1158(俊克 12.05 pm11:37「左端のmGATEボタンはメニューバー本体でも動作する・今まではロゴ的に大きく見せていただけ・ぶら下がりは今後別の用途で使うかも知れないので捨てずに隠しておこう」): ぶら下がりの mGATE は出さない(作りはそのまま残す)。出したくなったら false へ
@@ -1155,7 +1176,7 @@ function run(argv) {
   const dockOutShowLogo = () => { if (!DOCK_OUT_LOGO) return; dockOut.logo = true; dockOut.pz = 0; dockOutOpen(); };
   const dockOutShow = () => { if (DOCK_OUT_HIDDEN) return; dockOut.logo = false; dockOutOpen(); };
   const dockOutOpen = () => { try { try { const fo = dir + '/dockout-off', fm0 = $.NSFileManager.defaultManager; if (fm0.fileExistsAtPath(fo)) fm0.removeItemAtPathError(fo, null); } catch (e) {}   /* v5.1.976: 出たら「人が隠した」印を消す */ const b = item.button, bw = b.window; if (!bw || bw.isNil()) return; const r = bw.convertRectToScreen(b.convertRectToView(b.bounds, $()));
-    const w = dockOutBuild(); try { w.setContentSize($.NSMakeSize(dockOut.logo ? DO_LOGO_W : doW(doOrd().length), DO_TH + DO_PAD * 2)); } catch (e) {} const f = w.frame, seat = dockOut.logo ? 'tag' : dockOutSeat(); if (seat !== 'tag' && !dockOut.pin) dockOut.pin = 'seat';
+    const w = dockOutBuild(); try { w.setContentSize($.NSMakeSize(doW(doOrd().length), DO_TH + DO_PAD * 2)); } catch (e) {} const f = w.frame, seat = dockOut.logo ? 'tag' : dockOutSeat(); if (seat !== 'tag' && !dockOut.pin) dockOut.pin = 'seat';
     let x = r.origin.x; if (dockOut.logo) x = r.origin.x + Math.max(0, (r.size.width - imgAllW) / 2) + logoW / 2 - DO_LX - DO_LG / 2; else try { x = dockOutSeatX(seat, f.size.width); } catch (e) {}   /* v5.1.1443: 分身= 札のロゴの真下(真ん中を揃える) */
     w.setFrameOrigin($.NSMakePoint(x, r.origin.y - f.size.height - 2)); dockOutPaint(); w.orderFrontRegardless; if (!dockOut.ft) { dockOut.dnN = dockOutCnt(1); dockOut.upN = dockOutCnt(2); try { dockOut.prLive = (Number($.NSEvent.pressedMouseButtons) & 1) !== 0; } catch (e) {} dockOut.downAt = -1; dockOut.ft = $.NSTimer.timerWithTimeIntervalTargetSelectorUserInfoRepeats(0.02, dockOutTgt, 'fast:', $(), true); $.NSRunLoop.currentRunLoop.addTimerForMode(dockOut.ft, $.NSRunLoopCommonModes); } if (!dockOut.shown) hlog('[dockOut] 開いた'); dockOut.shown = true; dockOut.leaveAt = 0; } catch (e) { hlog('[dockOut] 開けない ' + e); } };
   // ★v5.1.1444(俊克 1443 改良1「小さい mGATE ボタンの上にホーバーした時に出る→ 拡大ロゴの大きさの範囲内に近づいたら出す」): 分身が出る四角(札のロゴの真下・幅 DO_LOGO_W)を上へメニューバーの上端まで伸ばした範囲に入ったら出す
@@ -1342,7 +1363,7 @@ function run(argv) {
       } else if (!tracking()) { lastHoldN = -1; lastMenu = mj; pagers.length = 0; clockAll.hb = null; clockAll.cyc = null; clockAll.nb = null; clockAll.rows.length = 0; clockAll.seps.length = 0; clockAll.far.length = 0; fusenAll.hb = null; fusenAll.seps.length = 0; headSeps.length = 0; tagAll.hb = null; tagAll.rows.length = 0; tagAll.slots.length = 0; tagAll.list = []; tagAll.pi = null; tagAll.hv = []; tagAll.vis = []; try { hlog('[menu] 作り直す n=' + nw.length + ' 前=' + lastEntries.length); } catch (e) {} const mm = build(nw, true); mm.delegate = mdel; item.menu = mm; tagTitle(); }
     }   // v4.2.333: 開いているメニューは作り替えない(札の数字だけ動かす)
     if (reopenNow) { try { $.NSTimer.scheduledTimerWithTimeIntervalTargetSelectorUserInfoRepeats(0.02, reopener, 'go:', $(), false); } catch (e) {} }   // v5.1.333: tick の外で開く(開いている間は tick がまた回るので、中で開かない)
-    const pk = pzl.ch + pzl.lv + pzl.prev + (edRunning() ? 'Q' : '');   // v5.1.445: もう一方は見ない
+    const pk = shot.n + '|' + (edRunning() ? 'Q' : '');   // v5.1.445: もう一方は見ない
     if (text !== lastText || !!anchor !== lastAnchor || idle !== lastIdle || gateDark() !== lastDark || pk !== lastPk) {
       lastPk = pk;
       lastIdle = idle;
@@ -1356,7 +1377,7 @@ function run(argv) {
       const H = 18, PX = 7, W = Math.ceil(sz.width) + PX * 2;
       const gi = gateLoad(), GW = gi ? H + 3 : 0; lastDark = gateDark();   // v5.1.367: ロゴの分だけ広げる
       quitShown = edRunning(); ctlItems = ctlBuild(); const QW = ctlItems.length * 19; ctlW = QW;   // v5.1.443   // v5.1.437: 終了ボタン(エディターが動いている時だけ)・v5.1.439: 右端に起動ボタン(いつも)
-      const PW = (pzl.ch ? (pzl.prev ? 34 : 17) : 0) + QW;   // v5.1.407: 1つ前が在れば2枚   // v5.1.401: 右端のピースの分(隙間3＋ピース14 ← v5.1.403 15)
+      const PW = 35 + QW;   // v5.1.1684: 📷2つ   // v5.1.407: 1つ前が在れば2枚   // v5.1.401: 右端のピースの分(隙間3＋ピース14 ← v5.1.403 15)
       const img = $.NSImage.alloc.initWithSize($.NSMakeSize(W + GW + PW, H));
       pieceImgW = PW ? W + GW + PW : 0;   // v5.1.402
       imgAllW = W + GW + PW; logoW = gi ? H + 1 : 0;   // v5.1.463
@@ -1366,7 +1387,7 @@ function run(argv) {
       $.NSBezierPath.bezierPathWithRoundedRectXRadiusYRadius($.NSMakeRect(0, 0, W, H), 5, 5).fill;
       if (!idle) fillSeat(t, font, PX, W, H);   // v5.1.57
       drawStyled(t, font, PX, (H - sz.height) / 2);
-      if (pzl.ch) { try { if (pzl.prev) { drawPiece(W + 3, H, pzl.prev, true); drawPiece(W + 20, H); } else drawPiece(W + 3, H); } catch (e) {} }   // v5.1.407: [1つ前][最後]
+      try { drawCam(W + 2, 0); drawCam(W + 19, shot.n); } catch (e) {}   // v5.1.407: [1つ前][最後]
       ctlItems.forEach((k, idx) => { const x = W + PW - 16 - (ctlItems.length - 1 - idx) * 19; try { if (k === 'quit') drawQuit(x, H); else { const ic = iconOf(edBundle()); if (ic) ic.drawInRectFromRectOperationFraction($.NSMakeRect(x, 1, 16, 16), $.NSZeroRect, 2, edRunning() ? 1 : 0.35); } } catch (e) {} });   // v5.1.443
       // v5.1.439〜442 の起動ボタンは ctlItems へ
       img.unlockFocus;
@@ -1555,7 +1576,8 @@ function run(argv) {
   let armOn = false;
   // v5.1.401: 札の右端のピース= 拡張が置く puzzle-last({ch,lv})。0.5秒に1回読み、変わったら描き直す
   let pzl = { ch: '', lv: 1, prev: '', ord: '' }, pzlN = 0;
-  const pzlTick = () => { if (pzlN++ % 5) return; let o = null; try { const f = dir + '/puzzle-last'; if ($.NSFileManager.defaultManager.fileExistsAtPath(f)) o = JSON.parse(ObjC.unwrap($.NSString.stringWithContentsOfFileEncodingError(f, $.NSUTF8StringEncoding, null))); } catch (e) {}
+  const pzlTick = () => { shotTick(); if (pzlN++ % 5) return; let o = null; try { const f = dir + '/puzzle-last'; if ($.NSFileManager.defaultManager.fileExistsAtPath(f)) o = JSON.parse(ObjC.unwrap($.NSString.stringWithContentsOfFileEncodingError(f, $.NSUTF8StringEncoding, null))); } catch (e) {}
+    { const s0 = o && SHOT_SECS.indexOf(Number(o.shot)) >= 0 ? Number(o.shot) : 0; if (s0 && s0 !== shot.n && Date.now() > shot.hold) { shot.n = s0; try { step(); } catch (e) {} try { if (dockOut.shown) dockOutPaint(); } catch (e) {} } }   // v5.1.1684: どこでもツールバーで秒数を替えた
     dockOut.tips = (o && o.tips) || {};   // v5.1.537: 字ごとの tip(Me Dock と同じ= 印の // の後ろ)
     dockOut.w3 = !!(o && o.w3);   // v5.1.1052: 初日(3つ巡る)
     { const w0 = (o && (o.wys === 'eye' || o.wys === 'raw' || o.wys === 'xray')) ? o.wys : null; if (w0 !== dockOut.wysK) { const had = !!dockOut.wys; dockOut.wysK = w0; dockOut.wys = w0; try { if (dockOut.shown) { if (had !== !!w0) dockOut.win.setContentSize($.NSMakeSize(doW(doOrd().length), DO_TH + DO_PAD * 2)); dockOutPaint(); } } catch (e) {} } }   // ★v5.1.958: 書き方が替わったら描き直す
