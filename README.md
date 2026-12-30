@@ -194,6 +194,8 @@ page has no text to select, so there the magnifier is always on. On macOS the ey
 window, drawn by PDFKit, the library Preview uses. If a page looks odd beside your text, look at it there. Space or Esc
 closes it.
 
+**Other notes.** Drop a `.md` file into your text, and you get a link to that note. Click it, and the note opens in a tab.
+
 **Other files (macOS).** Word, Excel, Pages, Keynote, video and audio open in a Quick Look window. Cmd+click on any of these links takes you to
 where the file is kept, in Finder.
 
