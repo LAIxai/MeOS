@@ -197,6 +197,10 @@ closes it.
 
 **Other notes.** Drop a `.md` file into your text, and you get a link to that note. Click the **M↓** mark in front of it, and the note opens in a tab.
 
+**Screenshots (macOS).** The 📷 on the toolbar in your text opens the screenshot tool of macOS with the timer shown on the button.
+Cmd+click changes it: none, 5 or 10 seconds. Opt+click chooses where this file keeps its screenshots, and under a heading
+with `{tmp > name}` they go into the folder `name` there.
+
 **Other files (macOS).** Word, Excel, Pages, Keynote, video and audio open in a Quick Look window. Cmd+click on any of these links takes you to
 where the file is kept, in Finder.
 

@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1680 (2026-12-30)
+- **📷 Screenshot button (macOS)** on the toolbar in your text, right of the version number. It opens the screenshot tool of macOS with the timer you see on the button. Cmd+click changes it: no timer → 5 s → 10 s.
+- **Screenshots go where the heading says.** Opt+click 📷 to choose a folder for this file. When the caret is under a heading with `{tmp > name}`, they are saved in `name` inside that folder, and MeOS makes it if it is not there. When you close the tool, your own macOS settings for the timer and the folder come back.
+
 ### v5.1.1679 (2026-12-30)
 - **Only the mark in front of a link opens it.** Click the name of a link to a picture, a folder, a PDF, a table or a note, and the caret goes in and shows the link as it is written, ready to edit, as with membranes. The mark opens it, and Cmd+click on the name still goes to Finder (or warps to the table). Links inside table cells have no mark, so they open from the name as before.
 - A link whose folder was renamed or moved has the mark too, so you can still open it and press **Fix the link**.
