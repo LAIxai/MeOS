@@ -4,6 +4,11 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1691 (2026-12-31)
+- The crop button now gives three choices: **✂️ Crop** really cuts the picture, as in other tools. **🔦 Focus** shows only one part, to point at it instead of drawing an arrow. **■ Hide** covers with solid black.
+- Focus is what 1690 called Crop: the whole picture stays in the file, and you can move the focus or click **Show all** any time. The button is blue while a focus is on.
+- You can use all three on one picture, in one go. A focus stays on the same spot after a crop.
+
 ### v5.1.1690 (2026-12-31)
 - **Crop no longer cuts the picture.** ✂️ Crop now only notes which part to show, inside the picture file. Every pixel of the original stays. Click the crop button again to see the whole picture and drag a new part, or click **Show all**. You can change it as often as you like, and nothing goes to the Trash.
 - The crop button turns yellow when only a part of the picture is shown.
