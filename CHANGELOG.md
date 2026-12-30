@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1685 (2026-12-30)
+- **📷 screenshots now reach a folder on an external disk.** The macOS screenshot tool is not allowed to write there, and the picture was lost. Now macOS saves it in its usual place, and MeOS moves it to the heading's folder. If it cannot be moved, it stays where macOS saved it and MeOS tells you.
+- 📷 Opt+click: choosing the heading's own folder inside `tmp` now means `tmp`, so no second folder of the same name is made in it.
+
 ### v5.1.1684 (2026-12-30)
 - **📷 on the menu bar too (macOS)**: the two 📷 take the place of the two latest puzzle pieces, and hang down in full size beside the big mGATE logo when you come near it. They work while the editor is behind other windows, and even while it is closed. The copy of the menu bar in Me Dock has them as well.
 - 📷 on the toolbar: when the caret is somewhere else, the heading right below that toolbar now decides the folder.

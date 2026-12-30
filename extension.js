@@ -8771,7 +8771,7 @@ function meosShelfPic(key) {   // { img } か { text }
 // ★★v5.1.1680(俊克 12.30 am11:30「5秒⏰付きのスクショと普通のスクショを簡単に使い分ける・毎回ストレス」→ am11:35「どこでもツールバーに・10秒も・===ボタンのように Cmdクリックで3つを切り替え・クリックで起動・見た目のボタン通りに動く」
 //   「(改良1)保存先を自動で好きな場所に」): 📷= macOS のスクショの道具をそのまま開く。開く直前にタイマーと保存先だけ書き、道具が終わったら元の設定へ戻す(ほかの時のスクショに影響しない)。
 //   保存先= カーソルの見出しの {tmp > 名前} → 決めたフォルダーの中の「名前」/ 無ければ決めたフォルダー / 決めていなければ macOS の設定のまま。決めたフォルダーはファイルごとに、この Mac に覚える
-const MEOS_SHOT_DOM = 'com.apple.screencapture', MEOS_SHOT_KEYS = { captureDelay: '-int', 'location-screenshot': '-string', location: '-string' };
+const MEOS_SHOT_DOM = 'com.apple.screencapture', MEOS_SHOT_KEYS = { captureDelay: '-int' };   // v5.1.1685: 保存先の鍵には触らない(下の meosShotSweep)
 // v5.1.1681(俊克 12.30 pm00:41「5秒は長過ぎ・3秒を・7秒ももう1つ」): Mac の画面には 5 と 10 しか無いが、設定は好きな秒数を受け取る(3秒は俊克が実機で確認)
 const MEOS_SHOT_SECS = [0, 3, 5, 7, 10], MEOS_SHOT_COLS = { 0: '#5b6b7f', 3: '#3f9a56', 5: '#c79a12', 7: '#e0761e', 10: '#d64545' };
 function meosShotDelay() { try { const n = extensionContext.globalState.get('meosShotDelay'); return MEOS_SHOT_SECS.indexOf(n) >= 0 ? n : 0; } catch (_) { return 0; } }
@@ -8787,9 +8787,11 @@ function meosShotNameOf(t) { const m = /\{\s*tmp\s*>\s*([^{}]*?)\s*(?:[(\uff08][
 function meosShotName(doc, ln) { try { const F = meosFenceLines(doc); let lv = 7; for (let i = Math.min(ln, doc.lineCount - 1), n = 0; i >= 0 && lv > 1 && n < 20000; i--, n++) { const t = doc.lineAt(i).text, m = /^(#{1,6})\s/.exec(t); if (!m || m[1].length >= lv || F.has(i)) continue; const s = meosShotNameOf(t); if (s) return s; lv = m[1].length; } } catch (_) { } return ''; }
 // ★v5.1.1684(俊克のテスト pm06:05= 新しい見出しのすぐ上の棚を押したが、カーソルは11行下の別の見出しに残っていた→ 名前が読めずデスクトップへ): カーソルの所に名前が無ければ、押した棚のすぐ下(10行以内)の見出しを見る
 function meosShotBelow(doc, ln) { try { for (let i = ln + 1; i <= ln + 10 && i < doc.lineCount; i++) { const t = doc.lineAt(i).text; if (/^#{1,6}\s/.test(t)) return meosShotNameOf(t); } } catch (_) { } return ''; }
-function meosShotDest(ed, sln) { const b = meosShotDirs()[meosDocFsPath(ed.document)] || '', nm = meosShotName(ed.document, ed.selection.active.line) || (sln >= 0 ? meosShotBelow(ed.document, sln) : ''); return { base: b, name: nm, dir: b ? (nm ? require('path').join(b, nm) : b) : '' }; }
-const _meosShotApi = { run: (cmd, a) => new Promise(k => { if (!meosRealHost()) return k({ e: 1, out: '' }); try { require('child_process').execFile(cmd, a, { timeout: 5000 }, (e, out) => k({ e: e ? 1 : 0, out: String(out || '').replace(/\n$/, '') })); } catch (_) { k({ e: 1, out: '' }); } }), wait: (ms) => new Promise(k => setTimeout(k, ms)) };
-async function meosShotPick(ed) { const doc = ed.document, f = meosDocFsPath(doc), D = meosShotDirs(), r = await _meosDropApi.ask({ canSelectFolders: true, canSelectFiles: false, canSelectMany: false, defaultUri: vscode.Uri.file(D[f] || require('path').dirname(f)), openLabel: 'Save Here', title: 'Where should screenshots for this file go?' }); if (!r || !r[0]) return ''; D[f] = r[0].fsPath; await extensionContext.globalState.update('meosShotDirs', D); meosDbg('[shot] 保存先 ' + D[f]); try { meosShelfPaint(ed); } catch (_) { } return D[f]; }
+// ★v5.1.1685(俊克 pm06:37= Opt+クリックで tmp の中の「見出しの名前のフォルダー」を選んだ→ その中に同じ名前をもう1つ作っていた): tmp の直ぐ下を選んだら、置き場所は tmp と読む({tmp > 名前} の tmp)
+function meosShotBase(b, nm) { const P = require('path'); if (!b) return ''; const up = P.dirname(b); return P.basename(up) === 'tmp' || (nm && P.basename(b) === nm) ? up : b; }
+function meosShotDest(ed, sln) { const nm = meosShotName(ed.document, ed.selection.active.line) || (sln >= 0 ? meosShotBelow(ed.document, sln) : ''), b = meosShotBase(meosShotDirs()[meosDocFsPath(ed.document)] || '', nm); return { base: b, name: nm, dir: b ? (nm ? require('path').join(b, nm) : b) : '' }; }
+const _meosShotApi = { home: () => require('os').homedir(), run: (cmd, a) => new Promise(k => { if (!meosRealHost()) return k({ e: 1, out: '' }); try { require('child_process').execFile(cmd, a, { timeout: 5000 }, (e, out) => k({ e: e ? 1 : 0, out: String(out || '').replace(/\n$/, '') })); } catch (_) { k({ e: 1, out: '' }); } }), wait: (ms) => new Promise(k => setTimeout(k, ms)) };
+async function meosShotPick(ed) { const doc = ed.document, f = meosDocFsPath(doc), D = meosShotDirs(), r = await _meosDropApi.ask({ canSelectFolders: true, canSelectFiles: false, canSelectMany: false, defaultUri: vscode.Uri.file(D[f] || require('path').dirname(f)), openLabel: 'Save Here', title: 'Where should screenshots for this file go?' }); if (!r || !r[0]) return ''; D[f] = meosShotBase(r[0].fsPath, meosShotName(doc, ed.selection.active.line)); await extensionContext.globalState.update('meosShotDirs', D); meosDbg('[shot] 保存先 ' + D[f]); try { meosShelfPaint(ed); } catch (_) { } return D[f]; }
 let _meosShotBusy = false, _meosShotGen = 0;
 async function meosShotPress(ed, key, sln) { if (_meosShotBusy) return; _meosShotBusy = true; try {
   if (key !== 'cam0' && (await meosDropKeys()) & 0x100000) { const S = key === 'camT' ? MEOS_SHOT_SECS.slice(1) : MEOS_SHOT_SECS, n = S[(S.indexOf(meosShotSec(key)) + 1) % S.length]; await meosShotSecSet(n); return; }
@@ -8801,16 +8803,28 @@ function meosShotReq() { try { const fs = require('fs'), f = require('path').joi
   setTimeout(() => { const g = f + '.' + process.pid; try { fs.renameSync(f, g); } catch (_) { return; } let o = null; try { o = JSON.parse(fs.readFileSync(g, 'utf8')); } catch (_) { } try { fs.unlinkSync(g); } catch (_) { } if (o) meosShotFromBar(o).catch(e => meosDbg('[shot] err ' + (e && e.message))); }, mine || (vscode.window.state && vscode.window.state.focused) ? 0 : 300); } catch (_) { } }
 async function meosShotFromBar(o) { const n = Number(o.n); if (MEOS_SHOT_SECS.indexOf(n) < 0) return; if (o.op === 'sec') { if (n) await meosShotSecSet(n); return; } if (!(Date.now() - Number(o.t) < 5000)) return;
   const ed = vscode.window.activeTextEditor || getMeDockTargetEditor(); let d = null; try { if (ed && ed.document.languageId === 'markdown') d = meosShotDest(ed); } catch (_) { } meosDbg('[shot] メニューバーから ' + n + '秒'); await meosShotOpen(n, d ? d.dir : ''); }
+// ★★v5.1.1685(俊克 pm06:37「10秒で撮ったが、スクショがそこに格納されなかった」): 真因= macOS のスクショの道具(screencaptureui)は外付けディスクへ書く許可を持たない(Mac の記録「保存するためのアクセス権がありません」・許可も訊かれず、絵は消える)。
+//   → 保存先の設定には触らず、道具にはいつもの場所へ保存させ、出来た物を MeOS が見出しのフォルダーへ移す。移せなくても絵は元の場所に残る
 async function meosShotOpen(n, dir) { const R = _meosShotApi.run, gs = extensionContext.globalState; let sv = gs.get('meosShotSaved');
-  if (!sv) { sv = { v: {}, made: [] }; for (const k of Object.keys(MEOS_SHOT_KEYS)) { const q = await R('/usr/bin/defaults', ['read', MEOS_SHOT_DOM, k]); sv.v[k] = q.e ? null : q.out; } }
-  if (dir) { const fs = require('fs'); if (!fs.existsSync(dir)) { try { fs.mkdirSync(dir, { recursive: true }); sv.made.push(dir); } catch (_) { vscode.window.showWarningMessage('MeOS: could not make the folder for screenshots \u2014 ' + dir); dir = ''; } } }
-  await gs.update('meosShotSaved', sv); await R('/usr/bin/defaults', ['write', MEOS_SHOT_DOM, 'captureDelay', '-int', String(n)]);
-  for (const k of ['location-screenshot', 'location']) if (dir) await R('/usr/bin/defaults', ['write', MEOS_SHOT_DOM, k, '-string', dir]); else await meosShotPut(k, sv.v[k]);
+  if (sv && sv.dir) await meosShotSweep(sv);   // 前の1回の分を先に移す
+  if (!sv) { sv = { v: {} }; for (const k of Object.keys(MEOS_SHOT_KEYS)) { const q = await R('/usr/bin/defaults', ['read', MEOS_SHOT_DOM, k]); sv.v[k] = q.e ? null : q.out; } }
+  sv.dir = dir || ''; sv.t = Date.now(); await gs.update('meosShotSaved', sv); await R('/usr/bin/defaults', ['write', MEOS_SHOT_DOM, 'captureDelay', '-int', String(n)]);
   const o = await R('/usr/bin/open', ['-a', 'Screenshot']); meosDbg('[shot] 開く ' + n + '秒 → ' + (dir || 'macOS の設定のまま') + (o.e ? ' 開けない' : '')); meosShotWatch().catch(() => { }); }
-function meosShotPut(k, v) { return v == null ? _meosShotApi.run('/usr/bin/defaults', ['delete', MEOS_SHOT_DOM, k]) : _meosShotApi.run('/usr/bin/defaults', ['write', MEOS_SHOT_DOM, k, MEOS_SHOT_KEYS[k], String(v)]); }
-// 道具(screencaptureui)が終わったら、元の設定へ戻す。撮らずに閉じた時は、作った空のフォルダーも片付ける
-async function meosShotWatch() { const g = ++_meosShotGen, A = _meosShotApi; await A.wait(4000); for (let i = 0; i < 1200; i++) { if (g !== _meosShotGen) return; if ((await A.run('/usr/bin/pgrep', ['-x', 'screencaptureui'])).e) break; await A.wait(1500); } if (g !== _meosShotGen) return;
-  const gs = extensionContext.globalState, sv = gs.get('meosShotSaved'); if (!sv) return; await gs.update('meosShotSaved', undefined); for (const k of Object.keys(MEOS_SHOT_KEYS)) await meosShotPut(k, sv.v[k]); for (const d of sv.made || []) try { require('fs').rmdirSync(d); } catch (_) { /* 中身が在る= 残す */ } meosDbg('[shot] 道具が終わった→ 設定を元へ'); }
+function meosShotPut(k, v) { return v == null ? _meosShotApi.run('/usr/bin/defaults', ['delete', MEOS_SHOT_DOM, k]) : _meosShotApi.run('/usr/bin/defaults', ['write', MEOS_SHOT_DOM, k, MEOS_SHOT_KEYS[k] || '-string', String(v)]); }
+// macOS が保存する場所(設定が無ければデスクトップ)
+async function meosShotFrom() { for (const k of ['location-screenshot', 'location']) { const q = await _meosShotApi.run('/usr/bin/defaults', ['read', MEOS_SHOT_DOM, k]); if (!q.e && q.out) return q.out.replace(/^~(?=\/|$)/, _meosShotApi.home()); } return require('path').join(_meosShotApi.home(), 'Desktop'); }
+// 押した後に出来たスクショ/画面収録だけを移す(Mac が付ける印か、道具の付ける名前で見分ける)。同じ名前が在れば触らない・写し終えて大きさが合ってから元を消す
+let _meosShotWarned = 0;
+async function meosShotSweep(sv) { const fs = require('fs'), P = require('path'); if (!sv || !sv.dir) return 0; let n = 0, from = '';
+  try { from = await meosShotFrom(); if (P.resolve(from) === P.resolve(sv.dir)) return 0;
+    for (const f of await fs.promises.readdir(from)) { if (f[0] === '.' || !/\.(png|jpe?g|heic|tiff?|gif|pdf|mov|mp4)$/i.test(f)) continue; const a = P.join(from, f), b = P.join(sv.dir, f); let st; try { st = await fs.promises.stat(a); } catch (_) { continue; } if (!st.isFile() || st.birthtimeMs < sv.t - 1000) continue;
+      if (!/^(スクリーンショット|画面収録|Screenshot|Screen ?Shot|Screen Recording)/.test(f.normalize('NFC')) && !/kMDItemIsScreenCapture/.test((await _meosShotApi.run('/usr/bin/xattr', [a])).out || '')) continue;
+      await fs.promises.mkdir(sv.dir, { recursive: true }); try { await fs.promises.copyFile(a, b, fs.constants.COPYFILE_EXCL); } catch (e) { if (e && e.code === 'EEXIST') { meosDbg('[shot] 同じ名前が在る→ 元の場所に残す ' + f); continue; } throw e; }
+      if ((await fs.promises.stat(b)).size !== (await fs.promises.stat(a)).size) { await fs.promises.unlink(b); continue; } try { await fs.promises.utimes(b, st.atime, st.mtime); } catch (_) { } await fs.promises.unlink(a); n++; meosDbg('[shot] 移した ' + f + ' → ' + sv.dir); } }
+  catch (e) { meosDbg('[shot] 移せない ' + (e && e.message)); if (Date.now() - _meosShotWarned > 60000) { _meosShotWarned = Date.now(); vscode.window.showWarningMessage('MeOS: the screenshot is still in ' + from + ' \u2014 it could not be moved to ' + sv.dir + ' (' + ((e && e.code) || e) + ').'); } } return n; }
+// 道具(screencaptureui)が終わるまで見て、出来た物を移し、タイマーを元へ戻す
+async function meosShotWatch() { const g = ++_meosShotGen, A = _meosShotApi, gs = extensionContext.globalState; await A.wait(4000); for (let i = 0; i < 1200; i++) { if (g !== _meosShotGen) return; if ((await A.run('/usr/bin/pgrep', ['-x', 'screencaptureui'])).e) break; await meosShotSweep(gs.get('meosShotSaved')); await A.wait(1500); } if (g !== _meosShotGen) return;
+  const sv = gs.get('meosShotSaved'); if (!sv) return; await meosShotSweep(sv); if (g !== _meosShotGen) return; await gs.update('meosShotSaved', undefined); for (const k of Object.keys(sv.v || {})) await meosShotPut(k, sv.v[k]); meosDbg('[shot] 道具が終わった→ タイマーを元へ'); }
 const _meosShelfGeo = new Map();   // v5.1.1240: 行:桁 → 絵の横の範囲(字)と拡大中か
 let _meosShelfDeco = null, _meosShelfIdx = { uri: '', ver: -1, heads: [] };
 function meosShelfIsRule(doc, i) { try { if (i < 0 || i >= doc.lineCount) return false; const t = doc.lineAt(i).text; return t.indexOf('Mew!UFC') >= 0 && MEOS_RULE_LINE_RE.test(t); } catch (_) { return false; } }
