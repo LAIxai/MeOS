@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1686 (2026-12-30)
+- 📷 the longest timer is now 9 seconds, not 10: the macOS panel cuts the last digit off a 10. Cmd+click goes 3 → 5 → 7 → 9 s.
+
 ### v5.1.1685 (2026-12-30)
 - **📷 screenshots now reach a folder on an external disk.** The macOS screenshot tool is not allowed to write there, and the picture was lost. Now macOS saves it in its usual place, and MeOS moves it to the heading's folder. If it cannot be moved, it stays where macOS saved it and MeOS tells you.
 - 📷 Opt+click: choosing the heading's own folder inside `tmp` now means `tmp`, so no second folder of the same name is made in it.
