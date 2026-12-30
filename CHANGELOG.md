@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1695 (2026-12-31)
+- The Focus icon: the magnifying glass now looks closer, at the large sunspots near the edge of the sun.
+
 ### v5.1.1694 (2026-12-31)
 - The Focus icon: a more lifelike sun, with its spots, inside the magnifying glass.
 
