@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1681 (2026-12-30)
+- 📷 **now has 3 and 7 seconds too**: Cmd+click goes no timer → 3 → 5 → 7 → 10 s. The macOS panel itself offers only 5 and 10.
+
 ### v5.1.1680 (2026-12-30)
 - **📷 Screenshot button (macOS)** on the toolbar in your text, right of the version number. It opens the screenshot tool of macOS with the timer you see on the button. Cmd+click changes it: no timer → 5 s → 10 s.
 - **Screenshots go where the heading says.** Opt+click 📷 to choose a folder for this file. When the caret is under a heading with `{tmp > name}`, they are saved in `name` inside that folder, and MeOS makes it if it is not there. When you close the tool, your own macOS settings for the timer and the folder come back.
