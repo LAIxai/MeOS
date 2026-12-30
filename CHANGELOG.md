@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1683 (2026-12-30)
+- The two 📷 are now **one above the other**, like the other buttons: no timer on top, the timer below. More lines have room for both this way.
+
 ### v5.1.1682 (2026-12-30)
 - **Two 📷 buttons**: one always shoots with no timer, the other with 3, 5, 7 or 10 s (Cmd+click changes it). On a short line that is already full of buttons they stay one 📷, which also has "no timer".
 
