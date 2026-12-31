@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1715 (2026-12-31)
+- A hollow rectangle has white dots on the inside too. Drag one to make the frame thinner or thicker. The next frame gets the same thickness.
+- A line of any width can be hollow now, and a new frame is thin. Before, the frame could come out very thick.
+
 ### v5.1.1714 (2026-12-31)
 - Rectangles, from a line. A line can now be as wide as you like: drag a white dot at its side, and the other side stays where it is. Click the dot to make the rectangle hollow or filled. The pointer shows which one it is now. The frame is as thick as the last line you drew.
 - A click inside a hollow rectangle goes through to what is behind it.
