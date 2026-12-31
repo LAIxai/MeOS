@@ -4,7 +4,7 @@ const H=fs.readFileSync(path.join(SRC,'check_fcpair.js'),'utf8');
 const stub=eval('('+H.slice(H.indexOf('const stub = {'), H.indexOf('const origLoad')).replace(/^const stub = /,'').trim().replace(/;$/,'')+')');
 const o=Module._load; Module._load=function(r){return r==='vscode'?stub:o.apply(this,arguments);};
 const T=path.join(os.tmpdir(),'ived_'+process.pid+'.js');
-fs.writeFileSync(T, fs.readFileSync(path.join(SRC,'extension.js'),'utf8')+'\nmodule.exports.__t={meosIvEdit,meosIvMark,meosPngPhys,meosCropPut,meosDirByNew,_meosIvEdApi,put:(q,p)=>{_meosIvSrc=q;meDockPanel=p;}};');
+fs.writeFileSync(T, fs.readFileSync(path.join(SRC,'extension.js'),'utf8')+'\nmodule.exports.__t={meosIvEdit,meosIvExport,meosNoteClean,meosIvMark,meosPngPhys,meosCropPut,meosDirByNew,_meosIvEdApi,put:(q,p)=>{_meosIvSrc=q;meDockPanel=p;}};');
 const X=require(T).__t; fs.unlinkSync(T);
 let ng=0; const ok=(c,l,g)=>{console.log((c?'  ok  ':' NG   ')+l+(c?'':'   <- '+JSON.stringify(g)));if(!c)ng++;};
 const CT=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0;}),crc=b=>{let c=0xffffffff;for(const x of b)c=CT[(c^x)&255]^(c>>>8);return(c^0xffffffff)>>>0;};
@@ -39,5 +39,17 @@ const png=(w,h,phys)=>{const I=Buffer.alloc(13);I.writeUInt32BE(w);I.writeUInt32
   r=await go({data:'',crop:C});const w=fs.readFileSync(A),s2=fs.statSync(A);ok(r.ok&&w.equals(c)&&r.src===url(w)&&!bad&&fs.readdirSync(G).length===g0&&fs.readdirSync(D).every(x=>!/meos-tmp/.test(x)),'★切り抜きだけ= ゴミ箱を使わず、元の画素が全部残る',[r,bad]);ok(Math.abs(s2.mtimeMs-t0.getTime())<2,'更新日はそのまま');
   r=await go({data:'',crop:''});ok(r.ok&&fs.readFileSync(A).equals(a),'★全部見せる= 元のファイルに戻る',r);
   bin=async f=>fs.renameSync(f,path.join(G,'h_'+path.basename(f)));r=await go({data:url(png(40,30,false)),crop:C});ok(r.ok&&/Trash|Recycle/.test(r.say)&&fs.readFileSync(A).includes('MeOS crop='+C)&&fs.readFileSync(A).includes('pHYs')&&fs.readFileSync(path.join(G,'h_甲.png')).equals(a),'目隠しと切り抜き= 焼いた絵に控え・元はゴミ箱',r);}
+ // v5.1.1703: 矢印と文字の控え・焼き込んだ写し
+ {const C='1,2,3,4/40,30',N='40,30;'+JSON.stringify([{k:'a',x:1,y:2,x2:30,y2:20,c:'r',s:8},{k:'t',x:3,y:4,t:'ここ "crop=9,9,9,9/9,9"\n二行目 ✂️',c:'b',s:9}]),a=png(40,30,true),jp=Buffer.concat([Buffer.from([255,216,255,224,0,4,1,2,255,219,0,4,9,9,255,218,0,2]),Buffer.alloc(50,3),Buffer.from([255,217])]);
+  for(const [n,b,k] of [['png',a,true],['jpg',jp,false]]){const c=X.meosCropPut(b,C,k,N);ok(c&&c.includes('MeOS crop='+C)&&c.includes(Buffer.from('MeOS note='+N))&&X.meosCropPut(c,'',k,'').equals(b),n+': ★矢印と文字の控えを外すと元の絵と1バイトも違わない');ok(X.meosCropPut(c,'',k,N).equals(X.meosCropPut(b,'',k,N)),n+': 置き直しても控えは1つ');}
+  const big='40,30;'+JSON.stringify(Array.from({length:60},()=>({k:'t',x:1,y:1,t:'あ'.repeat(400),c:'r',s:9})));ok(X.meosCropPut(jp,'',false,big)===null,'jpg: 控えに入り切らない= 書かない');{const c=X.meosCropPut(jp,'',false,'40,30;'+JSON.stringify([{k:'t',x:1,y:1,t:'あ'.repeat(300),c:'r',s:9}]));ok(X.meosCropPut(c,'',false,'').equals(jp),'jpg: 256字を越える控えの長さ');}
+  ok(X.meosNoteClean(N)===N&&X.meosNoteClean('')===''&&X.meosNoteClean('40,30;[]')===''&&X.meosNoteClean('x')===null&&X.meosNoteClean('4,3;{')===null&&X.meosNoteClean('4,3;[{"k":"z"}]')===null&&JSON.parse(X.meosNoteClean('4,3;[{"k":"t","x":"q","y":1.6,"t":"a","c":"<","s":0,"zz":1}]').slice(4))[0].c==='r','控えの形を確かめる');
+  fs.writeFileSync(A,a);fs.utimesSync(A,t0,t0);X.meosIvMark(A);let bad=0;bin=async()=>{bad++;};
+  r=await go({data:'',crop:'',note:'こわれ'});ok(!r.ok&&fs.readFileSync(A).equals(a),'読めない控え= 書かない',r);
+  r=await go({data:'',crop:'',note:N,nch:true});ok(r.ok&&!bad&&fs.readFileSync(A).equals(X.meosCropPut(a,'',true,N))&&Math.abs(fs.statSync(A).mtimeMs-t0.getTime())<2,'★矢印と文字だけ= ゴミ箱を使わず、画素も更新日もそのまま',r);
+  const w=fs.readFileSync(A),E=path.join(G,'写し.png'),ex=async(to,x)=>{said=[];let at;X._meosIvEdApi.saveAs=async o=>{at=o.defaultUri.fsPath;return to?{fsPath:to}:undefined;};await X.meosIvExport(Object.assign({key:5,idx:0,path:A,data:url(neu)},x));return Object.assign({at},said[0]);};
+  r=await ex(E);ok(r.ok&&r.exp&&fs.readFileSync(E).readUInt32BE(16)===9&&!fs.readFileSync(E).includes('MeOS note')&&fs.readFileSync(A).equals(w)&&/-marked[.]png$/.test(r.at),'★写し= 別の名前・控えを持たない・元は変わらない',r);
+  r=await ex(A);ok(!r.ok&&fs.readFileSync(A).equals(w),'★写しで元を上書きしない',r);r=await ex('');ok(r.ok&&/canceled/.test(r.why),'やめた',r);r=await ex(E,{path:B});ok(!r.ok,'絵が替わった= 書かない',r);
+  r=await go({data:'',crop:'',note:'',nch:true});ok(r.ok&&fs.readFileSync(A).equals(a),'★全部消す= 元のファイルに戻る',r);}
  X.put(null,null); console.log(ng?'NG='+ng:'ALL OK'); process.exit(ng?1:0);
 })().catch(e=>{console.log('NG',e);process.exit(1);});

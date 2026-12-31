@@ -4,6 +4,11 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1703 (2026-12-31)
+- Arrows and text on a picture. Open a PNG or JPEG in the side table, press the crop button, and choose **Arrow** (drag from its tail to its tip) or **Text** (click and type). Six colors, larger and smaller. Click one to move it, double-click text to change the words, Delete to remove it, Enter to save.
+- The picture itself is not changed. The arrows and text are kept as a note inside the picture file, so you can change or remove them any time. Remove them all, and the file is exactly what it was.
+- Other apps do not show them. **Export…** saves a separate copy with the arrows and text drawn into it, to give to others. If the picture has a focus, the copy holds only that part.
+
 ### v5.1.1702 (2026-12-31)
 - An empty link right under a heading collects your screenshots. Write `[]()` (or `[name]()`) on the line under the heading and take a picture: MeOS makes the folder, moves the picture in, and fills in the link. The next pictures go to the same folder. If you take no picture, your text is not touched.
 
