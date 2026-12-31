@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1705 (2026-12-31)
+- The white edge of an arrow has a new shape. It grows wider from the tip to the corner of the head, and from that corner it runs straight through the colored corner to the inner side. On the plain arrow, the edge also narrows to nothing at the tail.
+
 ### v5.1.1704 (2026-12-31)
 - Two arrows on a picture. The **pointed** one now starts from a sharp tail, and its white edge narrows to nothing at both ends, so it points more exactly. The new **plain** one has a line of the same width all the way.
 - Two new buttons make the line of an arrow thinner or thicker. A− and A+ still change the whole arrow. Click an arrow first to change its shape or width.
