@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1704 (2026-12-31)
+- Two arrows on a picture. The **pointed** one now starts from a sharp tail, and its white edge narrows to nothing at both ends, so it points more exactly. The new **plain** one has a line of the same width all the way.
+- Two new buttons make the line of an arrow thinner or thicker. A− and A+ still change the whole arrow. Click an arrow first to change its shape or width.
+
 ### v5.1.1703 (2026-12-31)
 - Arrows and text on a picture. Open a PNG or JPEG in the side table, press the crop button, and choose **Arrow** (drag from its tail to its tip) or **Text** (click and type). Six colors, larger and smaller. Click one to move it, double-click text to change the words, Delete to remove it, Enter to save.
 - The picture itself is not changed. The arrows and text are kept as a note inside the picture file, so you can change or remove them any time. Remove them all, and the file is exactly what it was.
