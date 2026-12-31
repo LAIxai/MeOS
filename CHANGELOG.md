@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1701 (2026-12-31)
+- The question about macOS screenshots is easier to understand: **“Move macOS screenshots to the “tmp” folder next to your Markdown file?”** If you chose another place with Opt+click on 📷, it names that folder.
+
 ### v5.1.1700 (2026-12-31)
 - No need to open the settings for macOS screenshots: when you take one with the macOS keys, MeOS asks once below its menu bar item, **“Move macOS screenshots to the folder of your heading too?” [OK] [No]**. OK also moves the picture you have just taken. MeOS asks only if you have used 📷 before.
 - The menu of the menu bar has a line to turn this on and off later.
