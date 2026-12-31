@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1709 (2026-12-31)
+- The two line buttons now mean **thin** and **thick**. A thick arrow is 1.75 times as large, head and line together, so its shape stays the same. The button in use is yellow. For any other size, use A− and A+.
+- The arrows on the two arrow buttons have the same shape as the arrows they draw.
+
 ### v5.1.1708 (2026-12-31)
 - The edge along the two slanted sides of an arrow head is wider.
 
