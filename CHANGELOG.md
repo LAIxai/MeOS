@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1702 (2026-12-31)
+- An empty link right under a heading collects your screenshots. Write `[]()` (or `[name]()`) on the line under the heading and take a picture: MeOS makes the folder, moves the picture in, and fills in the link. The next pictures go to the same folder. If you take no picture, your text is not touched.
+
 ### v5.1.1701 (2026-12-31)
 - The question about macOS screenshots is easier to understand: **“Move macOS screenshots to the “tmp” folder next to your Markdown file?”** If you chose another place with Opt+click on 📷, it names that folder.
 

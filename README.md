@@ -199,7 +199,8 @@ closes it.
 
 **Screenshots (macOS).** The two 📷 on the toolbar in your text open the screenshot tool of macOS: one with no timer, one with the timer shown on it.
 Cmd+click changes that timer: 3, 5, 7 or 9 seconds. The pictures go into a `tmp` folder next to your file, and under a heading
-with `{tmp > name}` into the folder `name` in it. Opt+click chooses another place for this file. The same two 📷 are on the menu bar, so you can shoot any app,
+with `{tmp > name}` into the folder `name` in it. Easier still: write an empty link `[]()` on the line right under a heading. When you take a picture there,
+MeOS makes a folder for it, puts the picture in, and fills in the link, so one click shows your pictures in the side table. Opt+click chooses another place for this file. The same two 📷 are on the menu bar, so you can shoot any app,
 even while the editor is closed. In the editor, Shift+Ctrl+Cmd+C opens it with no timer, and Opt+Ctrl+Cmd+C with the timer.
 Do you like the macOS keys better? Once you have used 📷, MeOS asks when you take a picture with them: press OK, and those pictures move to the same folder too.
 You can change it later in the menu of the menu bar.
