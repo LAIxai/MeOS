@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1699 (2026-12-31)
+- New setting `laiMembrane.collectMacScreenshots` (macOS, off by default): pictures you take with the macOS keys also move to the `tmp` folder of your file, or to the `{tmp > name}` folder of the heading at the cursor, just like with the 📷 buttons. It works while the editor is running with a Markdown file open.
+
 ### v5.1.1698 (2026-12-31)
 - The keys for the two 📷 are now **Shift+Ctrl+Cmd+C** (no timer) and **Opt+Ctrl+Cmd+C** (with the timer). You can leave the screenshot keys of macOS as they are.
 

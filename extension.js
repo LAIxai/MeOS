@@ -8792,7 +8792,7 @@ function meosShotBelow(doc, ln) { try { for (let i = ln + 1; i <= ln + 10 && i <
 function meosShotHome(doc) { const f = meosDocFsPath(doc); return f ? meosShotDirs()[f] || require('path').join(require('path').dirname(f), 'tmp') : ''; }
 function meosShotBase(b, nm) { const P = require('path'); if (!b) return ''; const up = P.dirname(b); return P.basename(up) === 'tmp' || (nm && P.basename(b) === nm) ? up : b; }
 function meosShotDest(ed, sln) { const nm = meosShotName(ed.document, ed.selection.active.line) || (sln >= 0 ? meosShotBelow(ed.document, sln) : ''), b = meosShotBase(meosShotHome(ed.document), nm); return { base: b, name: nm, dir: b ? (nm ? require('path').join(b, nm) : b) : '' }; }
-const _meosShotApi = { gap: 1500, home: () => require('os').homedir(), run: (cmd, a) => new Promise(k => { if (!meosRealHost()) return k({ e: 1, out: '' }); try { require('child_process').execFile(cmd, a, { timeout: 5000 }, (e, out) => k({ e: e ? 1 : 0, out: String(out || '').replace(/\n$/, '') })); } catch (_) { k({ e: 1, out: '' }); } }), wait: (ms) => new Promise(k => setTimeout(k, ms)) };
+const _meosShotApi = { gap: 1500, watch: (d, cb) => { if (!meosRealHost()) return null; const w = require('fs').watch(d, (_, f) => cb(f)); w.on('error', () => meosShotColStop()); return w; }, home: () => require('os').homedir(), run: (cmd, a) => new Promise(k => { if (!meosRealHost()) return k({ e: 1, out: '' }); try { require('child_process').execFile(cmd, a, { timeout: 5000 }, (e, out) => k({ e: e ? 1 : 0, out: String(out || '').replace(/\n$/, '') })); } catch (_) { k({ e: 1, out: '' }); } }), wait: (ms) => new Promise(k => setTimeout(k, ms)) };
 async function meosShotPick(ed) { const doc = ed.document, f = meosDocFsPath(doc), D = meosShotDirs(), r = await _meosDropApi.ask({ canSelectFolders: true, canSelectFiles: false, canSelectMany: false, defaultUri: vscode.Uri.file([meosShotHome(doc), require('path').dirname(f)].find(p => p && require('fs').existsSync(p)) || f), openLabel: 'Save Here', title: 'Where should screenshots for this file go?' }); if (!r || !r[0]) return ''; D[f] = meosShotBase(r[0].fsPath, meosShotName(doc, ed.selection.active.line)); await extensionContext.globalState.update('meosShotDirs', D); meosDbg('[shot] 保存先 ' + D[f]); try { meosShelfPaint(ed); } catch (_) { } return D[f]; }
 let _meosShotBusy = false, _meosShotGen = 0;
 async function meosShotPress(ed, key, sln) { if (_meosShotBusy) return; _meosShotBusy = true; try {
@@ -8824,11 +8824,21 @@ async function meosShotFrom() { for (const k of ['location-screenshot', 'locatio
 let _meosShotWarned = 0;
 async function meosShotSweep(sv) { const fs = require('fs'), P = require('path'); if (!sv || !sv.dir) return 0; let n = 0, from = '';
   try { from = await meosShotFrom(); if (P.resolve(from) === P.resolve(sv.dir)) return 0;
-    for (const f of await fs.promises.readdir(from)) { if (f[0] === '.' || !/\.(png|jpe?g|heic|tiff?|gif|pdf|mov|mp4)$/i.test(f)) continue; const a = P.join(from, f), b = P.join(sv.dir, f); let st; try { st = await fs.promises.stat(a); } catch (_) { continue; } if (!st.isFile() || st.birthtimeMs < sv.t - 1000) continue;
+    for (const f of await fs.promises.readdir(from)) { if ((sv.only && f.normalize('NFC') !== sv.only) || f[0] === '.' || !/\.(png|jpe?g|heic|tiff?|gif|pdf|mov|mp4)$/i.test(f)) continue; const a = P.join(from, f), b = P.join(sv.dir, f); let st; try { st = await fs.promises.stat(a); } catch (_) { continue; } if (!st.isFile() || st.birthtimeMs < sv.t - 1000) continue;
       if (!/^(スクリーンショット|画面収録|Screenshot|Screen ?Shot|Screen Recording)/.test(f.normalize('NFC')) && !/kMDItemIsScreenCapture/.test((await _meosShotApi.run('/usr/bin/xattr', [a])).out || '')) continue;
       await fs.promises.mkdir(sv.dir, { recursive: true }); try { await fs.promises.copyFile(a, b, fs.constants.COPYFILE_EXCL); } catch (e) { if (e && e.code === 'EEXIST') { meosDbg('[shot] 同じ名前が在る→ 元の場所に残す ' + f); continue; } throw e; }
       if ((await fs.promises.stat(b)).size !== (await fs.promises.stat(a)).size) { await fs.promises.unlink(b); continue; } try { await fs.promises.utimes(b, st.atime, st.mtime); } catch (_) { } await fs.promises.unlink(a); n++; meosDbg('[shot] 移した ' + f + ' → ' + sv.dir); } }
   catch (e) { meosDbg('[shot] 移せない ' + (e && e.message)); if (Date.now() - _meosShotWarned > 60000) { _meosShotWarned = Date.now(); vscode.window.showWarningMessage('MeOS: the screenshot is still in ' + from + ' \u2014 it could not be moved to ' + sv.dir + ' (' + ((e && e.code) || e) + ').'); } } return n; }
+// ★★v5.1.1699(俊克 12.31 am09:44 改良1「システムの設定が起動したときに、その保存ファイルをMeOSのtmpに移動するようにできないか?」): 設定 collectMacScreenshots(既定は切= ほかの人のデスクトップから黙って消さない)。
+//   macOS の保存先を見張り、新しいスクショが出来たら📷と同じ行先へ移す。どのキー・どのアプリから撮っても同じ。MeOS が道具を開いている間は meosShotWatch に任せる。最後に前に居た窓だけが受ける。1度移した名前は、人が戻しても2度は動かさない
+let _meosShotCol = null, _meosShotColGen = 0;
+function meosShotColOn() { try { return process.platform === 'darwin' && vscode.workspace.getConfiguration('laiMembrane').get('collectMacScreenshots', false) === true; } catch (_) { return false; } }
+function meosShotColStop() { _meosShotColGen++; const c = _meosShotCol; _meosShotCol = null; try { if (c && c.w) c.w.close(); } catch (_) { } }
+async function meosShotColApply() { if (!meosShotColOn()) { meosShotColStop(); return; } const g = _meosShotColGen, from = await meosShotFrom(); if (g !== _meosShotColGen || (_meosShotCol && _meosShotCol.from === from)) return;
+  const old = _meosShotCol; meosShotColStop(); const c = { from, t: old ? old.t : Date.now(), q: new Set(), done: old ? old.done : new Set(), w: null }; try { c.w = _meosShotApi.watch(from, (f) => meosShotColSee(c, f)); _meosShotCol = c; meosDbg('[shot] 集める: 見張り ' + from); } catch (e) { meosDbg('[shot] 集める: 見張れない ' + (e && e.message)); } }
+function meosShotColMine() { const p = extensionContext.globalState.get('meosShotWin'); if (!p || p === process.pid) return true; try { process.kill(p, 0); return false; } catch (_) { return true; } }
+async function meosShotColSee(c, f) { f = String(f || '').normalize('NFC'); if (!f || f[0] === '.' || c.q.has(f) || c.done.has(f)) return; c.q.add(f); try { await _meosShotApi.wait(1200); if (c !== _meosShotCol || !meosShotColOn() || extensionContext.globalState.get('meosShotSaved') || !meosShotColMine()) return;
+  const ed = vscode.window.activeTextEditor || getMeDockTargetEditor(); if (!ed || ed.document.languageId !== 'markdown') return; const dir = meosShotDest(ed).dir; if (dir && await meosShotSweep({ dir, t: c.t, only: f })) c.done.add(f); } catch (e) { meosDbg('[shot] 集める err ' + (e && e.message)); } finally { c.q.delete(f); } }
 // 道具(screencaptureui)が終わるまで見て、出来た物を移し、タイマーを元へ戻す
 async function meosShotWatch() { const g = ++_meosShotGen, A = _meosShotApi, gs = extensionContext.globalState; await A.wait(4000); for (let i = 0; i < 1200; i++) { if (g !== _meosShotGen) return; if ((await A.run('/usr/bin/pgrep', ['-x', 'screencaptureui'])).e) break; await meosShotSweep(gs.get('meosShotSaved')); await A.wait(1500); } if (g !== _meosShotGen) return;
   const sv = gs.get('meosShotSaved'); if (!sv) return; await meosShotSweep(sv); if (g !== _meosShotGen) return; await gs.update('meosShotSaved', undefined); for (const k of Object.keys(sv.v || {})) await meosShotPut(k, sv.v[k]); meosDbg('[shot] 道具が終わった→ タイマーを元へ'); }
@@ -52768,7 +52778,8 @@ function activate(context) {
   // ★v4.2.58: 元栓の覚えは globalState= 「止めて」は一度言えば足りる(開き直しても閉じたまま)。
   try { _meosGlobalState = context.globalState; _meosClocksOff = !!context.globalState.get(MEOS_CLOCKS_OFF_KEY, false); } catch (_) { }
   extensionContext = context; try { meosIvHistInit(context); } catch (_) { } try { meosTcwHideInit(); } catch (_) { }   // v5.1.1495: ほかの隠す飾りより先に作る
-  if (process.platform === 'darwin') { const f0 = (s) => { try { if (s.focused) context.globalState.update('meosShotWin', process.pid); } catch (_) { } }; try { f0(vscode.window.state); context.subscriptions.push(vscode.window.onDidChangeWindowState(f0)); } catch (_) { } }   // v5.1.1684
+  if (process.platform === 'darwin') { const f0 = (s) => { try { if (s.focused) { context.globalState.update('meosShotWin', process.pid); if (meosRealHost()) meosShotColApply().catch(() => { }); } } catch (_) { } }; try { f0(vscode.window.state); context.subscriptions.push(vscode.window.onDidChangeWindowState(f0)); } catch (_) { } }   // v5.1.1684
+  if (process.platform === 'darwin' && meosRealHost()) { meosShotColApply().catch(() => { }); context.subscriptions.push({ dispose: meosShotColStop }); }   // v5.1.1699
   try { if (process.platform === 'darwin' && context.globalState.get('meosShotSaved')) meosShotWatch().catch(() => { }); } catch (_) { }   // v5.1.1680: 撮っている途中で閉じた時の設定を戻す
   meosDiaryTplPrune();   // v5.1.695: 大き過ぎる原型を捨てる(globalState が膨れて窓が固まる)
   meosHtocCachePrune();   // v5.1.772: 大きい目次の控え・git: の写しを捨てる(1.2MB → 窓が固まる)
@@ -54481,6 +54492,7 @@ vscode.languages.registerInlayHintsProvider(foldingSelector, {
           try { if (meDockPanel) meDockPanel.webview.postMessage({ type: 'helperState', on: meosVHelperOn() }); } catch (_) { }   // v4.2.363
         } catch (_) { }
       }
+      if (e.affectsConfiguration('laiMembrane.collectMacScreenshots') && meosRealHost()) meosShotColApply().catch(() => { });   // v5.1.1699
       if (e.affectsConfiguration('laiMembrane.clockSound')) { try { meosSoundPost(); } catch (_) { } }   // v4.2.375
       if (e.affectsConfiguration('laiMembrane.menuBarClockPark')) { try { meosParkApply(); } catch (_) { } try { if (meDockPanel) meDockPanel.webview.postMessage({ type: 'parkState', on: meosParkOn() }); } catch (_) { } }   // v5.1.164: 🅿️
       if (e.affectsConfiguration('laiMembrane.menuBarClock')) {   // v4.2.348: 設定で戻した/切った= その場で出す/降ろす

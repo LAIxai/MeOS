@@ -2,7 +2,7 @@
   "name": "lai-membrane",
   "displayName": "MeOS — Membrane OS",
   "description": "MeW — Me Writer: a fountain pen for one-file writers. A membrane is just a comment — so it structures, folds, warps, and encrypts your notes and code without touching your data, not by a millimeter. One file, one brain: warp from mGATE by ⏰ timer, sticky note or tag — when a ⏰ rings, it takes you to the spot, even with VSCodium closed; ✅ searchable checklists, 🐙 one-tap GitHub backup (Octopush), 🔐 AES-256 Encrypt Me. M↓Ⓦ↗ — Markdown Warpup: down to lighten, up to warp. MeOS for VSCm — the VSCodium implementation of MeOS (part of MeOS for anywhere, the universal membrane notation; abbreviated μOS). ／ それは、コメント文が命令文になる新世界。あなたのコードや原稿を1mmも汚さない。最軽量のOS。mGATEから、タイマー・付箋・タグでワープ。タイマーが鳴ったら、あなたをその現場に連れて行く。たとえ、VSCodiumを閉じていても。あなたのコードは卵割 (Cleavage) し、1つの生命体になる。最高の創作環境を提供します!!! 1ファイル生涯日記は現実世界に降臨する。全世界の膜を双方向リンクする未来も見えている。 I, My, MeOS 🐣",
-  "version": "5.1.1698",
+  "version": "5.1.1699",
   "publisher": "lai",
   "engines": {
     "vscode": "^1.85.0"
@@ -933,6 +933,11 @@
           "type": "boolean",
           "default": true,
           "markdownDescription": "Show the MeOS buttons (mGATE pieces, ♥, ↩/📌) on the editor tab bar. You can also switch this from the tab bar's \"…\" menu."
+        },
+        "laiMembrane.collectMacScreenshots": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "macOS only: **every** new screenshot or screen recording, also one taken with the macOS keys (Shift+Cmd+3, 4, 5…) in any app, moves to the same folder as with the 📷 buttons: `tmp` next to the Markdown file you are in, or the `{tmp > name}` folder of the heading at the cursor. It works while the editor is running with a Markdown file open; otherwise the picture stays where macOS puts it."
         },
         "laiMembrane.menuBarHelper": {
           "type": "boolean",
