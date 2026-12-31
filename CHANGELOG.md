@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1698 (2026-12-31)
+- The keys for the two 📷 are now **Shift+Ctrl+Cmd+C** (no timer) and **Opt+Ctrl+Cmd+C** (with the timer). You can leave the screenshot keys of macOS as they are.
+
 ### v5.1.1697 (2026-12-31)
 - Keys for the two 📷 (macOS, while the editor is in front): **Ctrl+Cmd+C** opens the screenshot tool with no timer, **Shift+Ctrl+Cmd+C** opens it with the timer shown on the second 📷. The pictures go to the same folder as with the buttons.
 - If you gave Ctrl+Cmd+C to “Screenshot and recording options” in the macOS settings, macOS takes that key first. Give the macOS one another key, and Ctrl+Cmd+C comes to MeOS.
