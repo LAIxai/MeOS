@@ -200,7 +200,7 @@ closes it.
 **Screenshots (macOS).** The two 📷 on the toolbar in your text open the screenshot tool of macOS: one with no timer, one with the timer shown on it.
 Cmd+click changes that timer: 3, 5, 7 or 9 seconds. The pictures go into a `tmp` folder next to your file, and under a heading
 with `{tmp > name}` into the folder `name` in it. Opt+click chooses another place for this file. The same two 📷 are on the menu bar, so you can shoot any app,
-even while the editor is closed.
+even while the editor is closed. In the editor, Ctrl+Cmd+C opens it with no timer, and Shift+Ctrl+Cmd+C with the timer.
 
 **Crop, focus and hide.** A PNG or JPEG in the side table has a crop button. Drag over the picture, then choose one, and press Enter.
 ✂️ Crop cuts the picture. ■ Hide paints solid black into it. For both, the old picture goes to the Trash.

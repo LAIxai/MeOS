@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1697 (2026-12-31)
+- Keys for the two 📷 (macOS, while the editor is in front): **Ctrl+Cmd+C** opens the screenshot tool with no timer, **Shift+Ctrl+Cmd+C** opens it with the timer shown on the second 📷. The pictures go to the same folder as with the buttons.
+- If you gave Ctrl+Cmd+C to “Screenshot and recording options” in the macOS settings, macOS takes that key first. Give the macOS one another key, and Ctrl+Cmd+C comes to MeOS.
+
 ### v5.1.1696 (2026-12-31)
 - Point at the Focus button and its magnifying glass grows, so you can see the sunspots up close.
 
