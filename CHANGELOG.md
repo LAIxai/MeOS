@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1711 (2026-12-31)
+- Copy and paste arrows and text on a picture: Cmd/Ctrl+C, X and V. It also works from one picture to another, and the size stays the same to your eye. Your clipboard is not touched.
+- A− and A+ are now one **A** with ⊕ and ⊖ at its side. ⊕ turns red when the text is as large as the picture, and ⊖ when it is at its smallest.
+
 ### v5.1.1710 (2026-12-31)
 - Change the size on the picture itself. A selected arrow has a white dot at each side of its head, and selected text has one at each corner. Drag a dot. The next arrow or text you add gets the same size.
 - The thin and thick buttons are gone. A− and A+ are for text only.
