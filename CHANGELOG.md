@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1707 (2026-12-31)
+- The back of an arrow head is now straight across, on both arrows. The edge along it is thin, and the edge is widest at the corners of the head.
+
 ### v5.1.1706 (2026-12-31)
 - The edge of an arrow now fits the picture under it: white on a dark picture, dark on a light one. A black arrow on a light picture gets a gray edge. It does not depend on your color theme, so an exported copy looks the same.
 
