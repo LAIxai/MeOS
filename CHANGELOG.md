@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1706 (2026-12-31)
+- The edge of an arrow now fits the picture under it: white on a dark picture, dark on a light one. A black arrow on a light picture gets a gray edge. It does not depend on your color theme, so an exported copy looks the same.
+
 ### v5.1.1705 (2026-12-31)
 - The white edge of an arrow has a new shape. It grows wider from the tip to the corner of the head, and from that corner it runs straight through the colored corner to the inner side. On the plain arrow, the edge also narrows to nothing at the tail.
 
