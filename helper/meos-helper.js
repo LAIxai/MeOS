@@ -1261,15 +1261,15 @@ function run(argv) {
   //   色は tip と同じ・押せない(下へ素通し)・M やピースや⏰が出ていればその下へ。拡張が消えた/メニューが開いた/札の席が無い間は出さない
   // ★v5.1.1500(俊克 1499 改良2「位置を MeOS のメニューバーの真下に揃えよう・最初2、3回点滅・ヒントは灰色よりパステル調、警告は赤色・mGATE ロゴを左端に付けると MeOS が出しているとはっきりする」):
   //   左端= 札のロゴの左端・出た時に3回点滅(5秒以内の出直しは点滅しない)・kind: 'warn'= 赤地に白、ほか= 淡い緑に黒
-  const newHint = () => ({ win: null, bg: null, tf: null, lb: null, key: '', t: '', w: 0, h: 0, x: NaN, y: NaN, on: false, at: 0, offAt: 0, a: 1, over: false, pr: false, dn: 0, mute: 0 }), doHint = newHint(), doSiren = newHint();
+  const newHint = () => ({ win: null, bg: null, tf: null, lb: null, key: '', t: '', w: 0, h: 0, x: NaN, y: NaN, on: false, at: 0, offAt: 0, a: 1, over: false, pr: false, dn: 0, mute: 0 }), doHint = newHint(), doSiren = newHint(), doAsk = newHint();
   const gateHintAlpha = (ms) => ms >= 0 && ms < 2500 /* v5.1.1502(俊克 1501 改良1「点滅が少なくて気づき難いので､5回点滅に」): 3→5回 */ && Math.floor(ms / 250) % 2 === 1 ? 0.12 : 1;
   const gateHintAt = (s, sf, w, below) => { const L = sf.origin.x + 4, R = sf.origin.x + sf.size.width - 4 - w; return { x: Math.max(L, Math.min(R, s.x + DO_LX + DO_LG / 2 - logoW / 2)), top: (below == null ? s.y : below) - 4 }; };
   const gateHintHide = (h) => { if (!h.on) return; h.on = false; h.offAt = Date.now(); try { h.win.orderOut($()); } catch (e) {} };
   // ★v5.1.1501(俊克 1500 改良2「ぶら下がりヒントをクリックすると、VSCm のパネルが出てしまう。クリックしたら、ヒントを消すだけで良い」): 1500 までは押しが下へ素通しだった→ 小窓が受けて消す(次に最後のセルへ来たらまた出る)。
   //   押したかは3つの道のどれか= 窓に届いた mouseDown(汲み出し)・今押されている・Mac の押した回数(0.1秒の見張りの間に終わった押し)。手前に別のアプリの窓がある時は受けない
   const gateHintOn = (h) => { try { if (!h.on || !ptrIn(h.win.frame, 0)) return false; const p = $.NSEvent.mouseLocation, n = Number($.NSWindow.windowNumberAtPointBelowWindowWithWindowNumber($.NSMakePoint(p.x, p.y), 0)); return !(n > 0) || n === Number(h.win.windowNumber); } catch (e) { return false; } };
-  const gateHintOver = () => gateHintOn(doHint) || gateHintOn(doSiren);
-  const gateHintNear = () => [doHint, doSiren].some(h => h.on && h.win && ptrIn(h.win.frame, 24));   // v5.1.1507: 手の形の見張りを起こす近さ(mGATE と同じ24)
+  const gateHintOver = () => gateHintOn(doHint) || gateHintOn(doSiren) || gateHintOn(doAsk);
+  const gateHintNear = () => [doHint, doSiren, doAsk].some(h => h.on && h.win && ptrIn(h.win.frame, 24));   // v5.1.1507: 手の形の見張りを起こす近さ(mGATE と同じ24)
   const gateHintPress = (h, over, pr, dn, got) => { const hit = over && (got || (h.over && ((pr && !h.pr) || dn > h.dn))); h.over = over; h.pr = pr; h.dn = dn; return !!hit; };
   const gateHintDrain = (h) => { let got = false; try { const app = $.NSApplication.sharedApplication, past = $.NSDate.distantPast; for (let k = 0; k < 64; k++) { const ev = app.nextEventMatchingMaskUntilDateInModeDequeue(0xFFFFFFFF, past, $.NSDefaultRunLoopMode, true); if (!ev || ev.isNil()) break; if (Number(ev.type) === 1 && Number(ev.windowNumber) === Number(h.win.windowNumber)) got = true; app.sendEvent(ev); } } catch (e) {} return got; };
   const gateHintHit = (h) => { if (!h.on) { h.over = false; return false; } const ov = gateHintOn(h), got = ov ? gateHintDrain(h) : false; let pr = false; try { pr = (Number($.NSEvent.pressedMouseButtons) & 1) !== 0; } catch (e) {} return gateHintPress(h, ov, pr, dockOutCnt(1), got); };
@@ -1280,7 +1280,7 @@ function run(argv) {
     const lb = $.NSBox.alloc.initWithFrame($.NSMakeRect(6, 3, 25, 25)); lb.boxType = 4; lb.titlePosition = 0; lb.borderWidth = 0; lb.cornerRadius = 5; lb.contentViewMargins = $.NSMakeSize(0, 0); const lg = $.NSImageView.alloc.initWithFrame($.NSMakeRect(1.5, 1.5, 22, 22)); lg.imageScaling = 3; try { const im = $.NSImage.alloc.initWithContentsOfFile($(String(cycRevPath()).replace(/[^\/]*$/, '') + 'mgate-big.png')); if (im && !im.isNil()) lg.image = im; } catch (e) {} lb.contentView.addSubview(lg); bg.contentView.addSubview(lb); h.lb = lb; h.win = w; h.bg = bg; h.tf = tf; };
   // key が替わったら点滅し直す・t だけ替わった時(過ぎた分)は字と幅だけ
   const gateHintDraw = (h, t, key, red, s, below) => { gateHintBuild(h); const now = Date.now(); if (!h.on || h.key !== key || h.t !== t) { if (h.key !== key || (!h.on && now - h.offAt > 5000)) h.at = now; h.key = key; h.t = t; h.tf.stringValue = $(t); h.tf.textColor = red ? $.NSColor.whiteColor : $.NSColor.blackColor; h.bg.fillColor = red ? $.NSColor.colorWithSRGBRedGreenBlueAlpha(0.83, 0.16, 0.16, 1) : $.NSColor.colorWithSRGBRedGreenBlueAlpha(0.77, 0.94, 0.82, 1); h.lb.fillColor = red ? $.NSColor.whiteColor : $.NSColor.clearColor;
-      const z = h.tf.cell.cellSize; h.w = Math.min(640, Math.ceil(z.width) + 52); h.h = Math.ceil(z.height) + 12; h.x = h.y = NaN; }
+      const z = h.tf.cell.cellSize; h.w = Math.min(640, Math.ceil(z.width) + 52 + (h.extra || 0)); h.h = Math.ceil(z.height) + 12; h.x = h.y = NaN; }
     const p = gateHintAt(s, item.button.window.screen.visibleFrame, h.w, below);
     if (!(Math.abs(p.x - h.x) <= 4 && Math.abs(p.top - h.y) <= 4)) { h.x = p.x; h.y = p.top; h.win.setFrameDisplay($.NSMakeRect(p.x, p.top - h.h, h.w, h.h), true); }
     const al = gateHintAlpha(now - h.at); if (al !== h.a) { h.a = al; h.win.alphaValue = al; }
@@ -1296,8 +1296,20 @@ function run(argv) {
   const sirenText = (it, n, now) => { const d = new Date(it.at), h = d.getHours(), p2 = (x) => (x < 10 ? '0' : '') + x, c = (h < 12 ? 'am' : 'pm') + p2(h % 12) + ':' + p2(d.getMinutes()), day = d.toDateString() === new Date(now).toDateString() ? '' : p2(d.getMonth() + 1) + '.' + p2(d.getDate()) + ' ', m = Math.floor((now - it.at) / 60000), t = String(it.text || ''), H = Math.floor(m / 60);
     return '\ud83d\ude93 ' + (t.length > 60 ? t.slice(0, 59) + '\u2026' : t) + (!day && t.indexOf(c) >= 0 ? '' : '  ' + day + c) + (m < 1 ? '' : '  +' + (H >= 24 ? Math.floor(H / 24) + 'd' : H ? H + 'h' + p2(m % 60) + 'm' : m + 'm')) + (n > 1 ? '  (' + n + ')' : ''); };
   const sirenPress = () => { const o = sirenRead(true), it = o.items.shift(); if (!it) return; sirenWrite(o); hlog('[siren] 押した→ 消して、その膜へ'); try { if (ringing) stopBell(); } catch (e) {} openWarp(warpUrl(it, false)); };   // ★v5.1.1506(俊克 12.21 pm04:19「clickで飛ぶと同時に消した方が良い」): Shift+クリックは無くした= 押し方は1つ
+  // ★★v5.1.1700(俊克 12.31 am10:13「メニューバーのぶら下がりで、この設定にするか?[OK]という表示を出せばいい」): 拡張が置く shot-ask {pid,t,text} を [OK] [No] 付きでぶら下げる。どちらかを押すと shot-ans {t,ok} を置いて消す・字の上を押しても何も起きない
+  const ASK_OK = 52, ASK_NO = 44, ASK_GAP = 8; doAsk.extra = ASK_GAP + ASK_OK + 6 + ASK_NO;
+  const askSide = (x, w) => { const no = w - 8 - ASK_NO, ok = no - 6 - ASK_OK; return x >= no && x <= no + ASK_NO ? 'no' : x >= ok && x <= ok + ASK_OK ? 'ok' : ''; };
+  const askBtns = () => { if (!doAsk.win) return; if (!doAsk.bt) { doAsk.bt = [['OK', [0.12, 0.5, 0.24], $.NSColor.whiteColor], ['No', [1, 1, 1], $.NSColor.blackColor]].map(q => { const b = $.NSBox.alloc.initWithFrame($.NSMakeRect(0, 0, 40, 22)); b.boxType = 4; b.titlePosition = 0; b.borderWidth = 0; b.cornerRadius = 6; b.contentViewMargins = $.NSMakeSize(0, 0); b.fillColor = $.NSColor.colorWithSRGBRedGreenBlueAlpha(q[1][0], q[1][1], q[1][2], 1);
+      const l = $.NSTextField.labelWithString($(q[0])); l.font = $.NSFont.boldSystemFontOfSize(14); l.textColor = q[2]; l.alignment = 1; b.contentView.addSubview(l); doAsk.bg.contentView.addSubview(b); return { b, l }; }); }
+    if (doAsk.btW === doAsk.w) return; doAsk.btW = doAsk.w; const no = doAsk.w - 8 - ASK_NO, y = Math.round((doAsk.h - 22) / 2); [[no - 6 - ASK_OK, ASK_OK], [no, ASK_NO]].forEach((r, i) => { doAsk.bt[i].b.frame = $.NSMakeRect(r[0], y, r[1], 22); doAsk.bt[i].l.frame = $.NSMakeRect(0, 2, r[1], 18); }); };
+  const askTick = (seatNow, below) => { const f = dir + '/shot-ask', fm = $.NSFileManager.defaultManager; if (!fm.fileExistsAtPath(f)) { gateHintHide(doAsk); doAsk.over = false; return below; }
+    let o = null; try { o = JSON.parse(ObjC.unwrap($.NSString.stringWithContentsOfFileEncodingError(f, $.NSUTF8StringEncoding, null))); } catch (e) {}
+    if (o && gateHintHit(doAsk)) { const r = askSide($.NSEvent.mouseLocation.x - doAsk.win.frame.origin.x, doAsk.w); if (r) { $(JSON.stringify({ t: o.t, ok: r === 'ok' })).writeToFileAtomicallyEncodingError(dir + '/shot-ans', true, $.NSUTF8StringEncoding, null); fm.removeItemAtPathError(f, null); hlog('[shot] 集めるか→ ' + r); gateHintHide(doAsk); return below; } }
+    if (o && !ownerAlive(Number(o.pid))) { fm.removeItemAtPathError(f, null); o = null; } const s = o && o.text ? seatNow() : null; if (!s) { gateHintHide(doAsk); return below; }
+    gateHintDraw(doAsk, String(o.text), 'ask|' + o.t, false, s, below); askBtns(); return doAsk.y - doAsk.h; };
   const gateHintTick = () => { let below = null, seat; const seatNow = () => { if (seat !== undefined) return seat; let tr = false; try { tr = tracking(); } catch (e) {} return seat = tr || menuUp || gateRest.off ? null : gateSeat(); }; if (dockOut.shown) below = dockOut.win.frame.origin.y;
     try { if (gateHintHit(doSiren)) sirenPress(); const L = sirenRead().items, s = L.length ? seatNow() : null; if (!s) gateHintHide(doSiren); else { gateHintDraw(doSiren, sirenText(L[0], L.length, Date.now()), L[0].k + '@' + L[0].at, true, s, below); below = doSiren.y - doSiren.h; } } catch (e) { gateHintHide(doSiren); }
+    try { below = askTick(seatNow, below); } catch (e) { gateHintHide(doAsk); }   // v5.1.1700
     try { const f = dir + '/gate-hint'; if (!$.NSFileManager.defaultManager.fileExistsAtPath(f)) { gateHintHide(doHint); doHint.over = false; return; }
       let o = null; try { o = JSON.parse(ObjC.unwrap($.NSString.stringWithContentsOfFileEncodingError(f, $.NSUTF8StringEncoding, null))); } catch (e) {}
       if (gateHintHit(doHint)) { doHint.mute = o ? Number(o.t) : 0; if (o && o.kind === 'warn') $.NSFileManager.defaultManager.removeItemAtPathError(f, null);   /* v5.1.1503: 拡張に「押して下ろした」と伝える */ hlog('[hint] 押した→ 消す'); }

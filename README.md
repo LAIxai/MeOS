@@ -201,7 +201,8 @@ closes it.
 Cmd+click changes that timer: 3, 5, 7 or 9 seconds. The pictures go into a `tmp` folder next to your file, and under a heading
 with `{tmp > name}` into the folder `name` in it. Opt+click chooses another place for this file. The same two 📷 are on the menu bar, so you can shoot any app,
 even while the editor is closed. In the editor, Shift+Ctrl+Cmd+C opens it with no timer, and Opt+Ctrl+Cmd+C with the timer.
-Do you like the macOS keys better? Turn on `laiMembrane.collectMacScreenshots`, and pictures taken with them move to the same folder too.
+Do you like the macOS keys better? Once you have used 📷, MeOS asks when you take a picture with them: press OK, and those pictures move to the same folder too.
+You can change it later in the menu of the menu bar.
 
 **Crop, focus and hide.** A PNG or JPEG in the side table has a crop button. Drag over the picture, then choose one, and press Enter.
 ✂️ Crop cuts the picture. ■ Hide paints solid black into it. For both, the old picture goes to the Trash.
