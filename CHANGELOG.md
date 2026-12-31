@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1713 (2026-12-31)
+- Hold **Shift** while you draw an arrow or a line, or drag an end of it: it stays level, upright or at 45°. You can press or let go of Shift at any point of the drag. With Shift, moving an arrow or text goes straight across or straight up and down.
+- Over an end of a plain arrow or line, the pointer now shows **1** (there is an arrowhead) or **0** (there is none) in the middle of the four arrows. Click to switch it.
+
 ### v5.1.1712 (2026-12-31)
 - Lines on a picture. Click an end of a plain arrow to switch the arrowhead there on or off: at the tip, at the tail, at both, or at none, which is a line. A double-click counts as one click. The next one you draw looks the same, and so does the button.
 - ⊕ and ⊖ now rest on the slope of the **A**.
