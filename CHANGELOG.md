@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1708 (2026-12-31)
+- The edge along the two slanted sides of an arrow head is wider.
+
 ### v5.1.1707 (2026-12-31)
 - The back of an arrow head is now straight across, on both arrows. The edge along it is thin, and the edge is widest at the corners of the head.
 
