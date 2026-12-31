@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1712 (2026-12-31)
+- Lines on a picture. Click an end of a plain arrow to switch the arrowhead there on or off: at the tip, at the tail, at both, or at none, which is a line. A double-click counts as one click. The next one you draw looks the same, and so does the button.
+- ⊕ and ⊖ now rest on the slope of the **A**.
+
 ### v5.1.1711 (2026-12-31)
 - Copy and paste arrows and text on a picture: Cmd/Ctrl+C, X and V. It also works from one picture to another, and the size stays the same to your eye. Your clipboard is not touched.
 - A− and A+ are now one **A** with ⊕ and ⊖ at its side. ⊕ turns red when the text is as large as the picture, and ⊖ when it is at its smallest.

@@ -209,7 +209,7 @@ You can change it later in the menu of the menu bar.
 ✂️ Crop cuts the picture. ■ Hide paints solid black into it. For both, the old picture goes to the Trash.
 🔍 Focus shows only one part, to point at it. The whole picture stays in the file, so you can move the focus any time, and other apps still show all of it. To share a picture safely, use Hide, and empty the Trash as well.
 
-**Arrows and text.** The same button also has two arrows, pointed and plain (drag), and Text (click and type), with six colors. To change the size of one, drag a white dot on it. Copy and paste (Cmd/Ctrl+C, V) work too, also from one picture to another. They are kept as a note inside the picture file, and the picture itself is not changed: move, reword or remove them any time. Other apps do not show them, so use Export… to make a copy with everything drawn in.
+**Arrows and text.** The same button also has two arrows, pointed and plain (drag), and Text (click and type), with six colors. Click an end of a plain arrow to switch its arrowhead on or off: one, two, or none for a line. To change the size of one, drag a white dot on it. Copy and paste (Cmd/Ctrl+C, V) work too, also from one picture to another. They are kept as a note inside the picture file, and the picture itself is not changed: move, reword or remove them any time. Other apps do not show them, so use Export… to make a copy with everything drawn in.
 
 **Other files (macOS).** Word, Excel, Pages, Keynote, video and audio open in a Quick Look window. Cmd+click on any of these links takes you to
 where the file is kept, in Finder.
