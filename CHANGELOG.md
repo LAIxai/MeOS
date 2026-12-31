@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1716 (2027-01-01)
+- Over an outer dot of a line or a rectangle, the pointer now shows what a click will make: a square filled with its own color, or a frame of that color around a checkerboard, which means transparent.
+- The inner dots only change how thick the frame is. A click on one does nothing, and the pointer is just the two arrows.
+
 ### v5.1.1715 (2026-12-31)
 - A hollow rectangle has white dots on the inside too. Drag one to make the frame thinner or thicker. The next frame gets the same thickness.
 - A line of any width can be hollow now, and a new frame is thin. Before, the frame could come out very thick.

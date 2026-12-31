@@ -118,7 +118,7 @@ const S = (sel) => sel;
     T.meosPuzzleDupFollow({ document: d, contentChanges: [{ text: text + '\n', range: { start: { line: at, character: 0 } } }] }); await new Promise(r => setTimeout(r, 50)); };
   const d8 = mkDoc(['a', P1a, 'b', 'c']); T.meosPuzzleFSet(d8, 1, 'M_20261101S090000JST');
   await paste(d8, 3, P1a);
-  ok(/\{\* ▼mP1=M_20261101S090000JST/.test(d8.L[1]) && d8.L[2] === RF && d8.L[3] === 'b' && d8.L[4] === '' && d8.L[5] === R && /\{\* ▲mP1=M_2026\d{4}\w\d{6}JST/.test(d8.L[6]) && !/090000/.test(d8.L[6]) && d8.L[7] === 'c', '古いP1を下へコピペ= 元が▼・複製が▲・罫線と空行', d8.L);
+  ok(/\{\* ▼mP1=M_20261101S090000JST/.test(d8.L[1]) && d8.L[2] === RF && d8.L[3] === 'b' && d8.L[4] === '' && d8.L[5] === R && /\{\* ▲mP1=M_20\d{6}\w\d{6}JST/.test(d8.L[6]) && !/090000/.test(d8.L[6]) && d8.L[7] === 'c', '古いP1を下へコピペ= 元が▼・複製が▲・罫線と空行', d8.L);
   const d9 = mkDoc(['a', 'b', P1a, 'c']); T.meosPuzzleFSet(d9, 1, 'M_20261101S090000JST');
   await paste(d9, 0, P1a);
   ok(/\{\* ▼mP1=/.test(d9.L[0]) && d9.L[1] === RF && d9.L[4] === '' && d9.L[5] === R && /\{\* ▲mP1=M_20261101S090000JST/.test(d9.L[6]), '上へコピペ= 複製が▼・元が▲・罫線', d9.L);
@@ -237,7 +237,7 @@ const S = (sel) => sel;
     const d2 = mkDoc([H1, R, M1, 'x', '', R, H2]); T.meosPuzzleFSet(d2, 7, 'f_20261108S005813JST');
     const pe = mkEd(d2); stub.window.visibleTextEditors = [pe]; d2.L.splice(4, 0, M1); d2.version++;
     T.meosPuzzleDupFollow({ document: d2, contentChanges: [{ text: M1 + '\n', range: { start: { line: 4, character: 0 } } }] }); await new Promise(r => setTimeout(r, 80));
-    ok(/\{\* ♥️🚥mP7=f_2026\d{4}\w\d{6}JST/.test(d2.L[4]) && d2.L[2] === M1 && /♥️▼mP7/.test(d2.L[0]) && /♥️▲mP7/.test(d2.L[7]), '★組の間へ写した古い♥️▶◀= ♥️🚥・組はそのまま', d2.L); }
+    ok(/\{\* ♥️🚥mP7=f_20\d{6}\w\d{6}JST/.test(d2.L[4]) && d2.L[2] === M1 && /♥️▼mP7/.test(d2.L[0]) && /♥️▲mP7/.test(d2.L[7]), '★組の間へ写した古い♥️▶◀= ♥️🚥・組はそのまま', d2.L); }
   // 13c. v5.1.1367: 層の膜の中から Cmd+↑ で外へ出る= 行末に着く・折り返す行なら次の ↑ で行頭へ
   { const LO = '<!-- {* ▼mCN=W_1 // c *} -->', LC = '<!-- {* ▲mCN=W_1 // c *} -->', D1 = '<!-- Mew!UFC -.- -->', D2 = '<!-- Mew!UFC -..- -->', long = 'あ'.repeat(120);
     const L = ['top', long, D1, LO, D2, '中', D2, LC, D1, 'end']; const d = mkDoc(L);
