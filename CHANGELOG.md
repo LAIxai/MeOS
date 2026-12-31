@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1717 (2027-01-01)
+- A hollow rectangle stays a hollow rectangle when you switch on an arrowhead: the arrowhead is attached to that side, outside the frame, and is exactly as wide as the rectangle. Before, the whole thing turned into a plain arrow. A filled rectangle still turns into an arrow, and a click on a white dot at its head makes it hollow again.
+
 ### v5.1.1716 (2027-01-01)
 - Over an outer dot of a line or a rectangle, the pointer now shows what a click will make: a square filled with its own color, or a frame of that color around a checkerboard, which means transparent.
 - The inner dots only change how thick the frame is. A click on one does nothing, and the pointer is just the two arrows.
