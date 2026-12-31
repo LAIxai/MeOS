@@ -4,6 +4,11 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1710 (2026-12-31)
+- Change the size on the picture itself. A selected arrow has a white dot at each side of its head, and selected text has one at each corner. Drag a dot. The next arrow or text you add gets the same size.
+- The thin and thick buttons are gone. A− and A+ are for text only.
+- While you edit a picture, it no longer moves up and down when the words above it change. A drag could land a little off when a scroll bar came or went; fixed.
+
 ### v5.1.1709 (2026-12-31)
 - The two line buttons now mean **thin** and **thick**. A thick arrow is 1.75 times as large, head and line together, so its shape stays the same. The button in use is yellow. For any other size, use A− and A+.
 - The arrows on the two arrow buttons have the same shape as the arrows they draw.
