@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1729 (2027-01-01)
+- Fixed: when a picture was almost exactly as tall as the side table, the crop button could make it shake. Its scroll bar kept coming and going.
+
 ### v5.1.1728 (2027-01-01)
 - Resize an oval and it pauses for a moment when it becomes a true circle, so you can stop there without Shift. Keep dragging to go past. A rectangle does the same at a square. Works from the corners, the sides and the ends.
 
