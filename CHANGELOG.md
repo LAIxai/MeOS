@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1719 (2027-01-01)
+- The bundled PDF.js is now the readable build instead of the minified one. It is the same version (6.5.438) from the same npm package, and PDFs look and work the same. A security scanner had taken the minified files for obfuscated code; now anyone can read what is inside.
+
 ### v5.1.1718 (2027-01-01)
 - No more needless question at start-up. When the text that VS Code brings back differs from the newer file on disk only in marks MeOS writes by itself (the last-place marks and the apple on an alarm line), MeOS now takes the newer file without asking. If even one line of your own text differs, it still asks.
 
