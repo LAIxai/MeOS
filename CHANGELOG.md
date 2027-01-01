@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1725 (2027-01-01)
+- The logo at the top left of MeDock is the MeWriter one now: a fountain pen writes the last stroke of MeW.
+
 ### v5.1.1724 (2027-01-01)
 - "Welcome to HyperPuzzle" is smaller, so the pieces below it stand out.
 
