@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1727 (2027-01-01)
+- Ovals on a picture. A rectangle has a white dot at each corner now: the pointer shows an oval there, and a click turns the rectangle into one. Click a corner again to go back. Filled or hollow, as before.
+- Drag a corner to change the width and the height together. Hold Shift for a square or a circle.
+
 ### v5.1.1726 (2027-01-01)
 - A PDF in the side table's drawers now carries the PDF icon, the same one as its link in your text, instead of the picture icon.
 
