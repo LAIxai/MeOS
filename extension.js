@@ -8499,7 +8499,7 @@ const MEOS_XRAY_DAY_MS = 24 * 3600e3;
 //   ★★ストアへ公開する版では、この定数をその版番号に書き換える(公開の手順の1つ)。違う版を初めて見たら初日の印を消す= 次に押した時から24時間また3つ巡る。
 //   拡張は「ストアから来た版か」を自分では知れないので、公開の時に人が決める。ふだんの版上げ(1日に何版も)では巡り直さない
 // ★v5.1.1074(俊克 12.02 pm11「画像を作る」で公開版が1つ進んだ) / v5.1.1073(俊克 12.02 pm10:5x「公開準備へ」): ストア公開の版= MEOS_XRAY_STORE_VER を 5.1.1074 に(公開した版を入れた人は🩻に初めて会うまで3つを巡り、その後24時間)
-const MEOS_XRAY_STORE_VER = '5.1.1723';   // v5.1.1721: 2027.1.1 お年玉の版(その前= 5.1.1606・2026.12.26)
+const MEOS_XRAY_STORE_VER = '5.1.1724';   // v5.1.1721: 2027.1.1 お年玉の版(その前= 5.1.1606・2026.12.26)
 function meosXrayRelSync() { try { const gs = extensionContext.globalState; if (gs.get('meosXrayStoreVer') !== MEOS_XRAY_STORE_VER) { gs.update('meosXrayFirstAt', undefined); gs.update('meosXrayStoreVer', MEOS_XRAY_STORE_VER); meosDbg('[wys] ストアの版 ' + MEOS_XRAY_STORE_VER + ' → 押してから24時間は #️⃣→👁️→🩻 を巡る'); } } catch (_) { } }
 function meosWysThree() { meosXrayRelSync(); try { const t = Number(extensionContext.globalState.get('meosXrayFirstAt')) || 0; return !t || Date.now() - t < MEOS_XRAY_DAY_MS; } catch (_) { return false; } }   // まだ押していない= 初日扱い
 function meosWysNext(alt) {
@@ -35766,7 +35766,8 @@ body.meos-edtips-off .tips-btn{opacity:1;background:#2b2b2b;border-color:#d0d0d0
 .title-row-file{margin-top:9px}   /* v4.2.600(俊克「↩ボタンが1つ上のGONGに被る。行間を少し空けて」): 2→9 */
 #new-rename-panel{padding-top:4px;padding-bottom:4px;gap:6px}   /* v4.2.600: その分 Edit Me の上下を詰める(8→4) */
 .wz-home{margin-left:-1.35em;flex:1 1 auto;min-width:0;display:flex;align-items:flex-end}   /* ★v5.1.1723(俊克 2027.01.01 pm02:56「"Welcome to HyperPuzzle"をその上の空間に・この一番上の四角がHome」): 題字と日付ボタンを1つの箱に= 狭い幅では一緒に次の段(パズルの真上)へ回る。日付が開いて広がる時は題字の方が縮む= 段が増えない */
-.wz-word{flex:0 1 auto;min-width:0;overflow:hidden;white-space:nowrap;font-family:Palatino,"Palatino Linotype","Book Antiqua",Georgia,serif;font-size:1.35em;font-weight:400;line-height:1.3;letter-spacing:.01em;color:var(--vscode-editor-foreground);pointer-events:none;user-select:none;transition:opacity .12s ease}
+/* v5.1.1724(俊克 pm03:39「字が大き過ぎ・cの上くらいが右端」): 1.35em → 1em・縦は日付ボタンの真ん中 */
+.wz-word{align-self:center;flex:0 1 auto;min-width:0;overflow:hidden;white-space:nowrap;font-family:Palatino,"Palatino Linotype","Book Antiqua",Georgia,serif;font-size:1em;font-weight:400;line-height:1.3;letter-spacing:.01em;color:var(--vscode-editor-foreground);pointer-events:none;user-select:none;transition:opacity .12s ease}
 .wz-home:has(.dw-split:hover,.dw-split.dw-pulse,.dw-split.dw-roarbig) .wz-word{opacity:.12}   /* 年月は左へ浮いて出る= その間だけ題字を引っ込める */
 .title-row-file .dw-split{flex:none;margin-left:auto;align-self:flex-end;font-size:11px;font-weight:400}   /* v4.2.599: H-IDX にいた時と同じ大きさ(.toc-tools button の 11px を写す) */
 .title-row-file .dw-split .dw-scope{font-size:11px}
@@ -40078,7 +40079,7 @@ try{/* ★★v4.2.465(俊克「Navigate Meも固定したい。MepyによるAdd 
   _cur.after(_gh);_gh.after(_nrp);_nrp.after(_nb);
   _mn.insertBefore(_mb,_ft);
   /* ★v4.2.599(俊克「[Ⓣ|Ⓣday]をパズルの1つ上に移動。最も使うボタンが集中する。H-IDXはほとんど使わない初期型の立ち位置」): 出来上がった部品をヘッダーのファイル名の行の右へ(動きはそのまま) */
-  try{const _dw=document.querySelector('#hidx-row .dw-split'),_fr=document.getElementById('wz-home')||document.querySelector('.title-row-file');if(_dw&&_fr)_fr.appendChild(_dw);}catch(e){}/* v5.1.1723: 題字は切らずに、幅が足りない時だけ字を小さくする */try{const _wz=document.getElementById('wz-home'),_ww=_wz&&_wz.querySelector('.wz-word');let _wk='';const _wf=function(){const _d=_wz.querySelector('.dw-split'),k=_wz.clientWidth+'/'+(_d?_d.offsetWidth:0);if(k===_wk)return;_wk=k;_ww.style.fontSize='';const c=_ww.clientWidth,n=_ww.scrollWidth;if(c>0&&n>c+1)_ww.style.fontSize=(1.35*c/n*0.98).toFixed(3)+'em';};if(_ww){const _wo=new ResizeObserver(_wf);_wo.observe(_wz);const _d0=_wz.querySelector('.dw-split');if(_d0)_wo.observe(_d0);_wf();}}catch(e){}
+  try{const _dw=document.querySelector('#hidx-row .dw-split'),_fr=document.getElementById('wz-home')||document.querySelector('.title-row-file');if(_dw&&_fr)_fr.appendChild(_dw);}catch(e){}/* v5.1.1723: 題字は切らずに、幅が足りない時だけ字を小さくする */try{const _wz=document.getElementById('wz-home'),_ww=_wz&&_wz.querySelector('.wz-word');let _wk='';const _wf=function(){const _d=_wz.querySelector('.dw-split'),k=_wz.clientWidth+'/'+(_d?_d.offsetWidth:0);if(k===_wk)return;_wk=k;_ww.style.fontSize='';const c=_ww.clientWidth,n=_ww.scrollWidth;if(c>0&&n>c+1)_ww.style.fontSize=(c/n*0.98).toFixed(3)+'em';};if(_ww){const _wo=new ResizeObserver(_wf);_wo.observe(_wz);const _d0=_wz.querySelector('.dw-split');if(_d0)_wo.observe(_d0);_wf();}}catch(e){}
   /* ★v4.2.600(俊克「Hyper TOCが改行していない」= 名札だけ上の行に残り、ボタンが下の行へ): 名札とボタンを1組にして、折り返す時は組ごと */
   try{const _grp=(a,b)=>{if(!a||!b||a.parentNode!==b.parentNode)return;const g=document.createElement('span');g.className='lead-grp';a.parentNode.insertBefore(g,a);g.appendChild(a);g.appendChild(b);};
    const _ld0=document.getElementById('dock-lead');if(_ld0){_grp(_ld0.querySelector('.tms-title'),_ld0.querySelector('.clk-wrap'));_grp(_ld0.querySelector('.htoc-title'),_ld0.querySelector('#htoc-btn'));}}catch(e){}

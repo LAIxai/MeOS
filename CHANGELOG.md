@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1724 (2027-01-01)
+- "Welcome to HyperPuzzle" is smaller, so the pieces below it stand out.
+
 ### v5.1.1723 (2027-01-01)
 - The top box of MeDock is your Home card now: "Welcome to HyperPuzzle" stands right above the pieces. It steps back while the date button opens, and gets smaller when MeDock is too narrow for it.
 - The gap between Me and Dock in the pieces is closed.
