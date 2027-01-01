@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1731 (2027-01-02)
+- The dots on a selected shape now show what a click will do, like the pointer does. Corner: a small rectangle or oval, the shape it turns into. Side: a checkered dot makes it hollow, a dot in its color fills it. Blue ring: an end. Plain white: drag only.
+
 ### v5.1.1730 (2027-01-02)
 - The pause at a true circle (and at a square) is firmer: it holds for more than twice the distance.
 
