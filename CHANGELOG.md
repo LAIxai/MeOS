@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1722 (2027-01-01)
+- The pieces you press to warp — the letters of MeDock, also on Anywhere Toolbar, the tab bar and mGATE — now have a name: **HyperPuzzle**.
+- MeDock and MeWriter are now written without a space, in the README and everywhere on screen. Only the names changed; every button and key works as before.
+
 ### v5.1.1721 (2027-01-01)
 - README: the downloads badge now says 5.2K.
 

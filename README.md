@@ -6,19 +6,19 @@
        2026.10.24 am08:52 俊克が M↓Ⓦ↗ (Markdown Warpup) ver5 を描いた(media/logo/mdwu-logo.png)。Wの最後の画が輪を出て太い赤い↗になる= Warpを加速・up to the stars → mew-header-5.png= header-4 の右の箱を同じ所に差し替え
        2026.10.31 pm07:23 俊克「MeWロゴ、M↓W↗の右に追加…3つの顔として」→ mew-header-6.png= header-5 の右の空き(1110,82・310角)に MW-GATE(media/logo/mgate-original.png= mGATEver2)を置いただけ・左の2つの画素は不変
        2026.12.12 pm07:48 俊克「4つのロゴ・今回のは文筆家向け」= MeOS✒️(Me✒️ver2= media/logo/mew-fountain-pen.png・万年筆の絵は GPT)→ mew-header-7.png= header-6 の右に幅を足して置いただけ(MeW の円と同じ直径410px・左の3つの画素は不変) -->
-  <img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/logo/mew-header-7.png" alt="Four faces of MeOS: MeW - Membrane Warpspace / M↓Ⓦ↗ - Markdown Warpup / MW-GATE - the Warpgate on the macOS menu bar / MeW - Me Writer: a fountain pen writing the last stroke of MeW, for one-file writers" width="100%">
+  <img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/logo/mew-header-7.png" alt="Four faces of MeOS: MeW - Membrane Warpspace / M↓Ⓦ↗ - Markdown Warpup / MW-GATE - the Warpgate on the macOS menu bar / MeW - MeWriter: a fountain pen writing the last stroke of MeW, for one-file writers" width="100%">
 </p>
 
 <!-- 2026.12.13 am11:15 俊克「Readmeの✒️を白い立てた万年筆の絵に」= 絵文字の✒️(黒・斜め)は暗い画面で沈む→ 立てたペン先(media/logo/mew-nib.png)。下端= 字の並びの線(ペン先が行に立つ) -->
 <!-- 2026.12.13 am11:24〜28 俊克「MeWのWは Warp に加えて Writer も兼ねる」「最初の所で (以降、Me＋白い立てたペン先の絵) と書き、以降は Me＋絵」 -->
-<p align="center"><b>MeW — Membrane Warpspace</b><br><b>MeW — Me Writer</b> (hereafter <b>Me<img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/logo/mew-nib.png" alt="(fountain-pen nib)" height="26"></b>)</p>
+<p align="center"><b>MeW — Membrane Warpspace</b><br><b>MeW — MeWriter</b> (hereafter <b>Me<img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/logo/mew-nib.png" alt="(fountain-pen nib)" height="26"></b>)</p>
 
 <p align="center"><b>Me<img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/logo/mew-nib.png" alt="(fountain-pen nib)" height="26"> — a fountain pen for one-file writers</b><br>
 <!-- 2026.12.13 am11:51 俊克 1313 改良1「Me＋白いペン先 - a fountain ...」「その下に mGATEの絵(Anywhere Toolbar, 🚦) - One Stop」 -->
-<b><img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/logo/mgate-big.png" alt="mGATE" height="26"> (Anywhere Toolbar, Tab bar, Me Dock), 🚦 — One Stop</b></p>
+<b><img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/logo/mgate-big.png" alt="mGATE" height="26"> (Anywhere Toolbar, Tab bar, MeDock), 🚦 — One Stop</b></p>
 
 <!-- 2026.12.13 pm00:23 俊克「富士山型」= mGATE の分身3つを括弧に・🚦は性質が違うので外へ／まとめの行は Me Writer で締める -->
-<p align="center"><b>MeOS : My lifelong Diary — One File, One Stop, Me Writer<img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/logo/mew-nib.png" alt="(fountain-pen nib)" height="26"></b><br>
+<p align="center"><b>MeOS : My lifelong Diary — One File, One Stop, MeWriter<img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/logo/mew-nib.png" alt="(fountain-pen nib)" height="26"></b><br>
 Markdown Warpup: Cell Merge &amp; Wrap, Sticky Notes Anywhere, ⏰Database</p>
 
 <p align="center"><sub>MeOS : 1ファイル100年日記、ワンストップ操作<br>
@@ -127,7 +127,7 @@ The U-turn button goes the other way: it takes the bars away and puts a `△` in
 row you can leave them out.
 
 **A table beside your text.** Press the little side table with the arrow pointing right on the table's line (a folded
-table has it too). The table opens over Me Dock and stays there while you write anywhere else in the file. The header row
+table has it too). The table opens over MeDock and stays there while you write anywhere else in the file. The header row
 stays in view, and when you change the table in your text, the one beside it changes too. Press again to close it.
 
 You can also paste that 🔗 link into a sentence. Click the mark in front of its name to show the table, and click it again
@@ -145,7 +145,7 @@ it again, and you are at the link you came from.
 It stays when you switch to another file, so you can read a table from one file while you write in another.
 
 **Hyper 5-Drawer Side Table (H5DST).** From outside it has one drawer. Click the little side table next to the file name in
-Me Dock, and there are five, with the last 5 tables, PDFs and picture folders you had beside your text. A drawer stays where it is: what is in the
+MeDock, and there are five, with the last 5 tables, PDFs and picture folders you had beside your text. A drawer stays where it is: what is in the
 third drawer is in the third drawer the next time too. The one you opened last is green with a red knob, and the one before it is
 blue, so you can go back and forth between the two. Something new goes in at the top, and the oldest leaves at the bottom. The drawers keep their contents when
 you restart. While the side table is open, the **▾** at the right end of the name shows the same drawers. At the right end of each drawer you see the place you left it at (Ⓝ3, P8 or R5C2). The red knob with a number on the little side table is the drawer you opened last: click it, and it opens at once, without the list.
@@ -218,7 +218,7 @@ where the file is kept, in Finder.
 The small 🔗 after a name copies the link. Paste it into another sentence or another file. While the PDF is open, the
 copy starts at the page you see.
 
-**Drag it in from Finder.** Turn on **Drop on Me** in Me Dock:
+**Drag it in from Finder.** Turn on **Drop on Me** in MeDock:
 
 | Gesture | What happens |
 |---|---|
@@ -229,7 +229,7 @@ With mGATE running, a gripping hand shows that you are about to move something. 
 after a move has a **Put it back** button. So a day's screenshots leave the Desktop, and your diary knows where they went.
 
 **Before you post it on GitHub.** `[summer](👻)` is for reading in MeOS. Put the caret on the first or last line of the
-membrane it is in and press 👻 in Me Dock: every hidden link inside becomes an ordinary Markdown link. Press it again to put
+membrane it is in and press 👻 in MeDock: every hidden link inside becomes an ordinary Markdown link. Press it again to put
 them back.
 
 **A weight on every membrane.** The lines of a membrane carry a small weight with a number: how often you have really
@@ -272,14 +272,18 @@ VSCodium's to go back and forth between files.
 buttons of a programmable controller, such as the Orbital2 joystick, and you can walk back and forth through a long
 file without looking for the toolbar.
 
-More keys for the same kind of controller: **Ctrl+Opt+G** opens Me Dock, **T** goes to Ⓣ Today, **F** to ♥, **E** switches
+More keys for the same kind of controller: **Ctrl+Opt+G** opens MeDock, **T** goes to Ⓣ Today, **F** to ♥, **E** switches
 the editor mode, and **1** to **6** go to M e D o c k. Add **Shift** to T, F or a number to step through that letter's
 marks, one press at a time.
-**Ctrl+Opt+H** presses the Heading button in Me Dock and **Ctrl+Opt+L** the Format button (where a 🔗 preset makes a
-link). Add **Shift** to turn its ↻ and pick one of the three presets. Me Dock needs to be open for these two.
+**Ctrl+Opt+H** presses the Heading button in MeDock and **Ctrl+Opt+L** the Format button (where a 🔗 preset makes a
+link). Add **Shift** to turn its ↻ and pick one of the three presets. MeDock needs to be open for these two.
 
-**Four doors, one set of buttons.** The same buttons now open from four places: Anywhere Toolbar, Me Dock, the tab bar,
+**Four doors, one set of buttons.** The same buttons now open from four places: Anywhere Toolbar, MeDock, the tab bar,
 and mGATE under the menu bar (macOS). The writing-mode button has the same shape and size in all of them.
+
+**HyperPuzzle.** The letters on those buttons are pieces of one puzzle. Press a piece and you warp to the place it stands for;
+drag the pieces in MeDock into the order you like, and choose which ones sit in the tab bar. The ones you used last also
+wait at the other doors, so wherever you are writing, the next place is one press away. (A nod to HyperCard and its Home card.)
 
 **Three ways to write — <img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/gate/wys_raw.png" alt="Raw button" height="24" align="absmiddle"> Raw, <img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/gate/wys_eye.png" alt="WYSIWYW button" height="24" align="absmiddle"> WYSIWYW, <img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/gate/wys_xray.png" alt="X-ray button" height="24" align="absmiddle"> X-ray.** In <img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/gate/wys_eye.png" alt="WYSIWYW button" height="24" align="absmiddle"> the marks are hidden, and the caret skips them
 like plain text: ← / → and Backspace pass over `***`, `==`, link parts and FC comments in one press. <img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/gate/wys_xray.png" alt="X-ray button" height="24" align="absmiddle"> X-ray keeps
@@ -325,8 +329,8 @@ Hover a shelf button for a tip on what click, Opt+click and Shift+click do; the 
   <br>
   <sub><b>NEW in v5.1 — Anywhere Toolbar, how to use it.</b> Hold Shift to walk the open book through its places; type a date in the Line box; Opt+click and Shift+click turn ±W/M/Y and 🌔/☀️. Moves within one screen stay out of Back/Fwd.</sub>
 </p>
-The **?** right after ← → on Anywhere Toolbar is the same switch as Me Dock's ? (black: no tips → grey: tips in the editor →
-white: Me Dock's tips too).
+The **?** right after ← → on Anywhere Toolbar is the same switch as MeDock's ? (black: no tips → grey: tips in the editor →
+white: MeDock's tips too).
 
 **Organ bands — the cerebral cortex and the hippocampus.** A file with diary bands gets two more bands, once: the
 cerebral cortex (`≈≈≈`) right after the diary, and the hippocampus (`〜〜〜`) near the end of the file. TOP lands on the
@@ -335,7 +339,7 @@ cortex. EOF lands in the hippocampus, at the last place you were there — recen
 hippocampus from the menu at the right end of a stop line; each gets its own button on Anywhere Toolbar.
 Each band opens and closes with ▼▲ at its left end, like any membrane: ▼ opens it at the top, ▲ opens it and takes
 you to its closing line. Once it is open, the ▼ at the top or the ▲ on the closing band folds it again. Opt+↑/↓ jumps over a band from outside. On Anywhere Toolbar, 🧠 and the seahorse take you back to where you last were in the cortex and the
-hippocampus, and while you are inside one of them the Me Dock date button shows its mark instead of the day.
+hippocampus, and while you are inside one of them the MeDock date button shows its mark instead of the day.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/hero/v5.1-function-bands.png" alt="Function bands - Anywhere Toolbar on lines 2 and 3 (two stop lines); the diary band open from line 6 to its closing band at line 77327; the cerebral cortex band (long-term memory) and the hippocampus band (short-term memory) folded at lines 408887 and 410150, just before mMETA at line 410810; green arrows show Opt+down/up jumping over each band, and the brain and seahorse buttons warp to the last place you were in each" width="92%"><br>
@@ -344,10 +348,10 @@ hippocampus, and while you are inside one of them the Me Dock date button shows 
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/gate/hippo_source.png" alt="The hippocampus mark - a golden seahorse" width="240"><br>
-  <sub><b>The hippocampus.</b> The seahorse that marks it — on Anywhere Toolbar, at the left end of its band and in the Me Dock date button.</sub>
+  <sub><b>The hippocampus.</b> The seahorse that marks it — on Anywhere Toolbar, at the left end of its band and in the MeDock date button.</sub>
 </p>
 
-**The ⏰ database.** Press `⏰0y0d0h3m …` on the menu bar (macOS) or in Me Dock's **Format Me**, and you warp to
+**The ⏰ database.** Press `⏰0y0d0h3m …` on the menu bar (macOS) or in MeDock's **Format Me**, and you warp to
 a membrane near the end of your diary, just above the meta membrane. Your everyday timers wait there, one per line:
 
 ```md
@@ -377,7 +381,7 @@ a coloured tile — `🪑3m`. *The ⏰ counts toward the time you chose; the �
 away.* When nobody has touched the Mac for that long (MeOS counts the way macOS does before it sleeps), MeOS saves,
 locks every 🔐 membrane and quits VSCodium — like a TV that switches itself off. Your clocks keep ringing from
 wGATE, and when you come back a note tells you what happened. Pick a seat with the button beside **Encrypt Me**
-in Me Dock: 🪑 chair 3 minutes, 🛋️ sofa 15, 💺 train seat 30 (each one 3–60), and the tile takes the seat's colour —
+in MeDock: 🪑 chair 3 minutes, 🛋️ sofa 15, 💺 train seat 30 (each one 3–60), and the tile takes the seat's colour —
 sky blue, red-brown, gold. In the last 75 seconds it counts in seconds, `🪑0:42`, and a minute before the end it
 rings like any ⏰; touch anything and it stops. Doze off at the keyboard, and it wakes you up — along with everyone
 around you. When it does close, it first parks the pointer on the valley of the
@@ -412,7 +416,7 @@ Morse code, give eight lines in all:
 Hold ↓ or ↑ and the cursor pauses on the line before it. Let go, and it stays there; keep holding for a
 second, and it jumps on as Cmd+↓/↑ does and stops there. **Cmd+↓/↑** jumps from stop line to stop line, so one long file reads like a stack of short notes.
 In front of a membrane made with **Create**, Cmd+↓/↑ halts once, and the next press takes you in, where its own lines take over. To go
-past membranes, use Opt+↓/↑, which stops only at double lines (`===`). A membrane made with ♥ or a Me Dock letter is a single
+past membranes, use Opt+↓/↑, which stops only at double lines (`===`). A membrane made with ♥ or a MeDock letter is a single
 stop: the next press jumps over it.
 **Change the style with the ↻.** The white ↻ in a circle of the line's colour moves on one style per click, and the
 arrow turns 45° with each style. Press a digit within a second of the click to pick a style directly (1 solid … 8 double wavy).
@@ -441,7 +445,7 @@ the next stop lines below it, however far away they are — up to the end of the
 the lines outside, up to the end of the membrane around it). The word is the next line — **STOP** if it is on, **OFF**
 if it is off, so Cmd+↓ passes it. The colour is the rest: red **STOP** all on, blue **OFF** all off, yellow when the
 lines after the next one differ from it. Click the right sign and a menu opens
-in the Me Dock, right beside it: red STOP (all on), blue OFF (all off), yellow STOP (only the next one on), yellow OFF
+in the MeDock, right beside it: red STOP (all on), blue OFF (all off), yellow STOP (only the next one on), yellow OFF
 (only the next one off) — or 🧠 / the seahorse, which turns this one line into a cerebral cortex or hippocampus band (one left, one right of each),
 so you need not remember which lines to combine. With no line ahead the sign is a black **NONE**. The signs are read from the text, so a line you switch by hand changes them too.
 
@@ -457,11 +461,11 @@ type by hand is dark. On a membrane boundary the line turns green under the open
 are not enough, and inside a code block it stays text. It is a UFC line (one that never folds), so it does not break
 a list of clocks — the badge line and the chains reach across it.
 
-**Every Me Dock letter is a membrane.** ♥ and the letters M e D o c k can each wrap a passage: select it and press the
+**Every MeDock letter is a membrane.** ♥ and the letters M e D o c k can each wrap a passage: select it and press the
 letter, and it gets an opening `▼P1` and a closing `▲P1`, with a faint stop line under the opening edge and a dark one above the closing edge. Only a letter with no
 membrane yet wraps; once it has one, pressing the letter warps you back into it, to the place you last were — even
 with text still selected. One membrane per letter; ▼ is green and ▲ blue, as with ♥,
-and the chips wear the letter's colour from Me Dock.
+and the chips wear the letter's colour from MeDock.
 
 **🚥 Relay points.** Other marks of the same letter are relay points, inside the membrane or out — written `🚥mP1=`
 and shown as 🚥 P1 (`♥️🚥mP7=` and 🚥 ♥ for ♥). Click 🚥 to go round the relay points; click P1 or ♥ beside it to go
@@ -485,7 +489,7 @@ Inside a membrane that sits in another place you get two labels, such as `P5 C` 
 same three points with one button: **in the middle it takes you to the top, at the top to the bottom, and at the
 bottom back to the 🚦**. Where there is no middle yet, it just goes top ⇄ bottom. You land in the middle of the screen,
 and the top or bottom gets its own label only while you stand there, so only one of the three is ever shown. Current
-Me in Me Dock goes the same round.
+Me in MeDock goes the same round.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/hero/v5.1-three-regions.png" alt="One file, three regions - the diary, the cerebral cortex (left and right) and the hippocampus (left and right), folded as bands in one file, with the stop line menu that makes them; the brain and seahorse buttons on Anywhere Toolbar warp to the last place you were; the D1 and T labels beside the traffic light go round the middle, the top and the bottom of the whole diary or of today's diary" width="80%"><br>
@@ -606,7 +610,7 @@ The old way still works: put the cursor on the ⏰ line and edit `↺↻(…)` o
 
 **The version tells you what changed.** Most apps show a version number, and when it goes up you have to remember
 the old one to see which digit moved. After MeOS updates itself, the digits that changed blink in the version under
-♥ in mGATE (macOS) and in the Me Dock header — big and red three times — and then stay red for an hour. Look away
+♥ in mGATE (macOS) and in the MeDock header — big and red three times — and then stay red for an hour. Look away
 during the blink, and you still see that something is new when you come back.
 
 ### NEW in v5.0 — clocks that hand over to each other, and keep ringing after you close the editor
@@ -655,7 +659,7 @@ every other time is **sub**. `🔔Gong/🔕Mew` right after the ⏰ gives each i
 whether it warns you: **🔔** rings 1 minute, 30 seconds and 10 seconds before that time ends, **🔕** stays quiet. Either
 way a time always rings **once as it begins**, so with `🔕Gong/🔕Mew` you hear only a gong at each round and a mew at
 each break. The two buttons [🔔][🔕] on the line switch them; the sound is chosen in the raw line — a name, or the
-number beside it in Me Dock's 🔔 list (`🔔3/🔕5`), which MeOS writes down as a name when the caret leaves the line so it
+number beside it in MeDock's 🔔 list (`🔔3/🔕5`), which MeOS writes down as a name when the caret leaves the line so it
 rings the same on any machine. Put one `//` message for each time you wrote, left to right, and one more for the end;
 they show in the status bar and on the menu bar while their time runs. 🥊 **Gong** is new in the 🔔 list — made, like
 🐱 Mew, from measurements of a real one.
@@ -736,7 +740,7 @@ on by itself, and VSCodium picks the pass up the next time it opens, so the skip
 
 **Two editors, two lives.** VS Code and VSCodium each get their own wGATE — **purple for VS Code, orange for
 VSCodium** — and each keeps only the clocks of the files open in its own editor. So you can run work clocks in
-one and private clocks in the other, side by side in the menu bar. Give them different sounds too: press **🔔** beside the 🎨 Theme button in each editor's Me Dock, move with ↑/↓ to
+one and private clocks in the other, side by side in the menu bar. Give them different sounds too: press **🔔** beside the 🎨 Theme button in each editor's MeDock, move with ↑/↓ to
 hear every sound, and press Enter to keep one (it is saved as `laiMembrane.clockSound`, per editor). It is that editor's standard sound —
 for ⏰ lines that name no bell of their own, for wGATE while the editor is closed, and for Cmd+S when there is nothing new to save —
 so you know whose clock rang before you even look.
@@ -786,17 +790,17 @@ change the wrap width this directly.
 
 *A 300,000-line universe. Seven stars. One Shift away. Today the M-galaxy, tomorrow star c…*
 
-**Me DockⓉ Warp — mark a spot, warp back.** Click it or type it — same mark, same warp.
+**MeDockⓉ Warp — mark a spot, warp back.** Click it or type it — same mark, same warp. (These tiles are the pieces of **HyperPuzzle**.)
 *(Like Vim marks, without modes or memorizing. In Don Norman's terms, it is an **SS** — a **Signifier Shift**: press Shift, and the places you can go speak up for themselves.)*
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/hero/v4.2-medock-warp.png" alt="Me DockⓉ Warp - hold and release Shift, the tile with the red dot magnifies for 1.2 seconds, then type M twice to warp to the M mark, or E twice to put a new mark there" width="60%"><br>
-  <sub><b>Me DockⓉ Warp.</b> Hold and release Shift, and the tile with the red dot (the last one you used) grows for 1.2 seconds. Type a Me Dock letter twice: <b>M M</b> warps to the M mark, <b>E E</b> puts a new mark at the cursor. Seven marks — six you set yourself, and Ⓣ, which moves to today's diary on its own — and your fingers hardly leave the home position. <b>It works with Me Dock closed, too</b> — keyboard only, for anyone who finds the mouse hard (wGATE watches the Shift key on macOS; without it, Shift+Esc warps to the red dot). Marks live in your text, as a comment like <code>&lt;!-- {* ▶◀mP4=o_20261011S105212JST //  *} --&gt;</code> — they travel with it, and you delete one like any other line.</sub>
+  <img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/hero/v4.2-medock-warp.png" alt="MeDockⓉ Warp - hold and release Shift, the tile with the red dot magnifies for 1.2 seconds, then type M twice to warp to the M mark, or E twice to put a new mark there" width="60%"><br>
+  <sub><b>MeDockⓉ Warp.</b> Hold and release Shift, and the tile with the red dot (the last one you used) grows for 1.2 seconds. Type a MeDock letter twice: <b>M M</b> warps to the M mark, <b>E E</b> puts a new mark at the cursor. Seven marks — six you set yourself, and Ⓣ, which moves to today's diary on its own — and your fingers hardly leave the home position. <b>It works with MeDock closed, too</b> — keyboard only, for anyone who finds the mouse hard (wGATE watches the Shift key on macOS; without it, Shift+Esc warps to the red dot). Marks live in your text, as a comment like <code>&lt;!-- {* ▶◀mP4=o_20261011S105212JST //  *} --&gt;</code> — they travel with it, and you delete one like any other line.</sub>
 </p>
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/hero/v5.0-open-top-bottom.png" alt="Open from the top, or from the bottom - a folded membrane shows ▼ and ▲; ▼ opens it at the start, ▲ opens it at the end with the caret on the closing line" width="80%"><br>
-  <sub><b>Open from the top, or from the bottom.</b> A folded membrane shows ▼ and ▲ side by side. ▼ opens it at the start; ▲ opens it at the end, with the caret on the closing line — right where you add today's next lines. The side you rest on takes the membrane's colour; the other turns to its complement. We know of no other editor that lets you choose which end to open a fold from. And let ▼ and ▲ be the only way in: switch <b>Standards</b> off in Me Dock, and the editor's own fold arrows leave the gutter, while the ⋯ at the end of a folded membrane gets a ⛔ seal — clicking it no longer opens anything. Switch Standards back on for the editor's usual behaviour.</sub>
+  <sub><b>Open from the top, or from the bottom.</b> A folded membrane shows ▼ and ▲ side by side. ▼ opens it at the start; ▲ opens it at the end, with the caret on the closing line — right where you add today's next lines. The side you rest on takes the membrane's colour; the other turns to its complement. We know of no other editor that lets you choose which end to open a fold from. And let ▼ and ▲ be the only way in: switch <b>Standards</b> off in MeDock, and the editor's own fold arrows leave the gutter, while the ⋯ at the end of a folded membrane gets a ⛔ seal — clicking it no longer opens anything. Switch Standards back on for the editor's usual behaviour.</sub>
 </p>
 
 **Also in v5.0**
@@ -813,31 +817,31 @@ change the wrap width this directly.
   most while scrolling back through a lifelong diary.
 - **Only the panels scroll** — the title row, **Format Me** and the **Timed Me-System** / **Hyper TOC** row stay
   put while you scroll; only the ⏰ box and the Hyper TOC list underneath move, so your clocks are always in the
-  same place. Open either list and Me Dock widens to the width you last dragged it to for that list; close it, and
-  Me Dock goes back to its own width.
-- **Me Dock in ten sizes** — ⊕ / ⊖ beside **A** step through 60–80 % in eight fine steps, then 90 % and 100 %.
+  same place. Open either list and MeDock widens to the width you last dragged it to for that list; close it, and
+  MeDock goes back to its own width.
+- **MeDock in ten sizes** — ⊕ / ⊖ beside **A** step through 60–80 % in eight fine steps, then 90 % and 100 %.
   A small box opens right there and says where you are (`4/10`), and ↑ / ↓ keep stepping. A larger size may need
-  a wider Me Dock — just drag it.
+  a wider MeDock — just drag it.
 - **📦 Re-install VSIX for everyone** — pick any `.vsix` (the newest, or an older one to compare) and MeOS installs
   it and reloads. It opens where you picked last time, or your Downloads folder.
-- **Reveal in Finder** — right-click a file in Me Dock's recent-files list.
+- **Reveal in Finder** — right-click a file in MeDock's recent-files list.
 - **📂 Reopen folder** — if a window comes back with no folder open (the Explorer and Git are empty, though your files
-  are still in the tabs), a blinking button in Me Dock brings back the folder you usually work in.
+  are still in the tabs), a blinking button in MeDock brings back the folder you usually work in.
 - **Two editors, two ⏰** — if MeOS runs in both VS Code and VSCodium, each menu-bar ⏰ says which one it is, and
   **Quit wGATE for VSCs** at the bottom stops it for both.
 
 - **Three pointing hands** — the BTRON hand, a slim 22.5° classic macOS hand, or your OS's own. The tip of the
   finger is where you point, and it does not jump when the hand changes shape.
-- **G⌥Y⌘P⌃S⇧um sets the colors** — hold a modifier key over a Me Dock button that answers to it, and the hotspot × takes its colour (a button the key does nothing to shows none): Opt green,
+- **G⌥Y⌘P⌃S⇧um sets the colors** — hold a modifier key over a MeDock button that answers to it, and the hotspot × takes its colour (a button the key does nothing to shows none): Opt green,
   Cmd yellow, Ctrl purple, left Shift sky blue, right Shift blue. Read the initials in that order — **G**reen,
   **Y**ellow, **P**urple, **S**ky — and you get *gypsum*, the plaster that sets. Try it on the pointer-hand button.
-- **The hand tells you what comes next** — on a Hyper TOC tab (and on Me Dock's letter tiles and the pointer-hand button): the pointing finger before you press (a click, a
+- **The hand tells you what comes next** — on a Hyper TOC tab (and on MeDock's letter tiles and the pointer-hand button): the pointing finger before you press (a click, a
   double-click or a drag could follow); the open hand the moment you press; the closed hand after half a second, or as
   soon as you move. Let go after a drag and the open hand stays, ready to pick the tab up again — move the mouse and
   the finger is back. **Double-click a tab to rename it.**
 - **Code blocks and inline code on a sheet of paper** — a code block is drawn as one sheet, and `inline code`
   as a small cream plate, so notation you quote in a note stays text and is never run.
-- **🎨 Theme button** in Me Dock — ↑/↓ to try colour themes on, Enter to keep one. **↻** swaps between a light set and a dark set
+- **🎨 Theme button** in MeDock — ↑/↓ to try colour themes on, Enter to keep one. **↻** swaps between a light set and a dark set
   in one click, and each set keeps **two** themes, picked at the top of the list — four in all, and a dark one may sit in the light set if you like.
 - **🐱 Mew, the new default bell** — a kitten's call that MeOS makes itself, from a real kitten's pitch and
   harmonics measured to the millisecond. It calls every 1.35 s, each call a little louder or softer by
@@ -852,12 +856,12 @@ change the wrap width this directly.
   Linux: the sounds in `/usr/share/sounds/freedesktop/stereo`) and the "no change" sound also have a way to play on
   Windows and Linux, but we have not heard them there yet. If one stays silent on your machine, please tell us in an
   [Issue](https://github.com/LAIxai/MeOS/issues) — that is how it gets fixed.
-- **Slow pasting in a very large diary?** Me Dock points you to switching off VSCodium's built-in
+- **Slow pasting in a very large diary?** MeDock points you to switching off VSCodium's built-in
   *Markdown Language Features* for that workspace, which was the cause we measured.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/hero/v5.0-medock.png" alt="The new Me Dock at its narrowest width - the MeOS logo, the pointer switched to the 22.5° Mickey hand, the bell button set to GLD-KNIGHT, the Me Dock title tiles, the Today button opened to 2026 10 11S with the three-legged crow, Format Me, Current Me, Encrypt Me, Navigate Me!, the Contents switch, Timed Me-System and Hyper TOC" width="40%"><br>
-  <sub><b>The new Me Dock.</b> Nothing like the one you knew — and still neatly in line at its narrowest width. Look closer: the angle of the pointer, the red × on its hotspot, the creases of the hand. And top right, <b>11S</b> with its guardian: the caret sits in the diary of the 11th, so the day button says the 11th, a Sunday — the day of the sun, guarded by <b>Yatagarasu</b>, the three-legged crow of the sun. The crow emoji has only two legs, so this one is drawn for MeOS: its third leg is a hand, pointing up at the sky. The other six days keep their emoji guardians — the Jade Rabbit of the moon, and the Vermilion Bird, Black Tortoise, Azure Dragon, White Tiger and Yellow Dragon of the Five Elements.</sub>
+  <img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/hero/v5.0-medock.png" alt="The new MeDock at its narrowest width - the MeOS logo, the pointer switched to the 22.5° Mickey hand, the bell button set to GLD-KNIGHT, the MeDock title tiles, the Today button opened to 2026 10 11S with the three-legged crow, Format Me, Current Me, Encrypt Me, Navigate Me!, the Contents switch, Timed Me-System and Hyper TOC" width="40%"><br>
+  <sub><b>The new MeDock.</b> Nothing like the one you knew — and still neatly in line at its narrowest width. Look closer: the angle of the pointer, the red × on its hotspot, the creases of the hand. And top right, <b>11S</b> with its guardian: the caret sits in the diary of the 11th, so the day button says the 11th, a Sunday — the day of the sun, guarded by <b>Yatagarasu</b>, the three-legged crow of the sun. The crow emoji has only two legs, so this one is drawn for MeOS: its third leg is a hand, pointing up at the sky. The other six days keep their emoji guardians — the Jade Rabbit of the moon, and the Vermilion Bird, Black Tortoise, Azure Dragon, White Tiger and Yellow Dragon of the Five Elements.</sub>
 </p>
 
 <p align="center">
@@ -968,7 +972,7 @@ nothing is proprietary. Open it in MeOS and the comments disappear: you read pro
   strikethrough sitting in the middle of your sentence — **one comment per instruction**, so the number of
   boxes *is* the number of instructions: `<!-- Mew!FC ~~(red/) --><!-- Mew!FC ==(white/yellow) -->`.
   **Those inline ones matter most**: their comment sits *between your words*, not at the end, so every
-  character after it gets pushed along. One checkbox decides the form — Me Dock's **Format ▼** →
+  character after it gets pushed along. One checkbox decides the form — MeDock's **Format ▼** →
   `□ Folding Comment(FC) below`. It sets **what you write from now on**; what is already written is left
   exactly as it is. A spec line is ordinary text, so you can reorder or delete the boxes right where they sit.
 - **Superscripts don't ambush your prose** — `x↑2` and `(a+b)↑2` render, but `、↑2` or `🐱↑3` stay as
@@ -1040,7 +1044,7 @@ nothing is proprietary. Open it in MeOS and the comments disappear: you read pro
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/hero/hero-image-00TOP.png" alt="The whole window" width="92%"><br>
-  <sub><b>The whole picture.</b> Editor = strata of membranes · right = the Me Dock cockpit.</sub>
+  <sub><b>The whole picture.</b> Editor = strata of membranes · right = the MeDock cockpit.</sub>
 </p>
 
 <p align="center">
@@ -1049,7 +1053,7 @@ nothing is proprietary. Open it in MeOS and the comments disappear: you read pro
 </p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/hero/hero-image-02.png" alt="Me Dock cockpit" width="92%"><br>
+  <img src="https://raw.githubusercontent.com/LAIxai/MeOS/main/media/hero/hero-image-02.png" alt="MeDock cockpit" width="92%"><br>
   <sub><b>The cockpit.</b> Hyper TOC · Current Me · bookmarks · 📊 access counter.</sub>
 </p>
 
