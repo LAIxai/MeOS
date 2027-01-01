@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1726 (2027-01-01)
+- A PDF in the side table's drawers now carries the PDF icon, the same one as its link in your text, instead of the picture icon.
+
 ### v5.1.1725 (2027-01-01)
 - The logo at the top left of MeDock is the MeWriter one now: a fountain pen writes the last stroke of MeW.
 

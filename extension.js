@@ -8499,7 +8499,7 @@ const MEOS_XRAY_DAY_MS = 24 * 3600e3;
 //   ★★ストアへ公開する版では、この定数をその版番号に書き換える(公開の手順の1つ)。違う版を初めて見たら初日の印を消す= 次に押した時から24時間また3つ巡る。
 //   拡張は「ストアから来た版か」を自分では知れないので、公開の時に人が決める。ふだんの版上げ(1日に何版も)では巡り直さない
 // ★v5.1.1074(俊克 12.02 pm11「画像を作る」で公開版が1つ進んだ) / v5.1.1073(俊克 12.02 pm10:5x「公開準備へ」): ストア公開の版= MEOS_XRAY_STORE_VER を 5.1.1074 に(公開した版を入れた人は🩻に初めて会うまで3つを巡り、その後24時間)
-const MEOS_XRAY_STORE_VER = '5.1.1725';   // v5.1.1721: 2027.1.1 お年玉の版(その前= 5.1.1606・2026.12.26)
+const MEOS_XRAY_STORE_VER = '5.1.1726';   // v5.1.1721: 2027.1.1 お年玉の版(その前= 5.1.1606・2026.12.26)
 function meosXrayRelSync() { try { const gs = extensionContext.globalState; if (gs.get('meosXrayStoreVer') !== MEOS_XRAY_STORE_VER) { gs.update('meosXrayFirstAt', undefined); gs.update('meosXrayStoreVer', MEOS_XRAY_STORE_VER); meosDbg('[wys] ストアの版 ' + MEOS_XRAY_STORE_VER + ' → 押してから24時間は #️⃣→👁️→🩻 を巡る'); } } catch (_) { } }
 function meosWysThree() { meosXrayRelSync(); try { const t = Number(extensionContext.globalState.get('meosXrayFirstAt')) || 0; return !t || Date.now() - t < MEOS_XRAY_DAY_MS; } catch (_) { return false; } }   // まだ押していない= 初日扱い
 function meosWysNext(alt) {
@@ -45195,6 +45195,7 @@ function meosIvHistRow(h) { try { const q = h.q, d = meosIvHistDoc(q); if (!d &&
   const base = require('path').basename(vscode.Uri.parse(q.uri).path), out = { id: h.id, table: !!q.table, doc: base, cur: !!_meosIvSrc && (q === _meosIvSrc || q === _meosIvSrc.up) && !_meosIvSrc.done, pic: meosShelfPic(q.table ? 't' : 'fs').img || '', pos: meosIvPos(q) };
   if (q.table) return Object.assign(out, { label: q.name, sub: '' });   // ★v5.1.1614(俊克 改良2「表膜の膜名があるんだから、それをリストに表示すればいい・分かり難ければ自分で名前を直せばいい」)
   const i = Math.max(0, Math.min(q.at | 0, q.images.length - 1)), f = q.images[i] || {}, n = q.files[i] ? meosIvShown(q.files[i], (q.dirs && q.dirs[i]) || meosIvHistDir(q, i)) : f.file || f.label || 'image', pg = (q.books || [])[i] ? 0 : (q.pages || [])[i], me = n;
+  if (/\.pdf$/i.test(q.files[i] || f.file || '')) out.pic = MEOS_SHELF_PDF_IMG;   // ★v5.1.1726(俊克 2027.01.01 pm05:09 改良1「PDFのリンクが引き出しに入ると、PDFのロゴが頭に付いてない」): いま開いている物が PDF なら、本文のリンクと同じ絵
   return Object.assign(out, q.name ? { label: meosImgRefLabel(q.name), sub: me } : { label: me, sub: '' }); } catch (_) { return null; } }
 // v5.1.1645: last= 最後に見た物・prev= その1つ前に見た物(色だけ。場所は動かない)
 // ★★v5.1.1658(俊克 12.28 am11:49「サイドテーブルボタンの右肩に①〜⑤。最後に見た引出の番号・赤い地・押せばメニューを開かずに、最後に開いたものを表示」): 一覧に出る段だけを上から数える(一覧と同じ判定)
