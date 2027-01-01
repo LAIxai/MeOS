@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1718 (2027-01-01)
+- No more needless question at start-up. When the text that VS Code brings back differs from the newer file on disk only in marks MeOS writes by itself (the last-place marks and the apple on an alarm line), MeOS now takes the newer file without asking. If even one line of your own text differs, it still asks.
+
 ### v5.1.1717 (2027-01-01)
 - A hollow rectangle stays a hollow rectangle when you switch on an arrowhead: the arrowhead is attached to that side, outside the frame, and is exactly as wide as the rectangle. Before, the whole thing turned into a plain arrow. A filled rectangle still turns into an arrow, and a click on a white dot at its head makes it hollow again.
 

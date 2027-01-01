@@ -23837,6 +23837,10 @@ async function meosBackupBase(doc) { const fs = require('fs').promises, path = r
 async function meosDiskText(uri) { return Buffer.from(await vscode.workspace.fs.readFile(uri)).toString('utf8').replace(/^\ufeff/, ''); }
 // 行の過不足だけを数える(空行は数えない)
 function meosLineOnly(a, b) { const m = new Map(); for (const l of a) m.set(l, (m.get(l) || 0) + 1); let nb = 0, na = 0; for (const l of b) { const c = m.get(l) || 0; if (c) m.set(l, c - 1); else if (l.trim()) nb++; } for (const [l, c] of m) if (c && l.trim()) na += c; return { a: na, b: nb }; }
+// ★v5.1.1718(俊克 1.1 am10:59「VSCm を起動したら、こんなパネルが出た」→「直して」): 違いが MeOS の付ける印だけか= 「最後に居た場所」の🚦の行と、⏰の行の🍏。ほかの字は並びまで全部同じ時だけ true
+//   実測= ⏰が起こした窓で、控えが取られた1秒後に保存→ 終わっても控えが残り、次の起動で古い方が戻った(文章の違いは0行)
+function meosStaleBare(lines) { const o = []; for (const l of lines) { if (l.includes('\ud83d\udea6m') && /^\s*<!-- \{\* \ud83d\udea6m[A-Z]=[A-Za-z0-9_]+ \/\/ Last place [^<>]*\*\} -->\s*$/.test(l)) continue; o.push(l.includes('\ud83c\udf4f') && /^\s*<!-- Mew!U?FC \u23f0 .*-->\s*$/.test(l) ? l.replace(/\s*\ud83c\udf4f/g, '') : l); } return o; }
+function meosStaleMarksOnly(a, b) { const x = meosStaleBare(a), y = meosStaleBare(b); return x.length === y.length && x.every((l, i) => l === y[i]); }
 function meosStaleWhen(ms) { const d = new Date(ms), p = (n) => String(n).padStart(2, '0'); return ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getMonth()] + ' ' + d.getDate() + ', ' + p(d.getHours()) + ':' + p(d.getMinutes()); }
 // 古ければ { st, base, only }・そうでなければ null。未保存で無い入口の文書は、その場で読み直す(ふつうのタブは VS Code が自分で読み直す)
 async function meosStaleOf(doc) { const fp = meosDocFsPath(doc); if (!fp || doc.isClosed || !isMarkdownDocument(doc)) return null; const k = doc.uri.toString(); if (Date.now() - (_meosSaving.get(k) || 0) < 6000) return null; let base = _meosBase.get(k);
@@ -23845,10 +23849,12 @@ async function meosStaleOf(doc) { const fp = meosDocFsPath(doc); if (!fp || doc.
   if (!doc.isDirty && !meosIsVaultDoc(doc)) { await meosBaseNote(doc); return null; }
   const disk = (await meosDiskText(doc.uri)).split(/\r?\n/), now = doc.getText().split(/\r?\n/), only = meosLineOnly(disk, now); if (!only.a && !only.b && disk.length === now.length && disk.every((l, i) => l === now[i])) { if (!doc.isDirty) await meosBaseNote(doc); return null; }
   if (!doc.isDirty) { meosDbg('[stale] 入口の文書を読み直す +' + only.a + ' -' + only.b); const ed = vscode.window.activeTextEditor; if (ed && ed.document === doc) await meosVaultRevertGently(doc); else if (_vaultFs) _vaultFs.fireChanged(doc.uri); await meosBaseNote(doc); return null; }
-  return { doc, st, base, only }; }
+  return { doc, st, base, only, marks: meosStaleMarksOnly(disk, now) }; }
 async function meosStaleUse(L) { const bad = []; try { for (const g of vscode.window.tabGroups.all) for (const t of g.tabs) if (t.input && t.input.modified && t.input.modified.scheme === 'meos-disk') await vscode.window.tabGroups.close(t); } catch (_) { }
   for (const x of L) { for (let i = 0; i < 4 && (!i || x.doc.isDirty); i++) { try { await meosVaultRevertGently(x.doc); } catch (_) { } if (x.doc.isDirty) await new Promise(r => setTimeout(r, 400)); }   // 見せた時に棚の線が足されて、また未保存になる事がある
-    if (x.doc.isDirty) bad.push(x); else { _meosBase.delete(x.doc.uri.toString()); await meosBaseNote(x.doc); } } await meosTwinTidy();
+    if (x.doc.isDirty) {   // v5.1.1718: 読み直した後に MeOS が印を書き足しただけなら、もう新しい方に居る
+      let fp = meosDocFsPath(x.doc), st = null, same = false; try { st = await require('fs').promises.stat(fp); same = meosStaleMarksOnly((await meosDiskText(x.doc.uri)).split(/\r?\n/), x.doc.getText().split(/\r?\n/)); } catch (_) { }
+      if (same && st) _meosBase.set(x.doc.uri.toString(), { mt: st.mtimeMs }); else bad.push(x); } else { _meosBase.delete(x.doc.uri.toString()); await meosBaseNote(x.doc); } } await meosTwinTidy();
   if (bad.length) vscode.window.showWarningMessage('MeOS: could not switch to the newer file. Nothing was saved — close this tab with Don’t Save, then open the file again.'); else vscode.window.setStatusBarMessage('MeOS: this is now the newer file from the disk.', 5000); meosDbg('[stale] 新しい方へ ' + (L.length - bad.length) + '/' + L.length); }
 // 比べる絵は左右とも写し(読むだけ・ふつうの字)= 日記の側に置くと、カーソルが入って MeOS の線が足される
 const _meosStaleSnap = new Map();
@@ -23857,6 +23863,7 @@ async function meosStaleDiff(x) { const u = x.doc.uri, n = require('path').basen
 // 訊く。同じファイルの古い文書はまとめて1度・同じディスクの姿については1度だけ。返り値= まだ古いままの文書
 function meosStaleAsk(docs, modal) { return (_meosStaleQ = _meosStaleQ.then(async () => { const by = new Map(), left = []; for (const d of docs) { let x = null; try { x = await meosStaleOf(d); } catch (e) { meosDbg('[stale] err ' + (e && e.message)); } if (!x) continue; const fp = meosDocFsPath(d); if (!by.has(fp)) by.set(fp, []); by.get(fp).push(x); }
   for (const [fp, L] of by) { const mark = L[0].st.mtimeMs; if (_meosStaleAsked.get(fp) === mark) { left.push(...L.map(x => x.doc)); continue; } _meosStaleAsked.set(fp, mark);
+    if (L.every(x => x.marks)) { meosDbg('[stale] 違いは MeOS の印だけ→ 訊かずに新しい方へ ' + L.map(x => '+' + x.only.a + ' -' + x.only.b).join(' / ')); await meosStaleUse(L); continue; }
     const name = require('path').basename(fp), N = (n) => n.toLocaleString('en-US') + (n === 1 ? ' line' : ' lines'), here = L.length > 1 ? 'these ' + L.length + ' tabs' : 'this tab', at = Math.max(...L.map(x => x.base.at || 0));
     const head = 'MeOS: the file “' + name + '” on disk is newer than ' + here + '.', body = (at ? 'The text in ' + here + ' was left unsaved on ' + meosStaleWhen(at) + ' and has just been brought back. ' : 'The file was saved somewhere else while ' + here + ' had unsaved text. ') + 'The file on disk was saved on ' + meosStaleWhen(mark) + '.\n\nOnly in the newer file: ' + N(Math.max(...L.map(x => x.only.a))) + '\nOnly in ' + here + ': ' + N(Math.max(...L.map(x => x.only.b)));
     meosDbg('[stale] 古い ' + L.map(x => x.doc.uri.scheme + ' +' + x.only.a + ' -' + x.only.b).join(' / ')); const USE = 'Use the newer file', SEE = 'See what differs';
