@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1721 (2027-01-01)
+- README: the downloads badge now says 5.2K.
+
 ### v5.1.1720 (2027-01-01)
 - The New Year's gift release (since v5.1.1606): the five drawers of the side table (H5DST), live tables in a folder (Live Drawer), Pinch Loop, links to other notes, screenshots that file themselves, crop / focus / hide, and arrows, lines, rectangles and text on a picture.
 
