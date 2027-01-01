@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1720 (2027-01-01)
+- The New Year's gift release (since v5.1.1606): the five drawers of the side table (H5DST), live tables in a folder (Live Drawer), Pinch Loop, links to other notes, screenshots that file themselves, crop / focus / hide, and arrows, lines, rectangles and text on a picture.
+
 ### v5.1.1719 (2027-01-01)
 - The bundled PDF.js is now the readable build instead of the minified one. It is the same version (6.5.438) from the same npm package, and PDFs look and work the same. A security scanner had taken the minified files for obfuscated code; now anyone can read what is inside.
 
