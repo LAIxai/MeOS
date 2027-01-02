@@ -206,7 +206,7 @@ even while the editor is closed. In the editor, Shift+Ctrl+Cmd+C opens it with n
 Do you like the macOS keys better? Once you have used 📷, MeOS asks when you take a picture with them: press OK, and those pictures move to the same folder too.
 You can change it later in the menu of the menu bar.
 
-**MeDraw: crop, focus and hide.** A PNG or JPEG in the side table has a crop button, and it opens MeDraw. Double-clicking the picture opens it too, and double-clicking an empty spot saves and closes it (after Crop or Hide, press Save or Enter instead). Drag over the picture, then choose one, and press Enter.
+**MeDraw: crop, focus and hide.** A PNG or JPEG in the side table has a crop button, and it opens MeDraw. Double-clicking the picture opens it too (the pointer shows the crop mark in its lens over such a picture), and double-clicking an empty spot saves and closes it (after Crop or Hide, press Save or Enter instead). Drag over the picture, then choose one, and press Enter.
 ✂️ Crop cuts the picture. ■ Hide paints solid black into it. For both, the old picture goes to the Trash.
 🔍 Focus shows only one part, to point at it. The whole picture stays in the file, so you can move the focus any time, and other apps still show all of it. To share a picture safely, use Hide, and empty the Trash as well.
 

@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1745 (2027-01-02)
+- A new pointer over a picture that MeDraw can edit: a magnifier with the yellow crop mark in its lens. Click to zoom, double-click to draw. Over a PDF and outside the picture it is the plain magnifier, as before.
+
 ### v5.1.1744 (2027-01-02)
 - Double-clicking a picture opens MeDraw without the short zoom before it. A single click waits 0.2 seconds for a second one, then zooms. PDF pages zoom at once, as before.
 
