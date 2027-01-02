@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1736 (2027-01-02)
+- MeDraw: colors in the angle box. Red is the plus side (↺, turning left), blue the minus side (↻, turning right). The arrow shows the way you are turning now, the number the angle it has now.
+
 ### v5.1.1735 (2027-01-02)
 - MeDraw: the round arrow in the angle box points the way you are turning, ↻ to the right and ↺ to the left. It follows when you turn back, and when you type an angle.
 
