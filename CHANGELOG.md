@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1739 (2027-01-02)
+- MeDraw: the red dot at the point that stays still, and the black arrow at the corner being held, stay on the picture as long as the angle box is open. You see them while you type an angle or press ↑ ↓, too.
+
 ### v5.1.1738 (2027-01-02)
 - MeDraw: ↑ and ↓ in the angle box change only the digit at the cursor (the one to its left). Nothing is rounded and the number of decimals stays as it is. The digit turns yellow so you can see which one moves, and ← → go to the next digit. Right after turning, ↑ ↓ work without a click and start at the ones.
 
