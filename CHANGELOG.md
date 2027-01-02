@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1741 (2027-01-02)
+- Opening and closing MeDraw with a double-click now needs two clicks within 0.35 seconds, whatever the system setting is. Slower clicks zoom step by step as before.
+
 ### v5.1.1740 (2027-01-02)
 - Double-click a picture in the side table to open MeDraw, and double-click an empty spot to save and close it. If nothing changed, it just closes. A double-click on text still edits the words. Crop and Hide change the picture itself, so they still wait for Save or Enter.
 - MeDraw: a double-click with the Text tool no longer closes the new text field at once.
