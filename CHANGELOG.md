@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1743 (2027-01-02)
+- MeDraw opens sooner after a double-click: it now waits 0.25 seconds for a third click, not 0.35.
+
 ### v5.1.1742 (2027-01-02)
 - Exactly two quick clicks open MeDraw. Three or more quick clicks count as single clicks, so you can zoom in fast by clicking again and again.
 
