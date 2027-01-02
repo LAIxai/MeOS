@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1742 (2027-01-02)
+- Exactly two quick clicks open MeDraw. Three or more quick clicks count as single clicks, so you can zoom in fast by clicking again and again.
+
 ### v5.1.1741 (2027-01-02)
 - Opening and closing MeDraw with a double-click now needs two clicks within 0.35 seconds, whatever the system setting is. Slower clicks zoom step by step as before.
 
