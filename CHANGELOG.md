@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1732 (2027-01-02)
+- Rotate arrows, lines, rectangles, ovals and text on a picture. Rest the pointer just outside a corner (or just past an end of a line or an arrow): it turns into a rotate mark. Drag to turn. It pauses at every 45°; hold Shift for 15° steps.
+- A small box next to the pointer shows the angle. Type a number for an exact one, such as 37.5, and press Enter. Esc puts the old angle back. A click on the same spot opens the box without turning anything.
+
 ### v5.1.1731 (2027-01-02)
 - The dots on a selected shape now show what a click will do, like the pointer does. Corner: a small rectangle or oval, the shape it turns into. Side: a checkered dot makes it hollow, a dot in its color fills it. Blue ring: an end. Plain white: drag only.
 
