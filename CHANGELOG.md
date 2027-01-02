@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1737 (2027-01-02)
+- Fixed: a long angle such as -149.2 was cut off at the right of the angle box in MeDraw.
+
 ### v5.1.1736 (2027-01-02)
 - MeDraw: colors in the angle box. Red is the plus side (↺, turning left), blue the minus side (↻, turning right). The arrow shows the way you are turning now, the number the angle it has now.
 
