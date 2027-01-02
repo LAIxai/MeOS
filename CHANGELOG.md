@@ -4,6 +4,9 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1744 (2027-01-02)
+- Double-clicking a picture opens MeDraw without the short zoom before it. A single click waits 0.2 seconds for a second one, then zooms. PDF pages zoom at once, as before.
+
 ### v5.1.1743 (2027-01-02)
 - MeDraw opens sooner after a double-click: it now waits 0.25 seconds for a third click, not 0.35.
 
