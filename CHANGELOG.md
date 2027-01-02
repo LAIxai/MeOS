@@ -4,6 +4,10 @@ _Detailed per-version development notes. Moved here from README to keep the READ
 
 ## v5.1 era (2026-11 →)
 
+### v5.1.1734 (2027-01-02)
+- MeDraw: choose the point a shape or text turns around. Press just outside a corner and it turns around that corner; the new round-arrow dot in the middle turns it around its center. While you drag, a red dot marks the point that stays still, and the pointer moves to the farthest corner, as if you were holding it there.
+- The angle counts counterclockwise now, as in math: 30 tilts up to the right, -30 down.
+
 ### v5.1.1733 (2027-01-02)
 - The picture editor in the side table has a name now: **MeDraw**. You see it at the start of its bar and on the crop button.
 
